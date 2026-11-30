@@ -1,0 +1,9 @@
+.gradle
+.idea
+build
+common/build
+common/run
+neoforge/build
+neoforge/run
+fabric/build
+fabric/run
