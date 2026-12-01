@@ -43,7 +43,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.loader.api.FabricLoader;
 @Environment(EnvType.CLIENT)
-public class McFriendClient implements ClientModInitializer {
+public class McFriendFabricClient implements ClientModInitializer {
    private static KeyMapping toggleEyes;
    private static KeyMapping togglePaths;
    private static KeyMapping toggleRoute;
