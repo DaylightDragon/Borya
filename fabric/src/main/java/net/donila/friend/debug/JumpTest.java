@@ -1,28 +1,29 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+
+
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.WalkerEntity;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_1309;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
-import net.minecraft.class_5134;
-
 public final class JumpTest {
    private static final int COUNTDOWN = 80;
    private static final double MIN_RUNUP = (double)5.0F;
    private static final int MAX_RUNUP_TICKS = 300;
    private static final int MAX_AIR_TICKS = 60;
    private static JumpTest active;
-   private final class_3222 player;
+   private final ServerPlayer player;
    private WalkerEntity walker;
-   private final class_2338 startPos;
-   private final class_243 start;
-   private final class_243 axis;
+   private final BlockPos startPos;
+   private final Vec3 start;
+   private final Vec3 axis;
    private final double runup;
    private final float yaw;
    private final List<double[]> flight = new ArrayList();
@@ -30,8 +31,8 @@ public final class JumpTest {
    private int legIndex;
    private Phase phase;
    private int ticks;
-   private class_243 last;
-   private class_243 launchAt;
+   private Vec3 last;
+   private Vec3 launchAt;
    private boolean airborne;
    private double launchSpeed;
    private double peak;
@@ -40,28 +41,28 @@ public final class JumpTest {
       return leg == Leg.WALKER_WALK || leg == Leg.WALKER_RUN;
    }
 
-   private JumpTest(class_3222 player, class_2338 startPos, class_2338 linePos) {
+   private JumpTest(ServerPlayer player, BlockPos startPos, BlockPos linePos) {
       this.player = player;
       this.startPos = startPos;
-      this.start = class_243.method_24955(startPos);
-      class_243 line = class_243.method_24955(linePos);
-      class_243 flat = new class_243(line.field_1352 - this.start.field_1352, (double)0.0F, line.field_1350 - this.start.field_1350);
-      this.runup = flat.method_1033();
-      this.axis = this.runup < 1.0E-6 ? new class_243((double)0.0F, (double)0.0F, (double)1.0F) : flat.method_1021((double)1.0F / this.runup);
-      this.yaw = (float)(Math.atan2(this.axis.field_1350, this.axis.field_1352) * (180D / Math.PI)) - 90.0F;
+      this.start = Vec3.atBottomCenterOf(startPos);
+      Vec3 line = Vec3.atBottomCenterOf(linePos);
+      Vec3 flat = new Vec3(line.x - this.start.x, (double)0.0F, line.z - this.start.z);
+      this.runup = flat.length();
+      this.axis = this.runup < 1.0E-6 ? new Vec3((double)0.0F, (double)0.0F, (double)1.0F) : flat.scale((double)1.0F / this.runup);
+      this.yaw = (float)(Math.atan2(this.axis.z, this.axis.x) * (180D / Math.PI)) - 90.0F;
    }
 
    public static boolean running() {
       return active != null;
    }
 
-   public static void start(class_3222 player, class_2338 from, class_2338 line) {
+   public static void start(ServerPlayer player, BlockPos from, BlockPos line) {
       JumpTest test = new JumpTest(player, from, line);
       if (test.runup < (double)5.0F) {
          say(player, "Разбег коротковат: нужно хотя бы 5 блоков");
       } else {
          active = test;
-         McFriend.LOGGER.info("=== ЗАМЕР ПРЫЖКА: разбег {} бл от {} до черты {} ===", new Object[]{String.format("%.2f", test.runup), from.method_23854(), line.method_23854()});
+         McFriend.LOGGER.info("=== ЗАМЕР ПРЫЖКА: разбег {} бл от {} до черты {} ===", new Object[]{String.format("%.2f", test.runup), from.toShortString(), line.toShortString()});
          McFriend.LOGGER.info("За чертой нужен ровный пол — он приземлится дальше неё");
          test.beginLeg(0);
       }
@@ -83,12 +84,12 @@ public final class JumpTest {
 
    }
 
-   private class_1309 subject() {
-      return (class_1309)(isWalker(Leg.values()[this.legIndex]) ? this.walker : this.player);
+   private LivingEntity subject() {
+      return (LivingEntity)(isWalker(Leg.values()[this.legIndex]) ? this.walker : this.player);
    }
 
    private WalkerEntity findWalker() {
-      List<WalkerEntity> near = this.player.method_51469().method_18467(WalkerEntity.class, this.player.method_5829().method_1014((double)64.0F));
+      List<WalkerEntity> near = this.player.serverLevel().getEntitiesOfClass(WalkerEntity.class, this.player.getBoundingBox().inflate((double)64.0F));
       return near.isEmpty() ? null : (WalkerEntity)near.get(0);
    }
 
@@ -114,23 +115,23 @@ public final class JumpTest {
             return;
          }
 
-         this.walker.method_5996(class_5134.field_23719).method_6192(leg == Leg.WALKER_RUN ? 0.27738461538461534 : 0.3163);
-         this.walker.method_5728(leg == Leg.WALKER_RUN);
+         this.walker.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(leg == Leg.WALKER_RUN ? 0.27738461538461534 : 0.3163);
+         this.walker.setSprinting(leg == Leg.WALKER_RUN);
          this.walker.stop();
-         this.walker.method_5808(this.start.field_1352, (double)this.startPos.method_10264(), this.start.field_1350, this.yaw, 0.0F);
-         this.walker.method_5636(this.yaw);
-         this.walker.method_18799(class_243.field_1353);
-         this.player.field_13987.method_14363(this.start.field_1352 - this.axis.field_1352 * (double)4.0F, (double)this.startPos.method_10264(), this.start.field_1350 - this.axis.field_1350 * (double)4.0F, this.yaw, 0.0F);
+         this.walker.moveTo(this.start.x, (double)this.startPos.getY(), this.start.z, this.yaw, 0.0F);
+         this.walker.setYBodyRot(this.yaw);
+         this.walker.setDeltaMovement(Vec3.ZERO);
+         this.player.connection.teleport(this.start.x - this.axis.x * (double)4.0F, (double)this.startPos.getY(), this.start.z - this.axis.z * (double)4.0F, this.yaw, 0.0F);
       } else {
          if (this.walker != null) {
             this.walker.stop();
-            this.walker.method_5728(false);
-            this.walker.method_5808(this.start.field_1352 - this.axis.field_1352 * (double)4.0F, (double)this.startPos.method_10264(), this.start.field_1350 - this.axis.field_1350 * (double)4.0F, this.yaw, 0.0F);
-            this.walker.method_18799(class_243.field_1353);
+            this.walker.setSprinting(false);
+            this.walker.moveTo(this.start.x - this.axis.x * (double)4.0F, (double)this.startPos.getY(), this.start.z - this.axis.z * (double)4.0F, this.yaw, 0.0F);
+            this.walker.setDeltaMovement(Vec3.ZERO);
          }
 
-         this.player.field_13987.method_14363(this.start.field_1352, (double)this.startPos.method_10264(), this.start.field_1350, this.yaw, 0.0F);
-         this.player.method_18799(class_243.field_1353);
+         this.player.connection.teleport(this.start.x, (double)this.startPos.getY(), this.start.z, this.yaw, 0.0F);
+         this.player.setDeltaMovement(Vec3.ZERO);
       }
 
       say(this.player, this.name() + " — приготовься, отпусти клавиши");
@@ -154,7 +155,7 @@ public final class JumpTest {
       if (this.ticks >= 80) {
          this.phase = Phase.RUNUP;
          this.ticks = 0;
-         this.last = this.subject().method_19538();
+         this.last = this.subject().position();
          if (!isWalker(Leg.values()[this.legIndex])) {
             ServerPlayNetworking.send(this.player, new HoldKeys(true, Leg.values()[this.legIndex] == Leg.SPRINT, false));
          }
@@ -165,20 +166,20 @@ public final class JumpTest {
 
    private void runup() {
       Leg leg = Leg.values()[this.legIndex];
-      class_243 now = this.subject().method_19538();
+      Vec3 now = this.subject().position();
       if (isWalker(leg)) {
          double far = this.runup + (double)12.0F;
-         this.walker.method_5962().method_6239(this.start.field_1352 + this.axis.field_1352 * far, (double)this.startPos.method_10264(), this.start.field_1350 + this.axis.field_1350 * far, (double)1.0F);
-         this.walker.method_5728(leg == Leg.WALKER_RUN);
+         this.walker.getMoveControl().setWantedPosition(this.start.x + this.axis.x * far, (double)this.startPos.getY(), this.start.z + this.axis.z * far, (double)1.0F);
+         this.walker.setSprinting(leg == Leg.WALKER_RUN);
       }
 
-      double along = (now.field_1352 - this.start.field_1352) * this.axis.field_1352 + (now.field_1350 - this.start.field_1350) * this.axis.field_1350;
+      double along = (now.x - this.start.x) * this.axis.x + (now.z - this.start.z) * this.axis.z;
       if (along >= this.runup) {
          this.launchAt = now;
          this.launchSpeed = this.speedOf(now);
-         this.peak = now.field_1351;
+         this.peak = now.y;
          if (isWalker(leg)) {
-            this.walker.method_5993().method_6233();
+            this.walker.getJumpControl().jump();
          } else {
             ServerPlayNetworking.send(this.player, new HoldKeys(true, leg == Leg.SPRINT, true));
          }
@@ -198,17 +199,17 @@ public final class JumpTest {
 
    private void fly() {
       Leg leg = Leg.values()[this.legIndex];
-      class_243 now = this.subject().method_19538();
+      Vec3 now = this.subject().position();
       double speed = this.speedOf(now);
       if (isWalker(leg)) {
          double far = this.runup + (double)12.0F;
-         this.walker.method_5962().method_6239(this.start.field_1352 + this.axis.field_1352 * far, (double)this.startPos.method_10264(), this.start.field_1350 + this.axis.field_1350 * far, (double)1.0F);
+         this.walker.getMoveControl().setWantedPosition(this.start.x + this.axis.x * far, (double)this.startPos.getY(), this.start.z + this.axis.z * far, (double)1.0F);
       } else if (this.ticks == 1) {
          ServerPlayNetworking.send(this.player, new HoldKeys(true, leg == Leg.SPRINT, false));
       }
 
       if (!this.airborne) {
-         if (this.subject().method_24828()) {
+         if (this.subject().onGround()) {
             if (this.ticks > 300) {
                say(this.player, "Прыжок не сработал — обрываю");
                this.finish();
@@ -216,7 +217,7 @@ public final class JumpTest {
 
             this.launchAt = now;
             this.launchSpeed = speed;
-            this.peak = now.field_1351;
+            this.peak = now.y;
             this.last = now;
             return;
          }
@@ -225,21 +226,21 @@ public final class JumpTest {
          this.ticks = 1;
       }
 
-      this.peak = Math.max(this.peak, now.field_1351);
-      double gone = Math.sqrt((now.field_1352 - this.launchAt.field_1352) * (now.field_1352 - this.launchAt.field_1352) + (now.field_1350 - this.launchAt.field_1350) * (now.field_1350 - this.launchAt.field_1350));
-      this.flight.add(new double[]{gone, speed, now.field_1351 - this.launchAt.field_1351});
+      this.peak = Math.max(this.peak, now.y);
+      double gone = Math.sqrt((now.x - this.launchAt.x) * (now.x - this.launchAt.x) + (now.z - this.launchAt.z) * (now.z - this.launchAt.z));
+      this.flight.add(new double[]{gone, speed, now.y - this.launchAt.y});
       this.last = now;
-      boolean landed = this.subject().method_24828();
+      boolean landed = this.subject().onGround();
       if (landed || this.ticks > 60) {
-         this.report(gone, now.field_1351 - this.launchAt.field_1351);
+         this.report(gone, now.y - this.launchAt.y);
          this.nextLeg();
       }
 
    }
 
-   private double speedOf(class_243 now) {
-      double dx = now.field_1352 - this.last.field_1352;
-      double dz = now.field_1350 - this.last.field_1350;
+   private double speedOf(Vec3 now) {
+      double dx = now.x - this.last.x;
+      double dz = now.z - this.last.z;
       return Math.sqrt(dx * dx + dz * dz);
    }
 
@@ -266,7 +267,7 @@ public final class JumpTest {
       }
 
       int air = this.flight.size();
-      double up = this.peak - this.launchAt.field_1351;
+      double up = this.peak - this.launchAt.y;
       McFriend.LOGGER.info("ИТОГ {}: скорость толчка {} бл/тик | в воздухе {} тиков", new Object[]{this.name(), String.format("%.4f", this.launchSpeed), air});
       McFriend.LOGGER.info("улетел {} бл | поднялся на {} | сел на {} относительно отрыва", new Object[]{String.format("%.3f", distance), String.format("%.3f", up), String.format("%+.3f", drop)});
       McFriend.LOGGER.info("скорость × тики = {} — сравни с настоящим {}", String.format("%.3f", this.launchSpeed * (double)air), String.format("%.3f", distance));
@@ -295,7 +296,7 @@ public final class JumpTest {
 
    private void restoreWalker() {
       if (this.walker != null) {
-         this.walker.method_5996(class_5134.field_23719).method_6192(0.27738461538461534);
+         this.walker.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.27738461538461534);
          this.walker.applyDefaultSpeed();
       }
    }
@@ -313,8 +314,8 @@ public final class JumpTest {
       return var10000;
    }
 
-   private static void say(class_3222 player, String text) {
-      player.method_7353(class_2561.method_43470("[прыжок] " + text), true);
+   private static void say(ServerPlayer player, String text) {
+      player.displayClientMessage(Component.literal("[прыжок] " + text), true);
    }
 
    private static enum Leg {

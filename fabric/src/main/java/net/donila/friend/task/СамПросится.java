@@ -1,5 +1,15 @@
 package net.donila.friend.task;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.entity.player.Player;
+
+
 import net.donila.friend.McFriend;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
@@ -11,15 +21,6 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.wheel.Wheel;
-import net.minecraft.class_124;
-import net.minecraft.class_1301;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2487;
-import net.minecraft.class_2561;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-
 public final class СамПросится {
    static final double РЯДОМ = (double)16.0F;
    static final long ДЕНЬ_С = 1000L;
@@ -50,32 +51,32 @@ public final class СамПросится {
       return this.оповещение;
    }
 
-   void оповестить(BoryaEntity who, class_1657 ты, String какое) {
-      if (ты instanceof class_3222 игрок) {
-         int n = 1 + who.method_59922().method_43048(6);
+   void оповестить(BoryaEntity who, Player ты, String какое) {
+      if (ты instanceof ServerPlayer игрок) {
+         int n = 1 + who.getRandom().nextInt(6);
          if (("mcfriend.ask." + какое + "." + n).equals(this.оповещение)) {
             n = n % 6 + 1;
          }
 
          this.оповещение = "mcfriend.ask." + какое + "." + n;
          ++this.оповещений;
-         игрок.method_7353(class_2561.method_43469(this.оповещение, new Object[]{class_2561.method_43472("key.mcfriend.wheel")}).method_27692(class_124.field_1060), false);
+         игрок.displayClientMessage(Component.translatable(this.оповещение, new Object[]{Component.keybind("key.mcfriend.wheel")}).withStyle(ChatFormatting.GREEN), false);
          McFriend.LOGGER.info("Боря: оповещение тебе в чат — {}", this.оповещение);
       }
    }
 
-   static long день(class_3218 мир) {
-      return мир.method_8532() / 24000L;
+   static long день(ServerLevel мир) {
+      return мир.getDayTime() / 24000L;
    }
 
    void tick(BoryaEntity who, boolean вместеВШахте) {
-      class_1937 var4 = who.method_37908();
-      if (var4 instanceof class_3218 мир) {
+      Level var4 = who.level();
+      if (var4 instanceof ServerLevel мир) {
          if (вместеВШахте) {
             this.деньВШахте = день(мир);
          }
 
-         if (Sleep.ночь(мир) && who.tasks().current() instanceof Fight && this.ночьДраки != день(мир) && who.method_37908().method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)32.0F, (кто) -> class_1301.field_6155.test(кто) && кто.method_5805()) != null) {
+         if (Sleep.ночь(мир) && who.tasks().current() instanceof Fight && this.ночьДраки != день(мир) && who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)32.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive()) != null) {
             this.ночьДраки = день(мир);
             McFriend.LOGGER.info("Боря: ночью дерусь, а ты рядом — дрались вместе: этой и следующей ночью тренироваться не прошусь");
          }
@@ -88,20 +89,20 @@ public final class СамПросится {
    }
 
    boolean пораДраться(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
-         if (who.field_6012 >= 40 && OpenSkills.бой() && !FightProgress.взят("м3") && Sleep.ночь(мир)) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
+         if (who.tickCount >= 40 && OpenSkills.бой() && !FightProgress.взят("м3") && Sleep.ночь(мир)) {
             long ночь = день(мир);
             if (this.ночьЖребия != ночь) {
                this.ночьЖребия = ночь;
-               this.хочетДраться = !НА_СТЕНДЕ && who.method_59922().method_43056();
+               this.хочетДраться = !НА_СТЕНДЕ && who.getRandom().nextBoolean();
                McFriend.LOGGER.info("Боря: жребий ночи {} — тренироваться драться {}", ночь, this.хочетДраться ? "попрошусь" : "не прошусь");
             }
 
             if (this.хочетДраться && (this.ночьДраки < 0L || this.ночьДраки < ночь - 1L)) {
-               if (!who.method_6113() && !who.вОбмороке() && !who.погиб() && !who.ordered() && безДела(who) && !(who.meters().value("сытость") < (double)5.0F) && !Tiredness.устал(who) && !who.шахта().нельзяЗаТобой() && !who.шахта().заперта() && !Wheel.ждётОтвета(who)) {
-                  class_1657 ты = тыРядом(who);
-                  return ты != null && !Where.подЗемлёй(мир, who.method_24515()) && !Where.подЗемлёй(мир, ты.method_24515());
+               if (!who.isSleeping() && !who.вОбмороке() && !who.погиб() && !who.ordered() && безДела(who) && !(who.meters().value("сытость") < (double)5.0F) && !Tiredness.устал(who) && !who.шахта().нельзяЗаТобой() && !who.шахта().заперта() && !Wheel.ждётОтвета(who)) {
+                  Player ты = тыРядом(who);
+                  return ты != null && !Where.подЗемлёй(мир, who.blockPosition()) && !Where.подЗемлёй(мир, ты.blockPosition());
                }
 
                return false;
@@ -121,8 +122,8 @@ public final class СамПросится {
    void попросилсяНочью(BoryaEntity who) {
       this.проситсяДраться = false;
       this.хочетДраться = false;
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          this.ночьПросьбы = день(мир);
       }
 
@@ -141,9 +142,9 @@ public final class СамПросится {
    public boolean тренировочнаяНочь(BoryaEntity who) {
       boolean var10000;
       if (this.ночьПросьбы >= 0L) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             if (this.ночьПросьбы == день(мир) && Sleep.ночь(мир)) {
                var10000 = true;
                return var10000;
@@ -160,8 +161,8 @@ public final class СамПросится {
    }
 
    public void жребийНочи(BoryaEntity who, boolean выпал) {
-      class_1937 var4 = who.method_37908();
-      if (var4 instanceof class_3218 мир) {
+      Level var4 = who.level();
+      if (var4 instanceof ServerLevel мир) {
          this.ночьЖребия = день(мир);
          this.хочетДраться = выпал;
          this.проситсяДраться = false;
@@ -172,8 +173,8 @@ public final class СамПросится {
    }
 
    public void прошлойНочьюДрались(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          this.ночьДраки = день(мир) - 1L;
       }
 
@@ -182,9 +183,9 @@ public final class СамПросится {
    public boolean дралисьЭтойНочью(BoryaEntity who) {
       boolean var10000;
       if (this.ночьДраки >= 0L) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             if (this.ночьДраки == день(мир)) {
                var10000 = true;
                return var10000;
@@ -204,9 +205,9 @@ public final class СамПросится {
       return this.просится && this.ждётОтвета;
    }
 
-   private static class_1657 тыРядом(BoryaEntity who) {
-      class_1657 ты = who.method_37908().method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)16.0F, (кто) -> class_1301.field_6155.test(кто) && кто.method_5805());
-      return ты != null && !ты.method_6113() ? ты : null;
+   private static Player тыРядом(BoryaEntity who) {
+      Player ты = who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)16.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
+      return ты != null && !ты.isSleeping() ? ты : null;
    }
 
    private static boolean безДела(BoryaEntity who) {
@@ -231,13 +232,13 @@ public final class СамПросится {
    }
 
    boolean пораВШахту(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
-         if (who.field_6012 >= 40 && OpenSkills.шахта() && !MineProgress.взят("сам") && !Появление.первыеДни(мир)) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
+         if (who.tickCount >= 40 && OpenSkills.шахта() && !MineProgress.взят("сам") && !Появление.первыеДни(мир)) {
             long сегодня = день(мир);
             if (this.деньЖребия != сегодня) {
                this.деньЖребия = сегодня;
-               this.хочетВШахту = !НА_СТЕНДЕ && who.method_59922().method_43056();
+               this.хочетВШахту = !НА_СТЕНДЕ && who.getRandom().nextBoolean();
                McFriend.LOGGER.info("Боря: жребий дня {} — в шахту сегодня {}", сегодня, this.хочетВШахту ? "попрошусь" : "не прошусь");
             }
 
@@ -245,11 +246,11 @@ public final class СамПросится {
                return false;
             }
 
-            long час = мир.method_8532() % 24000L;
+            long час = мир.getDayTime() % 24000L;
             if (час >= 1000L && час < 11000L && (this.деньВШахте < сегодня - 1L || this.деньВШахте < 0L)) {
-               if (!who.method_6113() && !who.вОбмороке() && !who.погиб() && !who.ordered() && безДела(who) && !who.погода().снаружиДождь() && !(who.meters().value("сытость") < (double)5.0F) && !Tiredness.шагом(who) && !who.шахта().нельзяЗаТобой() && !who.шахта().заперта() && !Wheel.ждётОтвета(who)) {
-                  class_1657 ты = тыРядом(who);
-                  return ты != null && !Where.подЗемлёй(мир, who.method_24515()) && !Where.подЗемлёй(мир, ты.method_24515());
+               if (!who.isSleeping() && !who.вОбмороке() && !who.погиб() && !who.ordered() && безДела(who) && !who.погода().снаружиДождь() && !(who.meters().value("сытость") < (double)5.0F) && !Tiredness.шагом(who) && !who.шахта().нельзяЗаТобой() && !who.шахта().заперта() && !Wheel.ждётОтвета(who)) {
+                  Player ты = тыРядом(who);
+                  return ты != null && !Where.подЗемлёй(мир, who.blockPosition()) && !Where.подЗемлёй(мир, ты.blockPosition());
                }
 
                return false;
@@ -328,8 +329,8 @@ public final class СамПросится {
    }
 
    public void жребий(BoryaEntity who, boolean выпал) {
-      class_1937 var4 = who.method_37908();
-      if (var4 instanceof class_3218 мир) {
+      Level var4 = who.level();
+      if (var4 instanceof ServerLevel мир) {
          this.деньЖребия = день(мир);
          this.хочетВШахту = выпал;
          this.просится = false;
@@ -341,8 +342,8 @@ public final class СамПросится {
    }
 
    public void вчераВШахте(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          this.деньВШахте = день(мир) - 1L;
       }
 
@@ -352,24 +353,24 @@ public final class СамПросится {
       return this.хочетВШахту;
    }
 
-   void save(class_2487 tag) {
-      tag.method_10544("СамДеньЖребия", this.деньЖребия);
-      tag.method_10556("СамХочетВШахту", this.хочетВШахту);
-      tag.method_10544("СамДеньВШахте", this.деньВШахте);
-      tag.method_10544("СамНочьЖребия", this.ночьЖребия);
-      tag.method_10556("СамХочетДраться", this.хочетДраться);
-      tag.method_10544("СамНочьПросьбы", this.ночьПросьбы);
-      tag.method_10544("СамНочьДраки", this.ночьДраки);
+   void save(CompoundTag tag) {
+      tag.putLong("СамДеньЖребия", this.деньЖребия);
+      tag.putBoolean("СамХочетВШахту", this.хочетВШахту);
+      tag.putLong("СамДеньВШахте", this.деньВШахте);
+      tag.putLong("СамНочьЖребия", this.ночьЖребия);
+      tag.putBoolean("СамХочетДраться", this.хочетДраться);
+      tag.putLong("СамНочьПросьбы", this.ночьПросьбы);
+      tag.putLong("СамНочьДраки", this.ночьДраки);
    }
 
-   void load(class_2487 tag) {
-      this.деньЖребия = tag.method_10545("СамДеньЖребия") ? tag.method_10537("СамДеньЖребия") : -1L;
-      this.хочетВШахту = tag.method_10577("СамХочетВШахту");
-      this.деньВШахте = tag.method_10545("СамДеньВШахте") ? tag.method_10537("СамДеньВШахте") : -1L;
-      this.ночьЖребия = tag.method_10545("СамНочьЖребия") ? tag.method_10537("СамНочьЖребия") : -1L;
-      this.хочетДраться = tag.method_10577("СамХочетДраться");
-      this.ночьПросьбы = tag.method_10545("СамНочьПросьбы") ? tag.method_10537("СамНочьПросьбы") : -1L;
-      this.ночьДраки = tag.method_10545("СамНочьДраки") ? tag.method_10537("СамНочьДраки") : -1L;
+   void load(CompoundTag tag) {
+      this.деньЖребия = tag.contains("СамДеньЖребия") ? tag.getLong("СамДеньЖребия") : -1L;
+      this.хочетВШахту = tag.getBoolean("СамХочетВШахту");
+      this.деньВШахте = tag.contains("СамДеньВШахте") ? tag.getLong("СамДеньВШахте") : -1L;
+      this.ночьЖребия = tag.contains("СамНочьЖребия") ? tag.getLong("СамНочьЖребия") : -1L;
+      this.хочетДраться = tag.getBoolean("СамХочетДраться");
+      this.ночьПросьбы = tag.contains("СамНочьПросьбы") ? tag.getLong("СамНочьПросьбы") : -1L;
+      this.ночьДраки = tag.contains("СамНочьДраки") ? tag.getLong("СамНочьДраки") : -1L;
       this.проситсяДраться = false;
       this.просится = false;
       this.ждётОтвета = false;

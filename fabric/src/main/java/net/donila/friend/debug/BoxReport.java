@@ -1,31 +1,32 @@
 package net.donila.friend.debug;
 
-import net.donila.friend.McFriend;
-import net.minecraft.class_2338;
-import net.minecraft.class_2540;
-import net.minecraft.class_8710;
-import net.minecraft.class_9139;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 
-public record BoxReport(boolean hasA, class_2338 a, boolean hasB, class_2338 b) implements class_8710 {
-   public static final class_8710.class_9154<BoxReport> TYPE = new class_8710.class_9154(McFriend.id("box"));
-   public static final class_9139<class_2540, BoxReport> CODEC = class_8710.method_56484(BoxReport::write, BoxReport::read);
+
+import net.donila.friend.McFriend;
+public record BoxReport(boolean hasA, BlockPos a, boolean hasB, BlockPos b) implements CustomPacketPayload {
+   public static final CustomPacketPayload.Type<BoxReport> TYPE = new CustomPacketPayload.Type(McFriend.id("box"));
+   public static final StreamCodec<FriendlyByteBuf, BoxReport> CODEC = CustomPacketPayload.codec(BoxReport::write, BoxReport::read);
 
    public static BoxReport none() {
-      return new BoxReport(false, class_2338.field_10980, false, class_2338.field_10980);
+      return new BoxReport(false, BlockPos.ZERO, false, BlockPos.ZERO);
    }
 
-   public class_8710.class_9154<? extends class_8710> method_56479() {
+   public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
       return TYPE;
    }
 
-   private void write(class_2540 buf) {
-      buf.method_52964(this.hasA);
-      buf.method_10807(this.a);
-      buf.method_52964(this.hasB);
-      buf.method_10807(this.b);
+   private void write(FriendlyByteBuf buf) {
+      buf.writeBoolean(this.hasA);
+      buf.writeBlockPos(this.a);
+      buf.writeBoolean(this.hasB);
+      buf.writeBlockPos(this.b);
    }
 
-   private static BoxReport read(class_2540 buf) {
-      return new BoxReport(buf.readBoolean(), buf.method_10811(), buf.readBoolean(), buf.method_10811());
+   private static BoxReport read(FriendlyByteBuf buf) {
+      return new BoxReport(buf.readBoolean(), buf.readBlockPos(), buf.readBoolean(), buf.readBlockPos());
    }
 }

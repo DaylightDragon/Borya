@@ -1,17 +1,18 @@
 package net.donila.friend.move;
 
-import net.donila.friend.item.Чары;
-import net.minecraft.class_1309;
-import net.minecraft.class_1320;
-import net.minecraft.class_1324;
-import net.minecraft.class_1799;
-import net.minecraft.class_1922;
-import net.minecraft.class_2338;
-import net.minecraft.class_2404;
-import net.minecraft.class_2680;
-import net.minecraft.class_5134;
-import net.minecraft.class_6880;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 
+
+import net.donila.friend.item.Чары;
 public final class Breaking {
    private static final double WITH_TOOL = (double)30.0F;
    private static final double WITHOUT_TOOL = (double)100.0F;
@@ -19,38 +20,38 @@ public final class Breaking {
    private Breaking() {
    }
 
-   public static double ticks(class_1922 level, class_2338 pos, class_2680 state, class_1799 tool) {
+   public static double ticks(BlockGetter level, BlockPos pos, BlockState state, ItemStack tool) {
       return ticks(level, pos, state, tool, (double)0.0F, (double)1.0F, true);
    }
 
-   public static double ticks(class_1922 level, class_2338 pos, class_2680 state, class_1309 holder) {
-      return ticks(level, pos, state, holder.method_6047(), mining(holder), haste(holder), holder.method_24828());
+   public static double ticks(BlockGetter level, BlockPos pos, BlockState state, LivingEntity holder) {
+      return ticks(level, pos, state, holder.getMainHandItem(), mining(holder), haste(holder), holder.onGround());
    }
 
-   public static double ticksКакНаЗемле(class_1922 level, class_2338 pos, class_2680 state, class_1309 holder) {
-      return ticks(level, pos, state, holder.method_6047(), mining(holder), haste(holder), true);
+   public static double ticksКакНаЗемле(BlockGetter level, BlockPos pos, BlockState state, LivingEntity holder) {
+      return ticks(level, pos, state, holder.getMainHandItem(), mining(holder), haste(holder), true);
    }
 
-   public static double mining(class_1309 holder) {
-      return value(holder, class_5134.field_51581, (double)0.0F);
+   public static double mining(LivingEntity holder) {
+      return value(holder, Attributes.MINING_EFFICIENCY, (double)0.0F);
    }
 
-   public static double haste(class_1309 holder) {
-      return value(holder, class_5134.field_49076, (double)1.0F);
+   public static double haste(LivingEntity holder) {
+      return value(holder, Attributes.BLOCK_BREAK_SPEED, (double)1.0F);
    }
 
-   private static double value(class_1309 holder, class_6880<class_1320> what, double fallback) {
-      class_1324 instance = holder.method_5996(what);
-      return instance == null ? fallback : instance.method_6194();
+   private static double value(LivingEntity holder, Holder<Attribute> what, double fallback) {
+      AttributeInstance instance = holder.getAttribute(what);
+      return instance == null ? fallback : instance.getValue();
    }
 
-   public static double ticks(class_1922 level, class_2338 pos, class_2680 state, class_1799 tool, double efficiency, double haste, boolean onGround) {
-      if (state.method_26215()) {
+   public static double ticks(BlockGetter level, BlockPos pos, BlockState state, ItemStack tool, double efficiency, double haste, boolean onGround) {
+      if (state.isAir()) {
          return (double)0.0F;
-      } else if (state.method_26204() instanceof class_2404) {
+      } else if (state.getBlock() instanceof LiquidBlock) {
          return (double)1000000.0F;
       } else {
-         double hardness = (double)state.method_26214(level, pos);
+         double hardness = (double)state.getDestroySpeed(level, pos);
          if (hardness < (double)0.0F) {
             return (double)1000000.0F;
          } else if (hardness == (double)0.0F) {
@@ -62,8 +63,8 @@ public final class Breaking {
       }
    }
 
-   public static double perHardness(class_2680 state, class_1799 tool, double efficiency, double haste, boolean onGround) {
-      double speed = tool.method_7960() ? (double)1.0F : (double)tool.method_7924(state);
+   public static double perHardness(BlockState state, ItemStack tool, double efficiency, double haste, boolean onGround) {
+      double speed = tool.isEmpty() ? (double)1.0F : (double)tool.getDestroySpeed(state);
       if (speed > (double)1.0F) {
          speed += Чары.эффективность(tool);
       }
@@ -76,23 +77,23 @@ public final class Breaking {
       return speed <= (double)0.0F ? (double)1000000.0F : divisor(state, tool) / speed;
    }
 
-   private static double divisor(class_2680 state, class_1799 tool) {
-      if (!state.method_29291()) {
+   private static double divisor(BlockState state, ItemStack tool) {
+      if (!state.requiresCorrectToolForDrops()) {
          return (double)30.0F;
       } else {
-         return !tool.method_7960() && tool.method_7951(state) ? (double)30.0F : (double)100.0F;
+         return !tool.isEmpty() && tool.isCorrectToolForDrops(state) ? (double)30.0F : (double)100.0F;
       }
    }
 
-   public static boolean сДобычей(class_2680 state, class_1799 tool) {
-      return !state.method_29291() || !tool.method_7960() && tool.method_7951(state);
+   public static boolean сДобычей(BlockState state, ItemStack tool) {
+      return !state.requiresCorrectToolForDrops() || !tool.isEmpty() && tool.isCorrectToolForDrops(state);
    }
 
    public static boolean лучшеДляДобычи(boolean сДобычейНовой, double ценаНовой, boolean сДобычейВыбранной, double цена) {
       return сДобычейНовой != сДобычейВыбранной ? сДобычейНовой : ценаНовой < цена;
    }
 
-   public static boolean breakable(class_1922 level, class_2338 pos, class_2680 state) {
-      return !state.method_26215() && !(state.method_26204() instanceof class_2404) && (double)state.method_26214(level, pos) >= (double)0.0F;
+   public static boolean breakable(BlockGetter level, BlockPos pos, BlockState state) {
+      return !state.isAir() && !(state.getBlock() instanceof LiquidBlock) && (double)state.getDestroySpeed(level, pos) >= (double)0.0F;
    }
 }

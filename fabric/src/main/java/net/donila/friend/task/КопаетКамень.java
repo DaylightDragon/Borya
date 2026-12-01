@@ -1,5 +1,23 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.InfestedBlock;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.core.Direction;
+
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -14,24 +32,6 @@ import net.donila.friend.home.Placed;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1304;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_1810;
-import net.minecraft.class_1937;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2346;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_2384;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3481;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_2902.class_2903;
-
 public final class КопаетКамень implements Task {
    static final int RANK = 1;
    static final int ДО_КАМНЯ = 8;
@@ -45,22 +45,22 @@ public final class КопаетКамень implements Task {
    static final int МЕСТ_ИСКАТЬ = 150;
    static final double ЗАПАС_ОТ_ДОМА = (double)3.0F;
    static final double ТЫ_УШЁЛ = (double)8.0F;
-   public static BiConsumer<class_2338, class_2680> копнул;
+   public static BiConsumer<BlockPos, BlockState> копнул;
    private Шаг шаг;
    private boolean кончил;
-   private class_1657 ты;
-   private class_2338 верх;
-   private class_2350 куда;
+   private Player ты;
+   private BlockPos верх;
+   private Direction куда;
    private int ступеней;
-   private final List<class_2338> клетки = new ArrayList();
+   private final List<BlockPos> клетки = new ArrayList();
    private Set<Long> свои = new HashSet();
    private String почемуНет = "";
-   private final List<class_2338> стоять = new ArrayList();
+   private final List<BlockPos> стоять = new ArrayList();
    private int номер;
-   private class_2338 цель;
-   private class_2338 стать;
+   private BlockPos цель;
+   private BlockPos стать;
    private int trip = -1;
-   private class_2338 послан;
+   private BlockPos послан;
    private long идтиНеРаньше;
    private int неВышло;
    private long шагС;
@@ -69,7 +69,7 @@ public final class КопаетКамень implements Task {
    private int камняВыкопал;
    private int камняБыло;
    private int надо;
-   private class_243 идуОткуда;
+   private Vec3 идуОткуда;
    private long рядомСказалВ = -600L;
 
    public String name() {
@@ -78,7 +78,7 @@ public final class КопаетКамень implements Task {
 
    public String doing() {
       String var10000 = this.ты != null ? "рядом с тобой, " : "";
-      return var10000 + "надо " + this.надо + ", выкопал камня " + this.камняВыкопал + " (блоков " + this.выкопал + "), клетка " + this.номер + "/" + this.клетки.size() + (this.цель == null ? "" : " " + this.цель.method_23854());
+      return var10000 + "надо " + this.надо + ", выкопал камня " + this.камняВыкопал + " (блоков " + this.выкопал + "), клетка " + this.номер + "/" + this.клетки.size() + (this.цель == null ? "" : " " + this.цель.toShortString());
    }
 
    public int rank() {
@@ -114,13 +114,13 @@ public final class КопаетКамень implements Task {
    }
 
    private boolean тыДалеко(BoryaEntity who) {
-      return this.ты != null && this.верх != null && (double)who.method_5739(this.ты) > (double)8.0F && this.ты.method_19538().method_1022(class_243.method_24955(this.верх)) > (double)8.0F;
+      return this.ты != null && this.верх != null && (double)who.distanceTo(this.ты) > (double)8.0F && this.ты.position().distanceTo(Vec3.atBottomCenterOf(this.верх)) > (double)8.0F;
    }
 
    public boolean claims(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
-         if (ДеревянныеВещи.добыча() && !who.ordered() && !who.method_6113() && !who.method_5799() && !who.вОбмороке() && !who.злится() && Кирка.ступеньКирки() >= 1 && who.естьКирка()) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
+         if (ДеревянныеВещи.добыча() && !who.ordered() && !who.isSleeping() && !who.isInWater() && !who.вОбмороке() && !who.злится() && Кирка.ступеньКирки() >= 1 && who.естьКирка()) {
             ЗапасДерева з = who.запасДерева();
             if (who.дом().дом() == null) {
                this.ты = з.камняРядом() ? з.тыСтоишь() : null;
@@ -162,10 +162,10 @@ public final class КопаетКамень implements Task {
       this.идуОткуда = null;
       this.клетки.clear();
       this.стоять.clear();
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          ЗапасДерева var5 = who.запасДерева();
-         this.шагС = мир.method_8510();
+         this.шагС = мир.getGameTime();
          this.выкопалВ = this.шагС;
          this.камняБыло = ДеревянныеВещи.камняУНего(who);
          int решил = var5.копатьКамня();
@@ -198,41 +198,41 @@ public final class КопаетКамень implements Task {
                }
 
                this.шаг = Шаг.ИДТИ;
-               this.идуОткуда = who.method_19538();
+               this.идуОткуда = who.position();
             }
 
-            McFriend.LOGGER.info("Боря: камень — {}: копаю себе {} камня, лесенка от {} на {}, ступеней {}, клеток в плане {}", new Object[]{this.ты != null ? "рядом с тобой" : "дома", this.надо, this.верх.method_23854(), this.куда, this.ступеней == 0 ? "до камня" : this.ступеней, this.клетки.size()});
+            McFriend.LOGGER.info("Боря: камень — {}: копаю себе {} камня, лесенка от {} на {}, ступеней {}, клеток в плане {}", new Object[]{this.ты != null ? "рядом с тобой" : "дома", this.надо, this.верх.toShortString(), this.куда, this.ступеней == 0 ? "до камня" : this.ступеней, this.клетки.size()});
          }
       } else {
          this.кончил = true;
       }
    }
 
-   private boolean лесенкаДома(class_3218 мир, BoryaEntity who) {
+   private boolean лесенкаДома(ServerLevel мир, BoryaEntity who) {
       ЗапасДерева з = who.запасДерева();
       HomeMemory.Дом дом = who.дом().дом();
       if (з.лесенка() != null) {
-         class_2338 б = з.лесенка();
-         boolean загружена = мир.method_8477(б);
-         boolean неУДома = ЗапасБлоков.отКраяДома(дом, (double)б.method_10263() + (double)0.5F, (double)б.method_10260() + (double)0.5F) > (double)32.0F;
+         BlockPos б = з.лесенка();
+         boolean загружена = мир.isLoaded(б);
+         boolean неУДома = ЗапасБлоков.отКраяДома(дом, (double)б.getX() + (double)0.5F, (double)б.getZ() + (double)0.5F) > (double)32.0F;
          boolean план = загружена && неУДома && this.спланировать(мир, б, з.лесенкаКуда(), дом, з.лесенкаГлубже());
          boolean естьЧто = план && this.естьЧтоКопать(мир);
          if (естьЧто) {
             return true;
          }
 
-         McFriend.LOGGER.info("Боря: камень — своя лесенка {} больше не годится ({}), ищу другое место", б.method_23854(), !загружена ? "не загружена" : (!неУДома ? "у дома" : (!план ? "план не вышел: " + this.почемуНет : "всё выкопано, клеток " + this.клетки.size())));
+         McFriend.LOGGER.info("Боря: камень — своя лесенка {} больше не годится ({}), ищу другое место", б.toShortString(), !загружена ? "не загружена" : (!неУДома ? "у дома" : (!план ? "план не вышел: " + this.почемуНет : "всё выкопано, клеток " + this.клетки.size())));
          з.безКамня.add(б);
-         з.лесенка((class_2338)null, class_2350.field_11043, 0);
+         з.лесенка((BlockPos)null, Direction.NORTH, 0);
       }
 
       ЗапасБлоков.Яма место = who.запасБлоков().место(who, мир, дом);
-      if (место != null && this.попробовать(мир, who, дом, верх(мир, место.центр.method_10263(), место.центр.method_10260()))) {
+      if (место != null && this.попробовать(мир, who, дом, верх(мир, место.центр.getX(), место.центр.getZ()))) {
          return true;
       } else {
          int cx = (int)Math.floor(дом.x());
          int cz = (int)Math.floor(дом.z());
-         List<class_2338> места = new ArrayList();
+         List<BlockPos> места = new ArrayList();
          int даль = 88;
 
          for(int dx = -даль; dx <= даль; dx += 4) {
@@ -240,16 +240,16 @@ public final class КопаетКамень implements Task {
                int x = cx + dx;
                int z = cz + dz;
                double от = ЗапасБлоков.отКраяДома(дом, (double)x + (double)0.5F, (double)z + (double)0.5F);
-               if (от > (double)35.0F && от <= (double)64.0F && мир.method_22340(new class_2338(x, 0, z))) {
-                  места.add(new class_2338(x, 0, z));
+               if (от > (double)35.0F && от <= (double)64.0F && мир.hasChunkAt(new BlockPos(x, 0, z))) {
+                  места.add(new BlockPos(x, 0, z));
                }
             }
          }
 
-         места.sort(Comparator.comparingDouble((p) -> ЗапасБлоков.отКраяДома(дом, (double)p.method_10263() + (double)0.5F, (double)p.method_10260() + (double)0.5F)));
+         места.sort(Comparator.comparingDouble((p) -> ЗапасБлоков.отКраяДома(дом, (double)p.getX() + (double)0.5F, (double)p.getZ() + (double)0.5F)));
 
-         for(class_2338 p : места.subList(0, Math.min(места.size(), 150))) {
-            class_2338 в = верх(мир, p.method_10263(), p.method_10260());
+         for(BlockPos p : места.subList(0, Math.min(места.size(), 150))) {
+            BlockPos в = верх(мир, p.getX(), p.getZ());
             if (в != null && this.попробовать(мир, who, дом, в)) {
                return true;
             }
@@ -260,10 +260,10 @@ public final class КопаетКамень implements Task {
       }
    }
 
-   private boolean попробовать(class_3218 мир, BoryaEntity who, HomeMemory.Дом дом, class_2338 в) {
+   private boolean попробовать(ServerLevel мир, BoryaEntity who, HomeMemory.Дом дом, BlockPos в) {
       ЗапасДерева з = who.запасДерева();
-      if (в != null && !з.безКамня.stream().anyMatch((б) -> б.method_10262(в) < (double)16.0F) && годенВерх(мир, в, дом) && !(ЗапасБлоков.отКраяДома(дом, (double)в.method_10263() + (double)0.5F, (double)в.method_10260() + (double)0.5F) <= (double)35.0F)) {
-         for(class_2350 d : стороны((double)в.method_10263() + (double)0.5F - дом.x(), (double)в.method_10260() + (double)0.5F - дом.z())) {
+      if (в != null && !з.безКамня.stream().anyMatch((б) -> б.distSqr(в) < (double)16.0F) && годенВерх(мир, в, дом) && !(ЗапасБлоков.отКраяДома(дом, (double)в.getX() + (double)0.5F, (double)в.getZ() + (double)0.5F) <= (double)35.0F)) {
+         for(Direction d : стороны((double)в.getX() + (double)0.5F - дом.x(), (double)в.getZ() + (double)0.5F - дом.z())) {
             if (this.спланировать(мир, в, d, дом, 0)) {
                з.лесенка(в, d, this.ступеней);
                return true;
@@ -277,25 +277,25 @@ public final class КопаетКамень implements Task {
       }
    }
 
-   private boolean лесенкаРядом(class_3218 мир, BoryaEntity who) {
-      class_2338 тут = this.ты.method_24515();
-      List<class_2338> места = new ArrayList();
+   private boolean лесенкаРядом(ServerLevel мир, BoryaEntity who) {
+      BlockPos тут = this.ты.blockPosition();
+      List<BlockPos> места = new ArrayList();
 
       for(int dx = -4; dx <= 4; ++dx) {
          for(int dz = -4; dz <= 4; ++dz) {
             if (Math.abs(dx) > 1 || Math.abs(dz) > 1) {
-               class_2338 в = верх(мир, тут.method_10263() + dx, тут.method_10260() + dz);
-               if (в != null && Math.abs(в.method_10264() - (тут.method_10264() - 1)) <= 2 && годенВерх(мир, в, (HomeMemory.Дом)null) && who.запасДерева().безКамня.stream().noneMatch((б) -> б.method_10262(в) < (double)9.0F)) {
+               BlockPos в = верх(мир, тут.getX() + dx, тут.getZ() + dz);
+               if (в != null && Math.abs(в.getY() - (тут.getY() - 1)) <= 2 && годенВерх(мир, в, (HomeMemory.Дом)null) && who.запасДерева().безКамня.stream().noneMatch((б) -> б.distSqr(в) < (double)9.0F)) {
                   места.add(в);
                }
             }
          }
       }
 
-      места.sort(Comparator.comparingDouble((p) -> p.method_19770(who.method_19538())));
+      места.sort(Comparator.comparingDouble((p) -> p.distToCenterSqr(who.position())));
 
-      for(class_2338 в : места) {
-         for(class_2350 d : стороны((double)в.method_10263() + (double)0.5F - this.ты.method_23317(), (double)в.method_10260() + (double)0.5F - this.ты.method_23321())) {
+      for(BlockPos в : места) {
+         for(Direction d : стороны((double)в.getX() + (double)0.5F - this.ты.getX(), (double)в.getZ() + (double)0.5F - this.ты.getZ())) {
             if (this.спланировать(мир, в, d, (HomeMemory.Дом)null, 0)) {
                return true;
             }
@@ -305,39 +305,39 @@ public final class КопаетКамень implements Task {
       return false;
    }
 
-   private static class_2338 верх(class_3218 мир, int x, int z) {
-      if (!мир.method_22340(new class_2338(x, 0, z))) {
+   private static BlockPos верх(ServerLevel мир, int x, int z) {
+      if (!мир.hasChunkAt(new BlockPos(x, 0, z))) {
          return null;
       } else {
-         int y = мир.method_8624(class_2903.field_13203, x, z) - 1;
-         return new class_2338(x, y, z);
+         int y = мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+         return new BlockPos(x, y, z);
       }
    }
 
-   private static boolean годенВерх(class_3218 мир, class_2338 в, HomeMemory.Дом дом) {
-      class_2680 s = мир.method_8320(в);
-      if (s.method_26227().method_15769() && !(s.method_26204() instanceof class_2346) && (s.method_26164(class_3481.field_29822) || s.method_26164(class_3481.field_25806) || s.method_27852(class_2246.field_10445) || s.method_27852(class_2246.field_10491))) {
-         return !Placed.of(мир).естьРядом(в, 2) && (дом == null || !BoryaBed.вДоме(дом, в)) ? Terrain.standable(мир, в.method_10084(), 1.8) : false;
+   private static boolean годенВерх(ServerLevel мир, BlockPos в, HomeMemory.Дом дом) {
+      BlockState s = мир.getBlockState(в);
+      if (s.getFluidState().isEmpty() && !(s.getBlock() instanceof FallingBlock) && (s.is(BlockTags.DIRT) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.SNOW_BLOCK))) {
+         return !Placed.of(мир).естьРядом(в, 2) && (дом == null || !BoryaBed.вДоме(дом, в)) ? Terrain.standable(мир, в.above(), 1.8) : false;
       } else {
          return false;
       }
    }
 
-   private static List<class_2350> стороны(double dx, double dz) {
-      List<class_2350> все = new ArrayList(class_2353.field_11062.method_29716().toList());
-      все.sort(Comparator.comparingDouble((d) -> -((double)d.method_10148() * dx + (double)d.method_10165() * dz)));
+   private static List<Direction> стороны(double dx, double dz) {
+      List<Direction> все = new ArrayList(Direction.Plane.HORIZONTAL.stream().toList());
+      все.sort(Comparator.comparingDouble((d) -> -((double)d.getStepX() * dx + (double)d.getStepZ() * dz)));
       return все;
    }
 
-   private boolean спланировать(class_3218 мир, class_2338 в, class_2350 d, HomeMemory.Дом дом, int ступеней) {
+   private boolean спланировать(ServerLevel мир, BlockPos в, Direction d, HomeMemory.Дом дом, int ступеней) {
       this.клетки.clear();
       this.стоять.clear();
       boolean первый = ступеней <= 0;
-      List<class_2338> клетки = new ArrayList();
-      List<class_2338> стоять = new ArrayList();
-      List<class_2338> полы = new ArrayList();
-      class_2338 столб = в;
-      int ноги = в.method_10264() + 1;
+      List<BlockPos> клетки = new ArrayList();
+      List<BlockPos> стоять = new ArrayList();
+      List<BlockPos> полы = new ArrayList();
+      BlockPos столб = в;
+      int ноги = в.getY() + 1;
       int ступ = 0;
       boolean камень = false;
 
@@ -356,18 +356,18 @@ public final class КопаетКамень implements Task {
             return false;
          }
 
-         class_2338 с = столб.method_10093(d);
-         class_2338 стой = new class_2338(столб.method_10263(), ноги, столб.method_10260());
+         BlockPos с = столб.relative(d);
+         BlockPos стой = new BlockPos(столб.getX(), ноги, столб.getZ());
          int н = ноги - 1;
-         class_2338 пол = new class_2338(с.method_10263(), н - 1, с.method_10260());
+         BlockPos пол = new BlockPos(с.getX(), н - 1, с.getZ());
 
          for(int h = 2; h >= 0; --h) {
-            клетки.add(new class_2338(с.method_10263(), н + h, с.method_10260()));
+            клетки.add(new BlockPos(с.getX(), н + h, с.getZ()));
             стоять.add(стой);
             полы.add(пол);
          }
 
-         камень = даётКамень(мир.method_8320(new class_2338(с.method_10263(), н + 1, с.method_10260())));
+         камень = даётКамень(мир.getBlockState(new BlockPos(с.getX(), н + 1, с.getZ())));
          столб = с;
          ноги = н;
       }
@@ -375,13 +375,13 @@ public final class КопаетКамень implements Task {
       int ступенейКлеток = клетки.size();
 
       for(int j = 0; j < (дом == null ? 8 : 10); ++j) {
-         class_2338 с = столб.method_10093(d);
-         class_2338 стой = new class_2338(столб.method_10263(), ноги, столб.method_10260());
-         class_2338 пол = new class_2338(с.method_10263(), ноги - 1, с.method_10260());
-         клетки.add(new class_2338(с.method_10263(), ноги + 1, с.method_10260()));
+         BlockPos с = столб.relative(d);
+         BlockPos стой = new BlockPos(столб.getX(), ноги, столб.getZ());
+         BlockPos пол = new BlockPos(с.getX(), ноги - 1, с.getZ());
+         клетки.add(new BlockPos(с.getX(), ноги + 1, с.getZ()));
          стоять.add(стой);
          полы.add(пол);
-         клетки.add(new class_2338(с.method_10263(), ноги, с.method_10260()));
+         клетки.add(new BlockPos(с.getX(), ноги, с.getZ()));
          стоять.add(стой);
          полы.add(пол);
          столб = с;
@@ -389,17 +389,17 @@ public final class КопаетКамень implements Task {
 
       Set<Long> план = new HashSet();
 
-      for(class_2338 к : клетки) {
-         план.add(к.method_10063());
+      for(BlockPos к : клетки) {
+         план.add(к.asLong());
       }
 
       Placed поставил = Placed.of(мир);
       int годных = клетки.size();
 
       for(int i = 0; i < клетки.size(); ++i) {
-         if (!годна(мир, (class_2338)клетки.get(i), дом, поставил, план, первый) || !твёрдый(мир, (class_2338)полы.get(i))) {
+         if (!годна(мир, (BlockPos)клетки.get(i), дом, поставил, план, первый) || !твёрдый(мир, (BlockPos)полы.get(i))) {
             if (i < ступенейКлеток) {
-               this.почемуНет = "ступень " + (i / 3 + 1) + ", клетка " + ((class_2338)клетки.get(i)).method_23854() + " " + String.valueOf(мир.method_8320((class_2338)клетки.get(i)).method_26204()) + ", пол " + String.valueOf(мир.method_8320((class_2338)полы.get(i)).method_26204());
+               this.почемуНет = "ступень " + (i / 3 + 1) + ", клетка " + ((BlockPos)клетки.get(i)).toShortString() + " " + String.valueOf(мир.getBlockState((BlockPos)клетки.get(i)).getBlock()) + ", пол " + String.valueOf(мир.getBlockState((BlockPos)полы.get(i)).getBlock());
                return false;
             }
 
@@ -412,8 +412,8 @@ public final class КопаетКамень implements Task {
       this.стоять.addAll(стоять.subList(0, годных));
       this.свои = new HashSet();
 
-      for(class_2338 к : this.клетки) {
-         this.свои.add(к.method_10063());
+      for(BlockPos к : this.клетки) {
+         this.свои.add(к.asLong());
       }
 
       this.верх = в;
@@ -422,8 +422,8 @@ public final class КопаетКамень implements Task {
       return true;
    }
 
-   private boolean естьЧтоКопать(class_3218 мир) {
-      for(class_2338 к : this.клетки) {
+   private boolean естьЧтоКопать(ServerLevel мир) {
+      for(BlockPos к : this.клетки) {
          if (!пусто(мир, к)) {
             return true;
          }
@@ -432,45 +432,45 @@ public final class КопаетКамень implements Task {
       return false;
    }
 
-   static boolean даётКамень(class_2680 s) {
-      return s.method_27852(class_2246.field_10340) || s.method_27852(class_2246.field_10445) || s.method_27852(class_2246.field_28888) || s.method_27852(class_2246.field_29031) || s.method_27852(class_2246.field_23869);
+   static boolean даётКамень(BlockState s) {
+      return s.is(Blocks.STONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.DEEPSLATE) || s.is(Blocks.COBBLED_DEEPSLATE) || s.is(Blocks.BLACKSTONE);
    }
 
-   private static boolean пусто(class_3218 мир, class_2338 к) {
-      class_2680 s = мир.method_8320(к);
-      return s.method_26215() || s.method_45474() && s.method_26227().method_15769() && s.method_26220(мир, к).method_1110();
+   private static boolean пусто(ServerLevel мир, BlockPos к) {
+      BlockState s = мир.getBlockState(к);
+      return s.isAir() || s.canBeReplaced() && s.getFluidState().isEmpty() && s.getCollisionShape(мир, к).isEmpty();
    }
 
-   private static boolean твёрдый(class_3218 мир, class_2338 к) {
-      class_2680 s = мир.method_8320(к);
-      return s.method_26227().method_15769() && !s.method_26220(мир, к).method_1110();
+   private static boolean твёрдый(ServerLevel мир, BlockPos к) {
+      BlockState s = мир.getBlockState(к);
+      return s.getFluidState().isEmpty() && !s.getCollisionShape(мир, к).isEmpty();
    }
 
-   private static boolean надЗемлёй(class_3218 мир, class_2338 к) {
-      return к.method_10264() >= мир.method_8624(class_2903.field_13203, к.method_10263(), к.method_10260());
+   private static boolean надЗемлёй(ServerLevel мир, BlockPos к) {
+      return к.getY() >= мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, к.getX(), к.getZ());
    }
 
-   private static boolean годна(class_3218 мир, class_2338 к, HomeMemory.Дом дом, Placed поставил, Set<Long> план, boolean первый) {
-      if (!мир.method_8477(к)) {
+   private static boolean годна(ServerLevel мир, BlockPos к, HomeMemory.Дом дом, Placed поставил, Set<Long> план, boolean первый) {
+      if (!мир.isLoaded(к)) {
          return false;
       } else {
-         class_2680 s = мир.method_8320(к);
+         BlockState s = мир.getBlockState(к);
          if (пусто(мир, к)) {
             return !первый || надЗемлёй(мир, к);
-         } else if (s.method_26227().method_15769() && !(s.method_26204() instanceof class_2346) && !(s.method_26204() instanceof class_2384) && !s.method_31709() && !поставил.есть(к) && (дом == null || !BoryaBed.вДоме(дом, к))) {
-            float твёрдость = s.method_26214(мир, к);
-            if (!(твёрдость < 0.0F) && !(твёрдость > 3.5F) && (s.method_26164(class_3481.field_33715) || s.method_26164(class_3481.field_33716))) {
-               if (мир.method_8320(к.method_10084()).method_26204() instanceof class_2346) {
+         } else if (s.getFluidState().isEmpty() && !(s.getBlock() instanceof FallingBlock) && !(s.getBlock() instanceof InfestedBlock) && !s.hasBlockEntity() && !поставил.есть(к) && (дом == null || !BoryaBed.вДоме(дом, к))) {
+            float твёрдость = s.getDestroySpeed(мир, к);
+            if (!(твёрдость < 0.0F) && !(твёрдость > 3.5F) && (s.is(BlockTags.MINEABLE_WITH_PICKAXE) || s.is(BlockTags.MINEABLE_WITH_SHOVEL))) {
+               if (мир.getBlockState(к.above()).getBlock() instanceof FallingBlock) {
                   return false;
                } else {
-                  for(class_2350 с : class_2350.values()) {
-                     class_2338 р = к.method_10093(с);
-                     class_2680 rs = мир.method_8320(р);
-                     if (!rs.method_26227().method_15769()) {
+                  for(Direction с : Direction.values()) {
+                     BlockPos р = к.relative(с);
+                     BlockState rs = мир.getBlockState(р);
+                     if (!rs.getFluidState().isEmpty()) {
                         return false;
                      }
 
-                     if (!план.contains(р.method_10063()) && пусто(мир, р) && !надЗемлёй(мир, р)) {
+                     if (!план.contains(р.asLong()) && пусто(мир, р) && !надЗемлёй(мир, р)) {
                         return false;
                      }
                   }
@@ -487,20 +487,20 @@ public final class КопаетКамень implements Task {
    }
 
    public void tick(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          if (!this.кончил) {
-            long сейчас = мир.method_8510();
+            long сейчас = мир.getGameTime();
             this.идуСказать(who);
             if (this.цель != null && !пусто(мир, this.цель) && !годна(мир, this.цель, who.дом().дом(), Placed.of(мир), this.свои, false)) {
-               McFriend.LOGGER.info("Боря: камень — клетку {} копать уже нельзя, кончаю", this.цель.method_23854());
-               мир.method_8517(who.method_5628(), this.цель, -1);
+               McFriend.LOGGER.info("Боря: камень — клетку {} копать уже нельзя, кончаю", this.цель.toShortString());
+               мир.destroyBlockProgress(who.getId(), this.цель, -1);
                this.кончил = true;
                return;
             }
 
             if (this.цель == null) {
-               if (!who.method_24828()) {
+               if (!who.onGround()) {
                   return;
                }
 
@@ -521,34 +521,34 @@ public final class КопаетКамень implements Task {
                   return;
                }
 
-               while(this.номер < this.клетки.size() && пусто(мир, (class_2338)this.клетки.get(this.номер))) {
+               while(this.номер < this.клетки.size() && пусто(мир, (BlockPos)this.клетки.get(this.номер))) {
                   ++this.номер;
                }
 
                if (this.номер >= this.клетки.size()) {
-                  McFriend.LOGGER.info("Боря: камень — лесенка {} кончилась: выкопал камня {}", this.верх.method_23854(), this.камняВыкопал);
+                  McFriend.LOGGER.info("Боря: камень — лесенка {} кончилась: выкопал камня {}", this.верх.toShortString(), this.камняВыкопал);
                   who.запасДерева().безКамня.add(this.верх);
                   if (this.ты == null) {
-                     who.запасДерева().лесенка((class_2338)null, class_2350.field_11043, 0);
+                     who.запасДерева().лесенка((BlockPos)null, Direction.NORTH, 0);
                   }
 
                   this.кончил = true;
                   return;
                }
 
-               this.цель = (class_2338)this.клетки.get(this.номер);
-               this.стать = (class_2338)this.стоять.get(this.номер);
+               this.цель = (BlockPos)this.клетки.get(this.номер);
+               this.стать = (BlockPos)this.стоять.get(this.номер);
             }
 
-            class_2338 б = this.цель;
+            BlockPos б = this.цель;
 
-            for(class_1657 игрок : мир.method_18456()) {
-               if (игрок.method_5829().method_994((new class_238(б)).method_1009((double)0.0F, (double)1.0F, (double)0.0F))) {
+            for(Player игрок : мир.players()) {
+               if (игрок.getBoundingBox().intersects((new AABB(б)).inflate((double)0.0F, (double)1.0F, (double)0.0F))) {
                   return;
                }
             }
 
-            if (who.method_24828() && Блоки.достать(мир, who.method_19538(), who.method_33571(), б)) {
+            if (who.onGround() && Блоки.достать(мир, who.position(), who.getEyePosition(), б)) {
                if (this.trip >= 0 && who.trip() == this.trip) {
                   who.stop();
                }
@@ -560,11 +560,11 @@ public final class КопаетКамень implements Task {
                }
 
                who.копаетДелом();
-               class_2680 было = мир.method_8320(б);
+               BlockState было = мир.getBlockState(б);
                boolean камень = даётКамень(было);
-               class_1799 рука = who.method_6047();
+               ItemStack рука = who.getMainHandItem();
                if (копнул != null) {
-                  копнул.accept(б.method_10062(), было);
+                  копнул.accept(б.immutable(), было);
                }
 
                if (Burrow.выкопать(who, мир, б, this)) {
@@ -575,8 +575,8 @@ public final class КопаетКамень implements Task {
                      ++this.камняВыкопал;
                   }
 
-                  if (было.method_26164(class_3481.field_33715) && рука == who.method_6047() && рука.method_7909() instanceof class_1810) {
-                     рука.method_7970(1, who, class_1304.field_6173);
+                  if (было.is(BlockTags.MINEABLE_WITH_PICKAXE) && рука == who.getMainHandItem() && рука.getItem() instanceof PickaxeItem) {
+                     рука.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
                   }
                }
 
@@ -598,11 +598,11 @@ public final class КопаетКамень implements Task {
       if (this.идуОткуда != null) {
          if (this.шаг != Шаг.ИДТИ) {
             this.идуОткуда = null;
-         } else if (!(Math.hypot(who.method_23317() - this.идуОткуда.field_1352, who.method_23321() - this.идуОткуда.field_1350) < (double)1.5F)) {
+         } else if (!(Math.hypot(who.getX() - this.идуОткуда.x, who.getZ() - this.идуОткуда.z) < (double)1.5F)) {
             this.идуОткуда = null;
             if (ДеревянныеВещи.тыРядом(who) != null) {
                Object знак = new Object();
-               who.смотретьПокаГоворит(class_243.method_24953(this.верх.method_10084()), знак);
+               who.смотретьПокаГоворит(Vec3.atCenterOf(this.верх.above()), знак);
                Remark.сказать(who, Lines.КАМЕНЬ_ИДУ, знак);
             }
          }
@@ -614,11 +614,11 @@ public final class КопаетКамень implements Task {
          who.запасДерева().камняРядомПусто();
       } else {
          who.запасДерева().безКамня.add(this.верх);
-         who.запасДерева().лесенка((class_2338)null, class_2350.field_11043, 0);
+         who.запасДерева().лесенка((BlockPos)null, Direction.NORTH, 0);
       }
    }
 
-   private void подойти(BoryaEntity who, class_3218 мир, class_2338 куда, long сейчас) {
+   private void подойти(BoryaEntity who, ServerLevel мир, BlockPos куда, long сейчас) {
       boolean идёт = this.trip >= 0 && who.trip() == this.trip;
       boolean ушла = this.послан == null || !this.послан.equals(куда);
       if ((!идёт || ушла) && сейчас >= this.идтиНеРаньше) {
@@ -627,17 +627,17 @@ public final class КопаетКамень implements Task {
          }
 
          if (this.неВышло >= 3) {
-            McFriend.LOGGER.info("Боря: камень — до {} трижды не дошёл, бросаю это место", куда.method_23854());
+            McFriend.LOGGER.info("Боря: камень — до {} трижды не дошёл, бросаю это место", куда.toShortString());
             this.плохое(who);
             this.кончил = true;
             return;
          }
 
          who.вплавь(true);
-         who.hurry(this.шаг == Шаг.ИДТИ && who.method_5707(class_243.method_24953(куда)) > (double)256.0F);
+         who.hurry(this.шаг == Шаг.ИДТИ && who.distanceToSqr(Vec3.atCenterOf(куда)) > (double)256.0F);
          if (who.sendTo(куда)) {
             this.trip = who.trip();
-            this.послан = куда.method_10062();
+            this.послан = куда.immutable();
          } else {
             ++this.неВышло;
          }
@@ -649,11 +649,11 @@ public final class КопаетКамень implements Task {
 
    public boolean done(BoryaEntity who) {
       if (!this.кончил) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
-            if (!ЗапасБлоков.закат(мир) && !Sleep.тыЛёг(мир, who) && !(who.meters().value("энергия") < (double)3.0F) && (who.естьКирка() || this.цель == null || !даётКамень(мир.method_8320(this.цель)))) {
-               if (мир.method_8419() && мир.method_8520(who.method_24515().method_10084())) {
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
+            if (!ЗапасБлоков.закат(мир) && !Sleep.тыЛёг(мир, who) && !(who.meters().value("энергия") < (double)3.0F) && (who.естьКирка() || this.цель == null || !даётКамень(мир.getBlockState(this.цель)))) {
+               if (мир.isRaining() && мир.isRainingAt(who.blockPosition().above())) {
                   return true;
                }
 
@@ -661,7 +661,7 @@ public final class КопаетКамень implements Task {
                   return false;
                }
 
-               return !this.ты.method_5805() || this.ты.method_7325() || (double)who.method_5739(this.ты) > (double)24.0F || this.тыДалеко(who);
+               return !this.ты.isAlive() || this.ты.isSpectator() || (double)who.distanceTo(this.ты) > (double)24.0F || this.тыДалеко(who);
             }
 
             return true;
@@ -677,10 +677,10 @@ public final class КопаетКамень implements Task {
       }
 
       if (this.цель != null) {
-         who.method_37908().method_8517(who.method_5628(), this.цель, -1);
+         who.level().destroyBlockProgress(who.getId(), this.цель, -1);
       }
 
-      if (this.ты != null && this.ты.method_5805() && (double)who.method_5739(this.ты) <= (double)24.0F && this.тыДалеко(who)) {
+      if (this.ты != null && this.ты.isAlive() && (double)who.distanceTo(this.ты) <= (double)24.0F && this.тыДалеко(who)) {
          who.ответить(Lines.КАМЕНЬ_УБЕЖАЛ, this.ты);
       }
 

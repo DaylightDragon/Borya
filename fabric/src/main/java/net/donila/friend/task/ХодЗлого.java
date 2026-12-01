@@ -1,16 +1,17 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+
+
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.Set;
 import net.donila.friend.diary.Where;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_3218;
-import net.minecraft.class_2902.class_2903;
-
 public final class ХодЗлого {
    static final int ДАЛЬ = 24;
    static final int КЛЕТОК = 8000;
@@ -23,43 +24,43 @@ public final class ХодЗлого {
       this.шаги.defaultReturnValue(-1);
    }
 
-   static boolean открыта(class_3218 мир, class_2338 к) {
-      return мир.method_8477(к) && мир.method_8320(к).method_26220(мир, к).method_1110();
+   static boolean открыта(ServerLevel мир, BlockPos к) {
+      return мир.isLoaded(к) && мир.getBlockState(к).getCollisionShape(мир, к).isEmpty();
    }
 
-   public static ХодЗлого от(class_3218 мир, class_2338 откуда, class_2338 боря) {
+   public static ХодЗлого от(ServerLevel мир, BlockPos откуда, BlockPos боря) {
       ХодЗлого ход = new ХодЗлого();
       LongArrayFIFOQueue очередь = new LongArrayFIFOQueue();
-      class_2338.class_2339 к = new class_2338.class_2339();
-      long ноги = боря.method_10063();
-      long голова = боря.method_10084().method_10063();
+      BlockPos.MutableBlockPos к = new BlockPos.MutableBlockPos();
+      long ноги = боря.asLong();
+      long голова = боря.above().asLong();
 
       for(int dy = 0; dy <= 1; ++dy) {
-         к.method_10103(откуда.method_10263(), откуда.method_10264() + dy, откуда.method_10260());
+         к.set(откуда.getX(), откуда.getY() + dy, откуда.getZ());
          if (открыта(мир, к) && подКрышей(мир, к)) {
-            ход.шаги.put(к.method_10063(), 0);
-            очередь.enqueue(к.method_10063());
+            ход.шаги.put(к.asLong(), 0);
+            очередь.enqueue(к.asLong());
          }
       }
 
       while(!очередь.isEmpty() && ход.шаги.size() < 8000) {
          long тут = очередь.dequeueLong();
          int шагов = ход.шаги.get(тут);
-         int x = class_2338.method_10061(тут);
-         int y = class_2338.method_10071(тут);
-         int z = class_2338.method_10083(тут);
+         int x = BlockPos.getX(тут);
+         int y = BlockPos.getY(тут);
+         int z = BlockPos.getZ(тут);
          if (тут == ноги || тут == голова) {
             ход.общий = true;
          }
 
-         for(class_2350 d : class_2350.values()) {
-            int nx = x + d.method_10148();
-            int ny = y + d.method_10164();
-            int nz = z + d.method_10165();
-            if (Math.abs(nx - откуда.method_10263()) <= 24 && Math.abs(ny - откуда.method_10264()) <= 24 && Math.abs(nz - откуда.method_10260()) <= 24) {
-               long туда = class_2338.method_10064(nx, ny, nz);
+         for(Direction d : Direction.values()) {
+            int nx = x + d.getStepX();
+            int ny = y + d.getStepY();
+            int nz = z + d.getStepZ();
+            if (Math.abs(nx - откуда.getX()) <= 24 && Math.abs(ny - откуда.getY()) <= 24 && Math.abs(nz - откуда.getZ()) <= 24) {
+               long туда = BlockPos.asLong(nx, ny, nz);
                if (!ход.шаги.containsKey(туда)) {
-                  к.method_10103(nx, ny, nz);
+                  к.set(nx, ny, nz);
                   if (открыта(мир, к) && подКрышей(мир, к)) {
                      ход.шаги.put(туда, шагов + 1);
                      очередь.enqueue(туда);
@@ -72,8 +73,8 @@ public final class ХодЗлого {
       return ход;
    }
 
-   private static boolean подКрышей(class_3218 мир, class_2338 к) {
-      return к.method_10264() < мир.method_8624(class_2903.field_13203, к.method_10263(), к.method_10260()) || к.method_10264() < Where.рельеф(мир, к.method_10263(), к.method_10260(), class_2903.field_13195);
+   private static boolean подКрышей(ServerLevel мир, BlockPos к) {
+      return к.getY() < мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, к.getX(), к.getZ()) || к.getY() < Where.рельеф(мир, к.getX(), к.getZ(), Heightmap.Types.OCEAN_FLOOR_WG);
    }
 
    public boolean пуст() {
@@ -88,8 +89,8 @@ public final class ХодЗлого {
       return this.общий;
    }
 
-   public boolean есть(class_2338 к) {
-      return this.шаги.containsKey(к.method_10063());
+   public boolean есть(BlockPos к) {
+      return this.шаги.containsKey(к.asLong());
    }
 
    public double доХода(int x, int z) {
@@ -99,7 +100,7 @@ public final class ХодЗлого {
 
          while(var3.hasNext()) {
             long к = (Long)var3.next();
-            this.столбцы.add((long)class_2338.method_10061(к) << 32 | (long)class_2338.method_10083(к) & 4294967295L);
+            this.столбцы.add((long)BlockPos.getX(к) << 32 | (long)BlockPos.getZ(к) & 4294967295L);
          }
       }
 
@@ -124,23 +125,23 @@ public final class ХодЗлого {
       double dz;
       for(LongIterator все = this.шаги.keySet().iterator(); все.hasNext(); ближе = Math.min(ближе, dx * dx + dy * dy + dz * dz)) {
          long к = все.nextLong();
-         dx = (double)(class_2338.method_10061(к) - x);
-         dy = (double)(class_2338.method_10071(к) - y);
-         dz = (double)(class_2338.method_10083(к) - z);
+         dx = (double)(BlockPos.getX(к) - x);
+         dy = (double)(BlockPos.getY(к) - y);
+         dz = (double)(BlockPos.getZ(к) - z);
       }
 
       return Math.sqrt(ближе);
    }
 
-   public int шагов(class_2338 к) {
-      return this.шаги.get(к.method_10063());
+   public int шагов(BlockPos к) {
+      return this.шаги.get(к.asLong());
    }
 
-   public void стенки(class_3218 мир, int камня, Set<class_2338> куда) {
+   public void стенки(ServerLevel мир, int камня, Set<BlockPos> куда) {
       Long2IntOpenHashMap слой = new Long2IntOpenHashMap();
       слой.defaultReturnValue(-1);
       LongArrayFIFOQueue очередь = new LongArrayFIFOQueue();
-      class_2338.class_2339 к = new class_2338.class_2339();
+      BlockPos.MutableBlockPos к = new BlockPos.MutableBlockPos();
       LongIterator var7 = this.шаги.keySet().iterator();
 
       while(var7.hasNext()) {
@@ -153,18 +154,18 @@ public final class ХодЗлого {
          long тут = очередь.dequeueLong();
          int глубина = слой.get(тут);
          if (глубина < камня) {
-            int x = class_2338.method_10061(тут);
-            int y = class_2338.method_10071(тут);
-            int z = class_2338.method_10083(тут);
+            int x = BlockPos.getX(тут);
+            int y = BlockPos.getY(тут);
+            int z = BlockPos.getZ(тут);
 
-            for(class_2350 d : class_2350.values()) {
-               long туда = class_2338.method_10064(x + d.method_10148(), y + d.method_10164(), z + d.method_10165());
+            for(Direction d : Direction.values()) {
+               long туда = BlockPos.asLong(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ());
                if (!слой.containsKey(туда)) {
-                  к.method_10103(x + d.method_10148(), y + d.method_10164(), z + d.method_10165());
+                  к.set(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ());
                   if (!открыта(мир, к)) {
                      слой.put(туда, глубина + 1);
                      очередь.enqueue(туда);
-                     куда.add(к.method_10062());
+                     куда.add(к.immutable());
                   }
                }
             }

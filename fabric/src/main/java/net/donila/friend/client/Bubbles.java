@@ -1,5 +1,15 @@
 package net.donila.friend.client;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,16 +19,6 @@ import net.donila.friend.talk.Sounds;
 import net.donila.friend.talk.Speaks;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297;
-import net.minecraft.class_2561;
-import net.minecraft.class_310;
-import net.minecraft.class_327;
-import net.minecraft.class_4587;
-import net.minecraft.class_4597;
-import net.minecraft.class_5481;
-import net.minecraft.class_898;
-import net.minecraft.class_327.class_6415;
-
 @Environment(EnvType.CLIENT)
 public final class Bubbles {
    private static final float ВЫШЕ = 0.5F;
@@ -35,42 +35,42 @@ public final class Bubbles {
    private Bubbles() {
    }
 
-   public static void draw(class_1297 who, class_4587 pose, class_4597 buffers, int light) {
+   public static void draw(Entity who, PoseStack pose, MultiBufferSource buffers, int light) {
       if (who instanceof Speaks говорящий) {
-         if (!who.method_5767()) {
+         if (!who.isInvisible()) {
             Bubble облако = говорящий.bubble();
             String текст = облако.текст();
             if (текст != null && !текст.isEmpty()) {
-               class_310 игра = class_310.method_1551();
-               class_898 рисует = игра.method_1561();
-               if (рисует.method_23168(who) > (double)576.0F) {
+               Minecraft игра = Minecraft.getInstance();
+               EntityRenderDispatcher рисует = игра.getEntityRenderDispatcher();
+               if (рисует.distanceToSqr(who) > (double)576.0F) {
                   return;
                }
 
-               class_327 шрифт = игра.field_1772;
-               List<class_5481> строки = шрифт.method_1728(class_2561.method_43470(текст), 140);
+               Font шрифт = игра.font;
+               List<FormattedCharSequence> строки = шрифт.split(Component.literal(текст), 140);
                if (строки.isEmpty()) {
                   return;
                }
 
                int всего = Math.min(3, строки.size());
-               pose.method_22903();
-               pose.method_46416(0.0F, who.method_17682() + 0.5F, 0.0F);
-               pose.method_22907(рисует.method_24197());
-               pose.method_22905(0.025F, -0.025F, 0.025F);
+               pose.pushPose();
+               pose.translate(0.0F, who.getBbHeight() + 0.5F, 0.0F);
+               pose.mulPose(рисует.cameraOrientation());
+               pose.scale(0.025F, -0.025F, 0.025F);
                Objects.requireNonNull(шрифт);
                int высота = всего * 9;
 
                for(int i = 0; i < всего; ++i) {
-                  class_5481 строка = (class_5481)строки.get(i);
-                  float слева = (float)(-шрифт.method_30880(строка)) / 2.0F;
+                  FormattedCharSequence строка = (FormattedCharSequence)строки.get(i);
+                  float слева = (float)(-шрифт.width(строка)) / 2.0F;
                   Objects.requireNonNull(шрифт);
                   float сверху = (float)(i * 9 - высота);
-                  шрифт.method_22942(строка, слева, сверху, 0, false, pose.method_23760().method_23761(), buffers, class_6415.field_33993, Integer.MIN_VALUE, 15728880);
-                  шрифт.method_22942(строка, слева, сверху, -1, true, pose.method_23760().method_23761(), buffers, class_6415.field_33993, 0, 15728880);
+                  шрифт.drawInBatch(строка, слева, сверху, 0, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, Integer.MIN_VALUE, 15728880);
+                  шрифт.drawInBatch(строка, слева, сверху, -1, true, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, 15728880);
                }
 
-               pose.method_22909();
+               pose.popPose();
                return;
             }
 
@@ -80,15 +80,15 @@ public final class Bubbles {
 
    }
 
-   public static void слушать(class_310 игра) {
-      if (игра.field_1724 != null && игра.field_1687 != null) {
-         for(class_1297 рядом : игра.field_1687.method_18112()) {
+   public static void слушать(Minecraft игра) {
+      if (игра.player != null && игра.level != null) {
+         for(Entity рядом : игра.level.entitiesForRendering()) {
             if (рядом instanceof Speaks) {
                Speaks говорит = (Speaks)рядом;
-               if (!(рядом.method_5858(игра.field_1724) > (double)1024.0F)) {
+               if (!(рядом.distanceToSqr(игра.player) > (double)1024.0F)) {
                   Bubble облако = говорит.bubble();
                   int номер = облако.номер();
-                  Integer было = (Integer)СКАЗАННОЕ.put(рядом.method_5628(), номер);
+                  Integer было = (Integer)СКАЗАННОЕ.put(рядом.getId(), номер);
                   if (было != null && было != номер && (!облако.текст().isEmpty() || "мурчит".equals(облако.настроение()))) {
                      Sounds.мяу(рядом, облако.настроение());
                   }

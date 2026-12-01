@@ -1,12 +1,13 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
+
+
 import java.util.Locale;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
-import net.minecraft.class_1657;
-import net.minecraft.class_2338;
-
 public final class Ashore implements Task {
    static final int RANK = 20;
    static final int INNER = 1;
@@ -16,7 +17,7 @@ public final class Ashore implements Task {
    static final double ПОДОШЁЛ = (double)3.5F;
    static final int ИДТИ = 160;
    private Lines.Фраза фраза;
-   private class_1657 ты;
+   private Player ты;
    private int trip = -1;
    private int ждать;
 
@@ -33,7 +34,7 @@ public final class Ashore implements Task {
    }
 
    public boolean claims(BoryaEntity who) {
-      return who.вода().ждётПодойти() && !who.method_5799();
+      return who.вода().ждётПодойти() && !who.isInWater();
    }
 
    public void begin(BoryaEntity who) {
@@ -42,14 +43,14 @@ public final class Ashore implements Task {
       this.trip = -1;
       this.ждать = 160;
       if (this.ты != null && this.фраза != null) {
-         class_2338 куда = who.шахта().нельзяЗаТобой() ? null : Spots.near(who.method_37908(), Spots.of(who.method_37908()), this.ты.method_24515(), 1, 3, 4, 3, who.method_24515(), (double)who.method_17682());
+         BlockPos куда = who.шахта().нельзяЗаТобой() ? null : Spots.near(who.level(), Spots.of(who.level()), this.ты.blockPosition(), 1, 3, 4, 3, who.blockPosition(), (double)who.getBbHeight());
          if (куда != null) {
             who.hurry(false);
             who.вплавь(false);
             who.безЛопаты(true);
             who.sendTo(куда);
             this.trip = who.trip();
-            McFriend.LOGGER.info("Боря: вылез из воды — подхожу к тебе, ты в {} бл", String.format(Locale.ROOT, "%.1f", who.method_5739(this.ты)));
+            McFriend.LOGGER.info("Боря: вылез из воды — подхожу к тебе, ты в {} бл", String.format(Locale.ROOT, "%.1f", who.distanceTo(this.ты)));
          }
       } else {
          this.фраза = null;
@@ -58,7 +59,7 @@ public final class Ashore implements Task {
 
    public void tick(BoryaEntity who) {
       if (this.фраза != null) {
-         boolean подошёл = (double)who.method_5739(this.ты) <= (double)3.5F;
+         boolean подошёл = (double)who.distanceTo(this.ты) <= (double)3.5F;
          if (подошёл || !this.идёт(who) || --this.ждать <= 0) {
             if (this.идёт(who)) {
                who.stop();

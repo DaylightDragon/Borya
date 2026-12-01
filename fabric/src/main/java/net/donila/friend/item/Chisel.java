@@ -1,42 +1,43 @@
 package net.donila.friend.item;
 
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionResultHolder;
+
+
 import net.donila.friend.debug.ChiselTest;
 import net.donila.friend.debug.Slice;
-import net.minecraft.class_1268;
-import net.minecraft.class_1269;
-import net.minecraft.class_1271;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1838;
-import net.minecraft.class_1937;
-
-public class Chisel extends class_1792 {
-   public Chisel(class_1792.class_1793 properties) {
+public class Chisel extends Item {
+   public Chisel(Item.Properties properties) {
       super(properties);
    }
 
-   public class_1271<class_1799> method_7836(class_1937 level, class_1657 player, class_1268 hand) {
-      class_1799 held = player.method_5998(hand);
-      if (!level.field_9236) {
+   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+      ItemStack held = player.getItemInHand(hand);
+      if (!level.isClientSide) {
          ChiselTest.toggle(player);
       }
 
-      return class_1271.method_22427(held);
+      return InteractionResultHolder.success(held);
    }
 
-   public class_1269 method_7884(class_1838 context) {
-      class_1657 player = context.method_8036();
-      if (!context.method_8045().field_9236 && player != null) {
-         if (player.method_5715()) {
-            Slice.dump(player, context.method_8037());
+   public InteractionResult useOn(UseOnContext context) {
+      Player player = context.getPlayer();
+      if (!context.getLevel().isClientSide && player != null) {
+         if (player.isShiftKeyDown()) {
+            Slice.dump(player, context.getClickedPos());
          } else {
             ChiselTest.toggle(player);
          }
 
-         return class_1269.field_5812;
+         return InteractionResult.SUCCESS;
       } else {
-         return class_1269.field_5812;
+         return InteractionResult.SUCCESS;
       }
    }
 }

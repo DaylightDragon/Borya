@@ -1,23 +1,24 @@
 package net.donila.friend.home;
 
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+
+
 import net.donila.friend.McFriend;
-import net.minecraft.class_2540;
-import net.minecraft.class_8710;
-import net.minecraft.class_9139;
+public record PlacedMarks(long[] cells) implements CustomPacketPayload {
+   public static final CustomPacketPayload.Type<PlacedMarks> TYPE = new CustomPacketPayload.Type(McFriend.id("placed_marks"));
+   public static final StreamCodec<FriendlyByteBuf, PlacedMarks> CODEC = CustomPacketPayload.codec(PlacedMarks::write, PlacedMarks::read);
 
-public record PlacedMarks(long[] cells) implements class_8710 {
-   public static final class_8710.class_9154<PlacedMarks> TYPE = new class_8710.class_9154(McFriend.id("placed_marks"));
-   public static final class_9139<class_2540, PlacedMarks> CODEC = class_8710.method_56484(PlacedMarks::write, PlacedMarks::read);
-
-   public class_8710.class_9154<? extends class_8710> method_56479() {
+   public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
       return TYPE;
    }
 
-   private void write(class_2540 buf) {
-      buf.method_10789(this.cells);
+   private void write(FriendlyByteBuf buf) {
+      buf.writeLongArray(this.cells);
    }
 
-   private static PlacedMarks read(class_2540 buf) {
-      return new PlacedMarks(buf.method_33134());
+   private static PlacedMarks read(FriendlyByteBuf buf) {
+      return new PlacedMarks(buf.readLongArray());
    }
 }

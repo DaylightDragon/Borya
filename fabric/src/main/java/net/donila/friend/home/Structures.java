@@ -1,23 +1,24 @@
 package net.donila.friend.home;
 
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.core.Registry;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+
+
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import net.minecraft.class_1923;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2378;
-import net.minecraft.class_2794;
-import net.minecraft.class_2960;
-import net.minecraft.class_3195;
-import net.minecraft.class_3218;
-import net.minecraft.class_3341;
-import net.minecraft.class_3443;
-import net.minecraft.class_3449;
-import net.minecraft.class_3790;
-import net.minecraft.class_7924;
-
 public final class Structures {
    public static final String ЧУЖАЯ = "чужая постройка";
    public static final String ПОДЗЕМЕЛЬЕ = "подземелье";
@@ -31,30 +32,30 @@ public final class Structures {
       return new TreeSet(ТАБЛИЦА.keySet());
    }
 
-   public static boolean знаем(class_2960 имя) {
-      return "minecraft".equals(имя.method_12836()) && ТАБЛИЦА.containsKey(имя.method_12832());
+   public static boolean знаем(ResourceLocation имя) {
+      return "minecraft".equals(имя.getNamespace()) && ТАБЛИЦА.containsKey(имя.getPath());
    }
 
-   public static class_3449 поставить(class_3218 мир, class_2960 имя, class_2338 где) {
-      class_2378<class_3195> реестр = мир.method_30349().method_30530(class_7924.field_41246);
-      class_3195 постройка = (class_3195)реестр.method_10223(имя);
+   public static StructureStart поставить(ServerLevel мир, ResourceLocation имя, BlockPos где) {
+      Registry<Structure> реестр = мир.registryAccess().registryOrThrow(Registries.STRUCTURE);
+      Structure постройка = (Structure)реестр.get(имя);
       if (постройка == null) {
          return null;
       } else {
-         class_2794 генератор = мир.method_14178().method_12129();
-         class_3449 начало = постройка.method_41614(мир.method_30349(), генератор, генератор.method_12098(), мир.method_14178().method_41248(), мир.method_14183(), мир.method_8412(), new class_1923(где), 0, мир, (биом) -> true);
-         if (!начало.method_16657()) {
+         ChunkGenerator генератор = мир.getChunkSource().getGenerator();
+         StructureStart начало = постройка.generate(мир.registryAccess(), генератор, генератор.getBiomeSource(), мир.getChunkSource().randomState(), мир.getStructureManager(), мир.getSeed(), new ChunkPos(где), 0, мир, (биом) -> true);
+         if (!начало.isValid()) {
             return null;
          } else {
-            class_3341 рамка = начало.method_14969();
-            class_1923 от = new class_1923(рамка.method_35415() >> 4, рамка.method_35417() >> 4);
-            class_1923 до = new class_1923(рамка.method_35418() >> 4, рамка.method_35420() >> 4);
-            long домашний = начало.method_34000().method_8324();
-            class_1923.method_19281(от, до).forEach((кусок) -> {
-               начало.method_14974(мир, мир.method_27056(), генератор, мир.method_8409(), new class_3341(кусок.method_8326(), мир.method_31607(), кусок.method_8328(), кусок.method_8327(), мир.method_31600(), кусок.method_8329()), кусок);
-               мир.method_8497(кусок.field_9181, кусок.field_9180).method_12182(постройка, домашний);
+            BoundingBox рамка = начало.getBoundingBox();
+            ChunkPos от = new ChunkPos(рамка.minX() >> 4, рамка.minZ() >> 4);
+            ChunkPos до = new ChunkPos(рамка.maxX() >> 4, рамка.maxZ() >> 4);
+            long домашний = начало.getChunkPos().toLong();
+            ChunkPos.rangeClosed(от, до).forEach((кусок) -> {
+               начало.placeInChunk(мир, мир.structureManager(), генератор, мир.getRandom(), new BoundingBox(кусок.getMinBlockX(), мир.getMinBuildHeight(), кусок.getMinBlockZ(), кусок.getMaxBlockX(), мир.getMaxBuildHeight(), кусок.getMaxBlockZ()), кусок);
+               мир.getChunk(кусок.x, кусок.z).addReferenceForStructure(постройка, домашний);
             });
-            мир.method_8497(начало.method_34000().field_9181, начало.method_34000().field_9180).method_12184(постройка, начало);
+            мир.getChunk(начало.getChunkPos().x, начало.getChunkPos().z).setStartForStructure(постройка, начало);
             return начало;
          }
       }
@@ -74,10 +75,10 @@ public final class Structures {
       return все;
    }
 
-   public static boolean естьЧасть(class_3218 мир, class_2338 где) {
-      for(class_3195 постройка : мир.method_27056().method_41037(где).keySet()) {
-         class_3449 начало = мир.method_27056().method_38854(где, постройка);
-         if (начало != null && начало.method_16657()) {
+   public static boolean естьЧасть(ServerLevel мир, BlockPos где) {
+      for(Structure постройка : мир.structureManager().getAllStructuresAt(где).keySet()) {
+         StructureStart начало = мир.structureManager().getStructureWithPieceAt(где, постройка);
+         if (начало != null && начало.isValid()) {
             return true;
          }
       }
@@ -85,14 +86,14 @@ public final class Structures {
       return false;
    }
 
-   public static Постройка какая(class_3218 мир, class_2338 где) {
-      class_2378<class_3195> реестр = мир.method_30349().method_30530(class_7924.field_41246);
+   public static Постройка какая(ServerLevel мир, BlockPos где) {
+      Registry<Structure> реестр = мир.registryAccess().registryOrThrow(Registries.STRUCTURE);
 
-      for(class_3195 постройка : мир.method_27056().method_41037(где).keySet()) {
-         class_3449 начало = мир.method_27056().method_38854(где, постройка);
-         if (начало != null && начало.method_16657()) {
-            class_2960 имя = реестр.method_10221(постройка);
-            String[] м = имя != null && "minecraft".equals(имя.method_12836()) ? (String[])ТАБЛИЦА.get(имя.method_12832()) : null;
+      for(Structure постройка : мир.structureManager().getAllStructuresAt(где).keySet()) {
+         StructureStart начало = мир.structureManager().getStructureWithPieceAt(где, постройка);
+         if (начало != null && начало.isValid()) {
+            ResourceLocation имя = реестр.getKey(постройка);
+            String[] м = имя != null && "minecraft".equals(имя.getNamespace()) ? (String[])ТАБЛИЦА.get(имя.getPath()) : null;
             String часть = часть(начало, где);
             if (м == null) {
                String var10004 = имя == null ? "?" : имя.toString();
@@ -106,22 +107,22 @@ public final class Structures {
       return рассадник(мир, где) ? new Постройка("подземелье", (String)null, "") : null;
    }
 
-   public static boolean уДеревни(class_3218 мир, class_2338 где, int блоков) {
-      class_2378<class_3195> реестр = мир.method_30349().method_30530(class_7924.field_41246);
-      int cx = где.method_10263() >> 4;
-      int cz = где.method_10260() >> 4;
+   public static boolean уДеревни(ServerLevel мир, BlockPos где, int блоков) {
+      Registry<Structure> реестр = мир.registryAccess().registryOrThrow(Registries.STRUCTURE);
+      int cx = где.getX() >> 4;
+      int cz = где.getZ() >> 4;
       int вокруг = (блоков >> 4) + 1;
       double предел = (double)блоков * (double)блоков;
 
       for(int dx = -вокруг; dx <= вокруг; ++dx) {
          for(int dz = -вокруг; dz <= вокруг; ++dz) {
-            if (мир.method_8393(cx + dx, cz + dz)) {
-               for(class_3449 начало : мир.method_27056().method_41035(new class_1923(cx + dx, cz + dz), (постройка) -> деревня(реестр, постройка))) {
-                  if (начало.method_16657()) {
-                     for(class_3443 кусок : начало.method_14963()) {
-                        class_3341 р = кусок.method_14935();
-                        double x = (double)Math.max(Math.max(р.method_35415() - где.method_10263(), 0), где.method_10263() - р.method_35418());
-                        double z = (double)Math.max(Math.max(р.method_35417() - где.method_10260(), 0), где.method_10260() - р.method_35420());
+            if (мир.hasChunk(cx + dx, cz + dz)) {
+               for(StructureStart начало : мир.structureManager().startsForStructure(new ChunkPos(cx + dx, cz + dz), (постройка) -> деревня(реестр, постройка))) {
+                  if (начало.isValid()) {
+                     for(StructurePiece кусок : начало.getPieces()) {
+                        BoundingBox р = кусок.getBoundingBox();
+                        double x = (double)Math.max(Math.max(р.minX() - где.getX(), 0), где.getX() - р.maxX());
+                        double z = (double)Math.max(Math.max(р.minZ() - где.getZ(), 0), где.getZ() - р.maxZ());
                         if (x * x + z * z < предел) {
                            return true;
                         }
@@ -135,9 +136,9 @@ public final class Structures {
       return false;
    }
 
-   private static boolean деревня(class_2378<class_3195> реестр, class_3195 постройка) {
-      class_2960 имя = реестр.method_10221(постройка);
-      String[] м = имя != null && "minecraft".equals(имя.method_12836()) ? (String[])ТАБЛИЦА.get(имя.method_12832()) : null;
+   private static boolean деревня(Registry<Structure> реестр, Structure постройка) {
+      ResourceLocation имя = реестр.getKey(постройка);
+      String[] м = имя != null && "minecraft".equals(имя.getNamespace()) ? (String[])ТАБЛИЦА.get(имя.getPath()) : null;
       if (м == null) {
          return false;
       } else {
@@ -151,12 +152,12 @@ public final class Structures {
       }
    }
 
-   private static String часть(class_3449 начало, class_2338 где) {
-      for(class_3443 кусок : начало.method_14963()) {
-         if (кусок.method_14935().method_14662(где)) {
-            if (кусок instanceof class_3790) {
-               class_3790 из = (class_3790)кусок;
-               String s = из.method_16644().toString();
+   private static String часть(StructureStart начало, BlockPos где) {
+      for(StructurePiece кусок : начало.getPieces()) {
+         if (кусок.getBoundingBox().isInside(где)) {
+            if (кусок instanceof PoolElementStructurePiece) {
+               PoolElementStructurePiece из = (PoolElementStructurePiece)кусок;
+               String s = из.getElement().toString();
                int с = s.indexOf("Left[");
                int по = с < 0 ? -1 : s.indexOf(93, с);
                return с >= 0 && по >= 0 ? s.substring(с + 5, по).replace("minecraft:", "") : s;
@@ -169,14 +170,14 @@ public final class Structures {
       return "";
    }
 
-   private static boolean рассадник(class_3218 мир, class_2338 где) {
-      class_2338.class_2339 p = new class_2338.class_2339();
+   private static boolean рассадник(ServerLevel мир, BlockPos где) {
+      BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 
       for(int x = -8; x <= 8; ++x) {
          for(int y = -8; y <= 8; ++y) {
             for(int z = -8; z <= 8; ++z) {
-               p.method_10103(где.method_10263() + x, где.method_10264() + y, где.method_10260() + z);
-               if (мир.method_14178().method_21730(p.method_10263() >> 4, p.method_10260() >> 4) != null && мир.method_8320(p).method_27852(class_2246.field_10260)) {
+               p.set(где.getX() + x, где.getY() + y, где.getZ() + z);
+               if (мир.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) != null && мир.getBlockState(p).is(Blocks.SPAWNER)) {
                   return true;
                }
             }

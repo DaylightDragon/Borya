@@ -1,12 +1,14 @@
 package net.donila.friend.mixin;
 
-import net.minecraft.class_1530;
-import net.minecraft.class_2350;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.decoration.HangingEntity;
+
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-@Mixin({class_1530.class})
+@Mixin({HangingEntity.class})
 public interface HangingAccess {
-   @Invoker("method_6892")
-   void mcfriend$сторона(class_2350 var1);
+   @Invoker("setDirection")
+   void mcfriend$сторона(Direction var1);
 }

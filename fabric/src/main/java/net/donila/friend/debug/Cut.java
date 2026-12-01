@@ -1,5 +1,11 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -12,11 +18,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.donila.friend.move.Moves;
-import net.minecraft.class_1937;
-import net.minecraft.class_2259;
-import net.minecraft.class_2338;
-import net.minecraft.class_2680;
-
 public final class Cut {
    private static final Path FOLDER = Path.of("Z:/polygon/срезы");
    public static final long MAX_CELLS = 2000000L;
@@ -24,9 +25,9 @@ public final class Cut {
    private Cut() {
    }
 
-   public static Done write(class_1937 level, class_2338 a, class_2338 b, class_2338 start, class_2338 goal, Moves.Body body, String tool, String name) throws IOException {
-      class_2338 low = new class_2338(Math.min(a.method_10263(), b.method_10263()), Math.min(a.method_10264(), b.method_10264()), Math.min(a.method_10260(), b.method_10260()));
-      class_2338 high = new class_2338(Math.max(a.method_10263(), b.method_10263()), Math.max(a.method_10264(), b.method_10264()), Math.max(a.method_10260(), b.method_10260()));
+   public static Done write(Level level, BlockPos a, BlockPos b, BlockPos start, BlockPos goal, Moves.Body body, String tool, String name) throws IOException {
+      BlockPos low = new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()));
+      BlockPos high = new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));
       StringBuilder out = new StringBuilder(65536);
       out.append("{\n");
       out.append("  \"формат\": \"срез-из-игры\",\n");
@@ -38,13 +39,13 @@ public final class Cut {
       Map<String, Integer> words = new LinkedHashMap();
       List<String> cells = new ArrayList();
 
-      for(int x = low.method_10263(); x <= high.method_10263(); ++x) {
-         for(int y = low.method_10264(); y <= high.method_10264(); ++y) {
-            for(int z = low.method_10260(); z <= high.method_10260(); ++z) {
-               class_2338 at = new class_2338(x, y, z);
-               class_2680 state = level.method_8320(at);
-               if (!state.method_26215()) {
-                  String spec = class_2259.method_9685(state);
+      for(int x = low.getX(); x <= high.getX(); ++x) {
+         for(int y = low.getY(); y <= high.getY(); ++y) {
+            for(int z = low.getZ(); z <= high.getZ(); ++z) {
+               BlockPos at = new BlockPos(x, y, z);
+               BlockState state = level.getBlockState(at);
+               if (!state.isAir()) {
+                  String spec = BlockStateParser.serialize(state);
                   int index = (Integer)words.computeIfAbsent(spec, (key) -> words.size());
                   cells.add(String.format(Locale.ROOT, "[%d,%d,%d,%d]", x, y, z, index));
                }
@@ -76,12 +77,12 @@ public final class Cut {
       String file = name + ".json";
       Files.writeString(FOLDER.resolve(file), out.toString(), StandardCharsets.UTF_8);
       Files.writeString(FOLDER.resolve("последний.json"), out.toString(), StandardCharsets.UTF_8);
-      long total = (long)(high.method_10263() - low.method_10263() + 1) * (long)(high.method_10264() - low.method_10264() + 1) * (long)(high.method_10260() - low.method_10260() + 1);
+      long total = (long)(high.getX() - low.getX() + 1) * (long)(high.getY() - low.getY() + 1) * (long)(high.getZ() - low.getZ() + 1);
       return new Done(file, cells.size(), total);
    }
 
-   public static long cells(class_2338 a, class_2338 b) {
-      return (long)(Math.abs(a.method_10263() - b.method_10263()) + 1) * (long)(Math.abs(a.method_10264() - b.method_10264()) + 1) * (long)(Math.abs(a.method_10260() - b.method_10260()) + 1);
+   public static long cells(BlockPos a, BlockPos b) {
+      return (long)(Math.abs(a.getX() - b.getX()) + 1) * (long)(Math.abs(a.getY() - b.getY()) + 1) * (long)(Math.abs(a.getZ() - b.getZ()) + 1);
    }
 
    private static void body(StringBuilder out, Moves.Body body, String tool) {
@@ -104,8 +105,8 @@ public final class Cut {
       return String.format(Locale.ROOT, "    \"%s\": %.6f", key, value);
    }
 
-   private static String cell(class_2338 pos) {
-      return String.format(Locale.ROOT, "[%d, %d, %d]", pos.method_10263(), pos.method_10264(), pos.method_10260());
+   private static String cell(BlockPos pos) {
+      return String.format(Locale.ROOT, "[%d, %d, %d]", pos.getX(), pos.getY(), pos.getZ());
    }
 
    public static record Done(String name, int blocks, long cells) {

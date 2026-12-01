@@ -1,47 +1,48 @@
 package net.donila.friend.talk;
 
+import net.minecraft.resources.ResourceLocation;
+
+
 import java.util.Map;
 import java.util.Set;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Wood;
-import net.minecraft.class_2960;
-
 public final class Remark {
    public static final double ИСПУГ_БЛИЖЕ = (double)8.0F;
-   private static final Set<class_2960> СРОЧНО;
-   private static final Set<class_2960> ДРАКА;
-   private static final Set<class_2960> В_БОЮ;
+   private static final Set<ResourceLocation> СРОЧНО;
+   private static final Set<ResourceLocation> ДРАКА;
+   private static final Set<ResourceLocation> В_БОЮ;
 
    private Remark() {
    }
 
-   public static boolean сказать(BoryaEntity who, class_2960 вид, Object чья) {
+   public static boolean сказать(BoryaEntity who, ResourceLocation вид, Object чья) {
       return сказать(who, вид, чья, Set.of());
    }
 
-   public static boolean сказать(BoryaEntity who, class_2960 вид, Object чья, Set<String> есть) {
+   public static boolean сказать(BoryaEntity who, ResourceLocation вид, Object чья, Set<String> есть) {
       return сказать(who, вид, чья, есть, Set.of());
    }
 
-   public static boolean сказать(BoryaEntity who, class_2960 вид, Object чья, Set<String> есть, Set<String> нужно) {
+   public static boolean сказать(BoryaEntity who, ResourceLocation вид, Object чья, Set<String> есть, Set<String> нужно) {
       return сказать(who, вид, чья, есть, нужно, Map.of());
    }
 
-   public static boolean сказать(BoryaEntity who, class_2960 вид, Object чья, Set<String> есть, Set<String> нужно, Map<String, String> слова) {
+   public static boolean сказать(BoryaEntity who, ResourceLocation вид, Object чья, Set<String> есть, Set<String> нужно, Map<String, String> слова) {
       return сказать(who, вид, чья, есть, нужно, слова, (String)null, (String)null);
    }
 
-   public static boolean сказать(BoryaEntity who, class_2960 вид, Object чья, Set<String> есть, Set<String> нужно, Map<String, String> слова, String взгляд, String голос) {
-      long сейчас = who.method_37908().method_8510();
+   public static boolean сказать(BoryaEntity who, ResourceLocation вид, Object чья, Set<String> есть, Set<String> нужно, Map<String, String> слова, String взгляд, String голос) {
+      long сейчас = who.level().getGameTime();
       if (Lines.знаем(вид) && who.said().можно(вид, сейчас) && !who.злитсяМолчит(чья) && !who.молчитБезТебя()) {
-         if (чья instanceof Wood && who.дрова() != null && who.дрова().себе && вид.method_12832().startsWith("wood_")) {
+         if (чья instanceof Wood && who.дрова() != null && who.дрова().себе && вид.getPath().startsWith("wood_")) {
             return false;
          } else {
             boolean бой = В_БОЮ.contains(вид);
             boolean драка = ДРАКА.contains(вид);
             if (!бой || СРОЧНО.contains(вид) || !who.said().паузаБоя(сейчас) && !who.bubble().говорит()) {
                if (!драка || !who.said().паузаДраки(сейчас) && !who.bubble().говорит()) {
-                  Lines.Фраза фраза = Lines.про(вид, who, who.met(), who.method_59922(), есть, нужно);
+                  Lines.Фраза фраза = Lines.про(вид, who, who.met(), who.getRandom(), есть, нужно);
                   if (фраза.пусто()) {
                      return false;
                   } else {
@@ -64,7 +65,7 @@ public final class Remark {
                         who.bubble().замолчать();
                      }
 
-                     who.bubble().сказатьСЛицом(фраза, чья, вид.method_12832());
+                     who.bubble().сказатьСЛицом(фраза, чья, вид.getPath());
                      return true;
                   }
                } else {

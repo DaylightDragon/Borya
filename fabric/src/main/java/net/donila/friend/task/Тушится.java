@@ -1,14 +1,15 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.PriorityQueue;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-
 public final class Тушится implements Task {
    static final int RANK = 57;
    static final int ШАГОВ = 8;
@@ -18,11 +19,11 @@ public final class Тушится implements Task {
    static final int ИСКАТЬ_КАЖДЫЕ = 5;
    static final int БЕЖАТЬ = 160;
    static final int НЕ_ИСКАТЬ = 60;
-   private class_2338 куда;
+   private BlockPos куда;
    private boolean подДождь;
    private int с;
    private int искалВ = -1073741824;
-   private class_2338 нашёл;
+   private BlockPos нашёл;
    private int неИскатьДо;
    private boolean кончил;
 
@@ -39,7 +40,7 @@ public final class Тушится implements Task {
    }
 
    public boolean claims(BoryaEntity who) {
-      if (who.method_5809() && !who.method_5799() && !who.method_5771() && !who.method_6113() && !who.вОбмороке() && !who.method_5765() && who.field_6012 >= this.неИскатьДо) {
+      if (who.isOnFire() && !who.isInWater() && !who.isInLava() && !who.isSleeping() && !who.вОбмороке() && !who.isPassenger() && who.tickCount >= this.неИскатьДо) {
          Task дело = who.tasks().current();
          if (!(дело instanceof Fight) && !who.дерётсяСейчас()) {
             if (дело instanceof Foe) {
@@ -50,8 +51,8 @@ public final class Тушится implements Task {
             }
 
             if (!(дело instanceof Faint) && !(дело instanceof Fallen) && !(дело instanceof Замурован) && who.враги().нацелился(who) == null && who.враги().ближний(who, (double)8.0F) == null) {
-               if (who.field_6012 - this.искалВ >= 5) {
-                  this.искалВ = who.field_6012;
+               if (who.tickCount - this.искалВ >= 5) {
+                  this.искалВ = who.tickCount;
                   this.нашёл = куда(who);
                }
 
@@ -65,21 +66,21 @@ public final class Тушится implements Task {
       }
    }
 
-   static class_2338 куда(BoryaEntity who) {
-      class_1937 мир = who.method_37908();
-      double рост = (double)who.method_17682();
-      boolean дождь = мир.method_8419();
-      class_2338 старт = who.method_24515();
+   static BlockPos куда(BoryaEntity who) {
+      Level мир = who.level();
+      double рост = (double)who.getBbHeight();
+      boolean дождь = мир.isRaining();
+      BlockPos старт = who.blockPosition();
       PriorityQueue<Путь> очередь = new PriorityQueue((а, б) -> Double.compare(а.блоков(), б.блоков()));
-      Map<class_2338, Double> лучше = new HashMap();
+      Map<BlockPos, Double> лучше = new HashMap();
       очередь.add(new Путь(старт, (double)0.0F));
       лучше.put(старт, (double)0.0F);
 
       while(!очередь.isEmpty()) {
          Путь п = (Путь)очередь.poll();
-         class_2338 где = п.где();
+         BlockPos где = п.где();
          if (!(п.блоков() > (Double)лучше.getOrDefault(где, Double.MAX_VALUE))) {
-            if (п.блоков() > (double)0.0F && (Terrain.wet(мир, где) || дождь && мир.method_8520(где.method_10084()))) {
+            if (п.блоков() > (double)0.0F && (Terrain.wet(мир, где) || дождь && мир.isRainingAt(где.above()))) {
                return где;
             }
 
@@ -87,9 +88,9 @@ public final class Тушится implements Task {
                for(int dz = -1; dz <= 1; ++dz) {
                   if (dx != 0 || dz != 0) {
                      boolean наискось = dx != 0 && dz != 0;
-                     if (!наискось || свободно(мир, где.method_10069(dx, 0, 0)) && свободно(мир, где.method_10069(0, 0, dz))) {
+                     if (!наискось || свободно(мир, где.offset(dx, 0, 0)) && свободно(мир, где.offset(0, 0, dz))) {
                         double блоков = п.блоков() + (наискось ? НАИСКОСЬ : (double)1.0F);
-                        class_2338 рядом = блоков <= (double)8.0F ? следующая(мир, где.method_10069(dx, 0, dz), рост) : null;
+                        BlockPos рядом = блоков <= (double)8.0F ? следующая(мир, где.offset(dx, 0, dz), рост) : null;
                         if (рядом != null && блоков < (Double)лучше.getOrDefault(рядом, Double.MAX_VALUE)) {
                            лучше.put(рядом, блоков);
                            очередь.add(new Путь(рядом, блоков));
@@ -104,20 +105,20 @@ public final class Тушится implements Task {
       return null;
    }
 
-   private static boolean свободно(class_1937 мир, class_2338 клетка) {
-      return Terrain.passable(мир, клетка) && Terrain.passable(мир, клетка.method_10084());
+   private static boolean свободно(Level мир, BlockPos клетка) {
+      return Terrain.passable(мир, клетка) && Terrain.passable(мир, клетка.above());
    }
 
-   private static class_2338 следующая(class_1937 мир, class_2338 клетка, double рост) {
+   private static BlockPos следующая(Level мир, BlockPos клетка, double рост) {
       if (годится(мир, клетка, рост)) {
          return клетка;
-      } else if (Terrain.passable(мир, клетка.method_10086(2)) && годится(мир, клетка.method_10084(), рост)) {
-         return клетка.method_10084();
+      } else if (Terrain.passable(мир, клетка.above(2)) && годится(мир, клетка.above(), рост)) {
+         return клетка.above();
       } else if (!Terrain.passable(мир, клетка)) {
          return null;
       } else {
          for(int вниз = 1; вниз <= 3; ++вниз) {
-            class_2338 ниже = клетка.method_10087(вниз);
+            BlockPos ниже = клетка.below(вниз);
             if (годится(мир, ниже, рост)) {
                return ниже;
             }
@@ -131,44 +132,44 @@ public final class Тушится implements Task {
       }
    }
 
-   private static boolean годится(class_1937 мир, class_2338 ноги, double рост) {
-      return Terrain.wet(мир, ноги) && Terrain.passable(мир, ноги.method_10084()) || Terrain.standable(мир, ноги, рост);
+   private static boolean годится(Level мир, BlockPos ноги, double рост) {
+      return Terrain.wet(мир, ноги) && Terrain.passable(мир, ноги.above()) || Terrain.standable(мир, ноги, рост);
    }
 
    public void begin(BoryaEntity who) {
-      this.с = who.field_6012;
+      this.с = who.tickCount;
       this.кончил = false;
       this.куда = this.нашёл != null ? this.нашёл : куда(who);
       if (this.куда == null) {
          this.кончил = true;
       } else {
-         this.подДождь = !Terrain.wet(who.method_37908(), this.куда);
+         this.подДождь = !Terrain.wet(who.level(), this.куда);
          who.вплавь(true);
          if (!who.sendTo(this.куда)) {
             this.кончил = true;
-            this.неИскатьДо = who.field_6012 + 60;
+            this.неИскатьДо = who.tickCount + 60;
          } else {
-            McFriend.LOGGER.info("Боря: горю — бегу {} {}", this.подДождь ? "под дождь" : "в воду", this.куда.method_23854());
+            McFriend.LOGGER.info("Боря: горю — бегу {} {}", this.подДождь ? "под дождь" : "в воду", this.куда.toShortString());
          }
       }
    }
 
    public void tick(BoryaEntity who) {
-      if (!who.method_5809()) {
-         McFriend.LOGGER.info("Боря: потушился за {} тиков{}", who.field_6012 - this.с, who.method_5799() ? ", в воде" : "");
+      if (!who.isOnFire()) {
+         McFriend.LOGGER.info("Боря: потушился за {} тиков{}", who.tickCount - this.с, who.isInWater() ? ", в воде" : "");
          this.кончил = true;
       } else {
-         if (who.field_6012 - this.с > 160) {
-            McFriend.LOGGER.info("Боря: горю — к {} не добежал за {} с, бросаю", this.куда.method_23854(), 8);
+         if (who.tickCount - this.с > 160) {
+            McFriend.LOGGER.info("Боря: горю — к {} не добежал за {} с, бросаю", this.куда.toShortString(), 8);
             this.кончил = true;
-            this.неИскатьДо = who.field_6012 + 60;
+            this.неИскатьДо = who.tickCount + 60;
          }
 
       }
    }
 
    public boolean done(BoryaEntity who) {
-      return this.кончил || !who.method_5809();
+      return this.кончил || !who.isOnFire();
    }
 
    public void end(BoryaEntity who) {
@@ -178,6 +179,6 @@ public final class Тушится implements Task {
       this.нашёл = null;
    }
 
-   private static record Путь(class_2338 где, double блоков) {
+   private static record Путь(BlockPos где, double блоков) {
    }
 }

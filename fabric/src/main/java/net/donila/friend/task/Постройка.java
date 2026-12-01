@@ -1,21 +1,22 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.class_1937;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2487;
-import net.minecraft.class_2680;
-
 public final class Постройка {
    static final int ПОМНИТ = 512;
-   private final List<class_2338> блоки = new ArrayList();
+   private final List<BlockPos> блоки = new ArrayList();
 
-   public void положил(class_2338 где) {
+   public void положил(BlockPos где) {
       this.блоки.remove(где);
-      this.блоки.add(где.method_10062());
+      this.блоки.add(где.immutable());
 
       while(this.блоки.size() > 512) {
          this.блоки.remove(0);
@@ -23,34 +24,34 @@ public final class Постройка {
 
    }
 
-   public List<class_2338> блоки() {
+   public List<BlockPos> блоки() {
       return Collections.unmodifiableList(this.блоки);
    }
 
-   void забыть(class_2338 где) {
+   void забыть(BlockPos где) {
       this.блоки.remove(где);
    }
 
-   static boolean стоит(class_1937 мир, class_2338 где) {
-      class_2680 s = мир.method_8320(где);
-      return s.method_27852(class_2246.field_10445) || s.method_27852(class_2246.field_10566);
+   static boolean стоит(Level мир, BlockPos где) {
+      BlockState s = мир.getBlockState(где);
+      return s.is(Blocks.COBBLESTONE) || s.is(Blocks.DIRT);
    }
 
-   public void save(class_2487 tag) {
+   public void save(CompoundTag tag) {
       long[] всё = new long[this.блоки.size()];
 
       for(int i = 0; i < всё.length; ++i) {
-         всё[i] = ((class_2338)this.блоки.get(i)).method_10063();
+         всё[i] = ((BlockPos)this.блоки.get(i)).asLong();
       }
 
-      tag.method_10564("Постройка", всё);
+      tag.putLongArray("Постройка", всё);
    }
 
-   public void load(class_2487 tag) {
+   public void load(CompoundTag tag) {
       this.блоки.clear();
 
-      for(long где : tag.method_10565("Постройка")) {
-         this.блоки.add(class_2338.method_10092(где));
+      for(long где : tag.getLongArray("Постройка")) {
+         this.блоки.add(BlockPos.of(где));
       }
 
    }

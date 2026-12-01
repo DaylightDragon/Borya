@@ -1,40 +1,40 @@
 package net.donila.friend.entity;
 
-import net.minecraft.class_1308;
-import net.minecraft.class_1334;
-import net.minecraft.class_1335;
-import net.minecraft.class_5134;
-import net.minecraft.class_1335.class_1336;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.control.JumpControl;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.MoveControl;
 
-final class Steering extends class_1335 {
+
+final class Steering extends MoveControl {
    private boolean свойХод;
 
-   Steering(class_1308 mob) {
+   Steering(Mob mob) {
       super(mob);
    }
 
    void ходом(float вперёд, float вбок, double скорость) {
-      this.field_6368 = вперёд;
-      this.field_6373 = вбок;
-      this.field_6372 = скорость;
-      this.field_6374 = class_1336.field_6376;
+      this.strafeForwards = вперёд;
+      this.strafeRight = вбок;
+      this.speedModifier = скорость;
+      this.operation = MoveControl.Operation.STRAFE;
       this.свойХод = true;
    }
 
-   public void method_6239(double x, double y, double z, double speed) {
-      super.method_6239(x, y, z, speed);
+   public void setWantedPosition(double x, double y, double z, double speed) {
+      super.setWantedPosition(x, y, z, speed);
       if (this.afloat()) {
-         this.field_6374 = class_1336.field_6378;
+         this.operation = MoveControl.Operation.MOVE_TO;
       }
 
    }
 
-   public void method_6240() {
-      if (this.field_6374 == class_1336.field_6379 && this.afloat()) {
-         this.field_6374 = class_1336.field_6377;
+   public void tick() {
+      if (this.operation == MoveControl.Operation.JUMPING && this.afloat()) {
+         this.operation = MoveControl.Operation.WAIT;
       }
 
-      class_1334 var3 = this.field_6371.method_5993();
+      JumpControl var3 = this.mob.getJumpControl();
       Hop var10000;
       if (var3 instanceof Hop own) {
          var10000 = own;
@@ -44,30 +44,30 @@ final class Steering extends class_1335 {
 
       Hop hop = var10000;
       boolean ours = hop != null && hop.pressed();
-      boolean moving = this.field_6374 == class_1336.field_6378;
-      boolean вбок = this.field_6374 == class_1336.field_6376;
+      boolean moving = this.operation == MoveControl.Operation.MOVE_TO;
+      boolean вбок = this.operation == MoveControl.Operation.STRAFE;
       if (вбок && this.свойХод) {
-         this.field_6371.method_6125((float)(this.field_6372 * this.field_6371.method_45325(class_5134.field_23719)));
-         this.field_6371.method_5930(this.field_6368);
-         this.field_6371.method_5938(this.field_6373);
-         this.field_6374 = class_1336.field_6377;
+         this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
+         this.mob.setZza(this.strafeForwards);
+         this.mob.setXxa(this.strafeRight);
+         this.operation = MoveControl.Operation.WAIT;
       } else {
-         super.method_6240();
+         super.tick();
       }
 
       this.свойХод = false;
       if (!вбок) {
-         this.field_6371.method_5938(0.0F);
+         this.mob.setXxa(0.0F);
       }
 
-      if (hop != null && moving && !ours && this.field_6374 == class_1336.field_6379 && Hop.needless(this.field_6371, this.field_6369)) {
+      if (hop != null && moving && !ours && this.operation == MoveControl.Operation.JUMPING && Hop.needless(this.mob, this.wantedY)) {
          hop.release();
-         this.field_6374 = class_1336.field_6378;
+         this.operation = MoveControl.Operation.MOVE_TO;
       }
 
    }
 
    private boolean afloat() {
-      return this.field_6371.method_5799() || this.field_6371.method_5771() || this.field_6371.method_6101();
+      return this.mob.isInWater() || this.mob.isInLava() || this.mob.onClimbable();
    }
 }

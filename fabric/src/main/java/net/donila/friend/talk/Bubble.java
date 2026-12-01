@@ -1,5 +1,12 @@
 package net.donila.friend.talk;
 
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.network.syncher.EntityDataAccessor;
+
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -11,15 +18,9 @@ import net.donila.friend.McFriend;
 import net.donila.friend.debug.ActionLog;
 import net.donila.friend.debug.Откуда;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1308;
-import net.minecraft.class_243;
-import net.minecraft.class_2487;
-import net.minecraft.class_2940;
-import net.minecraft.class_2945;
-
 public final class Bubble {
-   private final class_1308 who;
-   private final class_2940<class_2487> КЛЮЧ;
+   private final Mob who;
+   private final EntityDataAccessor<CompoundTag> КЛЮЧ;
    private final Deque<Lines.Кусок> очередь = new ArrayDeque();
    private int осталось;
    private int номер;
@@ -49,12 +50,12 @@ public final class Bubble {
    private String какСейчас = "спокойно";
    private int номерСейчас;
 
-   public Bubble(class_1308 who, class_2940<class_2487> ключ) {
+   public Bubble(Mob who, EntityDataAccessor<CompoundTag> ключ) {
       this.who = who;
       this.КЛЮЧ = ключ;
    }
 
-   public static class_2487 начало() {
+   public static CompoundTag начало() {
       return сложить("", "спокойно", 0);
    }
 
@@ -77,7 +78,7 @@ public final class Bubble {
    private boolean ставитьЛицо(BoryaEntity боря, float секунд) {
       if (!боря.eyes().охотится()) {
          return true;
-      } else if (!Lines.БОЙ_СЗАДИ.method_12832().equals(this.место)) {
+      } else if (!Lines.БОЙ_СЗАДИ.getPath().equals(this.место)) {
          return false;
       } else {
          боря.eyes().обязательное(секунд);
@@ -97,7 +98,7 @@ public final class Bubble {
             откуда = место == null ? где : (где != null && !где.isEmpty() ? где + " · " + место : место);
          }
 
-         class_1308 var7 = this.who;
+         Mob var7 = this.who;
          if (var7 instanceof BoryaEntity) {
             BoryaEntity боря = (BoryaEntity)var7;
             if (боря.злитсяМолчит(чья)) {
@@ -129,7 +130,7 @@ public final class Bubble {
       }
    }
 
-   public void неДальше(Object чья, class_243 точка, double блоков) {
+   public void неДальше(Object чья, Vec3 точка, double блоков) {
       if (чья != null) {
          this.места.put(чья, new Место(точка, блоков));
       }
@@ -141,7 +142,7 @@ public final class Bubble {
    }
 
    private void начать(Lines.Фраза фраза, Object чья, boolean лицо, String откуда, String место) {
-      class_1308 var7 = this.who;
+      Mob var7 = this.who;
       if (var7 instanceof BoryaEntity тихий) {
          if (тихий.молчитБезТебя()) {
             this.вЛог("не сказана: дома, тебя рядом нет", фраза, чья, место);
@@ -162,7 +163,7 @@ public final class Bubble {
             if (боря.тебяНеВидит(чья)) {
                if (this.тебеЖдёт == null || this.тебеЖдёт.фраза() != фраза) {
                   this.тебеЖдёт = new Ждёт(фраза, чья, лицо, откуда, место);
-                  this.тебеЖдётДо = this.who.method_37908().method_8510() + 100L;
+                  this.тебеЖдётДо = this.who.level().getGameTime() + 100L;
                   this.вЛог("ждёт, пока увидит тебя", фраза, чья, место);
                }
 
@@ -172,13 +173,13 @@ public final class Bubble {
       }
 
       Место место0 = чья == null ? null : (Место)this.места.remove(чья);
-      if (место0 != null && this.who.method_19538().method_1022(место0.точка()) > место0.блоков()) {
-         McFriend.LOGGER.info("Боря: фраза не сказана — отошёл от места на {} бл, а говорить её не дальше {}", String.format(Locale.ROOT, "%.1f", this.who.method_19538().method_1022(место0.точка())), место0.блоков());
+      if (место0 != null && this.who.position().distanceTo(место0.точка()) > место0.блоков()) {
+         McFriend.LOGGER.info("Боря: фраза не сказана — отошёл от места на {} бл, а говорить её не дальше {}", String.format(Locale.ROOT, "%.1f", this.who.position().distanceTo(место0.точка())), место0.блоков());
          this.тебеЖдёт = null;
          this.паузаПередСледующей();
       } else {
          this.тебеЖдёт = null;
-         class_1308 var8 = this.who;
+         Mob var8 = this.who;
          if (var8 instanceof BoryaEntity) {
             BoryaEntity вТьме = (BoryaEntity)var8;
             if (вТьме.постройки().тьма()) {
@@ -196,7 +197,7 @@ public final class Bubble {
          this.фразаСейчас = фраза;
          this.лицоСейчас = 0;
          this.вЛог("говорит", фраза, чья, место);
-         this.прозвучали.addFirst(new Прозвучала(фраза.текст(), this.who.method_37908().method_8510(), место));
+         this.прозвучали.addFirst(new Прозвучала(фраза.текст(), this.who.level().getGameTime(), место));
 
          while(this.прозвучали.size() > 3) {
             this.прозвучали.removeLast();
@@ -333,7 +334,7 @@ public final class Bubble {
 
    private void стихнуть() {
       if (this.лицоВедёт && this.лицоСейчас != 0) {
-         class_1308 var2 = this.who;
+         Mob var2 = this.who;
          if (var2 instanceof BoryaEntity) {
             BoryaEntity боря = (BoryaEntity)var2;
             боря.eyes().погасить(this.лицоСейчас);
@@ -378,7 +379,7 @@ public final class Bubble {
    }
 
    public long молчит() {
-      long сейчас = this.who.method_37908().method_8510();
+      long сейчас = this.who.level().getGameTime();
       if (this.звучалоВ == Long.MIN_VALUE || this.звучалоВ > сейчас) {
          this.звучалоВ = сейчас;
       }
@@ -387,7 +388,7 @@ public final class Bubble {
    }
 
    public void молчитДляПроверки(long тиков) {
-      this.звучалоВ = this.who.method_37908().method_8510() - тиков;
+      this.звучалоВ = this.who.level().getGameTime() - тиков;
    }
 
    public List<Прозвучала> прозвучали() {
@@ -395,17 +396,17 @@ public final class Bubble {
    }
 
    public void tick() {
-      if (!this.who.method_37908().field_9236) {
+      if (!this.who.level().isClientSide) {
          if (this.звучит() || this.звучалоВ == Long.MIN_VALUE) {
-            this.звучалоВ = this.who.method_37908().method_8510();
+            this.звучалоВ = this.who.level().getGameTime();
          }
 
          if (this.лицоЖдёт != 0) {
-            class_1308 var2 = this.who;
+            Mob var2 = this.who;
             if (var2 instanceof BoryaEntity) {
                BoryaEntity боря = (BoryaEntity)var2;
                if (!боря.eyes().испугИграет()) {
-                  long осталосьТиков = this.лицоЖдётДо - this.who.method_37908().method_8510();
+                  long осталосьТиков = this.лицоЖдётДо - this.who.level().getGameTime();
                   if (осталосьТиков > 10L && this.ставитьЛицо(боря, (float)осталосьТиков / 20.0F)) {
                      боря.eyes().откудаЛица(this.откуда == null ? null : "фраза: " + this.откуда);
                      боря.eyes().лицоРеплики(this.лицоЖдёт, (float)осталосьТиков / 20.0F);
@@ -425,11 +426,11 @@ public final class Bubble {
             }
          } else {
             Ждёт ж = this.тебеЖдёт;
-            class_1308 var3 = this.who;
+            Mob var3 = this.who;
             if (var3 instanceof BoryaEntity) {
                BoryaEntity боря = (BoryaEntity)var3;
                if (боря.тебяНеВидит(ж.чья())) {
-                  if (this.who.method_37908().method_8510() >= this.тебеЖдётДо) {
+                  if (this.who.level().getGameTime() >= this.тебеЖдётДо) {
                      this.тебеЖдёт = null;
                      this.места.remove(ж.чья());
                      McFriend.LOGGER.info("Боря: фраза тебе не сказана — 5 с не видел тебя");
@@ -492,7 +493,7 @@ public final class Bubble {
    }
 
    private void лицоКуска(Lines.Кусок часть) {
-      class_1308 var3 = this.who;
+      Mob var3 = this.who;
       if (var3 instanceof BoryaEntity боря) {
          if (this.фразаСейчас != null) {
             if (часть.моргнуть()) {
@@ -504,7 +505,7 @@ public final class Bubble {
                this.лицоЖдёт = 0;
                if (лицо != 0 && лицо != 5 && боря.eyes().испугИграет()) {
                   this.лицоЖдёт = лицо;
-                  this.лицоЖдётДо = this.who.method_37908().method_8510() + (long)Math.round(this.фразаСейчас.держать(this.кусок) * 20.0F);
+                  this.лицоЖдётДо = this.who.level().getGameTime() + (long)Math.round(this.фразаСейчас.держать(this.кусок) * 20.0F);
                   this.лицоСейчас = лицо;
                   return;
                }
@@ -541,7 +542,7 @@ public final class Bubble {
    }
 
    private void положить(String текст) {
-      this.who.method_5841().method_12778(this.КЛЮЧ, сложить(текст, this.настроение, this.номер));
+      this.who.getEntityData().set(this.КЛЮЧ, сложить(текст, this.настроение, this.номер));
    }
 
    static int висеть(String кусок) {
@@ -587,24 +588,24 @@ public final class Bubble {
       кусок.setLength(0);
    }
 
-   private static class_2487 сложить(String текст, String настроение, int номер) {
-      class_2487 свёрток = new class_2487();
-      свёрток.method_10582("т", текст);
-      свёрток.method_10582("как", настроение);
-      свёрток.method_10569("н", номер);
+   private static CompoundTag сложить(String текст, String настроение, int номер) {
+      CompoundTag свёрток = new CompoundTag();
+      свёрток.putString("т", текст);
+      свёрток.putString("как", настроение);
+      свёрток.putInt("н", номер);
       return свёрток;
    }
 
-   public void число(class_2940<?> ключ) {
+   public void число(EntityDataAccessor<?> ключ) {
       if (this.КЛЮЧ.equals(ключ)) {
          this.разобрать();
       }
 
    }
 
-   public void числа(List<class_2945.class_7834<?>> список) {
-      for(class_2945.class_7834<?> ч : список) {
-         if (ч.comp_1115() == this.КЛЮЧ.comp_2327()) {
+   public void числа(List<SynchedEntityData.DataValue<?>> список) {
+      for(SynchedEntityData.DataValue<?> ч : список) {
+         if (ч.id() == this.КЛЮЧ.id()) {
             this.разобрать();
             return;
          }
@@ -613,10 +614,10 @@ public final class Bubble {
    }
 
    private void разобрать() {
-      class_2487 свёрток = (class_2487)this.who.method_5841().method_12789(this.КЛЮЧ);
-      this.текст = свёрток.method_10558("т");
-      this.какСейчас = свёрток.method_10558("как");
-      this.номерСейчас = свёрток.method_10550("н");
+      CompoundTag свёрток = (CompoundTag)this.who.getEntityData().get(this.КЛЮЧ);
+      this.текст = свёрток.getString("т");
+      this.какСейчас = свёрток.getString("как");
+      this.номерСейчас = свёрток.getInt("н");
    }
 
    public String текст() {
@@ -634,7 +635,7 @@ public final class Bubble {
    private static record Ждёт(Lines.Фраза фраза, Object чья, boolean лицо, String откуда, String место) {
    }
 
-   private static record Место(class_243 точка, double блоков) {
+   private static record Место(Vec3 точка, double блоков) {
    }
 
    public static record Прозвучала(String текст, long когда, String место) {

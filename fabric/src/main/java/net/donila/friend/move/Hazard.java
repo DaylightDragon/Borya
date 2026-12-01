@@ -1,9 +1,10 @@
 package net.donila.friend.move;
 
-import net.minecraft.class_2338;
+import net.minecraft.core.BlockPos;
+
 
 public interface Hazard {
-   int body(class_2338 var1);
+   int body(BlockPos var1);
 
-   double toll(class_2338 var1, double var2);
+   double toll(BlockPos var1, double var2);
 }

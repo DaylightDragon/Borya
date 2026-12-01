@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ExampleMixin {
    @Inject(
       at = {@At("HEAD")},
-      method = {"method_3735"}
+      method = {"loadLevel"}
    )
    private void init(CallbackInfo info) {
    }

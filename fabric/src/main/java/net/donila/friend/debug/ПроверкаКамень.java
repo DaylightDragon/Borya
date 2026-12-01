@@ -1,5 +1,24 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.item.Items;
+import net.minecraft.core.Direction;
+import net.minecraft.world.Container;
+
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -16,37 +35,19 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.task.КопаетКамень;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1304;
-import net.minecraft.class_1542;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2244;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_2680;
-import net.minecraft.class_2742;
-import net.minecraft.class_3218;
-import net.minecraft.class_5218;
-import net.minecraft.class_2902.class_2903;
-
 final class ПроверкаКамень {
-   static final class_2338 ДОМ;
+   static final BlockPos ДОМ;
    static final int R = 3;
    static final int ПОЛЕ_X = 4491;
    static final int ПОЛЕ_Z = -3002;
-   private static final Map<class_2338, class_2680> ВЫКОПАЛ;
+   private static final Map<BlockPos, BlockState> ВЫКОПАЛ;
    private static final String[][] ВСЕ;
    static final List<Проверка.Пункт> ПУНКТЫ;
 
    private ПроверкаКамень() {
    }
 
-   static void безСледов(class_3218 мир) {
+   static void безСледов(ServerLevel мир) {
       Path файл = файлНавыков(мир);
       if (Files.exists(файл, new LinkOption[0])) {
          try {
@@ -64,22 +65,22 @@ final class ПроверкаКамень {
       }
 
       КопаетКамень.копнул = null;
-      List<Map.Entry<class_2338, class_2680>> было = new ArrayList(ВЫКОПАЛ.entrySet());
+      List<Map.Entry<BlockPos, BlockState>> было = new ArrayList(ВЫКОПАЛ.entrySet());
       Collections.reverse(было);
 
-      for(Map.Entry<class_2338, class_2680> к : было) {
-         мир.method_22350((class_2338)к.getKey());
-         мир.method_8652((class_2338)к.getKey(), (class_2680)к.getValue(), 18);
+      for(Map.Entry<BlockPos, BlockState> к : было) {
+         мир.getChunk((BlockPos)к.getKey());
+         мир.setBlock((BlockPos)к.getKey(), (BlockState)к.getValue(), 18);
       }
 
-      for(class_2338 p : ВЫКОПАЛ.keySet()) {
-         for(class_1542 e : мир.method_18467(class_1542.class, (new class_238(p)).method_1014((double)4.0F))) {
-            e.method_31472();
+      for(BlockPos p : ВЫКОПАЛ.keySet()) {
+         for(ItemEntity e : мир.getEntitiesOfClass(ItemEntity.class, (new AABB(p)).inflate((double)4.0F))) {
+            e.discard();
          }
 
-         for(class_2338 в : class_2338.method_10097(p.method_10069(-3, -2, -3), p.method_10069(3, 3, 3))) {
-            if (мир.method_8320(в).method_27852(class_2246.field_9980)) {
-               мир.method_8652(в, class_2246.field_10124.method_9564(), 2);
+         for(BlockPos в : BlockPos.betweenClosed(p.offset(-3, -2, -3), p.offset(3, 3, 3))) {
+            if (мир.getBlockState(в).is(Blocks.CRAFTING_TABLE)) {
+               мир.setBlock(в, Blocks.AIR.defaultBlockState(), 2);
             }
          }
       }
@@ -91,23 +92,23 @@ final class ПроверкаКамень {
       ВЫКОПАЛ.clear();
       int y = ПроверкаДерево.рельеф(мир, 4491, -3002);
 
-      for(class_2338 p : class_2338.method_10094(4467, y - 4, -3026, 4515, y + 10, -2978)) {
-         if (мир.method_8320(p).method_27852(class_2246.field_9980)) {
-            мир.method_8652(p, class_2246.field_10124.method_9564(), 2);
+      for(BlockPos p : BlockPos.betweenClosed(4467, y - 4, -3026, 4515, y + 10, -2978)) {
+         if (мир.getBlockState(p).is(Blocks.CRAFTING_TABLE)) {
+            мир.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
          }
       }
 
-      for(class_1542 e : мир.method_18467(class_1542.class, new class_238((double)4465.0F, (double)(y - 8), (double)-3028.0F, (double)4517.0F, (double)(y + 20), (double)-2976.0F))) {
-         e.method_31472();
+      for(ItemEntity e : мир.getEntitiesOfClass(ItemEntity.class, new AABB((double)4465.0F, (double)(y - 8), (double)-3028.0F, (double)4517.0F, (double)(y + 20), (double)-2976.0F))) {
+         e.discard();
       }
 
    }
 
-   private static Path файлНавыков(class_3218 мир) {
-      return мир.method_8503().method_27050(class_5218.field_24188).resolve("камень-навыки.txt");
+   private static Path файлНавыков(ServerLevel мир) {
+      return мир.getServer().getWorldPath(LevelResource.ROOT).resolve("камень-навыки.txt");
    }
 
-   private static void открытьЕщё(class_3218 мир, String ветка, String узел) {
+   private static void открытьЕщё(ServerLevel мир, String ветка, String узел) {
       if (!OpenSkills.открыт(ветка, узел)) {
          OpenSkills.открыть(ветка, узел);
 
@@ -120,7 +121,7 @@ final class ПроверкаКамень {
       }
    }
 
-   private static void навыки(class_3218 мир, String... ид) {
+   private static void навыки(ServerLevel мир, String... ид) {
       List<String> открыл = new ArrayList();
       List<String> нужны = List.of(ид);
 
@@ -142,9 +143,9 @@ final class ПроверкаКамень {
 
    }
 
-   private static int земля(class_3218 мир, int x, int z) {
-      мир.method_8497(x >> 4, z >> 4);
-      return мир.method_8624(class_2903.field_13203, x, z);
+   private static int земля(ServerLevel мир, int x, int z) {
+      мир.getChunk(x >> 4, z >> 4);
+      return мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
    }
 
    private static Проверка.Сцена основа(Проверка.Сцена с, String... навыки) {
@@ -153,73 +154,73 @@ final class ПроверкаКамень {
       return с;
    }
 
-   private static void инвентарь(BoryaEntity б, class_1799... вещи) {
-      б.bag().method_5448();
-      б.bag().method_5447(35, new class_1799(class_1802.field_8831, 64));
-      б.bag().method_5447(36, new class_1799(class_1802.field_8831, 64));
+   private static void инвентарь(BoryaEntity б, ItemStack... вещи) {
+      б.bag().clearContent();
+      б.bag().setItem(35, new ItemStack(Items.DIRT, 64));
+      б.bag().setItem(36, new ItemStack(Items.DIRT, 64));
 
-      for(class_1799 s : вещи) {
-         class_1799 остаток = б.stow(s);
-         if (!остаток.method_7960()) {
+      for(ItemStack s : вещи) {
+         ItemStack остаток = б.stow(s);
+         if (!остаток.isEmpty()) {
             McFriend.LOGGER.warn("ПРОВЕРКА | камень: в инвентарь не влезло {}", остаток);
          }
       }
 
-      б.method_6122(class_1268.field_5808, class_1799.field_8037);
-      б.method_5673(class_1304.field_6171, class_1799.field_8037);
+      б.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+      б.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
       б.flip("ходить за мной", false);
    }
 
-   private static Проверка.Сцена дома(Проверка.Сцена с, int брёвен, int камня, class_1799... вещи) {
-      class_3218 мир = с.мир;
-      int x = ДОМ.method_10263();
-      int z = ДОМ.method_10260();
+   private static Проверка.Сцена дома(Проверка.Сцена с, int брёвен, int камня, ItemStack... вещи) {
+      ServerLevel мир = с.мир;
+      int x = ДОМ.getX();
+      int z = ДОМ.getZ();
       int y = ПроверкаДерево.рельеф(мир, x, z);
-      class_2338 сундук = new class_2338(x + 2, y, z - 2);
+      BlockPos сундук = new BlockPos(x + 2, y, z - 2);
       Placed.ставитНачал();
 
       try {
          с.домик(ДОМ, 3, true);
-         мир.method_8652(new class_2338(x, y + 1, z + 3), class_2246.field_10033.method_9564(), 2);
-         мир.method_8652(new class_2338(x, y, z + 3), class_2246.field_10161.method_9564(), 2);
-         мир.method_8652(new class_2338(x - 3, y + 1, z), class_2246.field_10124.method_9564(), 2);
-         мир.method_8652(new class_2338(x - 3, y, z), class_2246.field_10124.method_9564(), 2);
-         class_2680 кровать = (class_2680)class_2246.field_10069.method_9564().method_11657(class_2244.field_11177, class_2350.field_11043);
-         мир.method_8652(new class_2338(x - 2, y, z - 1), (class_2680)кровать.method_11657(class_2244.field_9967, class_2742.field_12557), 2);
-         мир.method_8652(new class_2338(x - 2, y, z - 2), (class_2680)кровать.method_11657(class_2244.field_9967, class_2742.field_12560), 2);
-         мир.method_8652(сундук, class_2246.field_10034.method_9564(), 2);
-         мир.method_8652(new class_2338(x + 2, y, z + 2), class_2246.field_9980.method_9564(), 2);
+         мир.setBlock(new BlockPos(x, y + 1, z + 3), Blocks.GLASS.defaultBlockState(), 2);
+         мир.setBlock(new BlockPos(x, y, z + 3), Blocks.OAK_PLANKS.defaultBlockState(), 2);
+         мир.setBlock(new BlockPos(x - 3, y + 1, z), Blocks.AIR.defaultBlockState(), 2);
+         мир.setBlock(new BlockPos(x - 3, y, z), Blocks.AIR.defaultBlockState(), 2);
+         BlockState кровать = (BlockState)Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+         мир.setBlock(new BlockPos(x - 2, y, z - 1), (BlockState)кровать.setValue(BedBlock.PART, BedPart.FOOT), 2);
+         мир.setBlock(new BlockPos(x - 2, y, z - 2), (BlockState)кровать.setValue(BedBlock.PART, BedPart.HEAD), 2);
+         мир.setBlock(сундук, Blocks.CHEST.defaultBlockState(), 2);
+         мир.setBlock(new BlockPos(x + 2, y, z + 2), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
       } finally {
          Placed.ставитКончил();
       }
 
-      class_1263 ящик = Box.at(мир, сундук);
+      Container ящик = Box.at(мир, сундук);
       if (ящик != null) {
          if (брёвен > 0) {
-            ящик.method_5447(0, new class_1799(class_1802.field_8583, брёвен));
+            ящик.setItem(0, new ItemStack(Items.OAK_LOG, брёвен));
          }
 
          if (камня > 0) {
-            ящик.method_5447(1, new class_1799(class_1802.field_20412, камня));
+            ящик.setItem(1, new ItemStack(Items.COBBLESTONE, камня));
          }
       }
 
-      с.наМесте(new class_2338(x - 1, y, z + 1), -135.0F);
-      class_2338 кроватьБори = new class_2338(x - 2, y, z - 2);
+      с.наМесте(new BlockPos(x - 1, y, z + 1), -135.0F);
+      BlockPos кроватьБори = new BlockPos(x - 2, y, z - 2);
       return с.потом((б) -> {
          инвентарь(б, вещи);
-         б.method_5859((double)x + (double)0.5F, (double)y, (double)z + (double)0.5F);
+         б.teleportTo((double)x + (double)0.5F, (double)y, (double)z + (double)0.5F);
          б.кровать().назначить(б, кроватьБори);
       });
    }
 
-   private static class_1799 вещь(class_1792 что) {
-      return new class_1799(что);
+   private static ItemStack вещь(Item что) {
+      return new ItemStack(что);
    }
 
-   private static class_1799 кирка(class_1792 какая, int ударов) {
-      class_1799 к = new class_1799(какая);
-      к.method_7974(к.method_7936() - ударов);
+   private static ItemStack кирка(Item какая, int ударов) {
+      ItemStack к = new ItemStack(какая);
+      к.setDamageValue(к.getMaxDamage() - ударов);
       return к;
    }
 
@@ -227,17 +228,17 @@ final class ПроверкаКамень {
       ДОМ = ПроверкаДерево.ДОМ;
       ВЫКОПАЛ = new LinkedHashMap();
       ВСЕ = new String[][]{{"borya", "добыча"}, {"borya", "и1"}, {"borya", "и2"}, {"fight", "м1"}, {"fight", "м2"}, {"mine", "к1"}, {"mine", "к2"}, {"mine", "к3"}, {"mine", "к4"}, {"mine", "к5"}};
-      ПУНКТЫ = List.of(new Проверка.Пункт("Камень: из сундука", "Ты в домике у входа. Открой H. Все навыки на каменные открыты, у Бори все пять деревянных, в сундуке булыжник. Стой и смотри.", "В H «Берёт булыжник из сундука», потом у верстака делает каменные меч, кирку, топор, лопату, мотыгу, в H значок каменной вещи. «Сделал» говорит один раз. Деревянные остаются у него в инвентаре, в запасных ячейках.", (с) -> дома(основа(с, "добыча", "и1", "и2", "м1", "м2", "к1", "к2"), 8, 16, вещь(class_1802.field_8091), вещь(class_1802.field_8647), вещь(class_1802.field_8406), вещь(class_1802.field_8876), вещь(class_1802.field_8167))), new Проверка.Пункт("Камень: инструменты есть, кирки и боя нет", "Ты в домике у входа, в руке 6 булыжников. Открой H. Открыты «Добыча» и каменные инструменты, кирки и боя нет. Когда Боря попросит булыжник, кинь ему все (Ctrl+Q).", "Делает деревянные топор, лопату и мотыгу. Кирку и меч не делает, в H их значков нет. Просит булыжник один раз. Ты кинул: говорит спасибо и делает каменные топор, лопату, мотыгу.", (с) -> дома(основа(с, "добыча", "и1", "и2"), 8, 0).через(1, (б) -> с.ты.method_31548().method_5447(с.ты.method_31548().field_7545, new class_1799(class_1802.field_20412, 6)))), new Проверка.Пункт("Камень: копает сам", "Ты в домике у входа. Открой H. У Бори деревянные кирка, топор, лопата, мотыга; в сундуке камня нет. Стой, потом выйди и смотри, куда он ушёл.", "Уходит, уже на бегу говорит, что идёт за камнем. В H «Идёт за камнем», потом «Копает себе камень»: на своём месте за домом копает лесенку вниз до камня, неглубоко. Возвращается и делает каменные топор, лопату, мотыгу.", (с) -> дома(основа(с, "добыча", "и1", "и2", "к1"), 8, 0, вещь(class_1802.field_8647), вещь(class_1802.field_8406), вещь(class_1802.field_8876), вещь(class_1802.field_8167))), new Проверка.Пункт("Камень: без дома, рядом с тобой", "Дома нет, «Иди за мной» нажата. У Бори деревянные кирка, топор, лопата, мотыга и 8 брёвен. Стой рядом. Когда он начнёт копать, походи рядом с ямой и подойди к ней посмотреть. Потом отойди на 15 блоков и снова стой.", "Постоял ты: говорит, что накопает камня, копает рядом лесенку вниз. Ходишь рядом, подходишь к яме: копает дальше. Ты ушёл на 15: бросает, говорит своё и идёт за тобой, ямка остаётся. Ты встал: копает снова рядом, потом ставит верстак, делает каменные вещи и забирает верстак.", (с) -> {
+      ПУНКТЫ = List.of(new Проверка.Пункт("Камень: из сундука", "Ты в домике у входа. Открой H. Все навыки на каменные открыты, у Бори все пять деревянных, в сундуке булыжник. Стой и смотри.", "В H «Берёт булыжник из сундука», потом у верстака делает каменные меч, кирку, топор, лопату, мотыгу, в H значок каменной вещи. «Сделал» говорит один раз. Деревянные остаются у него в инвентаре, в запасных ячейках.", (с) -> дома(основа(с, "добыча", "и1", "и2", "м1", "м2", "к1", "к2"), 8, 16, вещь(Items.WOODEN_SWORD), вещь(Items.WOODEN_PICKAXE), вещь(Items.WOODEN_AXE), вещь(Items.WOODEN_SHOVEL), вещь(Items.WOODEN_HOE))), new Проверка.Пункт("Камень: инструменты есть, кирки и боя нет", "Ты в домике у входа, в руке 6 булыжников. Открой H. Открыты «Добыча» и каменные инструменты, кирки и боя нет. Когда Боря попросит булыжник, кинь ему все (Ctrl+Q).", "Делает деревянные топор, лопату и мотыгу. Кирку и меч не делает, в H их значков нет. Просит булыжник один раз. Ты кинул: говорит спасибо и делает каменные топор, лопату, мотыгу.", (с) -> дома(основа(с, "добыча", "и1", "и2"), 8, 0).через(1, (б) -> с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.COBBLESTONE, 6)))), new Проверка.Пункт("Камень: копает сам", "Ты в домике у входа. Открой H. У Бори деревянные кирка, топор, лопата, мотыга; в сундуке камня нет. Стой, потом выйди и смотри, куда он ушёл.", "Уходит, уже на бегу говорит, что идёт за камнем. В H «Идёт за камнем», потом «Копает себе камень»: на своём месте за домом копает лесенку вниз до камня, неглубоко. Возвращается и делает каменные топор, лопату, мотыгу.", (с) -> дома(основа(с, "добыча", "и1", "и2", "к1"), 8, 0, вещь(Items.WOODEN_PICKAXE), вещь(Items.WOODEN_AXE), вещь(Items.WOODEN_SHOVEL), вещь(Items.WOODEN_HOE))), new Проверка.Пункт("Камень: без дома, рядом с тобой", "Дома нет, «Иди за мной» нажата. У Бори деревянные кирка, топор, лопата, мотыга и 8 брёвен. Стой рядом. Когда он начнёт копать, походи рядом с ямой и подойди к ней посмотреть. Потом отойди на 15 блоков и снова стой.", "Постоял ты: говорит, что накопает камня, копает рядом лесенку вниз. Ходишь рядом, подходишь к яме: копает дальше. Ты ушёл на 15: бросает, говорит своё и идёт за тобой, ямка остаётся. Ты встал: копает снова рядом, потом ставит верстак, делает каменные вещи и забирает верстак.", (с) -> {
          основа(с, "добыча", "и1", "и2", "к1");
          int y = земля(с.мир, 4491, -3002);
-         с.наМесте(new class_2338(4491, y, -3002), 0.0F);
+         с.наМесте(new BlockPos(4491, y, -3002), 0.0F);
          с.заТобой();
          с.потом((б) -> {
-            инвентарь(б, вещь(class_1802.field_8647), вещь(class_1802.field_8406), вещь(class_1802.field_8876), вещь(class_1802.field_8167), new class_1799(class_1802.field_8583, 8));
-            б.method_5859((double)4493.5F, (double)земля(с.мир, 4493, -3002), (double)-3001.5F);
+            инвентарь(б, вещь(Items.WOODEN_PICKAXE), вещь(Items.WOODEN_AXE), вещь(Items.WOODEN_SHOVEL), вещь(Items.WOODEN_HOE), new ItemStack(Items.OAK_LOG, 8));
+            б.teleportTo((double)4493.5F, (double)земля(с.мир, 4493, -3002), (double)-3001.5F);
          });
       }), new Проверка.Пункт("Камень: кирка сломалась", "У Бори деревянная кирка, ей осталось 5 ударов, верстак и палки с собой, камня нет, навык «Шахта» открыт. Открой H, иди за ним и стой у его лесенки, пока он копает камень.", "Пятый камень ломает кирку. Ставит верстак рядом, говорит про кирку, делает новую каменную, верстак забирает и копает дальше. Ты стоишь у лесенки: он копает, к тебе туда-сюда не ходит. Потом дома делает каменные топор, лопату, мотыгу.", (с) -> {
-         дома(основа(с, "добыча", "и1", "и2", "к1", "к2"), 8, 0, кирка(class_1802.field_8647, 5), вещь(class_1802.field_8406), вещь(class_1802.field_8876), вещь(class_1802.field_8167), вещь(class_1802.field_8465), new class_1799(class_1802.field_8600, 2));
+         дома(основа(с, "добыча", "и1", "и2", "к1", "к2"), 8, 0, кирка(Items.WOODEN_PICKAXE, 5), вещь(Items.WOODEN_AXE), вещь(Items.WOODEN_SHOVEL), вещь(Items.WOODEN_HOE), вещь(Items.CRAFTING_TABLE), new ItemStack(Items.STICK, 2));
          открытьЕщё(с.мир, "borya", "шахта");
       }), new Проверка.Пункт("Камень: с нуля", "Ты в домике у входа. Открой H. Все навыки на каменные открыты, у Бори нет ни одной вещи, сундук пуст. Иди за ним и смотри.", "Уходит в рощу и рубит руками, топор там не делает. Дома делает одну деревянную кирку. Уходит за камнем, копает его и дома делает каменные меч, кирку, топор, лопату, мотыгу. Деревянных меча, топора, лопаты и мотыги не делает. Сделал каменную кирку: в H в ячейке кирки сразу она, не деревянная.", (с) -> {
          for(int[] д : ПроверкаДерево.РОЩА) {

@@ -1,5 +1,18 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.commands.Commands;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+
+
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -22,17 +35,6 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_1269;
-import net.minecraft.class_1271;
-import net.minecraft.class_1799;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2248;
-import net.minecraft.class_2338;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
-import net.minecraft.class_3486;
-import net.minecraft.class_7923;
 import net.minecraft.server.MinecraftServer;
 
 public final class PlayerTrace {
@@ -44,51 +46,51 @@ public final class PlayerTrace {
    }
 
    public static void register() {
-      CommandRegistrationCallback.EVENT.register((CommandRegistrationCallback)(dispatcher, registry, environment) -> dispatcher.register((LiteralArgumentBuilder)class_2170.method_9247("запись").executes((c) -> {
-            class_3222 кто = ((class_2168)c.getSource()).method_9207();
-            ((class_2168)c.getSource()).method_9226(() -> class_2561.method_43470(переключить(кто)), false);
+      CommandRegistrationCallback.EVENT.register((CommandRegistrationCallback)(dispatcher, registry, environment) -> dispatcher.register((LiteralArgumentBuilder)Commands.literal("запись").executes((c) -> {
+            ServerPlayer кто = ((CommandSourceStack)c.getSource()).getPlayerOrException();
+            ((CommandSourceStack)c.getSource()).sendSuccess(() -> Component.literal(переключить(кто)), false);
             return 1;
          })));
       ServerTickEvents.END_SERVER_TICK.register(PlayerTrace::тик);
       ServerLifecycleEvents.SERVER_STOPPING.register((ServerLifecycleEvents.ServerStopping)(сервер) -> закрытьВсё());
       ServerPlayConnectionEvents.JOIN.register((ServerPlayConnectionEvents.Join)(связь, отправитель, сервер) -> {
-         if (!ПИШЕМ.containsKey(связь.method_32311().method_5667())) {
-            начать(связь.method_32311());
+         if (!ПИШЕМ.containsKey(связь.getPlayer().getUUID())) {
+            начать(связь.getPlayer());
          }
 
       });
       ServerPlayConnectionEvents.DISCONNECT.register((ServerPlayConnectionEvents.Disconnect)(связь, сервер) -> {
-         BufferedWriter был = (BufferedWriter)ПИШЕМ.remove(связь.method_32311().method_5667());
+         BufferedWriter был = (BufferedWriter)ПИШЕМ.remove(связь.getPlayer().getUUID());
          if (был != null) {
             закрыть(был);
          }
 
       });
       PlayerBlockBreakEvents.AFTER.register((PlayerBlockBreakEvents.After)(мир, игрок, где, что, блок) -> {
-         if (игрок instanceof class_3222 кто) {
-            строка(кто, String.format(Locale.ROOT, "ломает %d %d %d %d %s", кто.method_51469().method_8510(), где.method_10263(), где.method_10264(), где.method_10260(), имя(что.method_26204())));
+         if (игрок instanceof ServerPlayer кто) {
+            строка(кто, String.format(Locale.ROOT, "ломает %d %d %d %d %s", кто.serverLevel().getGameTime(), где.getX(), где.getY(), где.getZ(), имя(что.getBlock())));
          }
 
       });
       UseBlockCallback.EVENT.register((UseBlockCallback)(игрок, мир, рука, удар) -> {
-         if (!мир.field_9236 && игрок instanceof class_3222 кто) {
-            class_2338 где = удар.method_17777();
-            строка(кто, String.format(Locale.ROOT, "ставит %d %s | нажал %d %d %d %s | там %s", кто.method_51469().method_8510(), предмет(игрок.method_5998(рука)), где.method_10263(), где.method_10264(), где.method_10260(), удар.method_17780().method_10151(), имя(мир.method_8320(где).method_26204())));
+         if (!мир.isClientSide && игрок instanceof ServerPlayer кто) {
+            BlockPos где = удар.getBlockPos();
+            строка(кто, String.format(Locale.ROOT, "ставит %d %s | нажал %d %d %d %s | там %s", кто.serverLevel().getGameTime(), предмет(игрок.getItemInHand(рука)), где.getX(), где.getY(), где.getZ(), удар.getDirection().getName(), имя(мир.getBlockState(где).getBlock())));
          }
 
-         return class_1269.field_5811;
+         return InteractionResult.PASS;
       });
       UseItemCallback.EVENT.register((UseItemCallback)(игрок, мир, рука) -> {
-         if (!мир.field_9236 && игрок instanceof class_3222 кто) {
-            строка(кто, String.format(Locale.ROOT, "жмёт %d %s", кто.method_51469().method_8510(), предмет(игрок.method_5998(рука))));
+         if (!мир.isClientSide && игрок instanceof ServerPlayer кто) {
+            строка(кто, String.format(Locale.ROOT, "жмёт %d %s", кто.serverLevel().getGameTime(), предмет(игрок.getItemInHand(рука))));
          }
 
-         return class_1271.method_22430(игрок.method_5998(рука));
+         return InteractionResultHolder.pass(игрок.getItemInHand(рука));
       });
    }
 
-   private static String переключить(class_3222 кто) {
-      BufferedWriter был = (BufferedWriter)ПИШЕМ.remove(кто.method_5667());
+   private static String переключить(ServerPlayer кто) {
+      BufferedWriter был = (BufferedWriter)ПИШЕМ.remove(кто.getUUID());
       if (был != null) {
          закрыть(был);
          return "Запись выключена.";
@@ -98,16 +100,16 @@ public final class PlayerTrace {
       }
    }
 
-   private static String начать(class_3222 кто) {
+   private static String начать(ServerPlayer кто) {
       try {
          Path папка = FabricLoader.getInstance().getGameDir().resolve("mcfriend").resolve("игрок");
          Files.createDirectories(папка);
          LocalDateTime var10001 = LocalDateTime.now();
          Path файл = папка.resolve(var10001.format(ИМЯ) + ".txt");
          BufferedWriter в = Files.newBufferedWriter(файл, StandardCharsets.UTF_8);
-         String var5 = кто.method_5477().getString();
-         в.write("# запись игрока " + var5 + ", мир " + String.valueOf(кто.method_51469().method_27983().method_29177()) + ", начало " + String.valueOf(LocalDateTime.now()) + "\n");
-         ПИШЕМ.put(кто.method_5667(), в);
+         String var5 = кто.getName().getString();
+         в.write("# запись игрока " + var5 + ", мир " + String.valueOf(кто.serverLevel().dimension().location()) + ", начало " + String.valueOf(LocalDateTime.now()) + "\n");
+         ПИШЕМ.put(кто.getUUID(), в);
          McFriend.LOGGER.info("Запись игрока: {}", файл);
          return файл.getFileName().toString();
       } catch (IOException ошибка) {
@@ -116,18 +118,18 @@ public final class PlayerTrace {
    }
 
    private static void тик(MinecraftServer сервер) {
-      if (!ПИШЕМ.isEmpty() && сервер.method_3780() % 2 == 0) {
-         for(class_3222 кто : сервер.method_3760().method_14571()) {
-            if (ПИШЕМ.containsKey(кто.method_5667())) {
-               строка(кто, String.format(Locale.ROOT, "т %d %.2f %.2f %.2f %.0f %.0f | вода %s голова %s воздух %d земля %s крадётся %s бежит %s плывёт %s | хп %.1f | %s", кто.method_51469().method_8510(), кто.method_23317(), кто.method_23318(), кто.method_23321(), кто.method_36454(), кто.method_36455(), да(кто.method_5799()), да(кто.method_5777(class_3486.field_15517)), кто.method_5669(), да(кто.method_24828()), да(кто.method_5715()), да(кто.method_5624()), да(кто.method_5681()), кто.method_6032(), предмет(кто.method_6047())));
+      if (!ПИШЕМ.isEmpty() && сервер.getTickCount() % 2 == 0) {
+         for(ServerPlayer кто : сервер.getPlayerList().getPlayers()) {
+            if (ПИШЕМ.containsKey(кто.getUUID())) {
+               строка(кто, String.format(Locale.ROOT, "т %d %.2f %.2f %.2f %.0f %.0f | вода %s голова %s воздух %d земля %s крадётся %s бежит %s плывёт %s | хп %.1f | %s", кто.serverLevel().getGameTime(), кто.getX(), кто.getY(), кто.getZ(), кто.getYRot(), кто.getXRot(), да(кто.isInWater()), да(кто.isEyeInFluid(FluidTags.WATER)), кто.getAirSupply(), да(кто.onGround()), да(кто.isShiftKeyDown()), да(кто.isSprinting()), да(кто.isSwimming()), кто.getHealth(), предмет(кто.getMainHandItem())));
             }
          }
 
       }
    }
 
-   private static void строка(class_3222 кто, String текст) {
-      BufferedWriter в = (BufferedWriter)ПИШЕМ.get(кто.method_5667());
+   private static void строка(ServerPlayer кто, String текст) {
+      BufferedWriter в = (BufferedWriter)ПИШЕМ.get(кто.getUUID());
       if (в != null) {
          try {
             в.write(LocalTime.now().format(ЧАСЫ));
@@ -136,7 +138,7 @@ public final class PlayerTrace {
             в.write(10);
             в.flush();
          } catch (IOException var4) {
-            ПИШЕМ.remove(кто.method_5667());
+            ПИШЕМ.remove(кто.getUUID());
             закрыть(в);
          }
 
@@ -163,11 +165,11 @@ public final class PlayerTrace {
       return б ? "да" : "нет";
    }
 
-   private static String имя(class_2248 блок) {
-      return class_7923.field_41175.method_10221(блок).method_12832();
+   private static String имя(Block блок) {
+      return BuiltInRegistries.BLOCK.getKey(блок).getPath();
    }
 
-   private static String предмет(class_1799 что) {
-      return что.method_7960() ? "пусто" : class_7923.field_41178.method_10221(что.method_7909()).method_12832() + "×" + что.method_7947();
+   private static String предмет(ItemStack что) {
+      return что.isEmpty() ? "пусто" : BuiltInRegistries.ITEM.getKey(что.getItem()).getPath() + "×" + что.getCount();
    }
 }

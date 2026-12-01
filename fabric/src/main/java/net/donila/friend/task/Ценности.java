@@ -1,5 +1,11 @@
 package net.donila.friend.task;
 
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -9,11 +15,6 @@ import net.donila.friend.McFriend;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2960;
-
 public final class Ценности {
    public static final long ПЕРЕРЫВ = 1200L;
    static final long ЖДАТЬ_СВОБОДЫ = 600L;
@@ -21,30 +22,30 @@ public final class Ценности {
    private final Deque<Подарок> ждут = new ArrayDeque();
    private final Map<String, Long> фразаВ = new HashMap();
 
-   public static String метка(class_1799 s) {
-      if (s.method_7960()) {
+   public static String метка(ItemStack s) {
+      if (s.isEmpty()) {
          return null;
-      } else if (s.method_31574(class_1802.field_8367)) {
+      } else if (s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
          return "зачарованное яблоко";
-      } else if (s.method_31574(class_1802.field_8463)) {
+      } else if (s.is(Items.GOLDEN_APPLE)) {
          return "золотое яблоко";
-      } else if (s.method_31574(class_1802.field_8477)) {
+      } else if (s.is(Items.DIAMOND)) {
          return "алмаз";
-      } else if (s.method_31574(class_1802.field_8687)) {
+      } else if (s.is(Items.EMERALD)) {
          return "изумруд";
-      } else if (s.method_31574(class_1802.field_22020)) {
+      } else if (s.is(Items.NETHERITE_INGOT)) {
          return "незерит";
-      } else if (s.method_31574(class_1802.field_8288)) {
+      } else if (s.is(Items.TOTEM_OF_UNDYING)) {
          return "тотем";
       } else {
-         return s.method_31574(class_1802.field_8833) ? "элитры" : null;
+         return s.is(Items.ELYTRA) ? "элитры" : null;
       }
    }
 
    public void подобрал(BoryaEntity who, Drops.Taken взято) {
       String метка = метка(взято.what());
       if (метка != null && взято.from() != null) {
-         boolean яблоко = взято.what().method_31574(class_1802.field_8463) || взято.what().method_31574(class_1802.field_8367);
+         boolean яблоко = взято.what().is(Items.GOLDEN_APPLE) || взято.what().is(Items.ENCHANTED_GOLDEN_APPLE);
          if (яблоко) {
             if (who.голод().ждётОтвета()) {
                return;
@@ -59,13 +60,13 @@ public final class Ценности {
             }
          }
 
-         long сейчас = who.method_37908().method_8510();
+         long сейчас = who.level().getGameTime();
          if (!Цветы.беда(who) && !Инструменты.молча(who)) {
             if (this.наПерерыве(метка, сейчас)) {
                who.eyes().выходка(9, 1.5F);
                McFriend.LOGGER.info("Боря: ценное {} от тебя — перерыв, молча и с улыбкой", метка);
             } else {
-               this.ждут.add(new Подарок(взято.what().method_46651(1), метка, взято.from(), сейчас));
+               this.ждут.add(new Подарок(взято.what().copyWithCount(1), метка, взято.from(), сейчас));
                McFriend.LOGGER.info("Боря: ценное {} от тебя — поднял, скажу", метка);
             }
          } else {
@@ -75,11 +76,11 @@ public final class Ценности {
    }
 
    Подарок первый(BoryaEntity who) {
-      long сейчас = who.method_37908().method_8510();
+      long сейчас = who.level().getGameTime();
 
       while(!this.ждут.isEmpty()) {
          Подарок п = (Подарок)this.ждут.peek();
-         if (сейчас - п.когда() <= 600L && !this.наПерерыве(п.метка(), сейчас) && п.от() != null && п.от().method_5805()) {
+         if (сейчас - п.когда() <= 600L && !this.наПерерыве(п.метка(), сейчас) && п.от() != null && п.от().isAlive()) {
             return п;
          }
 
@@ -99,7 +100,7 @@ public final class Ценности {
       this.ждут.remove(п);
    }
 
-   static class_2960 вид(Подарок п) {
+   static ResourceLocation вид(Подарок п) {
       return "золотое яблоко".equals(п.метка()) ? Lines.ЕДА_ЗОЛОТО : Lines.ЦЕННОЕ;
    }
 
@@ -117,6 +118,6 @@ public final class Ценности {
       this.ждут.clear();
    }
 
-   static record Подарок(class_1799 вещь, String метка, class_1657 от, long когда) {
+   static record Подарок(ItemStack вещь, String метка, Player от, long когда) {
    }
 }

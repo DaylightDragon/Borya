@@ -1,13 +1,14 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+
+
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.mind.Settings;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-import net.minecraft.class_3532;
-
 final class Idle {
    private final boolean голова;
    private static final double LOOK_DISTANCE = (double)8.0F;
@@ -26,7 +27,7 @@ final class Idle {
    private float yaw;
    private float pitch;
    private float shownPitch;
-   private class_2338 step;
+   private BlockPos step;
    private int stepTicks;
    private Spots.Columns columns;
 
@@ -63,13 +64,13 @@ final class Idle {
       } else {
          if (--this.nextTurn <= 0) {
             this.nextTurn = this.interval(who);
-            if (mayStep && who.method_59922().method_43058() < Settings.get().idleStepAsideChance()) {
-               class_2338 spot = Spots.aside(who.method_37908(), this.columns, who);
+            if (mayStep && who.getRandom().nextDouble() < Settings.get().idleStepAsideChance()) {
+               BlockPos spot = Spots.aside(who.level(), this.columns, who);
                if (spot != null && who.погода().вСухомУДождя()) {
                   label35: {
-                     class_1937 var5 = who.method_37908();
-                     if (var5 instanceof class_3218) {
-                        class_3218 мир = (class_3218)var5;
+                     Level var5 = who.level();
+                     if (var5 instanceof ServerLevel) {
+                        ServerLevel мир = (ServerLevel)var5;
                         if (Shelter.сухо(мир, spot)) {
                            break label35;
                         }
@@ -91,39 +92,39 @@ final class Idle {
          }
 
          if (this.looking && this.голова) {
-            this.shownPitch += class_3532.method_15363(this.pitch - this.shownPitch, -4.0F, 4.0F);
-            class_243 eye = who.method_33571();
-            Gaze.at(who, eye.method_1019(class_243.method_1030(this.shownPitch, this.yaw).method_1021((double)8.0F)));
+            this.shownPitch += Mth.clamp(this.pitch - this.shownPitch, -4.0F, 4.0F);
+            Vec3 eye = who.getEyePosition();
+            Gaze.at(who, eye.add(Vec3.directionFromRotation(this.shownPitch, this.yaw).scale((double)8.0F)));
          }
       }
    }
 
    private void turn(BoryaEntity who) {
-      this.yaw = who.field_6283 + (who.method_59922().method_43057() * 2.0F - 1.0F) * 135.0F;
-      this.pitch = (who.method_59922().method_43057() - who.method_59922().method_43057()) * 35.0F;
+      this.yaw = who.yBodyRot + (who.getRandom().nextFloat() * 2.0F - 1.0F) * 135.0F;
+      this.pitch = (who.getRandom().nextFloat() - who.getRandom().nextFloat()) * 35.0F;
       if (!this.looking) {
-         this.shownPitch = who.method_36455();
+         this.shownPitch = who.getXRot();
          this.looking = true;
       }
 
    }
 
    private void shuffle(BoryaEntity who) {
-      class_243 centre = class_243.method_24955(this.step);
-      double dx = centre.field_1352 - who.method_23317();
-      double dz = centre.field_1350 - who.method_23321();
+      Vec3 centre = Vec3.atBottomCenterOf(this.step);
+      double dx = centre.x - who.getX();
+      double dz = centre.z - who.getZ();
       double gap = Math.sqrt(dx * dx + dz * dz);
       if (!(gap <= (double)0.25F) && ++this.stepTicks <= 40) {
-         double speed = 0.8 * class_3532.method_15350(gap / 0.8, 0.4, (double)1.0F);
-         who.method_5962().method_6239(centre.field_1352, centre.field_1351, centre.field_1350, speed);
+         double speed = 0.8 * Mth.clamp(gap / 0.8, 0.4, (double)1.0F);
+         who.getMoveControl().setWantedPosition(centre.x, centre.y, centre.z, speed);
          if (this.голова) {
-            who.method_5988().method_20248(centre.field_1352, who.method_23320(), centre.field_1350);
+            who.getLookControl().setLookAt(centre.x, who.getEyeY(), centre.z);
          }
 
       } else {
          this.step = null;
          this.looking = false;
-         this.nextTurn = 8 + who.method_59922().method_43048(13);
+         this.nextTurn = 8 + who.getRandom().nextInt(13);
       }
    }
 
@@ -131,6 +132,6 @@ final class Idle {
       Settings settings = Settings.get();
       int least = settings.idleLookAroundMinTicks();
       int most = settings.idleLookAroundMaxTicks();
-      return least + who.method_59922().method_43048(most - least + 1);
+      return least + who.getRandom().nextInt(most - least + 1);
    }
 }

@@ -1,5 +1,16 @@
 package net.donila.friend.entity;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.server.level.ServerChunkCache;
+
+
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
@@ -7,28 +18,18 @@ import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.mind.Settings;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.minecraft.class_1297;
-import net.minecraft.class_18;
-import net.minecraft.class_1923;
-import net.minecraft.class_2487;
-import net.minecraft.class_3215;
-import net.minecraft.class_3218;
-import net.minecraft.class_3230;
-import net.minecraft.class_4284;
-import net.minecraft.class_7225;
-import net.minecraft.class_1297.class_5529;
 import net.minecraft.server.MinecraftServer;
 
-public final class OwnLoading extends class_18 {
+public final class OwnLoading extends SavedData {
    private static final String ИМЯ = "mcfriend_own_loading";
-   public static final class_18.class_8645<OwnLoading> FACTORY = new class_18.class_8645(OwnLoading::new, OwnLoading::load, (class_4284)null);
-   public static final class_3230<class_1923> БИЛЕТ = class_3230.method_14291("mcfriend_borya", Comparator.comparingLong(class_1923::method_8324));
+   public static final SavedData.Factory<OwnLoading> FACTORY = new SavedData.Factory(OwnLoading::new, OwnLoading::load, (DataFixTypes)null);
+   public static final TicketType<ChunkPos> БИЛЕТ = TicketType.create("mcfriend_borya", Comparator.comparingLong(ChunkPos::toLong));
    private static final int БУДИТЬ = 1200;
-   public static final class_3230<class_1923> БУДИЛЬНИК = class_3230.method_20628("mcfriend_borya_wake", Comparator.comparingLong(class_1923::method_8324), 1200);
+   public static final TicketType<ChunkPos> БУДИЛЬНИК = TicketType.create("mcfriend_borya_wake", Comparator.comparingLong(ChunkPos::toLong), 1200);
    private final Map<UUID, Long> где = new HashMap();
 
-   public static OwnLoading of(class_3218 level) {
-      return (OwnLoading)level.method_17983().method_17924(FACTORY, "mcfriend_own_loading");
+   public static OwnLoading of(ServerLevel level) {
+      return (OwnLoading)level.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_own_loading");
    }
 
    public static void register() {
@@ -38,69 +39,69 @@ public final class OwnLoading extends class_18 {
    private static void разбудить(MinecraftServer server) {
       int радиус = Settings.get().ownLoading();
 
-      for(class_3218 level : server.method_3738()) {
+      for(ServerLevel level : server.getAllLevels()) {
          for(Map.Entry<UUID, Long> е : of(level).где.entrySet()) {
-            class_1923 кусок = new class_1923((Long)е.getValue());
-            level.method_14178().method_17297(БУДИЛЬНИК, кусок, радиус, кусок);
-            McFriend.LOGGER.info("Своя прогрузка: бужу место Бори {} в {}, кусок {}", new Object[]{е.getKey(), level.method_27983().method_29177(), кусок});
+            ChunkPos кусок = new ChunkPos((Long)е.getValue());
+            level.getChunkSource().addRegionTicket(БУДИЛЬНИК, кусок, радиус, кусок);
+            McFriend.LOGGER.info("Своя прогрузка: бужу место Бори {} в {}, кусок {}", new Object[]{е.getKey(), level.dimension().location(), кусок});
          }
       }
 
    }
 
    static void держать(BoryaEntity боря) {
-      class_3218 level = (class_3218)боря.method_37908();
-      class_1923 здесь = боря.method_31476();
+      ServerLevel level = (ServerLevel)боря.level();
+      ChunkPos здесь = боря.chunkPosition();
       int радиус = Settings.get().ownLoading();
       if (!здесь.equals(боря.билетГде) || радиус != боря.билетРадиус) {
-         class_3215 куски = level.method_14178();
-         куски.method_17297(БИЛЕТ, здесь, радиус, здесь);
+         ServerChunkCache куски = level.getChunkSource();
+         куски.addRegionTicket(БИЛЕТ, здесь, радиус, здесь);
          if (боря.билетГде != null) {
-            куски.method_17300(БИЛЕТ, боря.билетГде, боря.билетРадиус, боря.билетГде);
+            куски.removeRegionTicket(БИЛЕТ, боря.билетГде, боря.билетРадиус, боря.билетГде);
          }
 
          боря.билетГде = здесь;
          боря.билетРадиус = радиус;
          OwnLoading данные = of(level);
-         данные.где.put(боря.method_5667(), здесь.method_8324());
-         данные.method_80();
+         данные.где.put(боря.getUUID(), здесь.toLong());
+         данные.setDirty();
       }
    }
 
-   static void отпустить(BoryaEntity боря, class_1297.class_5529 почему) {
-      class_3218 level = (class_3218)боря.method_37908();
+   static void отпустить(BoryaEntity боря, Entity.RemovalReason почему) {
+      ServerLevel level = (ServerLevel)боря.level();
       if (боря.билетГде != null) {
-         level.method_14178().method_17300(БИЛЕТ, боря.билетГде, боря.билетРадиус, боря.билетГде);
+         level.getChunkSource().removeRegionTicket(БИЛЕТ, боря.билетГде, боря.билетРадиус, боря.билетГде);
          боря.билетГде = null;
       }
 
-      if (почему != class_5529.field_27000 && почему != class_5529.field_27001) {
+      if (почему != Entity.RemovalReason.UNLOADED_TO_CHUNK && почему != Entity.RemovalReason.UNLOADED_WITH_PLAYER) {
          OwnLoading данные = of(level);
-         if (данные.где.remove(боря.method_5667()) != null) {
-            данные.method_80();
+         if (данные.где.remove(боря.getUUID()) != null) {
+            данные.setDirty();
          }
 
       }
    }
 
-   public class_2487 method_75(class_2487 tag, class_7225.class_7874 registries) {
-      class_2487 все = new class_2487();
+   public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+      CompoundTag все = new CompoundTag();
 
       for(Map.Entry<UUID, Long> е : this.где.entrySet()) {
-         все.method_10544(((UUID)е.getKey()).toString(), (Long)е.getValue());
+         все.putLong(((UUID)е.getKey()).toString(), (Long)е.getValue());
       }
 
-      tag.method_10566("borya", все);
+      tag.put("borya", все);
       return tag;
    }
 
-   public static OwnLoading load(class_2487 tag, class_7225.class_7874 registries) {
+   public static OwnLoading load(CompoundTag tag, HolderLookup.Provider registries) {
       OwnLoading данные = new OwnLoading();
-      class_2487 все = tag.method_10562("borya");
+      CompoundTag все = tag.getCompound("borya");
 
-      for(String ключ : все.method_10541()) {
+      for(String ключ : все.getAllKeys()) {
          try {
-            данные.где.put(UUID.fromString(ключ), все.method_10537(ключ));
+            данные.где.put(UUID.fromString(ключ), все.getLong(ключ));
          } catch (IllegalArgumentException var7) {
          }
       }

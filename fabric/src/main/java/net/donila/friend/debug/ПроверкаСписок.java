@@ -1,27 +1,28 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.core.Direction;
+
+
 import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.home.Placed;
 import net.donila.friend.task.Foe;
-import net.minecraft.class_1299;
-import net.minecraft.class_1308;
-import net.minecraft.class_1569;
-import net.minecraft.class_1642;
-import net.minecraft.class_2244;
-import net.minecraft.class_2246;
-import net.minecraft.class_2323;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2680;
-import net.minecraft.class_2742;
-import net.minecraft.class_2756;
-import net.minecraft.class_3532;
-import net.minecraft.class_4050;
-import net.minecraft.class_2902.class_2903;
-
 public final class ПроверкаСписок {
    public static final String ДОМ_ПО_ДОРОГЕ = "Проводы: дом появился по дороге";
    public static final String ДОМ_СЛОМАЛИ = "Проводы: дом сломали по дороге";
@@ -57,7 +58,7 @@ public final class ПроверкаСписок {
       безЗлых(с);
       int[] проводов = new int[]{0};
       с.когда((боря) -> боря.проводить() == BoryaEntity.Проводить.ПРОВОЖАЮТ && ++проводов[0] > 200, (боря) -> {
-         домик(с, 4696, y[0], -3609, class_2350.field_11035);
+         домик(с, 4696, y[0], -3609, Direction.SOUTH);
          боря.кровать().назначить(боря, кровать(с, 4697, y[0], -3610));
       });
    }
@@ -68,12 +69,12 @@ public final class ПроверкаСписок {
          y[0] = вНору(с, боря);
          Foe.домСам = (double)15.0F;
          Foe.домСамПроводы = (double)10.0F;
-         домик(с, 4672, y[0], -3604, class_2350.field_11034);
-         боря.дом().поставить(new HomeMemory.Дом((double)4672.5F, (double)-3603.5F, y[0], y[0] + 3, new float[]{4670.0F, 4675.0F, 4675.0F, 4670.0F}, new float[]{-3606.0F, -3606.0F, -3601.0F, -3601.0F}, HomeGuess.Ступень.ДОМ, 0.9, false, 0L, с.ты.method_5667()));
+         домик(с, 4672, y[0], -3604, Direction.EAST);
+         боря.дом().поставить(new HomeMemory.Дом((double)4672.5F, (double)-3603.5F, y[0], y[0] + 3, new float[]{4670.0F, 4675.0F, 4675.0F, 4670.0F}, new float[]{-3606.0F, -3606.0F, -3601.0F, -3601.0F}, HomeGuess.Ступень.ДОМ, 0.9, false, 0L, с.ты.getUUID()));
       });
       безЗлых(с);
       с.когда((боря) -> боря.проводить() == BoryaEntity.Проводить.ПРОВОЖАЮТ, (боря) -> Foe.домСам = ДОМ_САМ_ИГРЫ);
-      с.когда((боря) -> боря.проводить() == BoryaEntity.Проводить.ПРОВОЖАЮТ && Math.hypot(боря.method_23317() - (double)4672.5F, боря.method_23321() - (double)-3603.5F) < (double)15.0F, (боря) -> сломать(с, 4672, y[0], -3604));
+      с.когда((боря) -> боря.проводить() == BoryaEntity.Проводить.ПРОВОЖАЮТ && Math.hypot(боря.getX() - (double)4672.5F, боря.getZ() - (double)-3603.5F) < (double)15.0F, (боря) -> сломать(с, 4672, y[0], -3604));
    }
 
    private static void тыЛёг(Проверка.Сцена с, boolean своя) {
@@ -84,7 +85,7 @@ public final class ПроверкаСписок {
          if (своя) {
             for(int x = 4697; x <= 4700; ++x) {
                for(int z = -3601; z <= -3599; ++z) {
-                  с.мир.method_8652(new class_2338(x, y + 59, z), class_2246.field_10340.method_9564(), 2);
+                  с.мир.setBlock(new BlockPos(x, y + 59, z), Blocks.STONE.defaultBlockState(), 2);
                }
             }
 
@@ -96,18 +97,18 @@ public final class ПроверкаСписок {
    }
 
    private static int площадка(Проверка.Сцена с) {
-      int y = с.ты.method_31478();
+      int y = с.ты.getBlockY();
 
       for(int x = 4666; x <= 4704; ++x) {
          for(int z = -3614; z <= -3593; ++z) {
             for(int h = y - 4; h <= y - 2; ++h) {
-               с.мир.method_8652(new class_2338(x, h, z), class_2246.field_10566.method_9564(), 2);
+               с.мир.setBlock(new BlockPos(x, h, z), Blocks.DIRT.defaultBlockState(), 2);
             }
 
-            с.мир.method_8652(new class_2338(x, y - 1, z), class_2246.field_10219.method_9564(), 2);
+            с.мир.setBlock(new BlockPos(x, y - 1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
 
             for(int h = y; h <= y + 16; ++h) {
-               с.мир.method_8652(new class_2338(x, h, z), class_2246.field_10124.method_9564(), 2);
+               с.мир.setBlock(new BlockPos(x, h, z), Blocks.AIR.defaultBlockState(), 2);
             }
          }
       }
@@ -115,7 +116,7 @@ public final class ПроверкаСписок {
       for(int x = 4696; x <= 4701; ++x) {
          for(int z = -3602; z <= -3598; ++z) {
             for(int h = y + 59; h <= y + 61; ++h) {
-               с.мир.method_8652(new class_2338(x, h, z), class_2246.field_10124.method_9564(), 2);
+               с.мир.setBlock(new BlockPos(x, h, z), Blocks.AIR.defaultBlockState(), 2);
             }
          }
       }
@@ -129,28 +130,28 @@ public final class ПроверкаСписок {
       for(int x = 4691; x <= 4694; ++x) {
          for(int h = 0; h <= 2; ++h) {
             for(int z = -3601; z <= -3599; ++z) {
-               с.мир.method_8652(new class_2338(x, y + h, z), class_2246.field_10340.method_9564(), 2);
+               с.мир.setBlock(new BlockPos(x, y + h, z), Blocks.STONE.defaultBlockState(), 2);
             }
          }
       }
 
       for(int x = 4692; x <= 4693; ++x) {
          for(int h = 0; h <= 1; ++h) {
-            с.мир.method_8652(new class_2338(x, y + h, -3600), class_2246.field_10124.method_9564(), 2);
+            с.мир.setBlock(new BlockPos(x, y + h, -3600), Blocks.AIR.defaultBlockState(), 2);
          }
       }
 
-      class_2338 лаз = new class_2338(4694, y, -3600);
-      с.мир.method_8652(лаз, class_2246.field_10566.method_9564(), 2);
-      с.мир.method_8652(лаз.method_10084(), class_2246.field_10566.method_9564(), 2);
-      боря.method_5859((double)4693.5F, (double)y, (double)-3599.5F);
-      боря.method_18380(class_4050.field_18078);
-      боря.нораОткрыть(List.of(лаз, лаз.method_10084()));
+      BlockPos лаз = new BlockPos(4694, y, -3600);
+      с.мир.setBlock(лаз, Blocks.DIRT.defaultBlockState(), 2);
+      с.мир.setBlock(лаз.above(), Blocks.DIRT.defaultBlockState(), 2);
+      боря.teleportTo((double)4693.5F, (double)y, (double)-3599.5F);
+      боря.setPose(Pose.SLEEPING);
+      боря.нораОткрыть(List.of(лаз, лаз.above()));
       боря.tasks().прервать(боря, "проверка: в нору");
       return y;
    }
 
-   private static void домик(Проверка.Сцена с, int cx, int y, int cz, class_2350 куда) {
+   private static void домик(Проверка.Сцена с, int cx, int y, int cz, Direction куда) {
       Placed.ставитНачал();
 
       try {
@@ -161,51 +162,51 @@ public final class ПроверкаСписок {
 
    }
 
-   private static void стройДомик(Проверка.Сцена с, int cx, int y, int cz, class_2350 куда) {
-      class_2680 доска = class_2246.field_10161.method_9564();
+   private static void стройДомик(Проверка.Сцена с, int cx, int y, int cz, Direction куда) {
+      BlockState доска = Blocks.OAK_PLANKS.defaultBlockState();
 
       for(int dx = -3; dx <= 3; ++dx) {
          for(int dz = -3; dz <= 3; ++dz) {
             boolean стена = Math.abs(dx) == 3 || Math.abs(dz) == 3;
 
             for(int h = 0; h <= 2; ++h) {
-               с.мир.method_8652(new class_2338(cx + dx, y + h, cz + dz), стена ? доска : class_2246.field_10124.method_9564(), 2);
+               с.мир.setBlock(new BlockPos(cx + dx, y + h, cz + dz), стена ? доска : Blocks.AIR.defaultBlockState(), 2);
             }
 
-            с.мир.method_8652(new class_2338(cx + dx, y + 3, cz + dz), доска, 2);
+            с.мир.setBlock(new BlockPos(cx + dx, y + 3, cz + dz), доска, 2);
          }
       }
 
-      class_2338 проём = new class_2338(cx + 3 * куда.method_10148(), y, cz + 3 * куда.method_10165());
-      class_2680 дверь = (class_2680)class_2246.field_10149.method_9564().method_11657(class_2323.field_10938, куда);
-      с.мир.method_8652(проём, (class_2680)дверь.method_11657(class_2323.field_10946, class_2756.field_12607), 2);
-      с.мир.method_8652(проём.method_10084(), (class_2680)дверь.method_11657(class_2323.field_10946, class_2756.field_12609), 2);
-      с.мир.method_8652(проём.method_10093(куда).method_10093(куда.method_10170()), class_2246.field_10336.method_9564(), 2);
-      с.мир.method_8652(new class_2338(cx - 2, y, cz - 2), class_2246.field_10181.method_9564(), 2);
-      с.мир.method_8652(new class_2338(cx + 2, y, cz - 2), class_2246.field_10034.method_9564(), 2);
-      с.мир.method_8652(new class_2338(cx + 2, y, cz + 2), class_2246.field_9980.method_9564(), 2);
-      с.мир.method_8652(new class_2338(cx - 2, y, cz + 2), class_2246.field_10336.method_9564(), 2);
+      BlockPos проём = new BlockPos(cx + 3 * куда.getStepX(), y, cz + 3 * куда.getStepZ());
+      BlockState дверь = (BlockState)Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, куда);
+      с.мир.setBlock(проём, (BlockState)дверь.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), 2);
+      с.мир.setBlock(проём.above(), (BlockState)дверь.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2);
+      с.мир.setBlock(проём.relative(куда).relative(куда.getClockWise()), Blocks.TORCH.defaultBlockState(), 2);
+      с.мир.setBlock(new BlockPos(cx - 2, y, cz - 2), Blocks.FURNACE.defaultBlockState(), 2);
+      с.мир.setBlock(new BlockPos(cx + 2, y, cz - 2), Blocks.CHEST.defaultBlockState(), 2);
+      с.мир.setBlock(new BlockPos(cx + 2, y, cz + 2), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
+      с.мир.setBlock(new BlockPos(cx - 2, y, cz + 2), Blocks.TORCH.defaultBlockState(), 2);
    }
 
    private static void сломать(Проверка.Сцена с, int cx, int y, int cz) {
       for(int dx = -3; dx <= 3; ++dx) {
          for(int dz = -3; dz <= 3; ++dz) {
             for(int h = 0; h <= 3; ++h) {
-               с.мир.method_8652(new class_2338(cx + dx, y + h, cz + dz), class_2246.field_10124.method_9564(), 2);
+               с.мир.setBlock(new BlockPos(cx + dx, y + h, cz + dz), Blocks.AIR.defaultBlockState(), 2);
             }
          }
       }
 
    }
 
-   private static class_2338 кровать(Проверка.Сцена с, int x, int y, int z) {
-      class_2680 кровать = (class_2680)class_2246.field_10069.method_9564().method_11657(class_2244.field_11177, class_2350.field_11043);
-      class_2338 голова = new class_2338(x, y, z);
+   private static BlockPos кровать(Проверка.Сцена с, int x, int y, int z) {
+      BlockState кровать = (BlockState)Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+      BlockPos голова = new BlockPos(x, y, z);
       Placed.ставитНачал();
 
       try {
-         с.мир.method_8652(голова.method_10072(), (class_2680)кровать.method_11657(class_2244.field_9967, class_2742.field_12557), 2);
-         с.мир.method_8652(голова, (class_2680)кровать.method_11657(class_2244.field_9967, class_2742.field_12560), 2);
+         с.мир.setBlock(голова.south(), (BlockState)кровать.setValue(BedBlock.PART, BedPart.FOOT), 2);
+         с.мир.setBlock(голова, (BlockState)кровать.setValue(BedBlock.PART, BedPart.HEAD), 2);
       } finally {
          Placed.ставитКончил();
       }
@@ -217,8 +218,8 @@ public final class ПроверкаСписок {
       int[] y = new int[]{0};
       с.ночью().поле(4700, -3600, 6).потом((боря) -> {
          y[0] = вНору(с, боря);
-         домик(с, 4672, y[0], -3604, class_2350.field_11034);
-         боря.дом().поставить(new HomeMemory.Дом((double)4672.5F, (double)-3603.5F, y[0], y[0] + 3, new float[]{4670.0F, 4675.0F, 4675.0F, 4670.0F}, new float[]{-3606.0F, -3606.0F, -3601.0F, -3601.0F}, HomeGuess.Ступень.ДОМ, 0.9, false, 0L, с.ты.method_5667()));
+         домик(с, 4672, y[0], -3604, Direction.EAST);
+         боря.дом().поставить(new HomeMemory.Дом((double)4672.5F, (double)-3603.5F, y[0], y[0] + 3, new float[]{4670.0F, 4675.0F, 4675.0F, 4670.0F}, new float[]{-3606.0F, -3606.0F, -3601.0F, -3601.0F}, HomeGuess.Ступень.ДОМ, 0.9, false, 0L, с.ты.getUUID()));
       });
       безЗлых(с);
    }
@@ -228,16 +229,16 @@ public final class ПроверкаСписок {
       безЗлых(с);
       int[] проводов = new int[]{0};
       с.когда((боря) -> боря.проводить() == BoryaEntity.Проводить.ПРОВОЖАЮТ && ++проводов[0] > 200, (боря) -> {
-         class_1642 зомби = (class_1642)class_1299.field_6051.method_5883(с.мир);
+         Zombie зомби = (Zombie)EntityType.ZOMBIE.create(с.мир);
          if (зомби != null) {
-            double x = с.ты.method_23317() - с.ты.method_5720().field_1352 * (double)14.0F;
-            double z = с.ты.method_23321() - с.ты.method_5720().field_1350 * (double)14.0F;
-            int верх = с.мир.method_8624(class_2903.field_13203, class_3532.method_15357(x), class_3532.method_15357(z));
-            зомби.method_5808(x, (double)верх, z, 0.0F, 0.0F);
-            зомби.method_5780("mcfriend_сцена_злой");
-            зомби.method_5971();
-            с.мир.method_8649(зомби);
-            зомби.method_5980(с.ты);
+            double x = с.ты.getX() - с.ты.getLookAngle().x * (double)14.0F;
+            double z = с.ты.getZ() - с.ты.getLookAngle().z * (double)14.0F;
+            int верх = с.мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+            зомби.moveTo(x, (double)верх, z, 0.0F, 0.0F);
+            зомби.addTag("mcfriend_сцена_злой");
+            зомби.setPersistenceRequired();
+            с.мир.addFreshEntity(зомби);
+            зомби.setTarget(с.ты);
          }
       });
    }
@@ -245,7 +246,7 @@ public final class ПроверкаСписок {
    private static void живееСтоит(Проверка.Сцена с) {
       с.поле(4700, -3600, 5).потом((боря) -> {
          int y = площадка(с);
-         боря.method_5859((double)4695.5F, (double)y, (double)-3599.5F);
+         боря.teleportTo((double)4695.5F, (double)y, (double)-3599.5F);
       });
       безЗлых(с);
    }
@@ -258,26 +259,26 @@ public final class ПроверкаСписок {
             for(int z = -3605; z <= -3595; ++z) {
                if (x == 4691 || x == 4701 || z == -3605 || z == -3595) {
                   for(int h = 0; h <= 3; ++h) {
-                     с.мир.method_8652(new class_2338(x, y + h, z), class_2246.field_10340.method_9564(), 2);
+                     с.мир.setBlock(new BlockPos(x, y + h, z), Blocks.STONE.defaultBlockState(), 2);
                   }
                }
             }
          }
 
-         боря.method_5808((double)4692.5F, (double)y, (double)-3599.5F, 90.0F, 0.0F);
-         боря.method_5847(90.0F);
-         боря.field_6259 = 90.0F;
-         боря.field_6283 = 90.0F;
-         боря.field_6220 = 90.0F;
+         боря.moveTo((double)4692.5F, (double)y, (double)-3599.5F, 90.0F, 0.0F);
+         боря.setYHeadRot(90.0F);
+         боря.yHeadRotO = 90.0F;
+         боря.yBodyRot = 90.0F;
+         боря.yBodyRotO = 90.0F;
       });
       безЗлых(с);
    }
 
    private static void безЗлых(Проверка.Сцена с) {
       с.когда((боря) -> {
-         if (боря.method_37908().method_8510() % 20L == 0L) {
-            for(class_1308 злой : с.мир.method_8390(class_1308.class, с.ты.method_5829().method_1014((double)48.0F), (м) -> м instanceof class_1569 && !м.method_5752().contains("mcfriend_сцена_злой"))) {
-               злой.method_31472();
+         if (боря.level().getGameTime() % 20L == 0L) {
+            for(Mob злой : с.мир.getEntitiesOfClass(Mob.class, с.ты.getBoundingBox().inflate((double)48.0F), (м) -> м instanceof Enemy && !м.getTags().contains("mcfriend_сцена_злой"))) {
+               злой.discard();
             }
          }
 

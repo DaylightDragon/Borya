@@ -1,23 +1,24 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+
+
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1799;
-import net.minecraft.class_1937;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-
 final class НоваяКирка implements Task, Мастерит {
    static final int RANK = 12;
    static final double ЗЛЫЕ_РЯДОМ = (double)10.0F;
    private long пробовалЗа = Long.MIN_VALUE;
    private ДеревянныеВещи.Заказ какую;
-   private class_2338 верстак;
+   private BlockPos верстак;
    private Мастерская мастерская;
    private boolean кончил;
 
@@ -27,15 +28,15 @@ final class НоваяКирка implements Task, Мастерит {
 
    public String doing() {
       String var10000 = this.какую == null ? "" : this.какую.имя();
-      return var10000 + (this.верстак == null ? "" : ", верстак " + this.верстак.method_23854());
+      return var10000 + (this.верстак == null ? "" : ", верстак " + this.верстак.toShortString());
    }
 
    public int rank() {
       return 12;
    }
 
-   public class_1799 мастерит() {
-      return this.мастерская != null ? this.мастерская.мастерит() : (this.какую == null ? class_1799.field_8037 : new class_1799(this.какую.предмет()));
+   public ItemStack мастерит() {
+      return this.мастерская != null ? this.мастерская.мастерит() : (this.какую == null ? ItemStack.EMPTY : new ItemStack(this.какую.предмет()));
    }
 
    static ДеревянныеВещи.Заказ какую(BoryaEntity who) {
@@ -52,7 +53,7 @@ final class НоваяКирка implements Task, Мастерит {
    }
 
    public boolean claims(BoryaEntity who) {
-      if (who.method_37908() instanceof class_3218 && ДеревянныеВещи.наборНужен() && !who.естьКирка() && !who.method_6113() && !who.method_5799() && !who.вОбмороке() && !who.ordered()) {
+      if (who.level() instanceof ServerLevel && ДеревянныеВещи.наборНужен() && !who.естьКирка() && !who.isSleeping() && !who.isInWater() && !who.вОбмороке() && !who.ordered()) {
          long когда = who.кирка().сломаласьВ;
          if (когда >= 0L && когда != this.пробовалЗа && !(who.tasks().current() instanceof Fear) && !who.враги().рядом(who, (double)10.0F)) {
             if (ДеревянныеВещи.верстакВМешке(who) && (this.какую = какую(who)) != null) {
@@ -75,11 +76,11 @@ final class НоваяКирка implements Task, Мастерит {
       this.мастерская = null;
       this.верстак = null;
       this.пробовалЗа = who.кирка().сломаласьВ;
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          if (this.какую != null) {
             who.stop();
-            class_2338 где = ДеревянныеВещи.гдеПоставить(мир, who, who.method_24515());
+            BlockPos где = ДеревянныеВещи.гдеПоставить(мир, who, who.blockPosition());
             if (где != null && ДеревянныеВещи.поставитьВерстак(who, мир, где)) {
                this.верстак = где;
                this.мастерская = new Мастерская(где, List.of(this.какую));
@@ -88,7 +89,7 @@ final class НоваяКирка implements Task, Мастерит {
                   Remark.сказать(who, Lines.КАМЕНЬ_КИРКА_ТУТ, this);
                }
 
-               McFriend.LOGGER.info("Боря: кирка сломалась — ставлю верстак {} и делаю {} на месте", где.method_23854(), this.какую.имя());
+               McFriend.LOGGER.info("Боря: кирка сломалась — ставлю верстак {} и делаю {} на месте", где.toShortString(), this.какую.имя());
                return;
             }
 
@@ -102,8 +103,8 @@ final class НоваяКирка implements Task, Мастерит {
    }
 
    public void tick(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          if (!this.кончил && this.мастерская != null) {
             if (!this.мастерская.тик(who, мир, this)) {
                return;
@@ -130,18 +131,18 @@ final class НоваяКирка implements Task, Мастерит {
          this.мастерская = null;
       }
 
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          this.забрать(who, мир);
       }
 
       this.какую = null;
    }
 
-   private void забрать(BoryaEntity who, class_3218 мир) {
-      if (this.верстак != null && мир.method_8320(this.верстак).method_27852(class_2246.field_9980)) {
-         if (this.верстак.method_19770(who.method_19538()) <= (double)36.0F) {
-            Gaze.глазами(who, class_243.method_24953(this.верстак));
+   private void забрать(BoryaEntity who, ServerLevel мир) {
+      if (this.верстак != null && мир.getBlockState(this.верстак).is(Blocks.CRAFTING_TABLE)) {
+         if (this.верстак.distToCenterSqr(who.position()) <= (double)36.0F) {
+            Gaze.глазами(who, Vec3.atCenterOf(this.верстак));
             ДеревянныеВещи.забратьВерстак(who, мир, this.верстак);
          } else {
             who.запасДерева().уличныйВерстак(this.верстак);

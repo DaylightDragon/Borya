@@ -1,5 +1,19 @@
 package net.donila.friend.item;
 
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionResultHolder;
+
+
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -11,68 +25,55 @@ import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.Cut;
 import net.donila.friend.move.Moves;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_1268;
-import net.minecraft.class_1269;
-import net.minecraft.class_1271;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1838;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
-import net.minecraft.class_7923;
+public class Frame extends Item {
+   private static final Map<UUID, BlockPos[]> BOXES = new HashMap();
 
-public class Frame extends class_1792 {
-   private static final Map<UUID, class_2338[]> BOXES = new HashMap();
-
-   public Frame(class_1792.class_1793 properties) {
+   public Frame(Item.Properties properties) {
       super(properties);
    }
 
-   public class_1269 method_7884(class_1838 context) {
-      class_1657 player = context.method_8036();
-      if (!context.method_8045().field_9236 && player instanceof class_3222 server) {
-         if (player.method_5715()) {
-            BOXES.remove(player.method_5667());
+   public InteractionResult useOn(UseOnContext context) {
+      Player player = context.getPlayer();
+      if (!context.getLevel().isClientSide && player instanceof ServerPlayer server) {
+         if (player.isShiftKeyDown()) {
+            BOXES.remove(player.getUUID());
             show(server);
             say(server, "выделение сброшено");
-            return class_1269.field_21466;
+            return InteractionResult.CONSUME;
          } else {
-            class_2338[] box = (class_2338[])BOXES.computeIfAbsent(player.method_5667(), (key) -> new class_2338[2]);
-            class_2338 at = context.method_8037();
+            BlockPos[] box = (BlockPos[])BOXES.computeIfAbsent(player.getUUID(), (key) -> new BlockPos[2]);
+            BlockPos at = context.getClickedPos();
             if (box[0] != null && box[1] == null) {
                box[1] = at;
-               say(server, String.format("угол B: %s · коробка %s", at.method_23854(), size(box[0], box[1])));
+               say(server, String.format("угол B: %s · коробка %s", at.toShortString(), size(box[0], box[1])));
             } else {
                box[0] = at;
                box[1] = null;
-               say(server, "угол A: " + at.method_23854());
+               say(server, "угол A: " + at.toShortString());
             }
 
             show(server);
-            return class_1269.field_21466;
+            return InteractionResult.CONSUME;
          }
       } else {
-         return class_1269.field_5812;
+         return InteractionResult.SUCCESS;
       }
    }
 
-   public class_1271<class_1799> method_7836(class_1937 level, class_1657 player, class_1268 hand) {
-      class_1799 held = player.method_5998(hand);
-      if (!level.field_9236 && player instanceof class_3222 server) {
+   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+      ItemStack held = player.getItemInHand(hand);
+      if (!level.isClientSide && player instanceof ServerPlayer server) {
          this.save(server);
-         return class_1271.method_22428(held);
+         return InteractionResultHolder.consume(held);
       } else {
-         return class_1271.method_22427(held);
+         return InteractionResultHolder.success(held);
       }
    }
 
-   private void save(class_3222 player) {
-      class_2338[] box = (class_2338[])BOXES.get(player.method_5667());
+   private void save(ServerPlayer player) {
+      BlockPos[] box = (BlockPos[])BOXES.get(player.getUUID());
       if (box != null && box[0] != null && box[1] != null) {
-         class_2338[] pair = ModItems.Wand.lastPair(player);
+         BlockPos[] pair = ModItems.Wand.lastPair(player);
          if (pair == null) {
             say(player, "сперва проложи маршрут Указкой: шифт-тычок начало, шифт-тычок конец");
          } else {
@@ -81,14 +82,14 @@ public class Frame extends class_1792 {
                say(player, String.format("коробка великовата: %d клеток, больше %d нельзя", cells, 2000000L));
             } else if (inside(box, pair[0]) && inside(box, pair[1])) {
                Moves.Body body = ModItems.Wand.bodyFor(player, true);
-               String tool = player.method_6079().method_7960() ? "" : class_7923.field_41178.method_10221(player.method_6079().method_7909()).toString();
+               String tool = player.getOffhandItem().isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(player.getOffhandItem().getItem()).toString();
                LocalDateTime var10000 = LocalDateTime.now();
                String name = "срез-" + var10000.format(DateTimeFormatter.ofPattern("MM-dd-HH-mm-ss"));
 
                try {
-                  Cut.Done done = Cut.write(player.method_37908(), box[0], box[1], pair[0], pair[1], body, tool, name);
+                  Cut.Done done = Cut.write(player.level(), box[0], box[1], pair[0], pair[1], body, tool, name);
                   say(player, String.format("записано: %s · %d блоков из %d клеток", done.name(), done.blocks(), done.cells()));
-                  McFriend.LOGGER.info("Рамка: записан срез {} — {} блоков, коробка {} клеток, начало {}, цель {}", new Object[]{done.name(), done.blocks(), done.cells(), pair[0].method_23854(), pair[1].method_23854()});
+                  McFriend.LOGGER.info("Рамка: записан срез {} — {} блоков, коробка {} клеток, начало {}, цель {}", new Object[]{done.name(), done.blocks(), done.cells(), pair[0].toShortString(), pair[1].toShortString()});
                } catch (IOException problem) {
                   say(player, "не записалось: " + problem.getMessage());
                   McFriend.LOGGER.warn("Рамка: не записалось", problem);
@@ -103,21 +104,21 @@ public class Frame extends class_1792 {
       }
    }
 
-   private static boolean inside(class_2338[] box, class_2338 at) {
-      return at.method_10263() >= Math.min(box[0].method_10263(), box[1].method_10263()) && at.method_10263() <= Math.max(box[0].method_10263(), box[1].method_10263()) && at.method_10264() >= Math.min(box[0].method_10264(), box[1].method_10264()) && at.method_10264() <= Math.max(box[0].method_10264(), box[1].method_10264()) && at.method_10260() >= Math.min(box[0].method_10260(), box[1].method_10260()) && at.method_10260() <= Math.max(box[0].method_10260(), box[1].method_10260());
+   private static boolean inside(BlockPos[] box, BlockPos at) {
+      return at.getX() >= Math.min(box[0].getX(), box[1].getX()) && at.getX() <= Math.max(box[0].getX(), box[1].getX()) && at.getY() >= Math.min(box[0].getY(), box[1].getY()) && at.getY() <= Math.max(box[0].getY(), box[1].getY()) && at.getZ() >= Math.min(box[0].getZ(), box[1].getZ()) && at.getZ() <= Math.max(box[0].getZ(), box[1].getZ());
    }
 
-   private static String size(class_2338 a, class_2338 b) {
-      return String.format("%d×%d×%d = %d клеток", Math.abs(a.method_10263() - b.method_10263()) + 1, Math.abs(a.method_10264() - b.method_10264()) + 1, Math.abs(a.method_10260() - b.method_10260()) + 1, Cut.cells(a, b));
+   private static String size(BlockPos a, BlockPos b) {
+      return String.format("%d×%d×%d = %d клеток", Math.abs(a.getX() - b.getX()) + 1, Math.abs(a.getY() - b.getY()) + 1, Math.abs(a.getZ() - b.getZ()) + 1, Cut.cells(a, b));
    }
 
-   private static void show(class_3222 player) {
-      class_2338[] box = (class_2338[])BOXES.get(player.method_5667());
-      BoxReport report = box == null ? BoxReport.none() : new BoxReport(box[0] != null, box[0] == null ? class_2338.field_10980 : box[0], box[1] != null, box[1] == null ? class_2338.field_10980 : box[1]);
+   private static void show(ServerPlayer player) {
+      BlockPos[] box = (BlockPos[])BOXES.get(player.getUUID());
+      BoxReport report = box == null ? BoxReport.none() : new BoxReport(box[0] != null, box[0] == null ? BlockPos.ZERO : box[0], box[1] != null, box[1] == null ? BlockPos.ZERO : box[1]);
       ServerPlayNetworking.send(player, report);
    }
 
-   private static void say(class_3222 player, String text) {
-      player.method_7353(class_2561.method_43470("[рамка] " + text), true);
+   private static void say(ServerPlayer player, String text) {
+      player.displayClientMessage(Component.literal("[рамка] " + text), true);
    }
 }

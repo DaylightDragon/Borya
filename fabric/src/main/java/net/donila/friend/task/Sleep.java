@@ -1,5 +1,31 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.entity.player.Player;
+
+
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Locale;
@@ -14,31 +40,6 @@ import net.donila.friend.meter.Tiredness;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.Sounds;
-import net.minecraft.class_1268;
-import net.minecraft.class_1297;
-import net.minecraft.class_1308;
-import net.minecraft.class_1309;
-import net.minecraft.class_1646;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2244;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_2388;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2498;
-import net.minecraft.class_2680;
-import net.minecraft.class_2742;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3419;
-import net.minecraft.class_4140;
-import net.minecraft.class_7477;
-import net.minecraft.class_4153.class_4155;
-
 public final class Sleep implements Task {
    static final int RANK = 3;
    static final int ДАЛЬ = 48;
@@ -85,23 +86,23 @@ public final class Sleep implements Task {
    private boolean мокнетБезСил;
    static final double СИЛ_НЕСТИ = (double)1.0F;
    private boolean уступает;
-   private class_1657 уступаетКому;
+   private Player уступаетКому;
    private long уступилДо = -1L;
    private boolean уступилСказал;
-   private class_1657 уступилКому;
-   private class_2338 уступил;
+   private Player уступилКому;
+   private BlockPos уступил;
    static final int УСТУПИЛ_ЖДАТЬ = 160;
    private int гонит = -1;
    static final int ГНАТЬ = 30;
    static final long УСТУПИТЬ = 200L;
    private BedShelter.Место куда;
-   private class_2338 кровать;
-   private class_2338 найдена;
+   private BlockPos кровать;
+   private BlockPos найдена;
    private boolean лёг;
    private boolean кончил;
    private int trip = -1;
    private int шёл;
-   private final Set<class_2338> плохие = new HashSet();
+   private final Set<BlockPos> плохие = new HashSet();
    private long ночьПлохих = -1L;
    static final int РЯДОМ_НИЧЬЯ = 24;
    static final int СПИТ_ДОЛГО = 100;
@@ -110,18 +111,18 @@ public final class Sleep implements Task {
    static final double МОНСТРЫ_ВЫСОТА = (double)5.0F;
    static final double ПОЖЕЛАТЬ_РЯДОМ = (double)16.0F;
    static final double УШЁЛ = (double)6.0F;
-   private class_1657 ворчалСтоя;
+   private Player ворчалСтоя;
 
-   static boolean неЛожится(class_3218 мир, BoryaEntity who) {
+   static boolean неЛожится(ServerLevel мир, BoryaEntity who) {
       long в = who.разбудилиВ();
       if (в < 0L) {
          return false;
       } else {
          double сил = who.meters().value("энергия");
-         long прошло = мир.method_8510() - в;
+         long прошло = мир.getGameTime() - в;
          if (!(сил < (double)3.0F) && !who.разбудилиБезСил()) {
             if (!(сил < (double)9.0F) && who.разбудилиДоУтра()) {
-               if (мир.method_8530()) {
+               if (мир.isDay()) {
                   who.разбудилиЗабыть();
                   return false;
                } else {
@@ -152,7 +153,7 @@ public final class Sleep implements Task {
       } else if (this.гонит >= 0) {
          return "прогоняет жителя из своей кровати";
       } else {
-         return this.кровать == null ? "" : (this.чужая ? "идёт в другую кровать " : "идёт к кровати ") + this.кровать.method_23854();
+         return this.кровать == null ? "" : (this.чужая ? "идёт в другую кровать " : "идёт к кровати ") + this.кровать.toShortString();
       }
    }
 
@@ -161,24 +162,24 @@ public final class Sleep implements Task {
    }
 
    public boolean claims(BoryaEntity who) {
-      if (who.method_6113()) {
+      if (who.isSleeping()) {
          return true;
       } else {
-         if (who.field_6012 % 20 == 0) {
-            class_1937 var3 = who.method_37908();
-            if (var3 instanceof class_3218) {
-               class_3218 мир = (class_3218)var3;
+         if (who.tickCount % 20 == 0) {
+            Level var3 = who.level();
+            if (var3 instanceof ServerLevel) {
+               ServerLevel мир = (ServerLevel)var3;
                if (who.вПутиДомой() && !Tiredness.устал(who)) {
                   return false;
                }
 
-               if (who.field_6235 > 0) {
+               if (who.hurtTime > 0) {
                   return false;
                }
 
-               class_2338 ждал = who.ждётНочиУ();
-               if (ждал != null && (!Tiredness.устал(who) || !(мир.method_8320(ждал).method_26204() instanceof class_2244))) {
-                  who.ждётНочиУ((class_2338)null);
+               BlockPos ждал = who.ждётНочиУ();
+               if (ждал != null && (!Tiredness.устал(who) || !(мир.getBlockState(ждал).getBlock() instanceof BedBlock))) {
+                  who.ждётНочиУ((BlockPos)null);
                }
 
                if (!пораПоВремени(мир, who)) {
@@ -186,7 +187,7 @@ public final class Sleep implements Task {
                }
 
                if (who.ждётНочиУ() == null || пораЛечь(мир, who) || !ждётРядом(who) && !(who.tasks().current() instanceof Hide)) {
-                  if (мир.method_8510() < who.обиделсяДо()) {
+                  if (мир.getGameTime() < who.обиделсяДо()) {
                      return false;
                   }
 
@@ -201,7 +202,7 @@ public final class Sleep implements Task {
 
                   who.кровать().проверить(who);
                   who.кровать().изМешка(who, мир);
-                  class_2338 куда = кудаЛечь(мир, who);
+                  BlockPos куда = кудаЛечь(мир, who);
                   if (куда != null && !this.плохие(мир).contains(куда) && пораСпать(who)) {
                      this.найдена = куда;
                      return true;
@@ -218,25 +219,25 @@ public final class Sleep implements Task {
       }
    }
 
-   static boolean можноСпать(class_3218 мир) {
-      return !мир.method_8530();
+   static boolean можноСпать(ServerLevel мир) {
+      return !мир.isDay();
    }
 
    public static boolean ждётРядом(BoryaEntity who) {
-      class_2338 кровать = who.ждётНочиУ();
+      BlockPos кровать = who.ждётНочиУ();
       if (кровать == null) {
          return false;
       } else {
-         class_243 к = class_243.method_24955(кровать);
-         double dx = who.method_23317() - к.field_1352;
-         double dz = who.method_23321() - к.field_1350;
+         Vec3 к = Vec3.atBottomCenterOf(кровать);
+         double dx = who.getX() - к.x;
+         double dz = who.getZ() - к.z;
          return dx * dx + dz * dz <= (double)256.0F;
       }
    }
 
-   static boolean тыЛёг(class_3218 мир, BoryaEntity who) {
-      for(class_3222 игрок : мир.method_18456()) {
-         if (игрок.method_6113() && игрок.method_5858(who) <= (double)2304.0F) {
+   static boolean тыЛёг(ServerLevel мир, BoryaEntity who) {
+      for(ServerPlayer игрок : мир.players()) {
+         if (игрок.isSleeping() && игрок.distanceToSqr(who) <= (double)2304.0F) {
             return true;
          }
       }
@@ -244,7 +245,7 @@ public final class Sleep implements Task {
       return false;
    }
 
-   static boolean пораПоВремени(class_3218 мир, BoryaEntity who) {
+   static boolean пораПоВремени(ServerLevel мир, BoryaEntity who) {
       if (who.свояШахта().вПоходе()) {
          return Tiredness.отдыхает(who);
       } else if (!who.шахта().заперта() && !who.заМнойДалеко()) {
@@ -265,10 +266,10 @@ public final class Sleep implements Task {
 
    static boolean вПутиДалеко(BoryaEntity who) {
       HomeMemory.Дом д = who.дом().дом();
-      return who.вПутиДомой() && д != null && Math.hypot(who.method_23317() - д.x(), who.method_23321() - д.z()) > (double)32.0F;
+      return who.вПутиДомой() && д != null && Math.hypot(who.getX() - д.x(), who.getZ() - д.z()) > (double)32.0F;
    }
 
-   static boolean пораЛечь(class_3218 мир, BoryaEntity who) {
+   static boolean пораЛечь(ServerLevel мир, BoryaEntity who) {
       if (!who.шахта().заперта() && !who.заМнойДалеко()) {
          if (вПутиДалеко(who) && Tiredness.устал(who)) {
             return true;
@@ -286,9 +287,9 @@ public final class Sleep implements Task {
    }
 
    public static boolean естьГдеЛечь(BoryaEntity who) {
-      class_1937 var2 = who.method_37908();
+      Level var2 = who.level();
       boolean var10000;
-      if (var2 instanceof class_3218 мир) {
+      if (var2 instanceof ServerLevel мир) {
          if (кудаЛечь(мир, who) != null) {
             var10000 = true;
             return var10000;
@@ -300,8 +301,8 @@ public final class Sleep implements Task {
    }
 
    public static boolean домОченьДалеко(BoryaEntity who) {
-      class_2338 своя = who.кровать().где();
-      return своя != null && своя.method_10262(who.method_24515()) > (double)90000.0F;
+      BlockPos своя = who.кровать().где();
+      return своя != null && своя.distSqr(who.blockPosition()) > (double)90000.0F;
    }
 
    static String случайСна(BoryaEntity who, boolean сТобой) {
@@ -309,37 +310,37 @@ public final class Sleep implements Task {
       return сТобой ? "лёг с тобой" : (сил <= (double)1.0F ? "без сил" : (сил < (double)5.0F ? "уставший" : "бодрый"));
    }
 
-   static class_2338 кудаЛечь(class_3218 мир, BoryaEntity who) {
-      class_2338 своя = who.кровать().где();
-      long сейчас = мир.method_8510();
+   static BlockPos кудаЛечь(ServerLevel мир, BoryaEntity who) {
+      BlockPos своя = who.кровать().где();
+      long сейчас = мир.getGameTime();
       if (who.шахта().заперта()) {
-         class_2338 вШахте = кроватьВШахте(мир, who);
+         BlockPos вШахте = кроватьВШахте(мир, who);
          if (вШахте != null) {
             return вШахте;
          } else if (!тыЛёг(мир, who)) {
             return null;
          } else {
-            class_2338 ничья = ничьяРядом(мир, who, сейчас, 24, false, true);
+            BlockPos ничья = ничьяРядом(мир, who, сейчас, 24, false, true);
             return ничья != null ? ничья : сЖителемРядом(мир, who, сейчас, 24);
          }
-      } else if (своя == null || !who.кровать().доступна(своя, мир) || who.кровать().уступлена(своя, сейчас) || !(своя.method_10262(who.method_24515()) <= (double)2304.0F) || !свободна(мир, своя) && !занятаЖителем(мир, своя) && BoryaBed.изголовье(мир, своя) && (!занятаИгроком(мир, своя) || кудаВместо(мир, who, своя) == null)) {
-         boolean своейНет = своя == null || !who.кровать().доступна(своя, мир) || своя.method_10262(who.method_24515()) > (double)2304.0F;
+      } else if (своя == null || !who.кровать().доступна(своя, мир) || who.кровать().уступлена(своя, сейчас) || !(своя.distSqr(who.blockPosition()) <= (double)2304.0F) || !свободна(мир, своя) && !занятаЖителем(мир, своя) && BoryaBed.изголовье(мир, своя) && (!занятаИгроком(мир, своя) || кудаВместо(мир, who, своя) == null)) {
+         boolean своейНет = своя == null || !who.кровать().доступна(своя, мир) || своя.distSqr(who.blockPosition()) > (double)2304.0F;
          if (Tiredness.устал(who)) {
-            class_2338 рядом = ничьяРядом(мир, who, сейчас, 48, Tiredness.безСил(who), true);
+            BlockPos рядом = ничьяРядом(мир, who, сейчас, 48, Tiredness.безСил(who), true);
             if (рядом != null) {
                return рядом;
             } else {
-               class_2338 сЖителем = сЖителемРядом(мир, who, сейчас, 48);
+               BlockPos сЖителем = сЖителемРядом(мир, who, сейчас, 48);
                if (сЖителем != null) {
                   return сЖителем;
                } else if (вПутиДалеко(who)) {
                   return null;
                } else {
-                  return своя == null || !who.кровать().доступна(своя, мир) || who.кровать().уступлена(своя, сейчас) || !(своя.method_10262(who.method_24515()) <= (double)90000.0F) || !свободна(мир, своя) && !занятаЖителем(мир, своя) && BoryaBed.изголовье(мир, своя) ? null : своя;
+                  return своя == null || !who.кровать().доступна(своя, мир) || who.кровать().уступлена(своя, сейчас) || !(своя.distSqr(who.blockPosition()) <= (double)90000.0F) || !свободна(мир, своя) && !занятаЖителем(мир, своя) && BoryaBed.изголовье(мир, своя) ? null : своя;
                }
             }
          } else if (своейНет || who.switched("ходить за мной") && тыЛёг(мир, who)) {
-            class_2338 ничья = ничьяРядом(мир, who, сейчас);
+            BlockPos ничья = ничьяРядом(мир, who, сейчас);
             if (ничья == null) {
                ничья = ничьяРядом(мир, who, сейчас, 24, false, true);
             }
@@ -353,44 +354,44 @@ public final class Sleep implements Task {
       }
    }
 
-   public static class_2338 кроватьВШахте(class_3218 мир, BoryaEntity who) {
+   public static BlockPos кроватьВШахте(ServerLevel мир, BoryaEntity who) {
       if (who.шахта().заперта() && Tiredness.устал(who)) {
-         class_2338 твоя = who.кирка().тыПоставилКровать(who);
+         BlockPos твоя = who.кирка().тыПоставилКровать(who);
          if (твоя != null && свободна(мир, твоя) && who.кровать().доступна(твоя, мир)) {
             return твоя;
          } else {
-            return Tiredness.безСил(who) ? ничьяРядом(мир, who, мир.method_8510(), 24, false, false) : null;
+            return Tiredness.безСил(who) ? ничьяРядом(мир, who, мир.getGameTime(), 24, false, false) : null;
          }
       } else {
          return null;
       }
    }
 
-   static class_2338 ничьяРядом(class_3218 мир, BoryaEntity who, long сейчас) {
+   static BlockPos ничьяРядом(ServerLevel мир, BoryaEntity who, long сейчас) {
       return ничьяРядом(мир, who, сейчас, 24, false, false);
    }
 
-   static class_2338 ничьяРядом(class_3218 мир, BoryaEntity who, long сейчас, int даль, boolean твоюМожно, boolean жителяМожно) {
-      Set<class_2338> игроков = твоюМожно ? Set.of() : BoryaBed.кроватиТвои(мир, who);
-      return (class_2338)мир.method_19494().method_34712((тип) -> тип.method_40225(class_7477.field_39291), (где) -> свободна(мир, где) && !игроков.contains(где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), who.method_24515(), даль, жителяМожно ? class_4155.field_18489 : class_4155.field_18487).orElse((Object)null);
+   static BlockPos ничьяРядом(ServerLevel мир, BoryaEntity who, long сейчас, int даль, boolean твоюМожно, boolean жителяМожно) {
+      Set<BlockPos> игроков = твоюМожно ? Set.of() : BoryaBed.кроватиТвои(мир, who);
+      return (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> свободна(мир, где) && !игроков.contains(где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), who.blockPosition(), даль, жителяМожно ? PoiManager.Occupancy.ANY : PoiManager.Occupancy.HAS_SPACE).orElse((Object)null);
    }
 
-   static class_2338 сЖителемРядом(class_3218 мир, BoryaEntity who, long сейчас, int даль) {
-      Set<class_2338> игроков = BoryaBed.кроватиТвои(мир, who);
-      return (class_2338)мир.method_19494().method_34712((тип) -> тип.method_40225(class_7477.field_39291), (где) -> занятаЖителем(мир, где) && !игроков.contains(где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), who.method_24515(), даль, class_4155.field_18489).orElse((Object)null);
+   static BlockPos сЖителемРядом(ServerLevel мир, BoryaEntity who, long сейчас, int даль) {
+      Set<BlockPos> игроков = BoryaBed.кроватиТвои(мир, who);
+      return (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> занятаЖителем(мир, где) && !игроков.contains(где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), who.blockPosition(), даль, PoiManager.Occupancy.ANY).orElse((Object)null);
    }
 
-   static boolean занятаЖителем(class_3218 мир, class_2338 где) {
-      return занявший(мир, где) instanceof class_1646;
+   static boolean занятаЖителем(ServerLevel мир, BlockPos где) {
+      return занявший(мир, где) instanceof Villager;
    }
 
    public static boolean спитДолго(BoryaEntity who) {
       boolean var10000;
-      if (who.method_6113()) {
+      if (who.isSleeping()) {
          Task var2 = who.tasks().current();
          if (var2 instanceof Sleep) {
             Sleep сон = (Sleep)var2;
-            if (сон.лёг && сон.лёгВ >= 0L && who.method_37908().method_8510() - сон.лёгВ >= 100L) {
+            if (сон.лёг && сон.лёгВ >= 0L && who.level().getGameTime() - сон.лёгВ >= 100L) {
                var10000 = true;
                return var10000;
             }
@@ -403,13 +404,13 @@ public final class Sleep implements Task {
 
    public static boolean идётСпать(BoryaEntity who) {
       Task сейчас = who.tasks().current();
-      return who.method_6113() || сейчас instanceof Sleep || сейчас instanceof BedCarry || пораСпать(who);
+      return who.isSleeping() || сейчас instanceof Sleep || сейчас instanceof BedCarry || пораСпать(who);
    }
 
    public static boolean пораСпать(BoryaEntity who) {
-      class_1937 var2 = who.method_37908();
-      if (var2 instanceof class_3218 мир) {
-         if (!who.ordered() && !who.method_6113() && пораПоВремени(мир, who)) {
+      Level var2 = who.level();
+      if (var2 instanceof ServerLevel мир) {
+         if (!who.ordered() && !who.isSleeping() && пораПоВремени(мир, who)) {
             return кудаЛечь(мир, who) != null;
          }
       }
@@ -417,32 +418,32 @@ public final class Sleep implements Task {
       return false;
    }
 
-   static class_2338 кудаВместо(class_3218 мир, BoryaEntity who, class_2338 своя) {
-      class_2338 пара = парная(мир, своя);
+   static BlockPos кудаВместо(ServerLevel мир, BoryaEntity who, BlockPos своя) {
+      BlockPos пара = парная(мир, своя);
       if (пара != null && свободна(мир, пара)) {
          return пара;
       } else {
-         long сейчас = мир.method_8510();
-         class_2338 свободная = (class_2338)мир.method_19494().method_34712((тип) -> тип.method_40225(class_7477.field_39291), (где) -> !где.equals(своя) && свободна(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), своя, 48, class_4155.field_18487).orElse((Object)null);
+         long сейчас = мир.getGameTime();
+         BlockPos свободная = (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !где.equals(своя) && свободна(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), своя, 48, PoiManager.Occupancy.HAS_SPACE).orElse((Object)null);
          if (свободная != null) {
             return свободная;
          } else {
-            return пара != null && занятаЖителем(мир, пара) ? пара : (class_2338)мир.method_19494().method_34712((тип) -> тип.method_40225(class_7477.field_39291), (где) -> !где.equals(своя) && занятаЖителем(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), своя, 48, class_4155.field_18489).orElse((Object)null);
+            return пара != null && занятаЖителем(мир, пара) ? пара : (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !где.equals(своя) && занятаЖителем(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), своя, 48, PoiManager.Occupancy.ANY).orElse((Object)null);
          }
       }
    }
 
-   static class_2338 парная(class_3218 мир, class_2338 голова) {
-      class_2680 s = мир.method_8320(голова);
-      if (!(s.method_26204() instanceof class_2244)) {
+   static BlockPos парная(ServerLevel мир, BlockPos голова) {
+      BlockState s = мир.getBlockState(голова);
+      if (!(s.getBlock() instanceof BedBlock)) {
          return null;
       } else {
-         class_2350 смотрит = (class_2350)s.method_11654(class_2244.field_11177);
+         Direction смотрит = (Direction)s.getValue(BedBlock.FACING);
 
-         for(class_2350 бок : new class_2350[]{смотрит.method_10170(), смотрит.method_10160()}) {
-            class_2338 рядом = голова.method_10093(бок);
-            class_2680 т = мир.method_8320(рядом);
-            if (т.method_26204() instanceof class_2244 && т.method_11654(class_2244.field_9967) == class_2742.field_12560 && т.method_11654(class_2244.field_11177) == смотрит) {
+         for(Direction бок : new Direction[]{смотрит.getClockWise(), смотрит.getCounterClockWise()}) {
+            BlockPos рядом = голова.relative(бок);
+            BlockState т = мир.getBlockState(рядом);
+            if (т.getBlock() instanceof BedBlock && т.getValue(BedBlock.PART) == BedPart.HEAD && т.getValue(BedBlock.FACING) == смотрит) {
                return рядом;
             }
          }
@@ -451,14 +452,14 @@ public final class Sleep implements Task {
       }
    }
 
-   static class_1309 занявший(class_3218 мир, class_2338 где) {
-      for(class_3222 игрок : мир.method_18456()) {
-         if (игрок.method_6113() && где.equals(игрок.method_18398().orElse((Object)null))) {
+   static LivingEntity занявший(ServerLevel мир, BlockPos где) {
+      for(ServerPlayer игрок : мир.players()) {
+         if (игрок.isSleeping() && где.equals(игрок.getSleepingPos().orElse((Object)null))) {
             return игрок;
          }
       }
 
-      return (class_1309)мир.method_8390(class_1309.class, (new class_238(где)).method_1014((double)1.0F), (е) -> е.method_6113() && где.equals(е.method_18398().orElse((Object)null))).stream().findFirst().orElse((Object)null);
+      return (LivingEntity)мир.getEntitiesOfClass(LivingEntity.class, (new AABB(где)).inflate((double)1.0F), (е) -> е.isSleeping() && где.equals(е.getSleepingPos().orElse((Object)null))).stream().findFirst().orElse((Object)null);
    }
 
    public void begin(BoryaEntity who) {
@@ -485,11 +486,11 @@ public final class Sleep implements Task {
          McFriend.LOGGER.info("Боря: сил нет — иду спать, «ходи за мной» снял");
       }
 
-      this.лёг = who.method_6113();
+      this.лёг = who.isSleeping();
       if (this.лёг) {
-         this.кровать = (class_2338)who.method_18398().orElse((Object)null);
-         this.лёгВ = who.method_37908().method_8510();
-         this.лёгДнём = who.method_37908().method_8530();
+         this.кровать = (BlockPos)who.getSleepingPos().orElse((Object)null);
+         this.лёгВ = who.level().getGameTime();
+         this.лёгДнём = who.level().isDay();
          this.лёгВПути = вПутиДалеко(who);
          this.заТобойЛёг = who.switched("ходить за мной") && !Tiredness.отдыхает(who);
          this.лёгСТобой = this.заТобойЛёг || мирГроза(who) && тыЛёгРядом(who);
@@ -505,28 +506,28 @@ public final class Sleep implements Task {
       } else {
          this.кровать = this.найдена;
          this.лёгВ = -1L;
-         class_1937 var4 = who.method_37908();
-         class_2338 var10000;
-         if (var4 instanceof class_3218) {
-            class_3218 мирШ = (class_3218)var4;
+         Level var4 = who.level();
+         BlockPos var10000;
+         if (var4 instanceof ServerLevel) {
+            ServerLevel мирШ = (ServerLevel)var4;
             var10000 = кроватьВШахте(мирШ, who);
          } else {
             var10000 = null;
          }
 
-         class_2338 вШахте = var10000;
+         BlockPos вШахте = var10000;
          this.вШахте = вШахте != null && вШахте.equals(this.кровать) && !тыЛёгРядом(who);
          this.тыПоставил = this.вШахте && who.кирка().тыПоставилКровать(who) != null && this.кровать.equals(who.кирка().тыПоставилКровать(who));
          this.чужая = this.кровать != null && !this.кровать.equals(who.кровать().где());
          this.ворчал = -1;
          if (this.кровать != null) {
-            var4 = who.method_37908();
-            if (var4 instanceof class_3218) {
-               class_3218 мир = (class_3218)var4;
+            var4 = who.level();
+            if (var4 instanceof ServerLevel) {
+               ServerLevel мир = (ServerLevel)var4;
                if (BoryaBed.изголовье(мир, this.кровать) && !свободна(мир, this.кровать)) {
-                  class_2338 пара = парная(мир, this.кровать);
+                  BlockPos пара = парная(мир, this.кровать);
                   if (пара != null && свободна(мир, пара) && !занятаЖителем(мир, this.кровать)) {
-                     McFriend.LOGGER.info("Боря: на моей половине двойной лежат — лягу на другую {}", пара.method_23854());
+                     McFriend.LOGGER.info("Боря: на моей половине двойной лежат — лягу на другую {}", пара.toShortString());
                      this.кровать = пара;
                      this.чужая = true;
                      who.кровать().замена(мир, пара);
@@ -546,16 +547,16 @@ public final class Sleep implements Task {
                }
 
                this.trip = who.trip();
-               this.идтиТиков = 1200 + (int)(Math.sqrt(this.кровать.method_10262(who.method_24515())) / (double)3.0F * (double)20.0F);
+               this.идтиТиков = 1200 + (int)(Math.sqrt(this.кровать.distSqr(who.blockPosition())) / (double)3.0F * (double)20.0F);
                if (Tiredness.безСил(who)) {
                   this.пожелал |= Remark.сказать(who, Lines.БЕЗ_СИЛ, (Object)null);
-               } else if (Tiredness.устал(who) && мир.method_8520(who.method_24515().method_10084())) {
+               } else if (Tiredness.устал(who) && мир.isRainingAt(who.blockPosition().above())) {
                   this.пожелал |= Remark.сказать(who, Lines.СПАТЬ_ПОД_ДОЖДЁМ, (Object)null);
                } else if (ночь(мир) && кому(мир, who) == null) {
                   this.пожелал |= Remark.сказать(who, Lines.ИДУ_СПАТЬ, ИДУ_СПАТЬ_ЧЬЯ);
                }
 
-               McFriend.LOGGER.info("Боря: иду спать — кровать {}", this.кровать.method_23854());
+               McFriend.LOGGER.info("Боря: иду спать — кровать {}", this.кровать.toShortString());
                return;
             }
          }
@@ -566,9 +567,9 @@ public final class Sleep implements Task {
 
    public void tick(BoryaEntity who) {
       if (!this.кончил && this.кровать != null) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             if (!this.лёг) {
                if (this.уступилДо >= 0L) {
                   this.уступилИдти(who, мир);
@@ -618,7 +619,7 @@ public final class Sleep implements Task {
                   return;
                }
 
-               if (!this.чужая && who.field_6012 % 20 == 0) {
+               if (!this.чужая && who.tickCount % 20 == 0) {
                   who.кровать().проверить(who);
                   if (!this.кровать.equals(who.кровать().где())) {
                      if (this.идёт(who)) {
@@ -630,13 +631,13 @@ public final class Sleep implements Task {
                         Remark.сказать(who, Lines.КРОВАТЬ_СМЕНИЛАСЬ_В_ПУТИ, (Object)null);
                      }
 
-                     McFriend.LOGGER.info("Боря: кровать {} больше не моя — иду к своей", this.кровать.method_23854());
+                     McFriend.LOGGER.info("Боря: кровать {} больше не моя — иду к своей", this.кровать.toShortString());
                      return;
                   }
                }
 
                if (BoryaBed.изголовье(мир, this.кровать) && this.чужая && BoryaBed.видитМесто(who, this.кровать)) {
-                  this.чужаяЦелаВидел = мир.method_8510();
+                  this.чужаяЦелаВидел = мир.getGameTime();
                }
 
                if (!BoryaBed.изголовье(мир, this.кровать)) {
@@ -717,7 +718,7 @@ public final class Sleep implements Task {
                         this.искал = 0;
                         this.смотрел = 0;
                         this.навес.искать(who, this.кровать, Set.of());
-                        McFriend.LOGGER.info("Боря: на кровать {} льёт — ищу навес", this.кровать.method_23854());
+                        McFriend.LOGGER.info("Боря: на кровать {} льёт — ищу навес", this.кровать.toShortString());
                         return;
                      }
                   }
@@ -727,7 +728,7 @@ public final class Sleep implements Task {
                }
 
                if (!this.идёт(who)) {
-                  this.неПройти(who, String.format(Locale.ROOT, "ноги встали в %.1f бл от кровати", who.method_19538().method_1022(class_243.method_24955(this.кровать))));
+                  this.неПройти(who, String.format(Locale.ROOT, "ноги встали в %.1f бл от кровати", who.position().distanceTo(Vec3.atBottomCenterOf(this.кровать))));
                   return;
                }
 
@@ -739,9 +740,9 @@ public final class Sleep implements Task {
                return;
             }
 
-            if (!who.method_6113()) {
+            if (!who.isSleeping()) {
                this.встал(who, "разбудили");
-               if (who.field_6235 > 0) {
+               if (who.hurtTime > 0) {
                   Remark.сказать(who, Lines.УДАРИЛИ_СОННОГО, (Object)null, Set.of(случайСна(who, this.лёгСТобой)));
                }
 
@@ -754,7 +755,7 @@ public final class Sleep implements Task {
             }
 
             if (this.заТобойЛёг && who.switched("ходить за мной") && тыУшёл(мир, who)) {
-               who.method_18400();
+               who.stopSleeping();
                this.встал(who, "ты встал и ушёл — иду за тобой");
                this.сказатьВставая(who, мир);
                return;
@@ -762,7 +763,7 @@ public final class Sleep implements Task {
 
             if (this.вШахте) {
                if (who.meters().value("энергия") >= (double)7.0F) {
-                  who.method_18400();
+                  who.stopSleeping();
                   this.встал(who, "в шахте выспался до 7");
                   who.кирка().проснулсяВШахте(who, мир, this.кровать);
                }
@@ -774,16 +775,16 @@ public final class Sleep implements Task {
                this.лёгДнём = false;
             }
 
-            if (!this.промок && this.лёгСухим && who.field_6012 % 20 == 0 && BoryaBed.подДождём(мир, this.кровать)) {
+            if (!this.промок && this.лёгСухим && who.tickCount % 20 == 0 && BoryaBed.подДождём(мир, this.кровать)) {
                this.промок = true;
             }
 
-            if (мир.method_8530()) {
+            if (мир.isDay()) {
                if (this.лёгДнём && (Tiredness.отдыхает(who) || this.лёгВПути && who.meters().value("энергия") < (double)5.0F)) {
                   return;
                }
 
-               who.method_18400();
+               who.stopSleeping();
                this.встал(who, this.лёгДнём ? "отдохнул до 5" : "утро");
                if (!this.лёгДнём) {
                   boolean невыспался = !this.промок && who.meters().value("энергия") < (double)5.0F;
@@ -797,7 +798,7 @@ public final class Sleep implements Task {
 
    }
 
-   private void искатьНавес(BoryaEntity who, class_3218 мир) {
+   private void искатьНавес(BoryaEntity who, ServerLevel мир) {
       if (!свободна(мир, this.кровать)) {
          this.ищет = false;
          this.навес.бросить();
@@ -808,8 +809,8 @@ public final class Sleep implements Task {
          McFriend.LOGGER.info("Боря: дождь над кроватью кончился — ложусь");
          this.лечь(who);
       } else {
-         class_2680 s = мир.method_8320(this.кровать);
-         class_243 середина = BoryaBed.середина(this.кровать, (class_2350)s.method_11654(class_2244.field_11177));
+         BlockState s = мир.getBlockState(this.кровать);
+         Vec3 середина = BoryaBed.середина(this.кровать, (Direction)s.getValue(BedBlock.FACING));
          this.глядеть(who, середина);
          ++this.смотрел;
          this.навес.tick(who);
@@ -835,28 +836,28 @@ public final class Sleep implements Task {
       }
    }
 
-   private void ломать(BoryaEntity who, class_3218 мир) {
+   private void ломать(BoryaEntity who, ServerLevel мир) {
       if (!свободна(мир, this.кровать)) {
          this.трещиныПрочь(who, мир);
          this.ломал = -1;
          this.неДошёл(who, "кровать занята или её нет");
       } else {
-         class_2680 s = мир.method_8320(this.кровать);
-         class_2350 смотрит = (class_2350)s.method_11654(class_2244.field_11177);
-         class_2338 ноги = this.кровать.method_10093(смотрит.method_10153());
+         BlockState s = мир.getBlockState(this.кровать);
+         Direction смотрит = (Direction)s.getValue(BedBlock.FACING);
+         BlockPos ноги = this.кровать.relative(смотрит.getOpposite());
          this.глядеть(who, BoryaBed.середина(this.кровать, смотрит));
          if (this.ломал % 6 == 0) {
-            who.method_6104(class_1268.field_5808);
-            class_2498 звук = s.method_26231();
-            мир.method_8396((class_1657)null, this.кровать, звук.method_10596(), class_3419.field_15245, (звук.method_10597() + 1.0F) / 8.0F, звук.method_10599() * 0.5F);
-            class_243 середина = BoryaBed.середина(this.кровать, смотрит);
-            мир.method_14199(new class_2388(class_2398.field_11217, s), середина.field_1352, середина.field_1351 + 0.1, середина.field_1350, 6, 0.3, 0.05, 0.3, 0.02);
+            who.swing(InteractionHand.MAIN_HAND);
+            SoundType звук = s.getSoundType();
+            мир.playSound((Player)null, this.кровать, звук.getHitSound(), SoundSource.BLOCKS, (звук.getVolume() + 1.0F) / 8.0F, звук.getPitch() * 0.5F);
+            Vec3 середина = BoryaBed.середина(this.кровать, смотрит);
+            мир.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), середина.x, середина.y + 0.1, середина.z, 6, 0.3, 0.05, 0.3, 0.02);
          }
 
          ++this.ломал;
          int стадия = Math.min(9, this.ломал * 10 / 30);
-         мир.method_8517(who.method_5628(), this.кровать, стадия);
-         мир.method_8517(-1 - who.method_5628(), ноги, стадия);
+         мир.destroyBlockProgress(who.getId(), this.кровать, стадия);
+         мир.destroyBlockProgress(-1 - who.getId(), ноги, стадия);
          who.кровать().трещины(стадия);
          if (this.ломал >= 30) {
             this.трещиныПрочь(who, мир);
@@ -875,28 +876,28 @@ public final class Sleep implements Task {
       }
    }
 
-   private void трещиныПрочь(BoryaEntity who, class_3218 мир) {
-      мир.method_8517(who.method_5628(), this.кровать, -1);
-      class_2680 s = мир.method_8320(this.кровать);
-      if (s.method_26204() instanceof class_2244) {
-         мир.method_8517(-1 - who.method_5628(), this.кровать.method_10093(((class_2350)s.method_11654(class_2244.field_11177)).method_10153()), -1);
+   private void трещиныПрочь(BoryaEntity who, ServerLevel мир) {
+      мир.destroyBlockProgress(who.getId(), this.кровать, -1);
+      BlockState s = мир.getBlockState(this.кровать);
+      if (s.getBlock() instanceof BedBlock) {
+         мир.destroyBlockProgress(-1 - who.getId(), this.кровать.relative(((Direction)s.getValue(BedBlock.FACING)).getOpposite()), -1);
       }
 
       who.кровать().трещины(-1);
    }
 
-   private void ворчать(BoryaEntity who, class_3218 мир) {
-      class_1309 кто = занявший(мир, this.кровать);
-      class_2680 s = мир.method_8320(this.кровать);
-      class_243 смотреть = кто != null ? кто.method_33571() : (s.method_26204() instanceof class_2244 ? BoryaBed.середина(this.кровать, (class_2350)s.method_11654(class_2244.field_11177)) : class_243.method_24953(this.кровать));
+   private void ворчать(BoryaEntity who, ServerLevel мир) {
+      LivingEntity кто = занявший(мир, this.кровать);
+      BlockState s = мир.getBlockState(this.кровать);
+      Vec3 смотреть = кто != null ? кто.getEyePosition() : (s.getBlock() instanceof BedBlock ? BoryaBed.середина(this.кровать, (Direction)s.getValue(BedBlock.FACING)) : Vec3.atCenterOf(this.кровать));
       if (кто != null) {
-         this.глядеть(who, (class_1297)кто);
+         this.глядеть(who, (Entity)кто);
       } else {
          this.глядеть(who, смотреть);
       }
 
       if (this.ворчал == 0) {
-         who.кровать().ворчит(who, мир, кто == null ? "кто-то" : (кто instanceof class_3222 ? "ты" : кто.method_5477().getString()));
+         who.кровать().ворчит(who, мир, кто == null ? "кто-то" : (кто instanceof ServerPlayer ? "ты" : кто.getName().getString()));
          if (!Remark.сказать(who, Lines.КРОВАТЬ_ЗАНЯЛ, this)) {
             Sounds.голосом(who, "ворчит");
          }
@@ -916,9 +917,9 @@ public final class Sleep implements Task {
       }
    }
 
-   private boolean вместо(BoryaEntity who, class_3218 мир) {
-      class_2338 своя = who.кровать().где();
-      class_2338 куда = своя == null ? null : кудаВместо(мир, who, своя);
+   private boolean вместо(BoryaEntity who, ServerLevel мир) {
+      BlockPos своя = who.кровать().где();
+      BlockPos куда = своя == null ? null : кудаВместо(мир, who, своя);
       if (куда != null && !this.плохие(мир).contains(куда)) {
          this.кровать = куда;
          this.чужая = true;
@@ -928,7 +929,7 @@ public final class Sleep implements Task {
             return false;
          } else {
             this.trip = who.trip();
-            McFriend.LOGGER.info("Боря: иду спать в другую — {}", куда.method_23854());
+            McFriend.LOGGER.info("Боря: иду спать в другую — {}", куда.toShortString());
             return true;
          }
       } else {
@@ -936,23 +937,23 @@ public final class Sleep implements Task {
       }
    }
 
-   private class_1308 монстрУКровати(BoryaEntity who) {
-      Stream var10000 = who.method_37908().method_8390(class_1308.class, (new class_238(this.кровать)).method_1009((double)8.0F, (double)5.0F, (double)8.0F), Enemies::злой).stream();
+   private Mob монстрУКровати(BoryaEntity who) {
+      Stream var10000 = who.level().getEntitiesOfClass(Mob.class, (new AABB(this.кровать)).inflate((double)8.0F, (double)5.0F, (double)8.0F), Enemies::злой).stream();
       Objects.requireNonNull(who);
-      return (class_1308)var10000.min(Comparator.comparingDouble(who::method_5858)).orElse((Object)null);
+      return (Mob)var10000.min(Comparator.comparingDouble(who::distanceToSqr)).orElse((Object)null);
    }
 
    private void лечь(BoryaEntity who) {
-      class_1308 монстр = this.монстрУКровати(who);
+      Mob монстр = this.монстрУКровати(who);
       if (монстр != null) {
          if (!this.немогуЛечь) {
             this.немогуЛечь = true;
-            McFriend.LOGGER.info("Боря: у кровати {} — не могу лечь", монстр.method_5864().method_5897().getString());
+            McFriend.LOGGER.info("Боря: у кровати {} — не могу лечь", монстр.getType().getDescription().getString());
             Remark.сказать(who, Lines.БОЙ_НЕ_ЛЕЧЬ, this);
          }
 
-         if (who.field_6012 % 60 < 20) {
-            this.глядеть(who, монстр.method_33571());
+         if (who.tickCount % 60 < 20) {
+            this.глядеть(who, монстр.getEyePosition());
          } else {
             this.неГлядеть(who);
          }
@@ -975,7 +976,7 @@ public final class Sleep implements Task {
          if (!this.пожелал && this.мокнет && Remark.сказать(who, this.мокнетБезСил ? Lines.МОКНУ_БЕЗ_СИЛ : Lines.МОКНУ, this)) {
             this.пожелал = true;
             this.желает = true;
-         } else if (!this.пожелал && who.method_37908().method_8530() && Tiredness.отдыхает(who) && Remark.сказать(who, Lines.СПЛЮ_ДНЁМ, this)) {
+         } else if (!this.пожелал && who.level().isDay() && Tiredness.отдыхает(who) && Remark.сказать(who, Lines.СПЛЮ_ДНЁМ, this)) {
             this.пожелал = true;
             this.желает = true;
          } else {
@@ -983,7 +984,7 @@ public final class Sleep implements Task {
             if (!who.bubble().говорит() || своё) {
                boolean спасибо = this.тыПоставил && !своё && !this.пожелал && !this.кровать.equals(who.кирка().поблагодарилЗа) && Remark.сказать(who, Lines.СОН_ТЫ_ПОСТАВИЛ, this);
                if (спасибо) {
-                  who.кирка().поблагодарилЗа = this.кровать.method_10062();
+                  who.кирка().поблагодарилЗа = this.кровать.immutable();
                }
 
                boolean var10001;
@@ -992,18 +993,18 @@ public final class Sleep implements Task {
                   boolean желаю = !спасибо && !своё && !this.пожелал && this.пожелать(who);
                   this.пожелал |= желаю;
                   this.неГлядеть(who);
-                  who.method_18403(this.кровать);
+                  who.startSleeping(this.кровать);
                   who.разбудилиЗабыть();
                   who.bubble().спит(true, желаю || своё || спасибо);
                   this.лёг = true;
                   this.лёгСТобой = !this.вШахте && who.switched("ходить за мной") && !Tiredness.отдыхает(who) || мирГроза(who) && тыЛёгРядом(who);
-                  this.лёгВ = who.method_37908().method_8510();
+                  this.лёгВ = who.level().getGameTime();
                   this.заТобойЛёг = !this.вШахте && who.switched("ходить за мной") && !Tiredness.отдыхает(who);
-                  this.лёгДнём = who.method_37908().method_8530();
+                  this.лёгДнём = who.level().isDay();
                   this.лёгВПути = вПутиДалеко(who);
-                  class_1937 var7 = who.method_37908();
-                  if (var7 instanceof class_3218) {
-                     class_3218 м = (class_3218)var7;
+                  Level var7 = who.level();
+                  if (var7 instanceof ServerLevel) {
+                     ServerLevel м = (ServerLevel)var7;
                      if (BoryaBed.подДождём(м, this.кровать)) {
                         var10001 = true;
                         break label93;
@@ -1015,38 +1016,38 @@ public final class Sleep implements Task {
 
                this.лёгСухим = !var10001;
                this.промок = false;
-               who.ждётНочиУ((class_2338)null);
-               McFriend.LOGGER.info("Боря: лёг спать — кровать {}", this.кровать.method_23854());
+               who.ждётНочиУ((BlockPos)null);
+               McFriend.LOGGER.info("Боря: лёг спать — кровать {}", this.кровать.toShortString());
             }
          }
       }
    }
 
    private boolean пожелать(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (!(var3 instanceof class_3218 мир)) {
+      Level var3 = who.level();
+      if (!(var3 instanceof ServerLevel мир)) {
          return false;
       } else {
-         class_3222 var10 = кому(мир, who);
-         long сейчас = мир.method_8510();
-         class_2338 пара = парная(мир, this.кровать);
+         ServerPlayer var10 = кому(мир, who);
+         long сейчас = мир.getGameTime();
+         BlockPos пара = парная(мир, this.кровать);
          boolean рядомНаДвойной = false;
 
-         for(class_3222 игрок : мир.method_18456()) {
-            if (пара != null && игрок.method_6113() && пара.equals(игрок.method_18398().orElse((Object)null))) {
+         for(ServerPlayer игрок : мир.players()) {
+            if (пара != null && игрок.isSleeping() && пара.equals(игрок.getSleepingPos().orElse((Object)null))) {
                var10 = игрок;
                рядомНаДвойной = true;
                break;
             }
          }
 
-         class_2960 вид = рядомНаДвойной ? Lines.ДВОЙНАЯ : (мир.method_8546() && !ночь(мир) ? Lines.ГРОЗА_ДНЁМ : Lines.СПОКОЙНОЙ_НОЧИ);
+         ResourceLocation вид = рядомНаДвойной ? Lines.ДВОЙНАЯ : (мир.isThundering() && !ночь(мир) ? Lines.ГРОЗА_ДНЁМ : Lines.СПОКОЙНОЙ_НОЧИ);
          if (who.шахта().сам().хотелДраться(who)) {
             вид = Lines.БОЙ_ХОТЕЛ_ДРАТЬСЯ;
          }
 
          if (var10 != null && Lines.знаем(вид) && who.said().можно(вид, сейчас)) {
-            Lines.Фраза фраза = Lines.про(вид, who, who.met(), who.method_59922());
+            Lines.Фраза фраза = Lines.про(вид, who, who.met(), who.getRandom());
             if (фраза.пусто()) {
                return false;
             } else {
@@ -1063,9 +1064,9 @@ public final class Sleep implements Task {
       }
    }
 
-   private static class_3222 кому(class_3218 мир, BoryaEntity who) {
-      for(class_3222 игрок : мир.method_18456()) {
-         if (игрок.method_6113() && (double)игрок.method_5739(who) <= (double)16.0F) {
+   private static ServerPlayer кому(ServerLevel мир, BoryaEntity who) {
+      for(ServerPlayer игрок : мир.players()) {
+         if (игрок.isSleeping() && (double)игрок.distanceTo(who) <= (double)16.0F) {
             return игрок;
          }
       }
@@ -1073,23 +1074,23 @@ public final class Sleep implements Task {
       return null;
    }
 
-   private void гнать(BoryaEntity who, class_3218 мир) {
-      class_1309 кто = занявший(мир, this.кровать);
-      if (кто instanceof class_1646 житель) {
-         this.глядеть(who, (class_1297)житель);
+   private void гнать(BoryaEntity who, ServerLevel мир) {
+      LivingEntity кто = занявший(мир, this.кровать);
+      if (кто instanceof Villager житель) {
+         this.глядеть(who, (Entity)житель);
          if (this.гонит == 0) {
             this.сказатьЖителю(who, мир);
          }
 
          if (++this.гонит >= 30) {
-            житель.method_18400();
-            житель.method_18868().method_18904(class_4140.field_18438).filter((дом) -> дом.comp_2208().equals(this.кровать) && дом.comp_2207() == мир.method_27983()).ifPresent((дом) -> {
-               житель.method_18868().method_18875(class_4140.field_18438);
-               мир.method_19494().method_19129(this.кровать);
+            житель.stopSleeping();
+            житель.getBrain().getMemory(MemoryModuleType.HOME).filter((дом) -> дом.pos().equals(this.кровать) && дом.dimension() == мир.dimension()).ifPresent((дом) -> {
+               житель.getBrain().eraseMemory(MemoryModuleType.HOME);
+               мир.getPoiManager().release(this.кровать);
             });
             this.гонит = -1;
             this.неГлядеть(who);
-            McFriend.LOGGER.info("Боря: прогнал жителя из {} кровати {}", this.чужая ? "чужой" : "своей", this.кровать.method_23854());
+            McFriend.LOGGER.info("Боря: прогнал жителя из {} кровати {}", this.чужая ? "чужой" : "своей", this.кровать.toShortString());
          }
       } else {
          this.гонит = -1;
@@ -1102,21 +1103,21 @@ public final class Sleep implements Task {
       who.ждётНочиУ(this.кровать);
       this.неГлядеть(who);
       this.кончил = true;
-      McFriend.LOGGER.info("Боря: устал — жду ночи у кровати {}, брожу рядом", this.кровать.method_23854());
+      McFriend.LOGGER.info("Боря: устал — жду ночи у кровати {}, брожу рядом", this.кровать.toShortString());
       if (!уже) {
          Remark.сказать(who, Lines.ЖДУ_НОЧИ, (Object)null);
       }
 
    }
 
-   public static boolean разбудить(BoryaEntity who, class_1657 ты) {
-      if (who.method_6113()) {
+   public static boolean разбудить(BoryaEntity who, Player ты) {
+      if (who.isSleeping()) {
          Task var3 = who.tasks().current();
          if (var3 instanceof Sleep) {
             Sleep сон = (Sleep)var3;
             double var5 = who.meters().value("энергия");
-            who.разбудили(who.method_37908().method_8510(), var5 >= (double)9.0F, var5 < (double)3.0F);
-            who.method_18400();
+            who.разбудили(who.level().getGameTime(), var5 >= (double)9.0F, var5 < (double)3.0F);
+            who.stopSleeping();
             сон.встал(who, "разбудил ты — колесом");
             who.ворчать(Lines.РАЗБУДИЛ, Set.of(Lines.меткаЭнергии(var5)), ты);
             return true;
@@ -1126,25 +1127,25 @@ public final class Sleep implements Task {
       return false;
    }
 
-   static boolean тыУшёл(class_3218 мир, BoryaEntity who) {
-      class_3222 ближний = null;
+   static boolean тыУшёл(ServerLevel мир, BoryaEntity who) {
+      ServerPlayer ближний = null;
       double ближе = Double.MAX_VALUE;
 
-      for(class_3222 игрок : мир.method_18456()) {
-         double даль = игрок.method_5858(who);
-         if (!игрок.method_7325() && даль < ближе) {
+      for(ServerPlayer игрок : мир.players()) {
+         double даль = игрок.distanceToSqr(who);
+         if (!игрок.isSpectator() && даль < ближе) {
             ближе = даль;
             ближний = игрок;
          }
       }
 
-      return ближний != null && !ближний.method_6113() && ближе > (double)36.0F;
+      return ближний != null && !ближний.isSleeping() && ближе > (double)36.0F;
    }
 
-   private void сказатьВставая(BoryaEntity who, class_3218 мир) {
-      long сейчас = мир.method_8510();
+   private void сказатьВставая(BoryaEntity who, ServerLevel мир) {
+      long сейчас = мир.getGameTime();
       if (Lines.знаем(Lines.ВСТАЛ_ЗА_ТОБОЙ) && who.said().можно(Lines.ВСТАЛ_ЗА_ТОБОЙ, сейчас)) {
-         Lines.Фраза фраза = Lines.про(Lines.ВСТАЛ_ЗА_ТОБОЙ, who, who.met(), who.method_59922());
+         Lines.Фраза фраза = Lines.про(Lines.ВСТАЛ_ЗА_ТОБОЙ, who, who.met(), who.getRandom());
          if (!фраза.пусто()) {
             who.said().сказал(Lines.ВСТАЛ_ЗА_ТОБОЙ, сейчас);
             who.met().встретил(Lines.ВСТАЛ_ЗА_ТОБОЙ);
@@ -1154,11 +1155,11 @@ public final class Sleep implements Task {
       }
    }
 
-   private void сказатьЖителю(BoryaEntity who, class_3218 мир) {
-      long сейчас = мир.method_8510();
-      class_2960 вид = this.чужая ? Lines.ЖИТЕЛЬ_В_ЧУЖОЙ : Lines.ЖИТЕЛЬ_В_КРОВАТИ;
+   private void сказатьЖителю(BoryaEntity who, ServerLevel мир) {
+      long сейчас = мир.getGameTime();
+      ResourceLocation вид = this.чужая ? Lines.ЖИТЕЛЬ_В_ЧУЖОЙ : Lines.ЖИТЕЛЬ_В_КРОВАТИ;
       if (Lines.знаем(вид) && who.said().можно(вид, сейчас)) {
-         Lines.Фраза фраза = Lines.про(вид, who, who.met(), who.method_59922());
+         Lines.Фраза фраза = Lines.про(вид, who, who.met(), who.getRandom());
          if (!фраза.пусто()) {
             who.said().сказал(вид, сейчас);
             who.met().встретил(вид);
@@ -1170,8 +1171,8 @@ public final class Sleep implements Task {
       Sounds.голосом(who, "ворчит");
    }
 
-   public static boolean уступить(BoryaEntity who, class_2338 кровать, class_1657 ты) {
-      if (who.method_6113() && кровать.equals(who.method_18398().orElse((Object)null))) {
+   public static boolean уступить(BoryaEntity who, BlockPos кровать, Player ты) {
+      if (who.isSleeping() && кровать.equals(who.getSleepingPos().orElse((Object)null))) {
          Task var4 = who.tasks().current();
          if (var4 instanceof Sleep) {
             Sleep сон = (Sleep)var4;
@@ -1186,44 +1187,44 @@ public final class Sleep implements Task {
       return false;
    }
 
-   private void уступить(BoryaEntity who, class_3218 мир) {
+   private void уступить(BoryaEntity who, ServerLevel мир) {
       this.уступает = false;
       this.желает = false;
-      class_2338 была = this.кровать;
-      who.method_18400();
+      BlockPos была = this.кровать;
+      who.stopSleeping();
       who.bubble().спит(false);
       this.лёг = false;
       this.лёгВ = -1L;
       String чья = была.equals(who.кровать().где()) ? "своя" : (BoryaBed.кроватиИгроков(мир).contains(была) ? "твоя" : "ничья");
-      class_1657 ты = this.уступаетКому;
+      Player ты = this.уступаетКому;
       this.уступаетКому = null;
       boolean сказал = ты != null ? who.ворчать(Lines.УСТУПИЛ, Set.of(чья), ты) : Remark.сказать(who, Lines.УСТУПИЛ, this, Set.of(чья));
       if (!сказал) {
          Sounds.голосом(who, "ворчит");
       }
 
-      long сейчас = мир.method_8510();
+      long сейчас = мир.getGameTime();
       who.кровать().уступил(была, сейчас + 200L);
       this.уступилДо = сейчас + (long)(сказал ? 160 : 20);
       this.уступилСказал = сказал;
       this.уступилКому = ты;
       this.уступил = была;
       if (ты != null) {
-         this.глядеть(who, (class_1297)ты);
+         this.глядеть(who, (Entity)ты);
       }
 
    }
 
-   private void уступилИдти(BoryaEntity who, class_3218 мир) {
-      long сейчас = мир.method_8510();
+   private void уступилИдти(BoryaEntity who, ServerLevel мир) {
+      long сейчас = мир.getGameTime();
       if (сейчас >= this.уступилДо || this.уступилСказал && who.ворчитНа() == null) {
-         class_2338 была = this.уступил;
+         BlockPos была = this.уступил;
          this.уступилДо = -1L;
          this.уступилКому = null;
          this.уступил = null;
          this.неГлядеть(who);
-         class_2338 другая = (class_2338)мир.method_19494().method_34712((тип) -> тип.method_40225(class_7477.field_39291), (где) -> !где.equals(была) && свободна(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас) && !this.плохие(мир).contains(где), была, 48, class_4155.field_18487).orElse((Object)null);
-         McFriend.LOGGER.info("Боря: ты хочешь в кровать {}, где я сплю, — уступаю, {}", была.method_23854(), другая == null ? "другой нет, стою" : "иду в " + другая.method_23854());
+         BlockPos другая = (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !где.equals(была) && свободна(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас) && !this.плохие(мир).contains(где), была, 48, PoiManager.Occupancy.HAS_SPACE).orElse((Object)null);
+         McFriend.LOGGER.info("Боря: ты хочешь в кровать {}, где я сплю, — уступаю, {}", была.toShortString(), другая == null ? "другой нет, стою" : "иду в " + другая.toShortString());
          if (другая != null && who.sendTo(другая)) {
             this.кровать = другая;
             this.чужая = !другая.equals(who.кровать().где());
@@ -1237,8 +1238,8 @@ public final class Sleep implements Task {
             this.кончил = true;
          }
       } else {
-         if (this.уступилКому != null && this.уступилКому.method_5805()) {
-            this.глядеть(who, (class_1297)this.уступилКому);
+         if (this.уступилКому != null && this.уступилКому.isAlive()) {
+            this.глядеть(who, (Entity)this.уступилКому);
          }
 
       }
@@ -1251,12 +1252,12 @@ public final class Sleep implements Task {
       McFriend.LOGGER.info("Боря: проснулся — {}", почему);
    }
 
-   private void глядеть(BoryaEntity who, class_243 куда) {
+   private void глядеть(BoryaEntity who, Vec3 куда) {
       Gaze.глазами(who, куда);
       this.взгляд = who.eyes().точка();
    }
 
-   private void глядеть(BoryaEntity who, class_1297 кто) {
+   private void глядеть(BoryaEntity who, Entity кто) {
       Gaze.глазами(who, кто);
       this.взгляд = кто;
    }
@@ -1277,36 +1278,36 @@ public final class Sleep implements Task {
          Remark.сказать(who, Lines.КРОВАТЬ_УЖЕ_НЕ_МОЯ, (Object)null);
       }
 
-      McFriend.LOGGER.info("Боря: у самой кровати {} — уже не моя", this.кровать.method_23854());
+      McFriend.LOGGER.info("Боря: у самой кровати {} — уже не моя", this.кровать.toShortString());
    }
 
    private void неДошёл(BoryaEntity who, String почему) {
       this.неГлядеть(who);
       this.кончил = true;
       this.плохие.add(this.кровать);
-      class_1937 var4 = who.method_37908();
-      if (var4 instanceof class_3218 мир) {
+      Level var4 = who.level();
+      if (var4 instanceof ServerLevel мир) {
          if (this.кровать.equals(who.кровать().где())) {
             who.кровать().недоступна(this.кровать, мир);
          }
       }
 
-      McFriend.LOGGER.info("Боря: до кровати {} не дошёл — {}", this.кровать.method_23854(), почему);
+      McFriend.LOGGER.info("Боря: до кровати {} не дошёл — {}", this.кровать.toShortString(), почему);
    }
 
    public void end(BoryaEntity who) {
-      if (who.method_6113()) {
-         who.method_18400();
+      if (who.isSleeping()) {
+         who.stopSleeping();
       }
 
       who.bubble().спит(false);
       who.bubble().оборвать(ИДУ_СПАТЬ_ЧЬЯ);
-      if (this.лёг && who.field_6235 > 0) {
+      if (this.лёг && who.hurtTime > 0) {
          label29: {
-            long сейчас = who.method_37908().method_8510();
-            class_1309 var5 = who.method_6065();
-            if (var5 instanceof class_1657) {
-               class_1657 ты = (class_1657)var5;
+            long сейчас = who.level().getGameTime();
+            LivingEntity var5 = who.getLastHurtByMob();
+            if (var5 instanceof Player) {
+               Player ты = (Player)var5;
                if (who.ударВоСне(сейчас) >= 3) {
                   who.ударыВоСнеЗабыть();
                   who.обиделсяДо(сейчас + 1200L);
@@ -1327,9 +1328,9 @@ public final class Sleep implements Task {
       this.навес.бросить();
       this.ищет = false;
       if (this.ломал >= 0 && this.кровать != null) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             this.трещиныПрочь(who, мир);
          }
       }
@@ -1362,7 +1363,7 @@ public final class Sleep implements Task {
    }
 
    private boolean ворчитСтоя(BoryaEntity who) {
-      class_1657 ты = who.ворчитНа();
+      Player ты = who.ворчитНа();
       if (ты != null && who.bubble().чья() == who.ворчание()) {
          if (this.ворчалСтоя == null) {
             this.ворчалСтоя = ты;
@@ -1371,7 +1372,7 @@ public final class Sleep implements Task {
             }
          }
 
-         Gaze.глазами(who, (class_1297)ты);
+         Gaze.глазами(who, (Entity)ты);
          return true;
       } else if (this.ворчалСтоя == null) {
          return false;
@@ -1391,8 +1392,8 @@ public final class Sleep implements Task {
       }
    }
 
-   private Set<class_2338> плохие(class_3218 мир) {
-      long ночьСейчас = мир.method_8532() / 24000L;
+   private Set<BlockPos> плохие(ServerLevel мир) {
+      long ночьСейчас = мир.getDayTime() / 24000L;
       if (ночьСейчас != this.ночьПлохих) {
          this.плохие.clear();
          this.ночьПлохих = ночьСейчас;
@@ -1401,42 +1402,42 @@ public final class Sleep implements Task {
       return this.плохие;
    }
 
-   class_2338 любаяРядом(class_3218 мир, BoryaEntity who) {
-      Set<class_2338> игроков = BoryaBed.кроватиИгроков(мир);
-      Set<class_2338> не = this.плохие(мир);
-      return (class_2338)мир.method_19494().method_34712((тип) -> тип.method_40225(class_7477.field_39291), (где) -> !игроков.contains(где) && !не.contains(где) && свободна(мир, где), who.method_24515(), 48, class_4155.field_18487).orElse((Object)null);
+   BlockPos любаяРядом(ServerLevel мир, BoryaEntity who) {
+      Set<BlockPos> игроков = BoryaBed.кроватиИгроков(мир);
+      Set<BlockPos> не = this.плохие(мир);
+      return (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !игроков.contains(где) && !не.contains(где) && свободна(мир, где), who.blockPosition(), 48, PoiManager.Occupancy.HAS_SPACE).orElse((Object)null);
    }
 
-   static boolean занятаИгроком(class_3218 мир, class_2338 где) {
-      return занявший(мир, где) instanceof class_3222;
+   static boolean занятаИгроком(ServerLevel мир, BlockPos где) {
+      return занявший(мир, где) instanceof ServerPlayer;
    }
 
-   static boolean свободна(class_3218 мир, class_2338 где) {
-      class_2680 s = мир.method_8320(где);
-      return s.method_26204() instanceof class_2244 && s.method_11654(class_2244.field_9967) == class_2742.field_12560 && !(Boolean)s.method_11654(class_2244.field_9968);
+   static boolean свободна(ServerLevel мир, BlockPos где) {
+      BlockState s = мир.getBlockState(где);
+      return s.getBlock() instanceof BedBlock && s.getValue(BedBlock.PART) == BedPart.HEAD && !(Boolean)s.getValue(BedBlock.OCCUPIED);
    }
 
-   static boolean рядом(BoryaEntity who, class_2338 кровать) {
+   static boolean рядом(BoryaEntity who, BlockPos кровать) {
       if (близко(who, кровать)) {
          return true;
       } else {
-         class_2680 s = who.method_37908().method_8320(кровать);
-         return s.method_26204() instanceof class_2244 && s.method_28498(class_2244.field_11177) ? близко(who, кровать.method_10093(((class_2350)s.method_11654(class_2244.field_11177)).method_10153())) : false;
+         BlockState s = who.level().getBlockState(кровать);
+         return s.getBlock() instanceof BedBlock && s.hasProperty(BedBlock.FACING) ? близко(who, кровать.relative(((Direction)s.getValue(BedBlock.FACING)).getOpposite())) : false;
       }
    }
 
-   private static boolean близко(BoryaEntity who, class_2338 клетка) {
-      class_243 к = class_243.method_24955(клетка);
-      double dx = who.method_23317() - к.field_1352;
-      double dz = who.method_23321() - к.field_1350;
-      return Math.sqrt(dx * dx + dz * dz) <= (double)2.0F && Math.abs(who.method_23318() - к.field_1351) <= (double)1.5F;
+   private static boolean близко(BoryaEntity who, BlockPos клетка) {
+      Vec3 к = Vec3.atBottomCenterOf(клетка);
+      double dx = who.getX() - к.x;
+      double dz = who.getZ() - к.z;
+      return Math.sqrt(dx * dx + dz * dz) <= (double)2.0F && Math.abs(who.getY() - к.y) <= (double)1.5F;
    }
 
    private static boolean мирГроза(BoryaEntity who) {
-      class_1937 var2 = who.method_37908();
+      Level var2 = who.level();
       boolean var10000;
-      if (var2 instanceof class_3218 мир) {
-         if (мир.method_8546() && !ночь(мир)) {
+      if (var2 instanceof ServerLevel мир) {
+         if (мир.isThundering() && !ночь(мир)) {
             var10000 = true;
             return var10000;
          }
@@ -1447,9 +1448,9 @@ public final class Sleep implements Task {
    }
 
    private static boolean тыЛёгРядом(BoryaEntity who) {
-      class_1937 var2 = who.method_37908();
+      Level var2 = who.level();
       boolean var10000;
-      if (var2 instanceof class_3218 мир) {
+      if (var2 instanceof ServerLevel мир) {
          if (тыЛёг(мир, who)) {
             var10000 = true;
             return var10000;
@@ -1460,8 +1461,8 @@ public final class Sleep implements Task {
       return var10000;
    }
 
-   static boolean ночь(class_3218 мир) {
-      long t = мир.method_8532() % 24000L;
+   static boolean ночь(ServerLevel мир) {
+      long t = мир.getDayTime() % 24000L;
       return t >= 12542L && t < 23460L;
    }
 }

@@ -1,15 +1,16 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Player;
+
+
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1297;
-import net.minecraft.class_1301;
-import net.minecraft.class_1657;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
-
 public final class ПроситсяВШахту implements Task {
    static final int RANK = 10;
    static final double ПОДОШЁЛ = (double)4.0F;
@@ -18,9 +19,9 @@ public final class ПроситсяВШахту implements Task {
    static final double НЕ_ДОГНАТЬ = (double)40.0F;
    static final int НЕ_ДОЙТИ = 200;
    static final int СКАЗАТЬ_ПРОБУЕТ = 40;
-   private class_1657 ты;
+   private Player ты;
    private int trip = -1;
-   private class_2338 куда;
+   private BlockPos куда;
    private int послалВ;
    private double ближе;
    private int ближеВ;
@@ -41,11 +42,11 @@ public final class ПроситсяВШахту implements Task {
    }
 
    public boolean claims(BoryaEntity who) {
-      return who.method_37908() instanceof class_3218 && who.шахта().просится() && !who.method_6113() && !who.вОбмороке() && !who.погиб();
+      return who.level() instanceof ServerLevel && who.шахта().просится() && !who.isSleeping() && !who.вОбмороке() && !who.погиб();
    }
 
-   private static class_1657 ближний(BoryaEntity who) {
-      return who.method_37908().method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)-1.0F, (кто) -> class_1301.field_6155.test(кто) && кто.method_5805());
+   private static Player ближний(BoryaEntity who) {
+      return who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)-1.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
    }
 
    public void begin(BoryaEntity who) {
@@ -54,7 +55,7 @@ public final class ПроситсяВШахту implements Task {
       this.куда = null;
       this.послалВ = 0;
       this.ближе = Double.MAX_VALUE;
-      this.ближеВ = who.field_6012;
+      this.ближеВ = who.tickCount;
       this.сказатьДо = -1;
       this.заСпинуВ = -1073741824;
       this.делает = who.шахта().ждётОтвета() ? "ждёт ответа" : "идёт к тебе";
@@ -62,22 +63,22 @@ public final class ПроситсяВШахту implements Task {
    }
 
    public void tick(BoryaEntity who) {
-      if (this.ты == null || !this.ты.method_5805() || this.ты.method_37908() != who.method_37908()) {
+      if (this.ты == null || !this.ты.isAlive() || this.ты.level() != who.level()) {
          this.ты = ближний(who);
       }
 
       if (this.ты == null) {
          who.шахта().неОтветил(who, "тебя нет");
       } else {
-         double до = (double)who.method_5739(this.ты);
+         double до = (double)who.distanceTo(this.ты);
          if (who.шахта().ждётОтвета()) {
             this.делает = "ждёт ответа";
             if (до > (double)24.0F) {
                who.шахта().неОтветил(who, "не ответил и ушёл дальше 24 блоков");
-            } else if (who.шахта().ждётДолго(who.method_37908().method_8510())) {
+            } else if (who.шахта().ждётДолго(who.level().getGameTime())) {
                who.шахта().промолчал(who);
             } else {
-               Gaze.at(who, this.ты.method_33571());
+               Gaze.at(who, this.ты.getEyePosition());
                this.стоять(who);
             }
          } else if (до > (double)40.0F) {
@@ -85,17 +86,17 @@ public final class ПроситсяВШахту implements Task {
          } else {
             if (до < this.ближе - (double)1.0F) {
                this.ближе = до;
-               this.ближеВ = who.field_6012;
+               this.ближеВ = who.tickCount;
             }
 
-            boolean недойти = who.field_6012 - this.ближеВ > 200;
+            boolean недойти = who.tickCount - this.ближеВ > 200;
             if (!(до <= (double)4.0F) && !недойти && this.сказатьДо < 0) {
-               if (who.field_6012 - this.заСпинуВ >= 20) {
-                  this.заСпинуВ = who.field_6012;
+               if (who.tickCount - this.заСпинуВ >= 20) {
+                  this.заСпинуВ = who.tickCount;
                   if (Teleport.заСпину(who, this.ты, (double)4.0F)) {
                      this.стоять(who);
-                     this.ближе = (double)who.method_5739(this.ты);
-                     this.ближеВ = who.field_6012;
+                     this.ближе = (double)who.distanceTo(this.ты);
+                     this.ближеВ = who.tickCount;
                      return;
                   }
                }
@@ -104,14 +105,14 @@ public final class ПроситсяВШахту implements Task {
                this.идти(who);
             } else {
                this.стоять(who);
-               Gaze.глазами(who, (class_1297)this.ты);
+               Gaze.глазами(who, (Entity)this.ты);
                this.делает = "просится";
                if (this.сказатьДо < 0) {
-                  this.сказатьДо = who.field_6012 + 40;
+                  this.сказатьДо = who.tickCount + 40;
                }
 
                boolean сказал = Remark.сказать(who, Lines.ШАХТА_ПРОСИТСЯ, this);
-               if (сказал || who.field_6012 >= this.сказатьДо) {
+               if (сказал || who.tickCount >= this.сказатьДо) {
                   who.шахта().попросился();
                   McFriend.LOGGER.info("Боря: {} — прошусь с тобой в шахту{}, жду ответа колесом", недойти && до > (double)4.0F ? "не дойти до тебя, прошу отсюда" : "подошёл", сказал ? "" : " (фразу сказать не вышло)");
                }
@@ -122,12 +123,12 @@ public final class ПроситсяВШахту implements Task {
    }
 
    private void идти(BoryaEntity who) {
-      class_2338 где = this.ты.method_24515();
+      BlockPos где = this.ты.blockPosition();
       boolean идёт = this.trip >= 0 && who.trip() == this.trip;
-      if (!идёт || who.field_6012 - this.послалВ >= 20 && (this.куда == null || где.method_10262(this.куда) > (double)2.25F)) {
+      if (!идёт || who.tickCount - this.послалВ >= 20 && (this.куда == null || где.distSqr(this.куда) > (double)2.25F)) {
          this.trip = who.sendTo(где) ? who.trip() : -1;
          this.куда = где;
-         this.послалВ = who.field_6012;
+         this.послалВ = who.tickCount;
       }
 
    }

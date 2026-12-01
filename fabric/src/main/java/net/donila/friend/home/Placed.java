@@ -1,5 +1,19 @@
 package net.donila.friend.home;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.util.datafix.DataFixTypes;
+
+
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongIterator;
@@ -7,22 +21,9 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_18;
-import net.minecraft.class_1923;
-import net.minecraft.class_2338;
-import net.minecraft.class_2404;
-import net.minecraft.class_2487;
-import net.minecraft.class_2499;
-import net.minecraft.class_2501;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3481;
-import net.minecraft.class_4284;
-import net.minecraft.class_7225;
-
-public final class Placed extends class_18 {
+public final class Placed extends SavedData {
    private static final String ИМЯ = "mcfriend_placed";
-   public static final class_18.class_8645<Placed> FACTORY = new class_18.class_8645(Placed::new, Placed::load, (class_4284)null);
+   public static final SavedData.Factory<Placed> FACTORY = new SavedData.Factory(Placed::new, Placed::load, (DataFixTypes)null);
    private static final int ПРЕДЕЛ = 16384;
    private final Long2ObjectOpenHashMap<LongOpenHashSet> куски = new Long2ObjectOpenHashMap();
    private static int ставит;
@@ -48,36 +49,36 @@ public final class Placed extends class_18 {
       ставит = 0;
    }
 
-   public static Placed of(class_3218 level) {
-      return (Placed)level.method_17983().method_17924(FACTORY, "mcfriend_placed");
+   public static Placed of(ServerLevel level) {
+      return (Placed)level.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_placed");
    }
 
-   public static void сменился(class_3218 level, class_2338 pos, class_2680 было, class_2680 стало) {
-      if (было.method_26204() != стало.method_26204()) {
+   public static void сменился(ServerLevel level, BlockPos pos, BlockState было, BlockState стало) {
+      if (было.getBlock() != стало.getBlock()) {
          Placed отметки = of(level);
-         if (ставит > 0 && !стало.method_26215() && !(стало.method_26204() instanceof class_2404)) {
+         if (ставит > 0 && !стало.isAir() && !(стало.getBlock() instanceof LiquidBlock)) {
             отметки.отметить(pos);
-            отметки.запомнить(pos, level.method_8510());
+            отметки.запомнить(pos, level.getGameTime());
          } else {
-            if (стало.method_26164(class_3481.field_15475) && отметки.саженецУбран == pos.method_10063() && отметки.саженецКогда == level.method_8510() && отметки.выросло.add(pos.method_10063())) {
-               отметки.method_80();
+            if (стало.is(BlockTags.LOGS) && отметки.саженецУбран == pos.asLong() && отметки.саженецКогда == level.getGameTime() && отметки.выросло.add(pos.asLong())) {
+               отметки.setDirty();
             }
 
-            if (!отметки.выросло.isEmpty() && !стало.method_26164(class_3481.field_15475) && отметки.выросло.remove(pos.method_10063())) {
-               отметки.method_80();
+            if (!отметки.выросло.isEmpty() && !стало.is(BlockTags.LOGS) && отметки.выросло.remove(pos.asLong())) {
+               отметки.setDirty();
             }
 
             if (отметки.есть(pos)) {
-               if (было.method_26164(class_3481.field_15462) && стало.method_26215()) {
-                  отметки.саженецУбран = pos.method_10063();
-                  отметки.саженецКогда = level.method_8510();
+               if (было.is(BlockTags.SAPLINGS) && стало.isAir()) {
+                  отметки.саженецУбран = pos.asLong();
+                  отметки.саженецКогда = level.getGameTime();
                }
 
-               if (было.method_26164(class_3481.field_15462) && стало.method_26164(class_3481.field_15475) && отметки.выросло.add(pos.method_10063())) {
-                  отметки.method_80();
+               if (было.is(BlockTags.SAPLINGS) && стало.is(BlockTags.LOGS) && отметки.выросло.add(pos.asLong())) {
+                  отметки.setDirty();
                }
 
-               if (стало.method_26215() || стало.method_26204() instanceof class_2404 || было.method_26220(level, pos).method_1110() || стало.method_26220(level, pos).method_1110()) {
+               if (стало.isAir() || стало.getBlock() instanceof LiquidBlock || было.getCollisionShape(level, pos).isEmpty() || стало.getCollisionShape(level, pos).isEmpty()) {
                   отметки.снять(pos);
                }
             }
@@ -85,17 +86,17 @@ public final class Placed extends class_18 {
       }
    }
 
-   public boolean есть(class_2338 pos) {
-      LongOpenHashSet клетки = (LongOpenHashSet)this.куски.get(class_1923.method_8331(pos.method_10263() >> 4, pos.method_10260() >> 4));
-      return клетки != null && клетки.contains(pos.method_10063());
+   public boolean есть(BlockPos pos) {
+      LongOpenHashSet клетки = (LongOpenHashSet)this.куски.get(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
+      return клетки != null && клетки.contains(pos.asLong());
    }
 
-   public boolean выросло(class_2338 pos) {
-      return this.выросло.contains(pos.method_10063());
+   public boolean выросло(BlockPos pos) {
+      return this.выросло.contains(pos.asLong());
    }
 
-   void запомнить(class_2338 pos, long когда) {
-      this.свежиеГде.add(pos.method_10063());
+   void запомнить(BlockPos pos, long когда) {
+      this.свежиеГде.add(pos.asLong());
       this.свежиеКогда.add(когда);
 
       int старых;
@@ -109,13 +110,13 @@ public final class Placed extends class_18 {
 
    }
 
-   public List<class_2338> свежие(class_2338 центр, int радиус, long сЧего) {
-      List<class_2338> найдено = new ArrayList();
+   public List<BlockPos> свежие(BlockPos центр, int радиус, long сЧего) {
+      List<BlockPos> найдено = new ArrayList();
 
       for(int i = 0; i < this.свежиеГде.size(); ++i) {
          if (this.свежиеКогда.getLong(i) >= сЧего) {
-            class_2338 p = class_2338.method_10092(this.свежиеГде.getLong(i));
-            if (Math.abs(p.method_10263() - центр.method_10263()) <= радиус && Math.abs(p.method_10264() - центр.method_10264()) <= радиус && Math.abs(p.method_10260() - центр.method_10260()) <= радиус) {
+            BlockPos p = BlockPos.of(this.свежиеГде.getLong(i));
+            if (Math.abs(p.getX() - центр.getX()) <= радиус && Math.abs(p.getY() - центр.getY()) <= радиус && Math.abs(p.getZ() - центр.getZ()) <= радиус) {
                найдено.add(p);
             }
          }
@@ -124,15 +125,15 @@ public final class Placed extends class_18 {
       return найдено;
    }
 
-   public boolean естьРядом(class_2338 центр, int радиус) {
+   public boolean естьРядом(BlockPos центр, int радиус) {
       for(int dx = -радиус; dx <= радиус; ++dx) {
          for(int dz = -радиус; dz <= радиус; ++dz) {
-            int x = центр.method_10263() + dx;
-            int z = центр.method_10260() + dz;
-            LongOpenHashSet клетки = (LongOpenHashSet)this.куски.get(class_1923.method_8331(x >> 4, z >> 4));
+            int x = центр.getX() + dx;
+            int z = центр.getZ() + dz;
+            LongOpenHashSet клетки = (LongOpenHashSet)this.куски.get(ChunkPos.asLong(x >> 4, z >> 4));
             if (клетки != null) {
                for(int dy = -радиус; dy <= радиус; ++dy) {
-                  if (клетки.contains(class_2338.method_10064(x, центр.method_10264() + dy, z))) {
+                  if (клетки.contains(BlockPos.asLong(x, центр.getY() + dy, z))) {
                      return true;
                   }
                }
@@ -143,43 +144,43 @@ public final class Placed extends class_18 {
       return false;
    }
 
-   public void отметить(class_2338 pos) {
-      long кусок = class_1923.method_8331(pos.method_10263() >> 4, pos.method_10260() >> 4);
-      if (((LongOpenHashSet)this.куски.computeIfAbsent(кусок, (к) -> new LongOpenHashSet())).add(pos.method_10063())) {
-         this.method_80();
+   public void отметить(BlockPos pos) {
+      long кусок = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
+      if (((LongOpenHashSet)this.куски.computeIfAbsent(кусок, (к) -> new LongOpenHashSet())).add(pos.asLong())) {
+         this.setDirty();
       }
 
    }
 
-   public void снять(class_2338 pos) {
-      long кусок = class_1923.method_8331(pos.method_10263() >> 4, pos.method_10260() >> 4);
+   public void снять(BlockPos pos) {
+      long кусок = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
       LongOpenHashSet клетки = (LongOpenHashSet)this.куски.get(кусок);
-      if (клетки != null && клетки.remove(pos.method_10063())) {
+      if (клетки != null && клетки.remove(pos.asLong())) {
          if (клетки.isEmpty()) {
             this.куски.remove(кусок);
          }
 
-         this.method_80();
+         this.setDirty();
       }
 
    }
 
-   public long[] рядом(class_2338 центр, int радиус) {
+   public long[] рядом(BlockPos центр, int радиус) {
       LongArrayList найдено = new LongArrayList();
-      int кx0 = центр.method_10263() - радиус >> 4;
-      int кx1 = центр.method_10263() + радиус >> 4;
-      int кz0 = центр.method_10260() - радиус >> 4;
-      int кz1 = центр.method_10260() + радиус >> 4;
+      int кx0 = центр.getX() - радиус >> 4;
+      int кx1 = центр.getX() + радиус >> 4;
+      int кz0 = центр.getZ() - радиус >> 4;
+      int кz1 = центр.getZ() + радиус >> 4;
 
       for(int кx = кx0; кx <= кx1; ++кx) {
          for(int кz = кz0; кz <= кz1; ++кz) {
-            LongOpenHashSet клетки = (LongOpenHashSet)this.куски.get(class_1923.method_8331(кx, кz));
+            LongOpenHashSet клетки = (LongOpenHashSet)this.куски.get(ChunkPos.asLong(кx, кz));
             if (клетки != null) {
                LongIterator var11 = клетки.iterator();
 
                while(var11.hasNext()) {
                   long к = (Long)var11.next();
-                  if (Math.abs(class_2338.method_10061(к) - центр.method_10263()) <= радиус && Math.abs(class_2338.method_10071(к) - центр.method_10264()) <= радиус && Math.abs(class_2338.method_10083(к) - центр.method_10260()) <= радиус) {
+                  if (Math.abs(BlockPos.getX(к) - центр.getX()) <= радиус && Math.abs(BlockPos.getY(к) - центр.getY()) <= радиус && Math.abs(BlockPos.getZ(к) - центр.getZ()) <= радиус) {
                      найдено.add(к);
                      if (найдено.size() >= 16384) {
                         return найдено.toLongArray();
@@ -193,31 +194,31 @@ public final class Placed extends class_18 {
       return найдено.toLongArray();
    }
 
-   public class_2487 method_75(class_2487 tag, class_7225.class_7874 registries) {
-      class_2499 список = new class_2499();
+   public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+      ListTag список = new ListTag();
       ObjectIterator var4 = this.куски.values().iterator();
 
       while(var4.hasNext()) {
          LongOpenHashSet клетки = (LongOpenHashSet)var4.next();
-         список.add(new class_2501(клетки.toLongArray()));
+         список.add(new LongArrayTag(клетки.toLongArray()));
       }
 
-      tag.method_10566("cells", список);
-      tag.method_10566("grown", new class_2501(this.выросло.toLongArray()));
+      tag.put("cells", список);
+      tag.put("grown", new LongArrayTag(this.выросло.toLongArray()));
       return tag;
    }
 
-   public static Placed load(class_2487 tag, class_7225.class_7874 registries) {
+   public static Placed load(CompoundTag tag, HolderLookup.Provider registries) {
       Placed отметки = new Placed();
-      class_2499 список = tag.method_10554("cells", 12);
+      ListTag список = tag.getList("cells", 12);
 
       for(int i = 0; i < список.size(); ++i) {
-         for(long к : ((class_2501)список.method_10534(i)).method_10615()) {
-            отметки.отметить(class_2338.method_10092(к));
+         for(long к : ((LongArrayTag)список.get(i)).getAsLongArray()) {
+            отметки.отметить(BlockPos.of(к));
          }
       }
 
-      for(long к : tag.method_10565("grown")) {
+      for(long к : tag.getLongArray("grown")) {
          отметки.выросло.add(к);
       }
 

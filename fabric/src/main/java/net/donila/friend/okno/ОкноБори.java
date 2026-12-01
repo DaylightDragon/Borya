@@ -1,50 +1,51 @@
 package net.donila.friend.okno;
 
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.core.Registry;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Equipable;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.Container;
+
+
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
-import net.minecraft.class_1263;
-import net.minecraft.class_1304;
-import net.minecraft.class_1657;
-import net.minecraft.class_1661;
-import net.minecraft.class_1703;
-import net.minecraft.class_1713;
-import net.minecraft.class_1735;
-import net.minecraft.class_1799;
-import net.minecraft.class_2371;
-import net.minecraft.class_2378;
-import net.minecraft.class_3917;
-import net.minecraft.class_5151;
-import net.minecraft.class_7701;
-import net.minecraft.class_7923;
-
-public final class ОкноБори extends class_1703 {
-   public static final class_3917<ОкноБори> ТИП;
+public final class ОкноБори extends AbstractContainerMenu {
+   public static final MenuType<ОкноБори> ТИП;
    public static final int БОРИНЫХ = 12;
    public static final int ПЕРВАЯ_БРОНЯ = 8;
-   public static final class_1304[] БРОНЯ;
+   public static final EquipmentSlot[] БРОНЯ;
    private final BoryaEntity чей;
    public final МирВокругБори.Послано мир;
 
-   public ОкноБори(int id, class_1661 твой) {
+   public ОкноБори(int id, Inventory твой) {
       this(id, new МешокБори(), new Броня((BoryaEntity)null), (BoryaEntity)null);
    }
 
-   public ОкноБори(int id, class_1661 твой, BoryaEntity боря) {
+   public ОкноБори(int id, Inventory твой, BoryaEntity боря) {
       this(id, боря.bag(), new Броня(боря), боря);
    }
 
-   private ОкноБори(int id, class_1263 мешок, class_1263 броня, BoryaEntity боря) {
+   private ОкноБори(int id, Container мешок, Container броня, BoryaEntity боря) {
       super(ТИП, id);
       this.мир = new МирВокругБори.Послано();
       this.чей = боря;
 
       for(int i = 0; i < МешокБори.В_ОКНЕ.length; ++i) {
-         this.method_7621(new Смотреть(мешок, МешокБори.В_ОКНЕ[i]));
+         this.addSlot(new Смотреть(мешок, МешокБори.В_ОКНЕ[i]));
       }
 
       for(int i = 0; i < БРОНЯ.length; ++i) {
-         this.method_7621(new Смотреть(броня, i));
+         this.addSlot(new Смотреть(броня, i));
       }
 
    }
@@ -53,52 +54,52 @@ public final class ОкноБори extends class_1703 {
       return this.чей;
    }
 
-   public class_1799 method_7601(class_1657 player, int index) {
-      return class_1799.field_8037;
+   public ItemStack quickMoveStack(Player player, int index) {
+      return ItemStack.EMPTY;
    }
 
-   public void method_7593(int slot, int button, class_1713 type, class_1657 player) {
+   public void clicked(int slot, int button, ClickType type, Player player) {
    }
 
-   public boolean method_7597(class_1657 player) {
-      return this.чей == null || this.чей.method_5805() && !this.чей.method_31481();
+   public boolean stillValid(Player player) {
+      return this.чей == null || this.чей.isAlive() && !this.чей.isRemoved();
    }
 
    static {
-      ТИП = (class_3917)class_2378.method_10230(class_7923.field_41187, McFriend.id("borya_window"), new class_3917(ОкноБори::new, class_7701.field_40182));
-      БРОНЯ = new class_1304[]{class_1304.field_6169, class_1304.field_6174, class_1304.field_6172, class_1304.field_6166};
+      ТИП = (MenuType)Registry.register(BuiltInRegistries.MENU, McFriend.id("borya_window"), new MenuType(ОкноБори::new, FeatureFlags.VANILLA_SET));
+      БРОНЯ = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
    }
 
-   private static final class Смотреть extends class_1735 {
-      Смотреть(class_1263 ящик, int место) {
+   private static final class Смотреть extends Slot {
+      Смотреть(Container ящик, int место) {
          super(ящик, место, 0, 0);
       }
 
-      public boolean method_7680(class_1799 s) {
+      public boolean mayPlace(ItemStack s) {
          return false;
       }
 
-      public boolean method_7674(class_1657 player) {
+      public boolean mayPickup(Player player) {
          return false;
       }
    }
 
-   public static final class Броня implements class_1263 {
+   public static final class Броня implements Container {
       private final BoryaEntity боря;
-      private final class_2371<class_1799> у_клиента;
+      private final NonNullList<ItemStack> у_клиента;
 
       public Броня(BoryaEntity боря) {
-         this.у_клиента = class_2371.method_10213(4, class_1799.field_8037);
+         this.у_клиента = NonNullList.withSize(4, ItemStack.EMPTY);
          this.боря = боря;
       }
 
-      public int method_5439() {
+      public int getContainerSize() {
          return 4;
       }
 
-      public boolean method_5442() {
+      public boolean isEmpty() {
          for(int i = 0; i < 4; ++i) {
-            if (!this.method_5438(i).method_7960()) {
+            if (!this.getItem(i).isEmpty()) {
                return false;
             }
          }
@@ -106,58 +107,58 @@ public final class ОкноБори extends class_1703 {
          return true;
       }
 
-      public class_1799 method_5438(int i) {
-         return this.боря == null ? (class_1799)this.у_клиента.get(i) : this.боря.method_6118(ОкноБори.БРОНЯ[i]);
+      public ItemStack getItem(int i) {
+         return this.боря == null ? (ItemStack)this.у_клиента.get(i) : this.боря.getItemBySlot(ОкноБори.БРОНЯ[i]);
       }
 
-      public class_1799 method_5434(int i, int сколько) {
-         class_1799 там = this.method_5438(i);
-         if (!там.method_7960() && сколько > 0) {
-            class_1799 взял = там.method_7971(сколько);
-            if (там.method_7960()) {
-               this.method_5447(i, class_1799.field_8037);
+      public ItemStack removeItem(int i, int сколько) {
+         ItemStack там = this.getItem(i);
+         if (!там.isEmpty() && сколько > 0) {
+            ItemStack взял = там.split(сколько);
+            if (там.isEmpty()) {
+               this.setItem(i, ItemStack.EMPTY);
             }
 
             return взял;
          } else {
-            return class_1799.field_8037;
+            return ItemStack.EMPTY;
          }
       }
 
-      public class_1799 method_5441(int i) {
-         class_1799 там = this.method_5438(i);
-         this.method_5447(i, class_1799.field_8037);
+      public ItemStack removeItemNoUpdate(int i) {
+         ItemStack там = this.getItem(i);
+         this.setItem(i, ItemStack.EMPTY);
          return там;
       }
 
-      public void method_5447(int i, class_1799 s) {
+      public void setItem(int i, ItemStack s) {
          if (this.боря == null) {
             this.у_клиента.set(i, s);
          } else {
-            this.боря.method_5673(ОкноБори.БРОНЯ[i], s);
+            this.боря.setItemSlot(ОкноБори.БРОНЯ[i], s);
          }
 
       }
 
-      public boolean method_5437(int i, class_1799 s) {
-         class_5151 в = class_5151.method_48957(s);
-         return в != null && в.method_7685() == ОкноБори.БРОНЯ[i];
+      public boolean canPlaceItem(int i, ItemStack s) {
+         Equipable в = Equipable.get(s);
+         return в != null && в.getEquipmentSlot() == ОкноБори.БРОНЯ[i];
       }
 
-      public int method_5444() {
+      public int getMaxStackSize() {
          return 1;
       }
 
-      public void method_5431() {
+      public void setChanged() {
       }
 
-      public boolean method_5443(class_1657 player) {
+      public boolean stillValid(Player player) {
          return true;
       }
 
-      public void method_5448() {
+      public void clearContent() {
          for(int i = 0; i < 4; ++i) {
-            this.method_5447(i, class_1799.field_8037);
+            this.setItem(i, ItemStack.EMPTY);
          }
 
       }

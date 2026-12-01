@@ -1,5 +1,30 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.core.Holder;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorMaterial;
+
+
 import java.util.HashSet;
 import java.util.Set;
 import net.donila.friend.McFriend;
@@ -10,31 +35,6 @@ import net.donila.friend.item.Чары;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_124;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1297;
-import net.minecraft.class_1304;
-import net.minecraft.class_1657;
-import net.minecraft.class_1738;
-import net.minecraft.class_1740;
-import net.minecraft.class_1741;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1829;
-import net.minecraft.class_1831;
-import net.minecraft.class_1834;
-import net.minecraft.class_1893;
-import net.minecraft.class_2487;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_3222;
-import net.minecraft.class_3483;
-import net.minecraft.class_3489;
-import net.minecraft.class_6880;
-import net.minecraft.class_1304.class_1305;
-
 public final class Снаряжение {
    public static int умеетНаСтенде;
    static final int ЖДЁТ = 600;
@@ -54,43 +54,43 @@ public final class Снаряжение {
    public static boolean щитНаСтенде;
    public static boolean скелетыНаСтенде;
    public static boolean криперНаСтенде;
-   private class_1799 мечДраки;
+   private ItemStack мечДраки;
    private final Инструменты инструменты;
    private Получено получено;
    private Обратно обратно;
 
    public Снаряжение() {
-      this.мечДраки = class_1799.field_8037;
+      this.мечДраки = ItemStack.EMPTY;
       this.инструменты = new Инструменты();
    }
 
    boolean лукТолькоВзял(BoryaEntity who) {
-      return who.method_37908().method_8510() == this.лукВзялВ;
+      return who.level().getGameTime() == this.лукВзялВ;
    }
 
    public boolean щитТолькоВзял(BoryaEntity who) {
-      return who.method_37908().method_8510() == this.щитВзялВ;
+      return who.level().getGameTime() == this.щитВзялВ;
    }
 
    private boolean можно() {
       return умеетНаСтенде > 0 || OpenSkills.бой();
    }
 
-   public static int ступеньМеча(class_1799 чем) {
-      if (!чем.method_7960() && чем.method_7909() instanceof class_1829) {
-         class_1792 var2 = чем.method_7909();
-         if (var2 instanceof class_1831) {
-            class_1831 t = (class_1831)var2;
-            if (t.method_8022() == class_1834.field_8922) {
+   public static int ступеньМеча(ItemStack чем) {
+      if (!чем.isEmpty() && чем.getItem() instanceof SwordItem) {
+         Item var2 = чем.getItem();
+         if (var2 instanceof TieredItem) {
+            TieredItem t = (TieredItem)var2;
+            if (t.getTier() == Tiers.WOOD) {
                return 1;
             }
 
-            if (t.method_8022() == class_1834.field_8927) {
+            if (t.getTier() == Tiers.STONE) {
                return 2;
             }
 
-            if (t.method_8022() != class_1834.field_8923 && t.method_8022() != class_1834.field_8929) {
-               return t.method_8022() == class_1834.field_8930 ? 4 : 5;
+            if (t.getTier() != Tiers.IRON && t.getTier() != Tiers.GOLD) {
+               return t.getTier() == Tiers.DIAMOND ? 4 : 5;
             }
 
             return 3;
@@ -100,15 +100,15 @@ public final class Снаряжение {
       return 0;
    }
 
-   public static int ступеньБрони(class_1799 чем) {
-      if (!чем.method_7960()) {
-         class_1792 var2 = чем.method_7909();
-         if (var2 instanceof class_1738) {
-            class_1738 броня = (class_1738)var2;
-            class_6880<class_1741> материал = броня.method_7686();
-            if (!материал.equals(class_1740.field_7897) && !материал.equals(class_1740.field_7887) && !материал.equals(class_1740.field_7890)) {
-               if (!материал.equals(class_1740.field_7892) && !материал.equals(class_1740.field_7895)) {
-                  return материал.equals(class_1740.field_7889) ? 3 : 4;
+   public static int ступеньБрони(ItemStack чем) {
+      if (!чем.isEmpty()) {
+         Item var2 = чем.getItem();
+         if (var2 instanceof ArmorItem) {
+            ArmorItem броня = (ArmorItem)var2;
+            Holder<ArmorMaterial> материал = броня.getMaterial();
+            if (!материал.equals(ArmorMaterials.LEATHER) && !материал.equals(ArmorMaterials.CHAIN) && !материал.equals(ArmorMaterials.TURTLE)) {
+               if (!материал.equals(ArmorMaterials.IRON) && !материал.equals(ArmorMaterials.GOLD)) {
+                  return материал.equals(ArmorMaterials.DIAMOND) ? 3 : 4;
                }
 
                return 2;
@@ -125,12 +125,12 @@ public final class Снаряжение {
       return ступень > 0 && (умеетНаСтенде >= ступень || OpenSkills.открыт("fight", "м" + ступень));
    }
 
-   static boolean умеетМечом(class_1799 меч) {
+   static boolean умеетМечом(ItemStack меч) {
       return умеетМеч(ступеньМеча(меч));
    }
 
    static boolean умеетРазмах(BoryaEntity who) {
-      return (размахНаСтенде || OpenSkills.открыт("fight", "размах")) && !лучшийМеч(who).method_7960();
+      return (размахНаСтенде || OpenSkills.открыт("fight", "размах")) && !лучшийМеч(who).isEmpty();
    }
 
    static boolean умеетПрыжок(BoryaEntity who) {
@@ -142,7 +142,7 @@ public final class Снаряжение {
    }
 
    static boolean умеетЛук(BoryaEntity who) {
-      return навыкЛука() && !найти(who, class_1802.field_8102, true).method_7960() && !найти(who, class_1802.field_8107, false).method_7960();
+      return навыкЛука() && !найти(who, Items.BOW, true).isEmpty() && !найти(who, Items.ARROW, false).isEmpty();
    }
 
    private static boolean навыкЩита() {
@@ -162,22 +162,22 @@ public final class Снаряжение {
    }
 
    static boolean умеетЩит(BoryaEntity who) {
-      return навыкЩита() && (who.method_6079().method_31574(class_1802.field_8255) || !найти(who, class_1802.field_8255, false).method_7960()) && who.щитМожно();
+      return навыкЩита() && (who.getOffhandItem().is(Items.SHIELD) || !найти(who, Items.SHIELD, false).isEmpty()) && who.щитМожно();
    }
 
    boolean достатьЩит(BoryaEntity who) {
-      this.дракаВ = who.method_37908().method_8510();
-      if (who.method_6079().method_31574(class_1802.field_8255)) {
+      this.дракаВ = who.level().getGameTime();
+      if (who.getOffhandItem().is(Items.SHIELD)) {
          return true;
       } else {
-         class_1799 щит = найти(who, class_1802.field_8255, false);
-         class_1263 мешок = who.bag();
+         ItemStack щит = найти(who, Items.SHIELD, false);
+         Container мешок = who.bag();
 
-         for(int i = 0; i < мешок.method_5439() && !щит.method_7960(); ++i) {
-            if (мешок.method_5438(i) == щит) {
-               мешок.method_5447(i, who.method_6079());
-               who.method_6122(class_1268.field_5810, щит);
-               this.щитВзялВ = who.method_37908().method_8510();
+         for(int i = 0; i < мешок.getContainerSize() && !щит.isEmpty(); ++i) {
+            if (мешок.getItem(i) == щит) {
+               мешок.setItem(i, who.getOffhandItem());
+               who.setItemInHand(InteractionHand.OFF_HAND, щит);
+               this.щитВзялВ = who.level().getGameTime();
                return true;
             }
          }
@@ -186,41 +186,41 @@ public final class Снаряжение {
       }
    }
 
-   private static class_1799 найти(BoryaEntity who, class_1792 что, boolean рука) {
-      if (рука && who.method_6047().method_31574(что)) {
-         return who.method_6047();
+   private static ItemStack найти(BoryaEntity who, Item что, boolean рука) {
+      if (рука && who.getMainHandItem().is(что)) {
+         return who.getMainHandItem();
       } else {
-         for(int i = 0; i < who.bag().method_5439(); ++i) {
-            if (who.bag().method_5438(i).method_31574(что)) {
-               return who.bag().method_5438(i);
+         for(int i = 0; i < who.bag().getContainerSize(); ++i) {
+            if (who.bag().getItem(i).is(что)) {
+               return who.bag().getItem(i);
             }
          }
 
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
    static boolean естьСтрелы(BoryaEntity who) {
-      return !найти(who, class_1802.field_8107, false).method_7960();
+      return !найти(who, Items.ARROW, false).isEmpty();
    }
 
-   static void минусСтрела(BoryaEntity who, class_1799 лук) {
+   static void минусСтрела(BoryaEntity who, ItemStack лук) {
       if (!бесконечный(лук)) {
-         найти(who, class_1802.field_8107, false).method_7934(1);
+         найти(who, Items.ARROW, false).shrink(1);
       }
 
    }
 
-   static boolean бесконечный(class_1799 лук) {
-      return Чары.уровень(лук, class_1893.field_9125) > 0;
+   static boolean бесконечный(ItemStack лук) {
+      return Чары.уровень(лук, Enchantments.INFINITY) > 0;
    }
 
-   static class_1799 лучшийЛук(BoryaEntity who) {
-      class_1799 лучший = who.method_6047().method_31574(class_1802.field_8102) ? who.method_6047() : class_1799.field_8037;
+   static ItemStack лучшийЛук(BoryaEntity who) {
+      ItemStack лучший = who.getMainHandItem().is(Items.BOW) ? who.getMainHandItem() : ItemStack.EMPTY;
 
-      for(int i = 0; i < who.bag().method_5439(); ++i) {
-         class_1799 s = who.bag().method_5438(i);
-         if (s.method_31574(class_1802.field_8102) && (лучший.method_7960() || Чары.уровень(s, class_1893.field_9103) > Чары.уровень(лучший, class_1893.field_9103))) {
+      for(int i = 0; i < who.bag().getContainerSize(); ++i) {
+         ItemStack s = who.bag().getItem(i);
+         if (s.is(Items.BOW) && (лучший.isEmpty() || Чары.уровень(s, Enchantments.POWER) > Чары.уровень(лучший, Enchantments.POWER))) {
             лучший = s;
          }
       }
@@ -229,16 +229,16 @@ public final class Снаряжение {
    }
 
    void достатьЛук(BoryaEntity who) {
-      this.дракаВ = who.method_37908().method_8510();
-      class_1799 лук = лучшийЛук(who);
-      if (!лук.method_7960() && лук != who.method_6047()) {
-         class_1263 мешок = who.bag();
+      this.дракаВ = who.level().getGameTime();
+      ItemStack лук = лучшийЛук(who);
+      if (!лук.isEmpty() && лук != who.getMainHandItem()) {
+         Container мешок = who.bag();
 
-         for(int i = 0; i < мешок.method_5439(); ++i) {
-            if (мешок.method_5438(i) == лук) {
-               мешок.method_5447(i, who.method_6047());
-               who.method_6122(class_1268.field_5808, лук);
-               this.лукВзялВ = who.method_37908().method_8510();
+         for(int i = 0; i < мешок.getContainerSize(); ++i) {
+            if (мешок.getItem(i) == лук) {
+               мешок.setItem(i, who.getMainHandItem());
+               who.setItemInHand(InteractionHand.MAIN_HAND, лук);
+               this.лукВзялВ = who.level().getGameTime();
                return;
             }
          }
@@ -246,17 +246,17 @@ public final class Снаряжение {
       }
    }
 
-   void убратьЛук(BoryaEntity who, class_1297 цель) {
-      class_1799 вРуке = who.method_6047();
-      if (вРуке.method_31574(class_1802.field_8102)) {
+   void убратьЛук(BoryaEntity who, Entity цель) {
+      ItemStack вРуке = who.getMainHandItem();
+      if (вРуке.is(Items.BOW)) {
          this.вернутьМеч(who, цель);
-         if (who.method_6047() == вРуке) {
-            class_1263 мешок = who.bag();
+         if (who.getMainHandItem() == вРуке) {
+            Container мешок = who.bag();
 
-            for(int i = 0; i < мешок.method_5439(); ++i) {
-               if (мешок.method_5438(i).method_7960()) {
-                  мешок.method_5447(i, вРуке);
-                  who.method_6122(class_1268.field_5808, class_1799.field_8037);
+            for(int i = 0; i < мешок.getContainerSize(); ++i) {
+               if (мешок.getItem(i).isEmpty()) {
+                  мешок.setItem(i, вРуке);
+                  who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                   return;
                }
             }
@@ -298,11 +298,11 @@ public final class Снаряжение {
       return 0;
    }
 
-   static float уронБезЧар(class_1799 меч) {
-      class_1792 var2 = меч.method_7909();
+   static float уронБезЧар(ItemStack меч) {
+      Item var2 = меч.getItem();
       float var10000;
-      if (var2 instanceof class_1831 t) {
-         var10000 = t.method_8022().method_8028() + 4.0F;
+      if (var2 instanceof TieredItem t) {
+         var10000 = t.getTier().getAttackDamageBonus() + 4.0F;
       } else {
          var10000 = 2.0F;
       }
@@ -310,42 +310,42 @@ public final class Снаряжение {
       return var10000;
    }
 
-   public static float урон(class_1799 меч, class_1297 цель) {
+   public static float урон(ItemStack меч, Entity цель) {
       float урон = уронБезЧар(меч);
-      int острота = Чары.уровень(меч, class_1893.field_9118);
+      int острота = Чары.уровень(меч, Enchantments.SHARPNESS);
       if (острота > 0) {
          урон += 0.5F * (float)острота + 0.5F;
       }
 
-      if (цель != null && цель.method_5864().method_20210(class_3483.field_49931)) {
-         урон += 2.5F * (float)Чары.уровень(меч, class_1893.field_9123);
+      if (цель != null && цель.getType().is(EntityTypeTags.SENSITIVE_TO_SMITE)) {
+         урон += 2.5F * (float)Чары.уровень(меч, Enchantments.SMITE);
       }
 
-      if (цель != null && цель.method_5864().method_20210(class_3483.field_48285)) {
-         урон += 2.5F * (float)Чары.уровень(меч, class_1893.field_9112);
+      if (цель != null && цель.getType().is(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS)) {
+         урон += 2.5F * (float)Чары.уровень(меч, Enchantments.BANE_OF_ARTHROPODS);
       }
 
       return урон;
    }
 
-   public static float силаМеча(class_1799 меч) {
-      return урон(меч, (class_1297)null);
+   public static float силаМеча(ItemStack меч) {
+      return урон(меч, (Entity)null);
    }
 
-   static double очкиМеча(class_1799 меч, class_1297 цель) {
+   static double очкиМеча(ItemStack меч, Entity цель) {
       return ступеньМеча(меч) > 0 ? (double)3.0F * (double)(урон(меч, цель) - 3.0F) : (double)0.0F;
    }
 
-   static class_1799 лучшийМеч(BoryaEntity who, class_1297 цель) {
-      class_1799 вРуке = who.method_6047();
-      class_1799 лучший = умеетМеч(ступеньМеча(вРуке)) ? вРуке : class_1799.field_8037;
-      float сила = лучший.method_7960() ? 0.0F : урон(лучший, цель);
+   static ItemStack лучшийМеч(BoryaEntity who, Entity цель) {
+      ItemStack вРуке = who.getMainHandItem();
+      ItemStack лучший = умеетМеч(ступеньМеча(вРуке)) ? вРуке : ItemStack.EMPTY;
+      float сила = лучший.isEmpty() ? 0.0F : урон(лучший, цель);
 
-      for(int i = 0; i < who.bag().method_5439(); ++i) {
-         class_1799 s = who.bag().method_5438(i);
+      for(int i = 0; i < who.bag().getContainerSize(); ++i) {
+         ItemStack s = who.bag().getItem(i);
          if (умеетМеч(ступеньМеча(s))) {
             float с = урон(s, цель);
-            if (лучший.method_7960() || с > сила) {
+            if (лучший.isEmpty() || с > сила) {
                лучший = s;
                сила = с;
             }
@@ -355,16 +355,16 @@ public final class Снаряжение {
       return лучший;
    }
 
-   static class_1799 лучшийМеч(BoryaEntity who) {
-      return лучшийМеч(who, (class_1297)null);
+   static ItemStack лучшийМеч(BoryaEntity who) {
+      return лучшийМеч(who, (Entity)null);
    }
 
    static boolean незеритВесь(BoryaEntity who) {
       if (!естьМеч(who, 5)) {
          return false;
       } else {
-         for(class_1304 место : class_1304.values()) {
-            if (место.method_5925() == class_1305.field_6178 && ступеньБрони(who.method_6118(место)) < 4) {
+         for(EquipmentSlot место : EquipmentSlot.values()) {
+            if (место.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && ступеньБрони(who.getItemBySlot(место)) < 4) {
                return false;
             }
          }
@@ -376,11 +376,11 @@ public final class Снаряжение {
    private static boolean естьМеч(BoryaEntity who, int ступень) {
       if (!умеетМеч(ступень)) {
          return false;
-      } else if (ступеньМеча(who.method_6047()) == ступень) {
+      } else if (ступеньМеча(who.getMainHandItem()) == ступень) {
          return true;
       } else {
-         for(int i = 0; i < who.bag().method_5439(); ++i) {
-            if (ступеньМеча(who.bag().method_5438(i)) == ступень) {
+         for(int i = 0; i < who.bag().getContainerSize(); ++i) {
+            if (ступеньМеча(who.bag().getItem(i)) == ступень) {
                return true;
             }
          }
@@ -389,16 +389,16 @@ public final class Снаряжение {
       }
    }
 
-   static double очкиБрони(class_1799 часть) {
-      class_1792 var2 = часть.method_7909();
-      if (var2 instanceof class_1738 броня) {
-         return (double)броня.method_7687() / (double)2.0F + (double)броня.method_26353() / (double)2.0F + (double)0.5F * (double)Чары.уровень(часть, class_1893.field_9111);
+   static double очкиБрони(ItemStack часть) {
+      Item var2 = часть.getItem();
+      if (var2 instanceof ArmorItem броня) {
+         return (double)броня.getDefense() / (double)2.0F + (double)броня.getToughness() / (double)2.0F + (double)0.5F * (double)Чары.уровень(часть, Enchantments.PROTECTION);
       } else {
          return (double)0.0F;
       }
    }
 
-   static double бонус(BoryaEntity who, boolean стрелки, class_1297 цель) {
+   static double бонус(BoryaEntity who, boolean стрелки, Entity цель) {
       double бонус = очкиМеча(who.снаряжение().мечДляДраки(who, цель), цель);
       if (умеетЛук(who)) {
          бонус += стрелки ? (double)1.0F : (double)3.0F;
@@ -408,42 +408,42 @@ public final class Снаряжение {
          бонус += стрелки ? (double)8.0F : (double)6.0F;
       }
 
-      for(class_1304 место : class_1304.values()) {
-         if (место.method_5925() == class_1305.field_6178) {
-            бонус += очкиБрони(who.method_6118(место));
+      for(EquipmentSlot место : EquipmentSlot.values()) {
+         if (место.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
+            бонус += очкиБрони(who.getItemBySlot(место));
          }
       }
 
       return бонус;
    }
 
-   void достатьМеч(BoryaEntity who, class_1297 цель) {
-      this.дракаВ = who.method_37908().method_8510();
+   void достатьМеч(BoryaEntity who, Entity цель) {
+      this.дракаВ = who.level().getGameTime();
       this.мечДраки = лучшийМеч(who, цель);
       this.вРуку(who, this.мечДраки);
    }
 
-   void вернутьМеч(BoryaEntity who, class_1297 цель) {
+   void вернутьМеч(BoryaEntity who, Entity цель) {
       if (!есть(who, this.мечДраки)) {
          this.достатьМеч(who, цель);
       } else {
-         this.дракаВ = who.method_37908().method_8510();
+         this.дракаВ = who.level().getGameTime();
          this.вРуку(who, this.мечДраки);
       }
    }
 
-   class_1799 мечДляДраки(BoryaEntity who, class_1297 цель) {
+   ItemStack мечДляДраки(BoryaEntity who, Entity цель) {
       return who.tasks().current() instanceof Fight && есть(who, this.мечДраки) ? this.мечДраки : лучшийМеч(who, цель);
    }
 
-   private static boolean есть(BoryaEntity who, class_1799 вещь) {
-      if (вещь.method_7960()) {
+   private static boolean есть(BoryaEntity who, ItemStack вещь) {
+      if (вещь.isEmpty()) {
          return false;
-      } else if (who.method_6047() == вещь) {
+      } else if (who.getMainHandItem() == вещь) {
          return true;
       } else {
-         for(int i = 0; i < who.bag().method_5439(); ++i) {
-            if (who.bag().method_5438(i) == вещь) {
+         for(int i = 0; i < who.bag().getContainerSize(); ++i) {
+            if (who.bag().getItem(i) == вещь) {
                return true;
             }
          }
@@ -452,14 +452,14 @@ public final class Снаряжение {
       }
    }
 
-   private void вРуку(BoryaEntity who, class_1799 вещь) {
-      if (!вещь.method_7960() && вещь != who.method_6047()) {
-         class_1263 мешок = who.bag();
+   private void вРуку(BoryaEntity who, ItemStack вещь) {
+      if (!вещь.isEmpty() && вещь != who.getMainHandItem()) {
+         Container мешок = who.bag();
 
-         for(int i = 0; i < мешок.method_5439(); ++i) {
-            if (мешок.method_5438(i) == вещь) {
-               мешок.method_5447(i, who.method_6047());
-               who.method_6122(class_1268.field_5808, вещь);
+         for(int i = 0; i < мешок.getContainerSize(); ++i) {
+            if (мешок.getItem(i) == вещь) {
+               мешок.setItem(i, who.getMainHandItem());
+               who.setItemInHand(InteractionHand.MAIN_HAND, вещь);
                return;
             }
          }
@@ -468,7 +468,7 @@ public final class Снаряжение {
    }
 
    void дерётся(BoryaEntity who) {
-      this.дракаВ = who.method_37908().method_8510();
+      this.дракаВ = who.level().getGameTime();
    }
 
    public boolean ждёт() {
@@ -479,7 +479,7 @@ public final class Снаряжение {
       return this.ждётБроню;
    }
 
-   public void покаТак(BoryaEntity who, class_1657 ты) {
+   public void покаТак(BoryaEntity who, Player ты) {
       this.ждётС = -1L;
       who.ответить(Lines.БОЙ_КУЛАКАМИ, ты, Set.of(this.ждётБроню ? "броня" : "меч"));
    }
@@ -491,29 +491,29 @@ public final class Снаряжение {
    public void тик(BoryaEntity who) {
       this.инструменты.тик(who);
       if (this.можно()) {
-         long сейчас = who.method_37908().method_8510();
-         class_1799 вРуке = who.method_6047();
-         if ((ступеньМеча(вРуке) > 0 || вРуке.method_31574(class_1802.field_8102)) && сейчас - this.дракаВ > 40L && !(who.tasks().current() instanceof Fight)) {
-            this.мечДраки = class_1799.field_8037;
-            class_1263 мешок = who.bag();
+         long сейчас = who.level().getGameTime();
+         ItemStack вРуке = who.getMainHandItem();
+         if ((ступеньМеча(вРуке) > 0 || вРуке.is(Items.BOW)) && сейчас - this.дракаВ > 40L && !(who.tasks().current() instanceof Fight)) {
+            this.мечДраки = ItemStack.EMPTY;
+            Container мешок = who.bag();
 
-            for(int i = 0; i < мешок.method_5439(); ++i) {
-               if (мешок.method_5438(i).method_7960()) {
-                  мешок.method_5447(i, вРуке);
-                  who.method_6122(class_1268.field_5808, class_1799.field_8037);
+            for(int i = 0; i < мешок.getContainerSize(); ++i) {
+               if (мешок.getItem(i).isEmpty()) {
+                  мешок.setItem(i, вРуке);
+                  who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                   break;
                }
             }
          }
 
-         class_1799 вЛевой = who.method_6079();
-         if (вЛевой.method_31574(class_1802.field_8255) && сейчас - this.дракаВ > 40L && !(who.tasks().current() instanceof Fight) && !(who.tasks().current() instanceof Вернуть) && !who.щитПоднят()) {
-            class_1263 мешок = who.bag();
+         ItemStack вЛевой = who.getOffhandItem();
+         if (вЛевой.is(Items.SHIELD) && сейчас - this.дракаВ > 40L && !(who.tasks().current() instanceof Fight) && !(who.tasks().current() instanceof Вернуть) && !who.щитПоднят()) {
+            Container мешок = who.bag();
 
-            for(int i = 0; i < мешок.method_5439(); ++i) {
-               if (мешок.method_5438(i).method_7960()) {
-                  мешок.method_5447(i, вЛевой);
-                  who.method_6122(class_1268.field_5810, class_1799.field_8037);
+            for(int i = 0; i < мешок.getContainerSize(); ++i) {
+               if (мешок.getItem(i).isEmpty()) {
+                  мешок.setItem(i, вЛевой);
+                  who.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
                   break;
                }
             }
@@ -539,27 +539,27 @@ public final class Снаряжение {
       this.получено = null;
    }
 
-   public boolean показать(BoryaEntity who, class_1799 что, class_1657 от, class_2960 вид, Set<String> метки) {
+   public boolean показать(BoryaEntity who, ItemStack что, Player от, ResourceLocation вид, Set<String> метки) {
       if (!Получил.можно(who)) {
          return false;
       } else {
-         this.получено = new Получено(что, от, вид, метки, who.method_37908().method_8510());
+         this.получено = new Получено(что, от, вид, метки, who.level().getGameTime());
          return true;
       }
    }
 
-   static class_2960 неУмею(class_1799 что) {
-      return что.method_31573(class_3489.field_42615) ? Lines.ЛОПАТА_НЕ_УМЕЮ : (что.method_31573(class_3489.field_42612) ? Lines.ДРОВА_НЕ_УМЕЮ : Lines.БОЙ_НЕ_УМЕЮ);
+   static ResourceLocation неУмею(ItemStack что) {
+      return что.is(ItemTags.SHOVELS) ? Lines.ЛОПАТА_НЕ_УМЕЮ : (что.is(ItemTags.AXES) ? Lines.ДРОВА_НЕ_УМЕЮ : Lines.БОЙ_НЕ_УМЕЮ);
    }
 
-   public void подарок(BoryaEntity who, class_1799 что, class_1657 от) {
+   public void подарок(BoryaEntity who, ItemStack что, Player от) {
       if (!МешокБори.лопатаНеПоСилам(что)) {
-         if (!что.method_31574(class_1802.field_8102) && !что.method_31574(class_1802.field_8107) && !что.method_31574(class_1802.field_8255)) {
+         if (!что.is(Items.BOW) && !что.is(Items.ARROW) && !что.is(Items.SHIELD)) {
             int меч = ступеньМеча(что);
             int броня = ступеньБрони(что);
             if (меч == 0 && броня == 0) {
                if (this.ждётС >= 0L) {
-                  this.ждётС = who.method_37908().method_8510();
+                  this.ждётС = who.level().getGameTime();
                   if (Цветы.вид(что) == null && !МешокБори.блок(что) && Инструменты.род(что) == null) {
                      who.ответить(Lines.БОЙ_ДРУГОЕ, от, Set.of(this.ждётБроню ? "броня" : "меч"));
                   }
@@ -576,8 +576,8 @@ public final class Снаряжение {
                boolean умеет = меч > 0 ? умеетМеч(меч) : умеетБроню(броня);
                if (!умеет) {
                   this.отдатьОбратно(who, что, от, метки);
-                  от.method_7353(class_2561.method_43471(меч > 0 ? "mcfriend.gear.no_sword" : "mcfriend.gear.no_armor").method_27692(class_124.field_1080), false);
-                  McFriend.LOGGER.info("Боря: снаряжение — {}, таким не умею, вернул", что.method_7909());
+                  от.displayClientMessage(Component.translatable(меч > 0 ? "mcfriend.gear.no_sword" : "mcfriend.gear.no_armor").withStyle(ChatFormatting.GRAY), false);
+                  McFriend.LOGGER.info("Боря: снаряжение — {}, таким не умею, вернул", что.getItem());
                } else {
                   boolean просил = this.ждётС >= 0L && !this.ждётБроню;
                   this.ждётС = -1L;
@@ -589,7 +589,7 @@ public final class Снаряжение {
                      who.ответить(Lines.БОЙ_ВЗЯЛ, от, метки);
                   }
 
-                  McFriend.LOGGER.info("Боря: снаряжение — ты дал {}", что.method_7909());
+                  McFriend.LOGGER.info("Боря: снаряжение — ты дал {}", что.getItem());
                }
             }
          } else {
@@ -598,38 +598,38 @@ public final class Снаряжение {
       }
    }
 
-   private void подарокЛук(BoryaEntity who, class_1799 что, class_1657 от) {
-      boolean щит = что.method_31574(class_1802.field_8255);
-      boolean стрелы = что.method_31574(class_1802.field_8107);
+   private void подарокЛук(BoryaEntity who, ItemStack что, Player от) {
+      boolean щит = что.is(Items.SHIELD);
+      boolean стрелы = что.is(Items.ARROW);
       boolean умеет = щит ? навыкЩита() : навыкЛука();
       Set<String> метки = Set.of(щит ? "щит" : (стрелы ? "стрелы" : "лук"));
       if (!стрелы && !умеет) {
          this.отдатьОбратно(who, что, от, метки);
-         от.method_7353(class_2561.method_43471(щит ? "mcfriend.gear.no_shield" : "mcfriend.gear.no_bow").method_27692(class_124.field_1080), false);
-         McFriend.LOGGER.info("Боря: снаряжение — {}, таким не умею, вернул", что.method_7909());
+         от.displayClientMessage(Component.translatable(щит ? "mcfriend.gear.no_shield" : "mcfriend.gear.no_bow").withStyle(ChatFormatting.GRAY), false);
+         McFriend.LOGGER.info("Боря: снаряжение — {}, таким не умею, вернул", что.getItem());
       } else {
-         if (умеет && (!стрелы || !найти(who, class_1802.field_8102, true).method_7960())) {
+         if (умеет && (!стрелы || !найти(who, Items.BOW, true).isEmpty())) {
             who.ответить(Lines.БОЙ_ВЗЯЛ, от, метки);
          }
 
-         McFriend.LOGGER.info("Боря: снаряжение — ты дал {}", что.method_7909());
+         McFriend.LOGGER.info("Боря: снаряжение — ты дал {}", что.getItem());
       }
    }
 
-   private static String видМеча(class_1799 чем) {
-      class_1792 var2 = чем.method_7909();
-      if (var2 instanceof class_1831 t) {
-         return t.method_8022() == class_1834.field_8922 ? "деревянный" : (t.method_8022() == class_1834.field_8927 ? "каменный" : (t.method_8022() == class_1834.field_8923 ? "железный" : (t.method_8022() == class_1834.field_8929 ? "золотой" : (t.method_8022() == class_1834.field_8930 ? "алмазный" : "незеритовый"))));
+   private static String видМеча(ItemStack чем) {
+      Item var2 = чем.getItem();
+      if (var2 instanceof TieredItem t) {
+         return t.getTier() == Tiers.WOOD ? "деревянный" : (t.getTier() == Tiers.STONE ? "каменный" : (t.getTier() == Tiers.IRON ? "железный" : (t.getTier() == Tiers.GOLD ? "золотой" : (t.getTier() == Tiers.DIAMOND ? "алмазный" : "незеритовый"))));
       } else {
          return "";
       }
    }
 
-   private static String видБрони(class_1799 чем) {
-      class_1792 var2 = чем.method_7909();
-      if (var2 instanceof class_1738 броня) {
-         class_6880<class_1741> материал = броня.method_7686();
-         return материал.equals(class_1740.field_7897) ? "кожаная" : (материал.equals(class_1740.field_7887) ? "кольчужная" : (материал.equals(class_1740.field_7892) ? "железная" : (материал.equals(class_1740.field_7895) ? "золотая" : (материал.equals(class_1740.field_7889) ? "алмазная" : (материал.equals(class_1740.field_21977) ? "незеритовая" : "")))));
+   private static String видБрони(ItemStack чем) {
+      Item var2 = чем.getItem();
+      if (var2 instanceof ArmorItem броня) {
+         Holder<ArmorMaterial> материал = броня.getMaterial();
+         return материал.equals(ArmorMaterials.LEATHER) ? "кожаная" : (материал.equals(ArmorMaterials.CHAIN) ? "кольчужная" : (материал.equals(ArmorMaterials.IRON) ? "железная" : (материал.equals(ArmorMaterials.GOLD) ? "золотая" : (материал.equals(ArmorMaterials.DIAMOND) ? "алмазная" : (материал.equals(ArmorMaterials.NETHERITE) ? "незеритовая" : "")))));
       } else {
          return "";
       }
@@ -639,20 +639,20 @@ public final class Снаряжение {
       return this.обратно;
    }
 
-   private void отдатьОбратно(BoryaEntity who, class_1799 что, class_1657 от, Set<String> метки) {
+   private void отдатьОбратно(BoryaEntity who, ItemStack что, Player от, Set<String> метки) {
       if (this.обратно != null) {
          this.вернутьСейчас(who);
       }
 
       if (Вернуть.можно(who)) {
-         this.обратно = new Обратно(что.method_7972(), от, метки, who.method_37908().method_8510());
+         this.обратно = new Обратно(что.copy(), от, метки, who.level().getGameTime());
       } else {
          this.вернуть(who, что, от);
          who.ответить(неУмею(что), от, метки);
       }
    }
 
-   boolean подержатьИВернуть(BoryaEntity who, class_1799 что, class_1657 от) {
+   boolean подержатьИВернуть(BoryaEntity who, ItemStack что, Player от) {
       if (!Вернуть.можно(who)) {
          return false;
       } else {
@@ -660,7 +660,7 @@ public final class Снаряжение {
             this.вернутьСейчас(who);
          }
 
-         this.обратно = new Обратно(что.method_7972(), от, Set.of(), who.method_37908().method_8510());
+         this.обратно = new Обратно(что.copy(), от, Set.of(), who.level().getGameTime());
          return true;
       }
    }
@@ -682,42 +682,42 @@ public final class Снаряжение {
 
    }
 
-   private void вернуть(BoryaEntity who, class_1799 что, class_1657 от) {
-      class_1263 мешок = who.bag();
+   private void вернуть(BoryaEntity who, ItemStack что, Player от) {
+      Container мешок = who.bag();
 
-      for(int i = 0; i < мешок.method_5439(); ++i) {
-         class_1799 s = мешок.method_5438(i);
-         if (class_1799.method_7984(s, что)) {
-            мешок.method_5447(i, class_1799.field_8037);
-            Toss.подНоги(who, s, от.method_19538());
+      for(int i = 0; i < мешок.getContainerSize(); ++i) {
+         ItemStack s = мешок.getItem(i);
+         if (ItemStack.isSameItem(s, что)) {
+            мешок.setItem(i, ItemStack.EMPTY);
+            Toss.подНоги(who, s, от.position());
             return;
          }
       }
 
-      class_1799 вРуке = who.method_6047();
-      if (class_1799.method_7984(вРуке, что)) {
-         who.method_6122(class_1268.field_5808, class_1799.field_8037);
-         Toss.подНоги(who, вРуке, от.method_19538());
+      ItemStack вРуке = who.getMainHandItem();
+      if (ItemStack.isSameItem(вРуке, что)) {
+         who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+         Toss.подНоги(who, вРуке, от.position());
       }
 
    }
 
    public static void надеть(BoryaEntity who) {
-      class_1263 мешок = who.bag();
+      Container мешок = who.bag();
 
-      for(int i = 0; i < мешок.method_5439(); ++i) {
-         class_1799 s = мешок.method_5438(i);
+      for(int i = 0; i < мешок.getContainerSize(); ++i) {
+         ItemStack s = мешок.getItem(i);
          int с = ступеньБрони(s);
          if (с != 0 && умеетБроню(с)) {
-            class_1792 var6 = s.method_7909();
-            if (var6 instanceof class_1738) {
-               class_1738 броня = (class_1738)var6;
-               class_1304 место = броня.method_7685();
-               class_1799 надето = who.method_6118(место);
+            Item var6 = s.getItem();
+            if (var6 instanceof ArmorItem) {
+               ArmorItem броня = (ArmorItem)var6;
+               EquipmentSlot место = броня.getEquipmentSlot();
+               ItemStack надето = who.getItemBySlot(место);
                if (очкиБрони(s) > очкиБрони(надето)) {
-                  мешок.method_5447(i, надето);
-                  who.method_5673(место, s);
-                  who.method_5946(место, 2.0F);
+                  мешок.setItem(i, надето);
+                  who.setItemSlot(место, s);
+                  who.setDropChance(место, 2.0F);
                }
             }
          }
@@ -729,17 +729,17 @@ public final class Снаряжение {
       if (this.ждётС >= 0L) {
          if (сейчас - this.ждётС >= 600L) {
             this.ждётС = -1L;
-            class_1657 ты = who.method_37908().method_18460(who, (double)-1.0F);
-            if (!this.ждётБроню && ты != null && who.method_6057(ты)) {
+            Player ты = who.level().getNearestPlayer(who, (double)-1.0F);
+            if (!this.ждётБроню && ты != null && who.hasLineOfSight(ты)) {
                Remark.сказать(who, Lines.БОЙ_КУЛАКАМИ, (Object)null, Set.of("меч"));
             }
          }
 
-      } else if (who.field_6012 % 40 == 0 && (who.tasks().current() instanceof NothingToDo || who.tasks().current() instanceof Follow)) {
-         class_1657 ты = who.method_37908().method_18460(who, (double)8.0F);
-         if (ты instanceof class_3222 && !ты.method_7325() && who.method_6057(ты)) {
+      } else if (who.tickCount % 40 == 0 && (who.tasks().current() instanceof NothingToDo || who.tasks().current() instanceof Follow)) {
+         Player ты = who.level().getNearestPlayer(who, (double)8.0F);
+         if (ты instanceof ServerPlayer && !ты.isSpectator() && who.hasLineOfSight(ты)) {
             int меч = умеетМечДо();
-            if (меч > this.просилМеч && лучшийМеч(who).method_7960() && !ДеревянныеВещи.добыча()) {
+            if (меч > this.просилМеч && лучшийМеч(who).isEmpty() && !ДеревянныеВещи.добыча()) {
                this.просилМеч = меч;
                this.ждётС = сейчас;
                this.ждётБроню = false;
@@ -759,8 +759,8 @@ public final class Снаряжение {
    }
 
    private static boolean естьБроня(BoryaEntity who) {
-      for(class_1304 место : class_1304.values()) {
-         if (место.method_5925() == class_1305.field_6178 && !who.method_6118(место).method_7960()) {
+      for(EquipmentSlot место : EquipmentSlot.values()) {
+         if (место.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !who.getItemBySlot(место).isEmpty()) {
             return true;
          }
       }
@@ -768,21 +768,21 @@ public final class Снаряжение {
       return false;
    }
 
-   public void сохранить(class_2487 тег) {
-      тег.method_10569("ПросилМеч", this.просилМеч);
-      тег.method_10569("ПросилБроню", this.просилБроню);
+   public void сохранить(CompoundTag тег) {
+      тег.putInt("ПросилМеч", this.просилМеч);
+      тег.putInt("ПросилБроню", this.просилБроню);
       this.инструменты.сохранить(тег);
    }
 
-   public void прочитать(class_2487 тег) {
-      this.просилМеч = тег.method_10550("ПросилМеч");
-      this.просилБроню = тег.method_10550("ПросилБроню");
+   public void прочитать(CompoundTag тег) {
+      this.просилМеч = тег.getInt("ПросилМеч");
+      this.просилБроню = тег.getInt("ПросилБроню");
       this.инструменты.прочитать(тег);
    }
 
-   static record Получено(class_1799 что, class_1657 от, class_2960 вид, Set<String> метки, long когда) {
+   static record Получено(ItemStack что, Player от, ResourceLocation вид, Set<String> метки, long когда) {
    }
 
-   static record Обратно(class_1799 что, class_1657 от, Set<String> метки, long когда) {
+   static record Обратно(ItemStack что, Player от, Set<String> метки, long когда) {
    }
 }

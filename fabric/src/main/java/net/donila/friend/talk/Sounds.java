@@ -1,22 +1,23 @@
 package net.donila.friend.talk;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.donila.friend.McFriend;
 import net.donila.friend.task.Постройки;
-import net.minecraft.class_1297;
-import net.minecraft.class_1657;
-import net.minecraft.class_2378;
-import net.minecraft.class_2960;
-import net.minecraft.class_3414;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_7923;
-
 public final class Sounds {
-   private static final Map<String, List<class_3414>> ГОЛОСА = new LinkedHashMap();
+   private static final Map<String, List<SoundEvent>> ГОЛОСА = new LinkedHashMap();
    private static final Map<String, Integer> ПРОШЛЫЙ = new LinkedHashMap();
    private static final Map<String, String> ПОКА = Map.of("злой", "ворчит");
    public static final String УРОН = "урон";
@@ -47,17 +48,17 @@ public final class Sounds {
       return ГОЛОСА.containsKey(настроение) && !((List)ГОЛОСА.get(настроение)).isEmpty();
    }
 
-   public static void ай(class_1297 who) {
-      who.method_37908().method_43129((class_1657)null, who, class_3417.field_14867, class_3419.field_15254, Постройки.тише(who), 1.0F);
+   public static void ай(Entity who) {
+      who.level().playSound((Player)null, who, SoundEvents.CAT_HURT, SoundSource.NEUTRAL, Постройки.тише(who), 1.0F);
    }
 
-   public static void голосом(class_1297 who, String настроение) {
+   public static void голосом(Entity who, String настроение) {
       if ("урон".equals(настроение)) {
          ай(who);
       } else {
-         List<class_3414> голоса = (List)ГОЛОСА.get(какое(настроение));
+         List<SoundEvent> голоса = (List)ГОЛОСА.get(какое(настроение));
          if (голоса != null && !голоса.isEmpty()) {
-            who.method_37908().method_43129((class_1657)null, who, (class_3414)голоса.get(who.method_59922().method_43048(голоса.size())), class_3419.field_15254, Постройки.тише(who), 1.0F);
+            who.level().playSound((Player)null, who, (SoundEvent)голоса.get(who.getRandom().nextInt(голоса.size())), SoundSource.NEUTRAL, Постройки.тише(who), 1.0F);
          }
       }
    }
@@ -67,34 +68,34 @@ public final class Sounds {
    }
 
    private static void завести(String настроение, String файл, int сколько) {
-      List<class_3414> голоса = new ArrayList();
+      List<SoundEvent> голоса = new ArrayList();
 
       for(int номер = 1; номер <= сколько; ++номер) {
-         class_2960 имя = McFriend.id(файл + номер);
-         голоса.add((class_3414)class_2378.method_10230(class_7923.field_41172, имя, class_3414.method_47908(имя)));
+         ResourceLocation имя = McFriend.id(файл + номер);
+         голоса.add((SoundEvent)Registry.register(BuiltInRegistries.SOUND_EVENT, имя, SoundEvent.createVariableRangeEvent(имя)));
       }
 
       ГОЛОСА.put(настроение, голоса);
    }
 
-   public static void мяу(class_1297 who, String настроение) {
+   public static void мяу(Entity who, String настроение) {
       float громкость = Постройки.тише(who);
       if ("урон".equals(настроение)) {
-         who.method_37908().method_55116(who, class_3417.field_14867, class_3419.field_15254, громкость, 1.0F);
+         who.level().playLocalSound(who, SoundEvents.CAT_HURT, SoundSource.NEUTRAL, громкость, 1.0F);
       } else if ("мурчит".equals(настроение)) {
-         who.method_37908().method_55116(who, class_3417.field_14741, class_3419.field_15254, громкость, 1.0F);
+         who.level().playLocalSound(who, SoundEvents.CAT_PURR, SoundSource.NEUTRAL, громкость, 1.0F);
       } else {
          String какое = какое(настроение);
-         List<class_3414> голоса = (List)ГОЛОСА.get(какое);
+         List<SoundEvent> голоса = (List)ГОЛОСА.get(какое);
          if (голоса != null && !голоса.isEmpty()) {
-            who.method_37908().method_55116(who, выбрать(какое, голоса), class_3419.field_15254, громкость, 1.0F);
+            who.level().playLocalSound(who, выбрать(какое, голоса), SoundSource.NEUTRAL, громкость, 1.0F);
          }
       }
    }
 
-   private static class_3414 выбрать(String настроение, List<class_3414> голоса) {
+   private static SoundEvent выбрать(String настроение, List<SoundEvent> голоса) {
       if (голоса.size() == 1) {
-         return (class_3414)голоса.get(0);
+         return (SoundEvent)голоса.get(0);
       } else {
          Integer прошлый = (Integer)ПРОШЛЫЙ.get(настроение);
          int взят = (int)(Math.random() * (double)(голоса.size() - (прошлый == null ? 0 : 1)));
@@ -103,7 +104,7 @@ public final class Sounds {
          }
 
          ПРОШЛЫЙ.put(настроение, взят);
-         return (class_3414)голоса.get(взят);
+         return (SoundEvent)голоса.get(взят);
       }
    }
 }

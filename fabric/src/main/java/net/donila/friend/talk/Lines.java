@@ -1,5 +1,19 @@
 package net.donila.friend.talk;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.ambient.Bat;
+
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -22,19 +36,6 @@ import net.donila.friend.home.HomeEvents;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.Structures;
 import net.donila.friend.task.Enemies;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1321;
-import net.minecraft.class_1420;
-import net.minecraft.class_1472;
-import net.minecraft.class_1496;
-import net.minecraft.class_1959;
-import net.minecraft.class_2338;
-import net.minecraft.class_2960;
-import net.minecraft.class_3989;
-import net.minecraft.class_5819;
-import net.minecraft.class_7923;
-
 public final class Lines {
    private static final String МУРЧИТ = "мурчит";
    private static final String МУРЧИТ_СЛОВО = "(мурчит)";
@@ -50,142 +51,142 @@ public final class Lines {
    private static final Set<String> ОБСТАНОВКА = обстановка();
    private static final String МОРГНУТЬ = "моргнуть";
    private static final Set<String> УСЛОВИЯ = Set.of("нет других", "впервые", "уже видел", "один раз", "есть шерсть", "стриженая", "ручной", "дикий", "сидит", "не сидит", "с торговцем", "без торговца", "встречал торговца", "не встречал торговца", "первой", "летает", "висит", "в снегу", "не в снегу", "высоко", "полнолуние", "близко", "рядом", "видел", "у реки", "есть кровать", "нет кровати", "есть укрытие", "под крышей", "не под крышей", "нарочно", "случайно");
-   private static final class_2960 ТОРГОВЕЦ = class_2960.method_60656("wandering_trader");
-   public static final class_2960 СОЛНЦЕ = McFriend.id("sun");
-   public static final class_2960 ЛУНА = McFriend.id("moon");
-   public static final class_2960 МЫСЛЬ = McFriend.id("thought");
-   public static final class_2960 УСТАВИЛСЯ = McFriend.id("stare");
-   public static final class_2960 РЫБА_В_ДЕЛЕ = McFriend.id("fish_in");
-   public static final class_2960 ВЗРЫВ = McFriend.id("boom");
-   public static final class_2960 МОЛНИЯ = McFriend.id("lightning");
-   public static final class_2960 СПРЯТАЛСЯ = McFriend.id("lightning_hid");
-   public static final class_2960 КРОВАТЬ = McFriend.id("lightning_bed");
-   public static final class_2960 ФИТИЛЬ = McFriend.id("fuse");
-   public static final class_2960 ПОСЛЕ_ФИТИЛЯ = McFriend.id("fuse_after");
-   public static final class_2960 ПЕРЕД_ВОДОЙ = McFriend.id("water_before");
-   public static final class_2960 ПЛЮХ = McFriend.id("water_in");
-   public static final class_2960 ВЫЛЕЗ = McFriend.id("water_out");
-   public static final class_2960 ДОМ_НАЧАЛ = McFriend.id("home_start");
-   public static final class_2960 ДОМОЙ_ИДУ = McFriend.id("go_home");
-   public static final class_2960 ДОМОЙ_ЗЛОЙ = McFriend.id("go_home_angry");
-   public static final class_2960 ДОМОЙ_БЕЗ_СИЛ = McFriend.id("go_home_tired");
-   public static final class_2960 ПЕРВАЯ_ФРАЗА = McFriend.id("first_meet");
-   public static final class_2960 ДОМ_ПОЧТИ = McFriend.id("home_almost");
-   public static final class_2960 ДОМ_СТАЛ = McFriend.id("home_done");
-   public static final class_2960 ДОЖДЬ_НАЧАЛСЯ = McFriend.id("rain_start");
-   public static final class_2960 ДОЖДЬ_БЕЖИТ = McFriend.id("rain_run");
-   public static final class_2960 ДОЖДЬ_УКРЫЛСЯ = McFriend.id("rain_hid");
-   public static final class_2960 ДОЖДЬ_ДОМА = McFriend.id("rain_home");
-   public static final class_2960 ДОЖДЬ_НЕГДЕ = McFriend.id("rain_none");
-   public static final class_2960 ДОЖДЬ_ЖДЁТ = McFriend.id("rain_wait");
-   public static final class_2960 ДОЖДЬ_КОНЧИЛСЯ = McFriend.id("rain_end");
-   public static final class_2960 СНЕГ = McFriend.id("snow");
-   public static final class_2960 СПОКОЙНОЙ_НОЧИ = McFriend.id("goodnight");
-   public static final class_2960 ЖИТЕЛЬ_В_КРОВАТИ = McFriend.id("bed_villager");
-   public static final class_2960 ЖИТЕЛЬ_В_ЧУЖОЙ = McFriend.id("bed_villager_other");
-   public static final class_2960 ВСТАЛ_ЗА_ТОБОЙ = McFriend.id("bed_follow_up");
-   public static final class_2960 УСТАЛ = McFriend.id("tired");
-   public static final class_2960 ЖДУ_НОЧИ = McFriend.id("tired_wait");
-   public static final class_2960 БЕЗ_СИЛ = McFriend.id("no_strength");
-   public static final class_2960 НЕ_ПОЙДУ = McFriend.id("refuse_order");
-   public static final class_2960 ОЧНУЛСЯ = McFriend.id("woke_faint");
-   public static final class_2960 РАЗБУДИЛ = McFriend.id("woke_by_you");
-   public static final class_2960 СПЛЮ_ДНЁМ = McFriend.id("sleep_day");
-   public static final class_2960 НЕТ_КРОВАТИ = McFriend.id("no_bed");
-   public static final class_2960 НЕТ_ДОМА = McFriend.id("no_home");
-   public static final class_2960 СПАТЬ_ПОД_ДОЖДЁМ = McFriend.id("sleep_rain");
-   public static final class_2960 УДАРИЛИ_СОННОГО = McFriend.id("woke_hit");
-   public static final class_2960 В_ВОДЕ_БЕЗ_СИЛ = McFriend.id("water_weak");
-   public static final class_2960 КРОВАТЬ_СЛОМАЛИ = McFriend.id("bed_broken");
-   public static final class_2960 МОКНУ = McFriend.id("bed_wet");
-   public static final class_2960 МОКНУ_БЕЗ_СИЛ = McFriend.id("bed_wet_tired");
-   public static final class_2960 КРОВАТЬ_ЗАНЯЛ = McFriend.id("bed_taken");
-   public static final class_2960 УСТУПИЛ = McFriend.id("bed_yield");
-   public static final class_2960 ИДУ_ЗА_ТОБОЙ = McFriend.id("follow_me");
-   public static final class_2960 ЗА_МНОЙ_ХВАТИТ = McFriend.id("follow_release");
-   public static final class_2960 ДАЛ_СДАЧИ = McFriend.id("hit_back");
-   public static final class_2960 ЗЛЮСЬ = McFriend.id("angry_refuse");
-   public static final class_2960 ШАХТА_НЕ_ПОЛЕЗУ = McFriend.id("follow_mine_stop");
-   public static final class_2960 ШАХТА_ДОМОЙ = McFriend.id("follow_mine_home");
-   public static final class_2960 ШАХТА_ВЫШЕЛ = McFriend.id("follow_mine_out");
-   public static final class_2960 НЕ_ДОГНАЛ = McFriend.id("hit_back_missed");
-   public static final class_2960 ОТСТАЛ = McFriend.id("left_behind");
-   public static final class_2960 НОВАЯ_КРОВАТЬ = McFriend.id("bed_new");
+   private static final ResourceLocation ТОРГОВЕЦ = ResourceLocation.withDefaultNamespace("wandering_trader");
+   public static final ResourceLocation СОЛНЦЕ = McFriend.id("sun");
+   public static final ResourceLocation ЛУНА = McFriend.id("moon");
+   public static final ResourceLocation МЫСЛЬ = McFriend.id("thought");
+   public static final ResourceLocation УСТАВИЛСЯ = McFriend.id("stare");
+   public static final ResourceLocation РЫБА_В_ДЕЛЕ = McFriend.id("fish_in");
+   public static final ResourceLocation ВЗРЫВ = McFriend.id("boom");
+   public static final ResourceLocation МОЛНИЯ = McFriend.id("lightning");
+   public static final ResourceLocation СПРЯТАЛСЯ = McFriend.id("lightning_hid");
+   public static final ResourceLocation КРОВАТЬ = McFriend.id("lightning_bed");
+   public static final ResourceLocation ФИТИЛЬ = McFriend.id("fuse");
+   public static final ResourceLocation ПОСЛЕ_ФИТИЛЯ = McFriend.id("fuse_after");
+   public static final ResourceLocation ПЕРЕД_ВОДОЙ = McFriend.id("water_before");
+   public static final ResourceLocation ПЛЮХ = McFriend.id("water_in");
+   public static final ResourceLocation ВЫЛЕЗ = McFriend.id("water_out");
+   public static final ResourceLocation ДОМ_НАЧАЛ = McFriend.id("home_start");
+   public static final ResourceLocation ДОМОЙ_ИДУ = McFriend.id("go_home");
+   public static final ResourceLocation ДОМОЙ_ЗЛОЙ = McFriend.id("go_home_angry");
+   public static final ResourceLocation ДОМОЙ_БЕЗ_СИЛ = McFriend.id("go_home_tired");
+   public static final ResourceLocation ПЕРВАЯ_ФРАЗА = McFriend.id("first_meet");
+   public static final ResourceLocation ДОМ_ПОЧТИ = McFriend.id("home_almost");
+   public static final ResourceLocation ДОМ_СТАЛ = McFriend.id("home_done");
+   public static final ResourceLocation ДОЖДЬ_НАЧАЛСЯ = McFriend.id("rain_start");
+   public static final ResourceLocation ДОЖДЬ_БЕЖИТ = McFriend.id("rain_run");
+   public static final ResourceLocation ДОЖДЬ_УКРЫЛСЯ = McFriend.id("rain_hid");
+   public static final ResourceLocation ДОЖДЬ_ДОМА = McFriend.id("rain_home");
+   public static final ResourceLocation ДОЖДЬ_НЕГДЕ = McFriend.id("rain_none");
+   public static final ResourceLocation ДОЖДЬ_ЖДЁТ = McFriend.id("rain_wait");
+   public static final ResourceLocation ДОЖДЬ_КОНЧИЛСЯ = McFriend.id("rain_end");
+   public static final ResourceLocation СНЕГ = McFriend.id("snow");
+   public static final ResourceLocation СПОКОЙНОЙ_НОЧИ = McFriend.id("goodnight");
+   public static final ResourceLocation ЖИТЕЛЬ_В_КРОВАТИ = McFriend.id("bed_villager");
+   public static final ResourceLocation ЖИТЕЛЬ_В_ЧУЖОЙ = McFriend.id("bed_villager_other");
+   public static final ResourceLocation ВСТАЛ_ЗА_ТОБОЙ = McFriend.id("bed_follow_up");
+   public static final ResourceLocation УСТАЛ = McFriend.id("tired");
+   public static final ResourceLocation ЖДУ_НОЧИ = McFriend.id("tired_wait");
+   public static final ResourceLocation БЕЗ_СИЛ = McFriend.id("no_strength");
+   public static final ResourceLocation НЕ_ПОЙДУ = McFriend.id("refuse_order");
+   public static final ResourceLocation ОЧНУЛСЯ = McFriend.id("woke_faint");
+   public static final ResourceLocation РАЗБУДИЛ = McFriend.id("woke_by_you");
+   public static final ResourceLocation СПЛЮ_ДНЁМ = McFriend.id("sleep_day");
+   public static final ResourceLocation НЕТ_КРОВАТИ = McFriend.id("no_bed");
+   public static final ResourceLocation НЕТ_ДОМА = McFriend.id("no_home");
+   public static final ResourceLocation СПАТЬ_ПОД_ДОЖДЁМ = McFriend.id("sleep_rain");
+   public static final ResourceLocation УДАРИЛИ_СОННОГО = McFriend.id("woke_hit");
+   public static final ResourceLocation В_ВОДЕ_БЕЗ_СИЛ = McFriend.id("water_weak");
+   public static final ResourceLocation КРОВАТЬ_СЛОМАЛИ = McFriend.id("bed_broken");
+   public static final ResourceLocation МОКНУ = McFriend.id("bed_wet");
+   public static final ResourceLocation МОКНУ_БЕЗ_СИЛ = McFriend.id("bed_wet_tired");
+   public static final ResourceLocation КРОВАТЬ_ЗАНЯЛ = McFriend.id("bed_taken");
+   public static final ResourceLocation УСТУПИЛ = McFriend.id("bed_yield");
+   public static final ResourceLocation ИДУ_ЗА_ТОБОЙ = McFriend.id("follow_me");
+   public static final ResourceLocation ЗА_МНОЙ_ХВАТИТ = McFriend.id("follow_release");
+   public static final ResourceLocation ДАЛ_СДАЧИ = McFriend.id("hit_back");
+   public static final ResourceLocation ЗЛЮСЬ = McFriend.id("angry_refuse");
+   public static final ResourceLocation ШАХТА_НЕ_ПОЛЕЗУ = McFriend.id("follow_mine_stop");
+   public static final ResourceLocation ШАХТА_ДОМОЙ = McFriend.id("follow_mine_home");
+   public static final ResourceLocation ШАХТА_ВЫШЕЛ = McFriend.id("follow_mine_out");
+   public static final ResourceLocation НЕ_ДОГНАЛ = McFriend.id("hit_back_missed");
+   public static final ResourceLocation ОТСТАЛ = McFriend.id("left_behind");
+   public static final ResourceLocation НОВАЯ_КРОВАТЬ = McFriend.id("bed_new");
    public static final String КОЛЕСОМ = "колесом";
    public static final String САМ = "сам";
-   public static final class_2960 КРОВАТЬ_СМЕНИЛАСЬ_В_ПУТИ = McFriend.id("bed_changed_way");
-   public static final class_2960 КРОВАТЬ_УЖЕ_НЕ_МОЯ = McFriend.id("bed_changed_here");
-   public static final class_2960 КРОВАТЬ_НЕ_ПРОЙТИ = McFriend.id("bed_unreachable");
-   public static final class_2960 ИДУ_СПАТЬ = McFriend.id("bed_go");
-   public static final class_2960 УТРО = McFriend.id("morning");
-   public static final class_2960 НЕ_ВЫСПАЛСЯ = McFriend.id("woke_tired");
-   public static final class_2960 ПРОМОК_ВО_СНЕ = McFriend.id("woke_wet");
-   public static final class_2960 ДВОЙНАЯ = McFriend.id("bed_double");
-   public static final class_2960 НЕСУ_КРОВАТЬ = McFriend.id("bed_carry");
-   public static final class_2960 НЕСУ_А_ТЫ_ЗОВЁШЬ = McFriend.id("bed_carry_follow");
-   public static final class_2960 ДРОВА_ИДУ = McFriend.id("wood_start");
-   public static final class_2960 ДРОВА_НЕТ_ТОПОРА = McFriend.id("wood_no_axe");
-   public static final class_2960 ДРОВА_ВЗЯЛ_ТОПОР = McFriend.id("wood_axe_got");
-   public static final class_2960 ДРОВА_СПАСИБО_А_ТОПОР = McFriend.id("wood_thanks_more");
-   public static final class_2960 ДРОВА_РУКАМИ = McFriend.id("wood_by_hand");
-   public static final class_2960 ДРОВА_ДРУГАЯ_ПОРОДА = McFriend.id("wood_other_kind");
-   public static final class_2960 ДРОВА_МОЖНО_ТВОЁ = McFriend.id("wood_ask_yours");
-   public static final class_2960 ДРОВА_МОЖНО = McFriend.id("wood_ask_yes");
-   public static final class_2960 ДРОВА_НЕЛЬЗЯ = McFriend.id("wood_ask_no");
-   public static final class_2960 ДРОВА_ДЕРЖИ = McFriend.id("wood_give");
-   public static final class_2960 ДРОВА_ЯБЛОКО = McFriend.id("wood_apple");
-   public static final class_2960 ДРОВА_В_СУНДУКЕ = McFriend.id("wood_in_chest");
-   public static final class_2960 ДРОВА_ИЗ_СУНДУКА = McFriend.id("wood_from_chest");
-   public static final class_2960 ДРОВА_ПРИ_ВСТРЕЧЕ = McFriend.id("wood_met_give");
-   public static final class_2960 ДРОВА_ИЩУ_ДАЛЬШЕ = McFriend.id("wood_search_far");
-   public static final class_2960 ДРОВА_НЕ_НАШЁЛ = McFriend.id("wood_none");
-   public static final class_2960 ДРОВА_ТОПОР_СЛОМАЛСЯ = McFriend.id("wood_axe_broke");
-   public static final class_2960 ДРОВА_БЕЗ_СИЛ = McFriend.id("wood_tired_refuse");
-   public static final class_2960 ДРОВА_УСТАЛ = McFriend.id("wood_tired_stop");
-   public static final class_2960 ДРОВА_ВЫСПАЛСЯ = McFriend.id("wood_rested_give");
-   public static final class_2960 ДРОВА_ДОЖДЬ = McFriend.id("wood_rain_refuse");
-   public static final class_2960 ДРОВА_ДОЖДЬ_ПОШЁЛ = McFriend.id("wood_rain_stop");
-   public static final class_2960 ДРОВА_ПРЯЧУСЬ = McFriend.id("wood_rain_hide");
-   public static final class_2960 ДРОВА_УКРЫТИЕ_ДЕРЖИ = McFriend.id("wood_rain_shelter_give");
-   public static final class_2960 ДРОВА_ДОЖДЬ_ДЕРЖИ = McFriend.id("wood_rain_near_give");
-   public static final class_2960 ДРОВА_НОЧЬЮ = McFriend.id("wood_night");
-   public static final class_2960 ДРОВА_ПОМОГУ = McFriend.id("wood_help_offer");
-   public static final class_2960 ДРОВА_БЕРУСЬ_РЯДОМ = McFriend.id("wood_help_start");
-   public static final class_2960 ДРОВА_ПОМОГ_ДЕРЖИ = McFriend.id("wood_help_give");
-   public static final class_2960 ДРОВА_ЗЛЮСЬ = McFriend.id("wood_angry");
-   public static final class_2960 ДРОВА_НЕ_ПОДНЯЛ = McFriend.id("wood_bag_full");
-   public static final class_2960 ДРОВА_УЖЕ = McFriend.id("wood_already");
-   public static final class_2960 ДРОВА_УЖЕ_ПОМОГАЮ = McFriend.id("wood_help_already");
-   public static final class_2960 ДРОВА_ОТДАМ_СНОВА = McFriend.id("wood_give_again");
-   public static final class_2960 ДРОВА_БРОСАЮ_СНИЗУ = McFriend.id("wood_toss_from");
-   public static final class_2960 ДРОВА_БРОСАЮ_ОТСЮДА = McFriend.id("wood_toss_level");
-   public static final class_2960 ДРОВА_СПУСКАЙСЯ = McFriend.id("wood_come_down");
-   public static final class_2960 ДРОВА_МЕСТО_ЕСТЬ = McFriend.id("wood_bag_free");
-   public static final class_2960 ДРОВА_ЕЩЁ_А_В_СУНДУКЕ = McFriend.id("wood_more_chest");
-   public static final class_2960 ДРОВА_БОЛЬШЕ_НЕТ = McFriend.id("wood_ran_out");
-   public static final class_2960 ДРОВА_НЕ_УМЕЮ = McFriend.id("wood_axe_too_good");
-   public static final class_2960 ДРОВА_ПОДОЖДУ = McFriend.id("wood_help_wait");
-   public static final class_2960 ДРОВА_ДЕРЕВЬЕВ_НЕТ = McFriend.id("wood_help_no_trees");
-   public static final class_2960 ДРОВА_ДАЛЕКО = McFriend.id("wood_help_far");
-   public static final class_2960 ДРОВА_ТЫ_УБЕЖАЛ = McFriend.id("wood_help_ran_off");
-   public static final class_2960 ДРОВА_ТЫ_УШЁЛ = McFriend.id("wood_help_follow_give");
-   public static final class_2960 ДРОВА_ТЫ_ЗАБРАЛ = McFriend.id("wood_chest_taken");
-   public static final class_2960 ЗАМУРОВАН_ЗАЧЕМ = McFriend.id("walled_why");
-   public static final class_2960 ЗАМУРОВАН_ЛОМАЮ = McFriend.id("walled_break");
-   public static final class_2960 ЗАМУРОВАН_ЗЛЮСЬ = McFriend.id("walled_refuse");
-   public static final class_2960 ЗАМУРОВАН_ДРОВА_ЗЛЮСЬ = McFriend.id("walled_wood_refuse");
-   public static final class_2960 ЗАМУРОВАН_УКРЫТИЕ = McFriend.id("walled_shelter");
-   public static final class_2960 ЗАМУРОВАН_ПРЕДУПРЕЖДАЮ = McFriend.id("walled_warn");
-   public static final class_2960 ЗАМУРОВАН_УХОЖУ = McFriend.id("walled_leave");
-   public static final class_2960 ВОДА_СТОЛКНУЛ = McFriend.id("push_water");
-   public static final class_2960 ВОДА_ЗЛЮСЬ = McFriend.id("push_refuse");
-   public static final class_2960 ВОДА_ДРОВА_ЗЛЮСЬ = McFriend.id("push_wood_refuse");
-   public static final class_2960 ЦЕННОЕ = McFriend.id("gift_valuable");
-   public static final class_2960 ДРОВА_НЕ_УСПЕЛ = McFriend.id("wood_help_follow_empty");
-   public static final class_2960 ДРОВА_ДОРУБЛЮ = McFriend.id("wood_resume");
-   public static final class_2960 ДРОВА_ХВАТИТ = McFriend.id("wood_enough");
-   public static final Set<class_2960> ДРОВА;
-   public static final class_2960 УСТАЛ_ЗА_ТОБОЙ;
+   public static final ResourceLocation КРОВАТЬ_СМЕНИЛАСЬ_В_ПУТИ = McFriend.id("bed_changed_way");
+   public static final ResourceLocation КРОВАТЬ_УЖЕ_НЕ_МОЯ = McFriend.id("bed_changed_here");
+   public static final ResourceLocation КРОВАТЬ_НЕ_ПРОЙТИ = McFriend.id("bed_unreachable");
+   public static final ResourceLocation ИДУ_СПАТЬ = McFriend.id("bed_go");
+   public static final ResourceLocation УТРО = McFriend.id("morning");
+   public static final ResourceLocation НЕ_ВЫСПАЛСЯ = McFriend.id("woke_tired");
+   public static final ResourceLocation ПРОМОК_ВО_СНЕ = McFriend.id("woke_wet");
+   public static final ResourceLocation ДВОЙНАЯ = McFriend.id("bed_double");
+   public static final ResourceLocation НЕСУ_КРОВАТЬ = McFriend.id("bed_carry");
+   public static final ResourceLocation НЕСУ_А_ТЫ_ЗОВЁШЬ = McFriend.id("bed_carry_follow");
+   public static final ResourceLocation ДРОВА_ИДУ = McFriend.id("wood_start");
+   public static final ResourceLocation ДРОВА_НЕТ_ТОПОРА = McFriend.id("wood_no_axe");
+   public static final ResourceLocation ДРОВА_ВЗЯЛ_ТОПОР = McFriend.id("wood_axe_got");
+   public static final ResourceLocation ДРОВА_СПАСИБО_А_ТОПОР = McFriend.id("wood_thanks_more");
+   public static final ResourceLocation ДРОВА_РУКАМИ = McFriend.id("wood_by_hand");
+   public static final ResourceLocation ДРОВА_ДРУГАЯ_ПОРОДА = McFriend.id("wood_other_kind");
+   public static final ResourceLocation ДРОВА_МОЖНО_ТВОЁ = McFriend.id("wood_ask_yours");
+   public static final ResourceLocation ДРОВА_МОЖНО = McFriend.id("wood_ask_yes");
+   public static final ResourceLocation ДРОВА_НЕЛЬЗЯ = McFriend.id("wood_ask_no");
+   public static final ResourceLocation ДРОВА_ДЕРЖИ = McFriend.id("wood_give");
+   public static final ResourceLocation ДРОВА_ЯБЛОКО = McFriend.id("wood_apple");
+   public static final ResourceLocation ДРОВА_В_СУНДУКЕ = McFriend.id("wood_in_chest");
+   public static final ResourceLocation ДРОВА_ИЗ_СУНДУКА = McFriend.id("wood_from_chest");
+   public static final ResourceLocation ДРОВА_ПРИ_ВСТРЕЧЕ = McFriend.id("wood_met_give");
+   public static final ResourceLocation ДРОВА_ИЩУ_ДАЛЬШЕ = McFriend.id("wood_search_far");
+   public static final ResourceLocation ДРОВА_НЕ_НАШЁЛ = McFriend.id("wood_none");
+   public static final ResourceLocation ДРОВА_ТОПОР_СЛОМАЛСЯ = McFriend.id("wood_axe_broke");
+   public static final ResourceLocation ДРОВА_БЕЗ_СИЛ = McFriend.id("wood_tired_refuse");
+   public static final ResourceLocation ДРОВА_УСТАЛ = McFriend.id("wood_tired_stop");
+   public static final ResourceLocation ДРОВА_ВЫСПАЛСЯ = McFriend.id("wood_rested_give");
+   public static final ResourceLocation ДРОВА_ДОЖДЬ = McFriend.id("wood_rain_refuse");
+   public static final ResourceLocation ДРОВА_ДОЖДЬ_ПОШЁЛ = McFriend.id("wood_rain_stop");
+   public static final ResourceLocation ДРОВА_ПРЯЧУСЬ = McFriend.id("wood_rain_hide");
+   public static final ResourceLocation ДРОВА_УКРЫТИЕ_ДЕРЖИ = McFriend.id("wood_rain_shelter_give");
+   public static final ResourceLocation ДРОВА_ДОЖДЬ_ДЕРЖИ = McFriend.id("wood_rain_near_give");
+   public static final ResourceLocation ДРОВА_НОЧЬЮ = McFriend.id("wood_night");
+   public static final ResourceLocation ДРОВА_ПОМОГУ = McFriend.id("wood_help_offer");
+   public static final ResourceLocation ДРОВА_БЕРУСЬ_РЯДОМ = McFriend.id("wood_help_start");
+   public static final ResourceLocation ДРОВА_ПОМОГ_ДЕРЖИ = McFriend.id("wood_help_give");
+   public static final ResourceLocation ДРОВА_ЗЛЮСЬ = McFriend.id("wood_angry");
+   public static final ResourceLocation ДРОВА_НЕ_ПОДНЯЛ = McFriend.id("wood_bag_full");
+   public static final ResourceLocation ДРОВА_УЖЕ = McFriend.id("wood_already");
+   public static final ResourceLocation ДРОВА_УЖЕ_ПОМОГАЮ = McFriend.id("wood_help_already");
+   public static final ResourceLocation ДРОВА_ОТДАМ_СНОВА = McFriend.id("wood_give_again");
+   public static final ResourceLocation ДРОВА_БРОСАЮ_СНИЗУ = McFriend.id("wood_toss_from");
+   public static final ResourceLocation ДРОВА_БРОСАЮ_ОТСЮДА = McFriend.id("wood_toss_level");
+   public static final ResourceLocation ДРОВА_СПУСКАЙСЯ = McFriend.id("wood_come_down");
+   public static final ResourceLocation ДРОВА_МЕСТО_ЕСТЬ = McFriend.id("wood_bag_free");
+   public static final ResourceLocation ДРОВА_ЕЩЁ_А_В_СУНДУКЕ = McFriend.id("wood_more_chest");
+   public static final ResourceLocation ДРОВА_БОЛЬШЕ_НЕТ = McFriend.id("wood_ran_out");
+   public static final ResourceLocation ДРОВА_НЕ_УМЕЮ = McFriend.id("wood_axe_too_good");
+   public static final ResourceLocation ДРОВА_ПОДОЖДУ = McFriend.id("wood_help_wait");
+   public static final ResourceLocation ДРОВА_ДЕРЕВЬЕВ_НЕТ = McFriend.id("wood_help_no_trees");
+   public static final ResourceLocation ДРОВА_ДАЛЕКО = McFriend.id("wood_help_far");
+   public static final ResourceLocation ДРОВА_ТЫ_УБЕЖАЛ = McFriend.id("wood_help_ran_off");
+   public static final ResourceLocation ДРОВА_ТЫ_УШЁЛ = McFriend.id("wood_help_follow_give");
+   public static final ResourceLocation ДРОВА_ТЫ_ЗАБРАЛ = McFriend.id("wood_chest_taken");
+   public static final ResourceLocation ЗАМУРОВАН_ЗАЧЕМ = McFriend.id("walled_why");
+   public static final ResourceLocation ЗАМУРОВАН_ЛОМАЮ = McFriend.id("walled_break");
+   public static final ResourceLocation ЗАМУРОВАН_ЗЛЮСЬ = McFriend.id("walled_refuse");
+   public static final ResourceLocation ЗАМУРОВАН_ДРОВА_ЗЛЮСЬ = McFriend.id("walled_wood_refuse");
+   public static final ResourceLocation ЗАМУРОВАН_УКРЫТИЕ = McFriend.id("walled_shelter");
+   public static final ResourceLocation ЗАМУРОВАН_ПРЕДУПРЕЖДАЮ = McFriend.id("walled_warn");
+   public static final ResourceLocation ЗАМУРОВАН_УХОЖУ = McFriend.id("walled_leave");
+   public static final ResourceLocation ВОДА_СТОЛКНУЛ = McFriend.id("push_water");
+   public static final ResourceLocation ВОДА_ЗЛЮСЬ = McFriend.id("push_refuse");
+   public static final ResourceLocation ВОДА_ДРОВА_ЗЛЮСЬ = McFriend.id("push_wood_refuse");
+   public static final ResourceLocation ЦЕННОЕ = McFriend.id("gift_valuable");
+   public static final ResourceLocation ДРОВА_НЕ_УСПЕЛ = McFriend.id("wood_help_follow_empty");
+   public static final ResourceLocation ДРОВА_ДОРУБЛЮ = McFriend.id("wood_resume");
+   public static final ResourceLocation ДРОВА_ХВАТИТ = McFriend.id("wood_enough");
+   public static final Set<ResourceLocation> ДРОВА;
+   public static final ResourceLocation УСТАЛ_ЗА_ТОБОЙ;
    public static final String БОДРЫЙ = "бодрый";
    public static final String УСТАВШИЙ = "уставший";
    public static final String БЕЗ_СИЛ_МЕТКА = "без сил";
@@ -196,278 +197,278 @@ public final class Lines {
    public static final String СВОЯ = "своя";
    public static final String ТВОЯ = "твоя";
    public static final String НИЧЬЯ = "ничья";
-   public static final class_2960 ПАДАЮ;
-   public static final class_2960 ГРОЗА_ДНЁМ;
+   public static final ResourceLocation ПАДАЮ;
+   public static final ResourceLocation ГРОЗА_ДНЁМ;
    public static final List<String> ЭНЕРГИЯ_МЕТКИ;
-   public static final class_2960 БОЙ_ЗАМЕТИЛ;
-   public static final class_2960 БОЙ_К_ТЕБЕ;
-   public static final class_2960 БОЙ_ЗА_СПИНОЙ;
-   public static final class_2960 БОЙ_ДОМОЙ;
-   public static final class_2960 БОЙ_СПАССЯ;
-   public static final class_2960 БОЙ_СЗАДИ;
-   public static final class_2960 БОЙ_ДЕРЖИСЬ;
-   public static final class_2960 БОЙ_РАНЕН;
-   public static final class_2960 БОЙ_НА_СТОЛБЕ;
-   public static final class_2960 БОЙ_В_ДОМЕ;
-   public static final class_2960 БОЙ_НОРА;
-   public static final class_2960 БОЙ_КРИПЕР;
-   public static final class_2960 БОЙ_НЕ_ЛЕЧЬ;
-   public static final class_2960 БОЙ_ОПАСНО;
-   public static final class_2960 БОЙ_ПРОВОДИ;
-   public static final class_2960 БОЙ_НЕ_ПРОВОДИЛ;
-   public static final class_2960 БОЙ_ПОШЛИ;
-   public static final class_2960 БОЙ_ДОШЛИ;
-   public static final class_2960 БОЙ_СТРЕЛЯЕТ;
-   public static final class_2960 БОЙ_НЕ_ТУДА;
-   public static final class_2960 БОЙ_ПО_ДОРОГЕ;
-   public static final class_2960 БОЙ_УТРО;
-   public static final class_2960 БОЙ_С_ТОБОЙ;
-   public static final class_2960 БОЙ_ПРОВОДИ_СНОВА;
-   public static final class_2960 БОЙ_ДЕРУСЬ;
-   public static final class_2960 БОЙ_ПОМОГАЮ;
-   public static final class_2960 БОЙ_ПОБЕДИЛ;
-   public static final class_2960 БОЙ_БРОСАЮ;
-   public static final class_2960 БОЙ_ИЗВИНИ;
-   public static final class_2960 БОЙ_ВЗЯЛ;
-   public static final class_2960 БОЙ_НЕ_УМЕЮ;
-   public static final class_2960 ЛОПАТА_НЕ_УМЕЮ;
-   public static final class_2960 ПОДАРОК_УДОЧКА;
-   public static final class_2960 ПОДАРОК_ЗАНЯТ;
-   public static final class_2960 ПОДАРОК_ПОЧТИ;
-   public static final class_2960 ПОДАРОК_НЕКУДА;
-   public static final class_2960 ПОДАРОК_МНОГО;
-   public static final Set<class_2960> ПОДАРКИ;
-   public static final class_2960 БЛОКИ_ИДУ;
-   public static final class_2960 БЛОКИ_РЯДОМ;
-   public static final class_2960 БЛОКИ_СПАСИБО;
-   public static final class_2960 БЛОКИ_ПЕРЕЕХАЛ;
-   public static final class_2960 БЛОКИ_УБЕЖАЛ;
-   public static final class_2960 БЛОКИ_МНОГО;
-   public static final class_2960 БЛОКИ_ДАЙ;
-   public static final Set<class_2960> БЛОКИ;
-   public static final class_2960 САЖЕНЦЫ_ИДУ;
-   public static final class_2960 РОЩА_ИДУ;
-   public static final class_2960 САЖЕНЦЫ_СПАСИБО;
-   public static final class_2960 САЖЕНЦЫ_МНОГО;
-   public static final class_2960 ИНСТР_САМ_ТОПОР;
-   public static final class_2960 ИНСТР_ТОПОР_В_ЛЕСУ;
-   public static final class_2960 ИНСТР_СПАСИБО;
-   public static final class_2960 ИНСТР_ДЕРЕВА_НЕТ;
-   public static final class_2960 ИНСТР_СДЕЛАЛ;
-   public static final class_2960 ИНСТР_ИДУ;
-   public static final class_2960 ВЕРСТАК_ГДЕ;
-   public static final class_2960 ВЕРСТАК_ПОКАЖУ;
-   public static final class_2960 ВЕРСТАК_ГДЕ_ХОЧЕШЬ;
-   public static final class_2960 ВЕРСТАК_ПОСТАВИЛ;
-   public static final Set<class_2960> ИНСТРУМЕНТЫ_САМ;
-   public static final class_2960 КАМЕНЬ_ИДУ;
-   public static final class_2960 КАМЕНЬ_РЯДОМ;
-   public static final class_2960 КАМЕНЬ_УБЕЖАЛ;
-   public static final class_2960 КАМЕНЬ_ДАЙ;
-   public static final class_2960 КАМЕНЬ_СПАСИБО;
-   public static final class_2960 КАМЕНЬ_КИРКА_ТУТ;
-   public static final class_2960 КАМЕНЬ_СДЕЛАЛ;
-   public static final Set<class_2960> КАМЕНЬ_САМ;
-   public static final class_2960 ЖЕЛЕЗО_ДАЙ;
+   public static final ResourceLocation БОЙ_ЗАМЕТИЛ;
+   public static final ResourceLocation БОЙ_К_ТЕБЕ;
+   public static final ResourceLocation БОЙ_ЗА_СПИНОЙ;
+   public static final ResourceLocation БОЙ_ДОМОЙ;
+   public static final ResourceLocation БОЙ_СПАССЯ;
+   public static final ResourceLocation БОЙ_СЗАДИ;
+   public static final ResourceLocation БОЙ_ДЕРЖИСЬ;
+   public static final ResourceLocation БОЙ_РАНЕН;
+   public static final ResourceLocation БОЙ_НА_СТОЛБЕ;
+   public static final ResourceLocation БОЙ_В_ДОМЕ;
+   public static final ResourceLocation БОЙ_НОРА;
+   public static final ResourceLocation БОЙ_КРИПЕР;
+   public static final ResourceLocation БОЙ_НЕ_ЛЕЧЬ;
+   public static final ResourceLocation БОЙ_ОПАСНО;
+   public static final ResourceLocation БОЙ_ПРОВОДИ;
+   public static final ResourceLocation БОЙ_НЕ_ПРОВОДИЛ;
+   public static final ResourceLocation БОЙ_ПОШЛИ;
+   public static final ResourceLocation БОЙ_ДОШЛИ;
+   public static final ResourceLocation БОЙ_СТРЕЛЯЕТ;
+   public static final ResourceLocation БОЙ_НЕ_ТУДА;
+   public static final ResourceLocation БОЙ_ПО_ДОРОГЕ;
+   public static final ResourceLocation БОЙ_УТРО;
+   public static final ResourceLocation БОЙ_С_ТОБОЙ;
+   public static final ResourceLocation БОЙ_ПРОВОДИ_СНОВА;
+   public static final ResourceLocation БОЙ_ДЕРУСЬ;
+   public static final ResourceLocation БОЙ_ПОМОГАЮ;
+   public static final ResourceLocation БОЙ_ПОБЕДИЛ;
+   public static final ResourceLocation БОЙ_БРОСАЮ;
+   public static final ResourceLocation БОЙ_ИЗВИНИ;
+   public static final ResourceLocation БОЙ_ВЗЯЛ;
+   public static final ResourceLocation БОЙ_НЕ_УМЕЮ;
+   public static final ResourceLocation ЛОПАТА_НЕ_УМЕЮ;
+   public static final ResourceLocation ПОДАРОК_УДОЧКА;
+   public static final ResourceLocation ПОДАРОК_ЗАНЯТ;
+   public static final ResourceLocation ПОДАРОК_ПОЧТИ;
+   public static final ResourceLocation ПОДАРОК_НЕКУДА;
+   public static final ResourceLocation ПОДАРОК_МНОГО;
+   public static final Set<ResourceLocation> ПОДАРКИ;
+   public static final ResourceLocation БЛОКИ_ИДУ;
+   public static final ResourceLocation БЛОКИ_РЯДОМ;
+   public static final ResourceLocation БЛОКИ_СПАСИБО;
+   public static final ResourceLocation БЛОКИ_ПЕРЕЕХАЛ;
+   public static final ResourceLocation БЛОКИ_УБЕЖАЛ;
+   public static final ResourceLocation БЛОКИ_МНОГО;
+   public static final ResourceLocation БЛОКИ_ДАЙ;
+   public static final Set<ResourceLocation> БЛОКИ;
+   public static final ResourceLocation САЖЕНЦЫ_ИДУ;
+   public static final ResourceLocation РОЩА_ИДУ;
+   public static final ResourceLocation САЖЕНЦЫ_СПАСИБО;
+   public static final ResourceLocation САЖЕНЦЫ_МНОГО;
+   public static final ResourceLocation ИНСТР_САМ_ТОПОР;
+   public static final ResourceLocation ИНСТР_ТОПОР_В_ЛЕСУ;
+   public static final ResourceLocation ИНСТР_СПАСИБО;
+   public static final ResourceLocation ИНСТР_ДЕРЕВА_НЕТ;
+   public static final ResourceLocation ИНСТР_СДЕЛАЛ;
+   public static final ResourceLocation ИНСТР_ИДУ;
+   public static final ResourceLocation ВЕРСТАК_ГДЕ;
+   public static final ResourceLocation ВЕРСТАК_ПОКАЖУ;
+   public static final ResourceLocation ВЕРСТАК_ГДЕ_ХОЧЕШЬ;
+   public static final ResourceLocation ВЕРСТАК_ПОСТАВИЛ;
+   public static final Set<ResourceLocation> ИНСТРУМЕНТЫ_САМ;
+   public static final ResourceLocation КАМЕНЬ_ИДУ;
+   public static final ResourceLocation КАМЕНЬ_РЯДОМ;
+   public static final ResourceLocation КАМЕНЬ_УБЕЖАЛ;
+   public static final ResourceLocation КАМЕНЬ_ДАЙ;
+   public static final ResourceLocation КАМЕНЬ_СПАСИБО;
+   public static final ResourceLocation КАМЕНЬ_КИРКА_ТУТ;
+   public static final ResourceLocation КАМЕНЬ_СДЕЛАЛ;
+   public static final Set<ResourceLocation> КАМЕНЬ_САМ;
+   public static final ResourceLocation ЖЕЛЕЗО_ДАЙ;
    public static final String ЖЕЛЕЗА_НЕТ = "железа нет";
-   public static final class_2960 ЖЕЛЕЗО_СПАСИБО;
-   public static final class_2960 ЖЕЛЕЗО_БЕЗ_ПРОСЬБЫ;
-   public static final class_2960 ПЕЧКА_ГДЕ;
-   public static final class_2960 ПЕЧКА_ПОКАЖУ;
-   public static final class_2960 ПЕЧКА_ГДЕ_ХОЧЕШЬ;
-   public static final class_2960 ПЕЧКА_ПОСТАВИЛ;
-   public static final class_2960 ПЕЧКА_КАМЕНЬ_ДАЙ;
-   public static final class_2960 ПЕЧКА_КАМЕНЬ_СПАСИБО;
-   public static final class_2960 ПЕЧКА_КАМЕНЬ_МАЛО;
-   public static final class_2960 ПЕЧКА_ЖДЁТ;
-   public static final class_2960 ПЕЧКА_ВЕРНИ_СЛИТКИ;
-   public static final class_2960 ПЕЧКА_ВЕРНИ_РУДУ;
-   public static final class_2960 ПЕЧКА_ВЕРНИ_ТОПЛИВО;
-   public static final class_2960 ПЕЧКА_ТОПЛИВО;
-   public static final class_2960 ПЕЧКА_ВЕРНУЛ;
-   public static final class_2960 ПЕЧКА_ЗЛЮСЬ;
-   public static final class_2960 ПЕЧКА_ДРОВА_ЗЛЮСЬ;
-   public static final class_2960 НАЙДИ_ЗЛЮСЬ_ПЕЧКА;
-   public static final class_2960 ПЕЧКА_СЛОМАЛ;
-   public static final class_2960 ШАХТА_ОСТАВИЛ_СЕБЕ;
-   public static final class_2960 ЖЕЛЕЗО_СДЕЛАЛ;
-   public static final Set<class_2960> ЖЕЛЕЗО_САМ;
-   public static final class_2960 ИНВ_ДОМОЙ;
-   public static final class_2960 ИНВ_ЗАБИТ;
-   public static final class_2960 ИНВ_ВЫКИНУЛ;
-   public static final class_2960 ИНВ_ДОГОНЮ;
-   public static final Set<class_2960> ИНВЕНТАРЬ;
-   public static final class_2960 ШАХТА_ВСКРЫЛ;
-   public static final class_2960 ШАХТА_ЗАМЕТИЛ;
-   public static final class_2960 ШАХТА_СЛЫШУ_БОЮСЬ;
-   public static final class_2960 ШАХТА_СЛЫШУ_НЕ_БОЮСЬ;
-   public static final class_2960 ШАХТА_ОТДАЮ;
-   public static final class_2960 ШАХТА_ПРИМЕТА;
-   public static final class_2960 ШАХТА_ПЫШНАЯ;
-   public static final class_2960 ШАХТА_ЯГОДЫ_ЧТО;
-   public static final class_2960 ШАХТА_ЯГОДЫ_СЪЕЛ;
-   public static final class_2960 ШАХТА_КАРСТОВАЯ;
-   public static final class_2960 ШАХТА_ВСПОМНИЛ;
-   public static final class_2960 ШАХТА_ПРОСИТСЯ;
-   public static final class_2960 ШАХТА_ПОШЛИ;
-   public static final class_2960 ШАХТА_НЕ_ВЗЯЛ;
-   public static final class_2960 ШАХТА_ДНЁМ_ПРОСИТСЯ;
-   public static final class_2960 ШАХТА_ДНЁМ_ПОШЛИ;
-   public static final class_2960 ШАХТА_ДНЁМ_НЕТ;
-   public static final class_2960 БОЙ_ПРОСИТСЯ_НОЧЬЮ;
-   public static final class_2960 БОЙ_ХОТЕЛ_ДРАТЬСЯ;
-   public static final class_2960 ДОЛГИЙ_ПУТЬ;
-   public static final class_2960 ДОЛГИЙ_БЕГ;
-   public static final class_2960 ШАХТА_ЗАБРОШЕННАЯ;
-   public static final class_2960 ШАХТА_ТЕЛЕЖКА;
-   public static final class_2960 ШАХТА_ПАУТИНА;
-   public static final class_2960 ШАХТА_РЕЛЬСЫ;
-   public static final class_2960 ШАХТА_СПАВНЕР_ПАУКОВ;
-   public static final class_2960 ШАХТА_ТЕМНИЦА;
-   public static final class_2960 ШАХТА_СПАВНЕР;
-   public static final class_2960 ШАХТА_СПАВНЕР_СЛОМАН;
-   public static final class_2960 ШАХТА_ФАКЕЛ;
-   public static final class_2960 ШАХТА_КРЕПОСТЬ;
-   public static final class_2960 ШАХТА_БИБЛИОТЕКА;
-   public static final class_2960 ШАХТА_РАМКА;
-   public static final class_2960 ШАХТА_ЧЕШУЙНИЦА;
-   public static final class_2960 ШАХТА_ПОРТАЛ_КРАЙ;
-   public static final class_2960 ШАХТА_ГОРОД;
-   public static final class_2960 ШАХТА_КРИКУН;
-   public static final class_2960 ШАХТА_ВАРДЕН;
-   public static final class_2960 ШАХТА_ЗАЛЫ;
-   public static final class_2960 ШАХТА_ИСПЫТАНИЕ;
-   public static final class_2960 ШАХТА_БРИЗ;
-   public static final class_2960 ШАХТА_ХРАНИЛИЩЕ;
-   public static final class_2960 ШАХТА_РАЗРУШЕННЫЙ_ПОРТАЛ;
-   public static final class_2960 ШАХТА_ПОРТАЛ_АД;
-   public static final class_2960 ШАХТА_ТЬМА;
-   public static final class_2960 ШАХТА_ЖЕОДА;
-   public static final class_2960 ШАХТА_ЖЕОДА_ИГРАЕТ;
-   public static final class_2960 ШАХТА_КОСТИ;
-   public static final class_2960 ШАХТА_КАНЬОН;
-   public static final class_2960 ШАХТА_КАНЬОН_ЛАВА;
-   public static final class_2960 ШАХТА_ОГРОМНАЯ;
-   public static final class_2960 ШАХТА_СЛИЗЕНЬ;
-   public static final class_2960 ШАХТА_ВЕРНУЛСЯ;
-   public static final class_2960 ШАХТА_ДРАКОН;
-   public static final class_2960 ГОРИТ;
-   public static final class_2960 ШАХТА_НАУЧИЛСЯ;
-   public static final class_2960 ШАХТА_ПЕРВЫЙ_УГОЛЬ;
-   public static final class_2960 ШАХТА_ПЕРВОЕ_ЖЕЛЕЗО;
-   public static final class_2960 ШАХТА_ПЕРВЫЙ_ЛАЗУРИТ;
-   public static final class_2960 ШАХТА_ПЕРВОЕ_ЗОЛОТО;
-   public static final class_2960 ШАХТА_ПЕРВАЯ_КРАСНАЯ;
-   public static final class_2960 ШАХТА_ПЕРВЫЙ_АЛМАЗ;
-   public static final class_2960 ШАХТА_ПЕРВЫЙ_ИЗУМРУД;
-   public static final class_2960 ШАХТА_ОТДАЛ_РУДУ;
-   public static final class_2960 САМ_В_ШАХТУ_ИДУ;
-   public static final class_2960 САМ_В_ШАХТУ_ПОСЛЕ_ДОЖДЯ;
-   public static final class_2960 САМ_В_ШАХТУ_ТЫ_ПРИШЁЛ;
-   public static final class_2960 САМ_В_ШАХТУ_Я_С_ТОБОЙ;
-   public static final class_2960 ШАХТА_КИРКА_ТРЕЩИТ;
-   public static final class_2960 ШАХТА_КИРКА_ХОЗЯЙКИ_ВСЁ;
-   public static final class_2960 ШАХТА_ДАЙ_КИРКУ;
-   public static final class_2960 ШАХТА_КИРКА_ВСЁ;
-   public static final class_2960 ШАХТА_НЕ_ВЗЯТЬ;
-   public static final class_2960 ШАХТА_ЛАВА_ЗА;
-   public static final class_2960 ШАХТА_ЛАВА_У;
-   public static final class_2960 ШАХТА_УСТАЛ;
-   public static final class_2960 ШАХТА_БЕЗ_СИЛ;
-   public static final class_2960 СОН_НЕТ_ВТОРОЙ;
-   public static final class_2960 СОН_ТЫ_ПОСТАВИЛ;
-   public static final class_2960 СОН_ОДИН_ДАЛЕКО;
-   public static final class_2960 СОН_ТЫ_НЕДАЛЕКО;
-   public static final class_2960 СОН_ТЫ_ТУТ;
-   public static final Set<class_2960> ШАХТА_МЕСТА;
-   public static final Set<class_2960> ШАХТА;
-   public static final class_2960 БОЙ_ДАЙ;
-   public static final class_2960 БОЙ_КУЛАКАМИ;
-   public static final class_2960 БОЙ_СЛОМАЛОСЬ;
-   public static final class_2960 БОЙ_СТРЕЛ_НЕТ;
-   public static final class_2960 БОЙ_МИМО;
-   public static final class_2960 БОЙ_В_ЩИТ;
-   public static final class_2960 БОЙ_КРИПЕР_ОТСКОК;
-   public static final class_2960 БОЙ_КРИПЕР_ЦЕЛ;
-   public static final class_2960 БОЙ_КРИПЕР_ЗАДЕЛО;
-   public static final class_2960 БОЙ_КРИПЕР_ЩИТ;
-   public static final class_2960 БОЙ_БРОСИЛ;
-   public static final class_2960 БОЙ_С_ТОБОЙ_СНОВА;
-   public static final class_2960 БОЙ_ДАЛЬШЕ_САМ;
-   public static final class_2960 БОЙ_ИЗ_НОРЫ_ДОМОЙ;
-   public static final class_2960 БОЙ_Я_ТУТ;
-   public static final class_2960 БОЙ_ОН_ТУТ;
-   public static final class_2960 БОЙ_НЕ_УХОДИ;
-   public static final class_2960 БОЙ_ВЫЛЕЗ;
-   public static final class_2960 БОЙ_КОРОБКА;
-   public static final class_2960 БОЙ_ДРУГОЕ;
-   public static final Set<class_2960> БОЙ;
+   public static final ResourceLocation ЖЕЛЕЗО_СПАСИБО;
+   public static final ResourceLocation ЖЕЛЕЗО_БЕЗ_ПРОСЬБЫ;
+   public static final ResourceLocation ПЕЧКА_ГДЕ;
+   public static final ResourceLocation ПЕЧКА_ПОКАЖУ;
+   public static final ResourceLocation ПЕЧКА_ГДЕ_ХОЧЕШЬ;
+   public static final ResourceLocation ПЕЧКА_ПОСТАВИЛ;
+   public static final ResourceLocation ПЕЧКА_КАМЕНЬ_ДАЙ;
+   public static final ResourceLocation ПЕЧКА_КАМЕНЬ_СПАСИБО;
+   public static final ResourceLocation ПЕЧКА_КАМЕНЬ_МАЛО;
+   public static final ResourceLocation ПЕЧКА_ЖДЁТ;
+   public static final ResourceLocation ПЕЧКА_ВЕРНИ_СЛИТКИ;
+   public static final ResourceLocation ПЕЧКА_ВЕРНИ_РУДУ;
+   public static final ResourceLocation ПЕЧКА_ВЕРНИ_ТОПЛИВО;
+   public static final ResourceLocation ПЕЧКА_ТОПЛИВО;
+   public static final ResourceLocation ПЕЧКА_ВЕРНУЛ;
+   public static final ResourceLocation ПЕЧКА_ЗЛЮСЬ;
+   public static final ResourceLocation ПЕЧКА_ДРОВА_ЗЛЮСЬ;
+   public static final ResourceLocation НАЙДИ_ЗЛЮСЬ_ПЕЧКА;
+   public static final ResourceLocation ПЕЧКА_СЛОМАЛ;
+   public static final ResourceLocation ШАХТА_ОСТАВИЛ_СЕБЕ;
+   public static final ResourceLocation ЖЕЛЕЗО_СДЕЛАЛ;
+   public static final Set<ResourceLocation> ЖЕЛЕЗО_САМ;
+   public static final ResourceLocation ИНВ_ДОМОЙ;
+   public static final ResourceLocation ИНВ_ЗАБИТ;
+   public static final ResourceLocation ИНВ_ВЫКИНУЛ;
+   public static final ResourceLocation ИНВ_ДОГОНЮ;
+   public static final Set<ResourceLocation> ИНВЕНТАРЬ;
+   public static final ResourceLocation ШАХТА_ВСКРЫЛ;
+   public static final ResourceLocation ШАХТА_ЗАМЕТИЛ;
+   public static final ResourceLocation ШАХТА_СЛЫШУ_БОЮСЬ;
+   public static final ResourceLocation ШАХТА_СЛЫШУ_НЕ_БОЮСЬ;
+   public static final ResourceLocation ШАХТА_ОТДАЮ;
+   public static final ResourceLocation ШАХТА_ПРИМЕТА;
+   public static final ResourceLocation ШАХТА_ПЫШНАЯ;
+   public static final ResourceLocation ШАХТА_ЯГОДЫ_ЧТО;
+   public static final ResourceLocation ШАХТА_ЯГОДЫ_СЪЕЛ;
+   public static final ResourceLocation ШАХТА_КАРСТОВАЯ;
+   public static final ResourceLocation ШАХТА_ВСПОМНИЛ;
+   public static final ResourceLocation ШАХТА_ПРОСИТСЯ;
+   public static final ResourceLocation ШАХТА_ПОШЛИ;
+   public static final ResourceLocation ШАХТА_НЕ_ВЗЯЛ;
+   public static final ResourceLocation ШАХТА_ДНЁМ_ПРОСИТСЯ;
+   public static final ResourceLocation ШАХТА_ДНЁМ_ПОШЛИ;
+   public static final ResourceLocation ШАХТА_ДНЁМ_НЕТ;
+   public static final ResourceLocation БОЙ_ПРОСИТСЯ_НОЧЬЮ;
+   public static final ResourceLocation БОЙ_ХОТЕЛ_ДРАТЬСЯ;
+   public static final ResourceLocation ДОЛГИЙ_ПУТЬ;
+   public static final ResourceLocation ДОЛГИЙ_БЕГ;
+   public static final ResourceLocation ШАХТА_ЗАБРОШЕННАЯ;
+   public static final ResourceLocation ШАХТА_ТЕЛЕЖКА;
+   public static final ResourceLocation ШАХТА_ПАУТИНА;
+   public static final ResourceLocation ШАХТА_РЕЛЬСЫ;
+   public static final ResourceLocation ШАХТА_СПАВНЕР_ПАУКОВ;
+   public static final ResourceLocation ШАХТА_ТЕМНИЦА;
+   public static final ResourceLocation ШАХТА_СПАВНЕР;
+   public static final ResourceLocation ШАХТА_СПАВНЕР_СЛОМАН;
+   public static final ResourceLocation ШАХТА_ФАКЕЛ;
+   public static final ResourceLocation ШАХТА_КРЕПОСТЬ;
+   public static final ResourceLocation ШАХТА_БИБЛИОТЕКА;
+   public static final ResourceLocation ШАХТА_РАМКА;
+   public static final ResourceLocation ШАХТА_ЧЕШУЙНИЦА;
+   public static final ResourceLocation ШАХТА_ПОРТАЛ_КРАЙ;
+   public static final ResourceLocation ШАХТА_ГОРОД;
+   public static final ResourceLocation ШАХТА_КРИКУН;
+   public static final ResourceLocation ШАХТА_ВАРДЕН;
+   public static final ResourceLocation ШАХТА_ЗАЛЫ;
+   public static final ResourceLocation ШАХТА_ИСПЫТАНИЕ;
+   public static final ResourceLocation ШАХТА_БРИЗ;
+   public static final ResourceLocation ШАХТА_ХРАНИЛИЩЕ;
+   public static final ResourceLocation ШАХТА_РАЗРУШЕННЫЙ_ПОРТАЛ;
+   public static final ResourceLocation ШАХТА_ПОРТАЛ_АД;
+   public static final ResourceLocation ШАХТА_ТЬМА;
+   public static final ResourceLocation ШАХТА_ЖЕОДА;
+   public static final ResourceLocation ШАХТА_ЖЕОДА_ИГРАЕТ;
+   public static final ResourceLocation ШАХТА_КОСТИ;
+   public static final ResourceLocation ШАХТА_КАНЬОН;
+   public static final ResourceLocation ШАХТА_КАНЬОН_ЛАВА;
+   public static final ResourceLocation ШАХТА_ОГРОМНАЯ;
+   public static final ResourceLocation ШАХТА_СЛИЗЕНЬ;
+   public static final ResourceLocation ШАХТА_ВЕРНУЛСЯ;
+   public static final ResourceLocation ШАХТА_ДРАКОН;
+   public static final ResourceLocation ГОРИТ;
+   public static final ResourceLocation ШАХТА_НАУЧИЛСЯ;
+   public static final ResourceLocation ШАХТА_ПЕРВЫЙ_УГОЛЬ;
+   public static final ResourceLocation ШАХТА_ПЕРВОЕ_ЖЕЛЕЗО;
+   public static final ResourceLocation ШАХТА_ПЕРВЫЙ_ЛАЗУРИТ;
+   public static final ResourceLocation ШАХТА_ПЕРВОЕ_ЗОЛОТО;
+   public static final ResourceLocation ШАХТА_ПЕРВАЯ_КРАСНАЯ;
+   public static final ResourceLocation ШАХТА_ПЕРВЫЙ_АЛМАЗ;
+   public static final ResourceLocation ШАХТА_ПЕРВЫЙ_ИЗУМРУД;
+   public static final ResourceLocation ШАХТА_ОТДАЛ_РУДУ;
+   public static final ResourceLocation САМ_В_ШАХТУ_ИДУ;
+   public static final ResourceLocation САМ_В_ШАХТУ_ПОСЛЕ_ДОЖДЯ;
+   public static final ResourceLocation САМ_В_ШАХТУ_ТЫ_ПРИШЁЛ;
+   public static final ResourceLocation САМ_В_ШАХТУ_Я_С_ТОБОЙ;
+   public static final ResourceLocation ШАХТА_КИРКА_ТРЕЩИТ;
+   public static final ResourceLocation ШАХТА_КИРКА_ХОЗЯЙКИ_ВСЁ;
+   public static final ResourceLocation ШАХТА_ДАЙ_КИРКУ;
+   public static final ResourceLocation ШАХТА_КИРКА_ВСЁ;
+   public static final ResourceLocation ШАХТА_НЕ_ВЗЯТЬ;
+   public static final ResourceLocation ШАХТА_ЛАВА_ЗА;
+   public static final ResourceLocation ШАХТА_ЛАВА_У;
+   public static final ResourceLocation ШАХТА_УСТАЛ;
+   public static final ResourceLocation ШАХТА_БЕЗ_СИЛ;
+   public static final ResourceLocation СОН_НЕТ_ВТОРОЙ;
+   public static final ResourceLocation СОН_ТЫ_ПОСТАВИЛ;
+   public static final ResourceLocation СОН_ОДИН_ДАЛЕКО;
+   public static final ResourceLocation СОН_ТЫ_НЕДАЛЕКО;
+   public static final ResourceLocation СОН_ТЫ_ТУТ;
+   public static final Set<ResourceLocation> ШАХТА_МЕСТА;
+   public static final Set<ResourceLocation> ШАХТА;
+   public static final ResourceLocation БОЙ_ДАЙ;
+   public static final ResourceLocation БОЙ_КУЛАКАМИ;
+   public static final ResourceLocation БОЙ_СЛОМАЛОСЬ;
+   public static final ResourceLocation БОЙ_СТРЕЛ_НЕТ;
+   public static final ResourceLocation БОЙ_МИМО;
+   public static final ResourceLocation БОЙ_В_ЩИТ;
+   public static final ResourceLocation БОЙ_КРИПЕР_ОТСКОК;
+   public static final ResourceLocation БОЙ_КРИПЕР_ЦЕЛ;
+   public static final ResourceLocation БОЙ_КРИПЕР_ЗАДЕЛО;
+   public static final ResourceLocation БОЙ_КРИПЕР_ЩИТ;
+   public static final ResourceLocation БОЙ_БРОСИЛ;
+   public static final ResourceLocation БОЙ_С_ТОБОЙ_СНОВА;
+   public static final ResourceLocation БОЙ_ДАЛЬШЕ_САМ;
+   public static final ResourceLocation БОЙ_ИЗ_НОРЫ_ДОМОЙ;
+   public static final ResourceLocation БОЙ_Я_ТУТ;
+   public static final ResourceLocation БОЙ_ОН_ТУТ;
+   public static final ResourceLocation БОЙ_НЕ_УХОДИ;
+   public static final ResourceLocation БОЙ_ВЫЛЕЗ;
+   public static final ResourceLocation БОЙ_КОРОБКА;
+   public static final ResourceLocation БОЙ_ДРУГОЕ;
+   public static final Set<ResourceLocation> БОЙ;
    public static final List<String> ЦВЕТЫ_ОБЫЧНЫЕ;
    public static final List<String> ЦВЕТЫ_ОСОБЫЕ;
-   public static final class_2960 ЦВЕТЫ_РАЗНЫЕ;
-   public static final Set<class_2960> ЦВЕТЫ;
-   public static final class_2960 ЕДА_ПРОСИТ;
-   public static final class_2960 ЕДА_НАПОМНИТЬ;
-   public static final class_2960 ЕДА_СПАСИБО;
-   public static final class_2960 ЕДА_НЕ_ЕДА;
-   public static final class_2960 ЕДА_НУ_ЛАДНО;
-   public static final class_2960 ЕДА_СХОЖУ;
-   public static final class_2960 ЕДА_ПОЕЛ;
-   public static final class_2960 ЕДА_МОЁ;
-   public static final class_2960 ЕДА_МОЁ_СПАСИБО;
-   public static final class_2960 ЕДА_МОЁ_НЕТ;
-   public static final class_2960 ДОБЫЧА_ЗЛЮСЬ;
-   public static final class_2960 ДОБЫЧА_ДРОВА_ЗЛЮСЬ;
-   public static final class_2960 ЕДА_ОТДАЁТ_СВОЮ;
-   public static final class_2960 ЕДА_ОХОТА;
-   public static final class_2960 ЕДА_ДОБЫЛ;
-   public static final class_2960 ЕДА_СЫРОЕ;
-   public static final class_2960 ЕДА_ЛЕНЬ;
-   public static final class_2960 ЕДА_ОХОТА_НЕ_ВЫШЛА;
-   public static final class_2960 ЕДА_ЗВЕРЬ_В_ВОДЕ;
-   public static final class_2960 ЕДА_МЯСО_В_ВОДЕ;
-   public static final class_2960 ЕДА_НЕ_ДОСТАТЬ_КОРОВУ;
-   public static final class_2960 ЕДА_НЕ_ДОСТАТЬ_СВИНЬЮ;
-   public static final class_2960 ЕДА_НЕ_ДОСТАТЬ_ОВЦУ;
-   public static final class_2960 ЕДА_НЕ_ДОСТАТЬ_КУРИЦУ;
-   public static final class_2960 ЕДА_ЗАМЕТИЛ;
-   public static final class_2960 ЕДА_ОБОШЁЛ;
-   public static final class_2960 ЕДА_ДОМОЙ;
-   public static final class_2960 ЕДА_ПРИШЁЛ;
-   public static final class_2960 ЕДА_УБЕЖАЛ;
-   public static final class_2960 НАЙДИ_ИДУ;
-   public static final class_2960 НАЙДИ_ДОЖДЬ;
-   public static final class_2960 НАЙДИ_УСТАЛ;
-   public static final class_2960 НАЙДИ_ПОД_ЗЕМЛЁЙ;
-   public static final class_2960 НАЙДИ_ДЕРЖИ;
-   public static final class_2960 НАЙДИ_НИЧЕГО;
-   public static final class_2960 НАЙДИ_СЪЕЛ;
-   public static final class_2960 НАЙДИ_НАШЁЛ_ТЕБЯ;
-   public static final class_2960 НАЙДИ_ПОЛНЫЙ;
-   public static final class_2960 НАЙДИ_ЗЛЮСЬ_УДАРЫ;
-   public static final class_2960 НАЙДИ_ЗЛЮСЬ_СТЕНА;
-   public static final class_2960 НАЙДИ_ЗЛЮСЬ_ДОБЫЧА;
-   public static final class_2960 НАЙДИ_ЗЛЮСЬ_ВОДА;
-   public static final class_2960 НАЙДИ_ЗА_МНОЙ_ДЕРЖИ;
-   public static final class_2960 НАЙДИ_ЗА_МНОЙ_ПУСТО;
-   public static final class_2960 ЕДА_БУРЧИТ;
-   public static final class_2960 ЕДА_ТЫ_ЕШЬ;
-   public static final class_2960 ЕДА_ЖДАЛ;
-   public static final class_2960 ЕДА_ЖИТЕЛЬ;
-   public static final class_2960 ЕДА_ЗОЛОТО;
-   public static final class_2960 ЕДА_ЗОЛОТО_СЪЕЛ;
-   public static final class_2960 ЕДА_БЕЗ_ПРОСЬБЫ;
-   public static final class_2960 ЕДА_БЕЗ_ПРОСЬБЫ_МНОГО;
-   public static final class_2960 ЕДА_ЗОЛОТО_ВМЕСТО;
-   public static final Set<class_2960> НАЙДИ;
-   public static final Set<class_2960> ЕДА;
-   private static final List<class_2960> НЕ_ЗВЕРИ;
-   private static final Map<class_2960, Integer> ПРИОРИТЕТ;
+   public static final ResourceLocation ЦВЕТЫ_РАЗНЫЕ;
+   public static final Set<ResourceLocation> ЦВЕТЫ;
+   public static final ResourceLocation ЕДА_ПРОСИТ;
+   public static final ResourceLocation ЕДА_НАПОМНИТЬ;
+   public static final ResourceLocation ЕДА_СПАСИБО;
+   public static final ResourceLocation ЕДА_НЕ_ЕДА;
+   public static final ResourceLocation ЕДА_НУ_ЛАДНО;
+   public static final ResourceLocation ЕДА_СХОЖУ;
+   public static final ResourceLocation ЕДА_ПОЕЛ;
+   public static final ResourceLocation ЕДА_МОЁ;
+   public static final ResourceLocation ЕДА_МОЁ_СПАСИБО;
+   public static final ResourceLocation ЕДА_МОЁ_НЕТ;
+   public static final ResourceLocation ДОБЫЧА_ЗЛЮСЬ;
+   public static final ResourceLocation ДОБЫЧА_ДРОВА_ЗЛЮСЬ;
+   public static final ResourceLocation ЕДА_ОТДАЁТ_СВОЮ;
+   public static final ResourceLocation ЕДА_ОХОТА;
+   public static final ResourceLocation ЕДА_ДОБЫЛ;
+   public static final ResourceLocation ЕДА_СЫРОЕ;
+   public static final ResourceLocation ЕДА_ЛЕНЬ;
+   public static final ResourceLocation ЕДА_ОХОТА_НЕ_ВЫШЛА;
+   public static final ResourceLocation ЕДА_ЗВЕРЬ_В_ВОДЕ;
+   public static final ResourceLocation ЕДА_МЯСО_В_ВОДЕ;
+   public static final ResourceLocation ЕДА_НЕ_ДОСТАТЬ_КОРОВУ;
+   public static final ResourceLocation ЕДА_НЕ_ДОСТАТЬ_СВИНЬЮ;
+   public static final ResourceLocation ЕДА_НЕ_ДОСТАТЬ_ОВЦУ;
+   public static final ResourceLocation ЕДА_НЕ_ДОСТАТЬ_КУРИЦУ;
+   public static final ResourceLocation ЕДА_ЗАМЕТИЛ;
+   public static final ResourceLocation ЕДА_ОБОШЁЛ;
+   public static final ResourceLocation ЕДА_ДОМОЙ;
+   public static final ResourceLocation ЕДА_ПРИШЁЛ;
+   public static final ResourceLocation ЕДА_УБЕЖАЛ;
+   public static final ResourceLocation НАЙДИ_ИДУ;
+   public static final ResourceLocation НАЙДИ_ДОЖДЬ;
+   public static final ResourceLocation НАЙДИ_УСТАЛ;
+   public static final ResourceLocation НАЙДИ_ПОД_ЗЕМЛЁЙ;
+   public static final ResourceLocation НАЙДИ_ДЕРЖИ;
+   public static final ResourceLocation НАЙДИ_НИЧЕГО;
+   public static final ResourceLocation НАЙДИ_СЪЕЛ;
+   public static final ResourceLocation НАЙДИ_НАШЁЛ_ТЕБЯ;
+   public static final ResourceLocation НАЙДИ_ПОЛНЫЙ;
+   public static final ResourceLocation НАЙДИ_ЗЛЮСЬ_УДАРЫ;
+   public static final ResourceLocation НАЙДИ_ЗЛЮСЬ_СТЕНА;
+   public static final ResourceLocation НАЙДИ_ЗЛЮСЬ_ДОБЫЧА;
+   public static final ResourceLocation НАЙДИ_ЗЛЮСЬ_ВОДА;
+   public static final ResourceLocation НАЙДИ_ЗА_МНОЙ_ДЕРЖИ;
+   public static final ResourceLocation НАЙДИ_ЗА_МНОЙ_ПУСТО;
+   public static final ResourceLocation ЕДА_БУРЧИТ;
+   public static final ResourceLocation ЕДА_ТЫ_ЕШЬ;
+   public static final ResourceLocation ЕДА_ЖДАЛ;
+   public static final ResourceLocation ЕДА_ЖИТЕЛЬ;
+   public static final ResourceLocation ЕДА_ЗОЛОТО;
+   public static final ResourceLocation ЕДА_ЗОЛОТО_СЪЕЛ;
+   public static final ResourceLocation ЕДА_БЕЗ_ПРОСЬБЫ;
+   public static final ResourceLocation ЕДА_БЕЗ_ПРОСЬБЫ_МНОГО;
+   public static final ResourceLocation ЕДА_ЗОЛОТО_ВМЕСТО;
+   public static final Set<ResourceLocation> НАЙДИ;
+   public static final Set<ResourceLocation> ЕДА;
+   private static final List<ResourceLocation> НЕ_ЗВЕРИ;
+   private static final Map<ResourceLocation, Integer> ПРИОРИТЕТ;
    private static final double РЯДОМ = (double)16.0F;
    private static final Pattern МЕТКА;
    private static final Pattern ХВОСТ;
-   private static final Map<class_2960, List<Реплика>> ПРО;
-   private static final Map<class_2960, String> ЗОВУТ;
+   private static final Map<ResourceLocation, List<Реплика>> ПРО;
+   private static final Map<ResourceLocation, String> ЗОВУТ;
    private static int отложено;
    private static final String ПАПКА = "assets/mcfriend/lines/";
    private static final Pattern С_НОМЕРОМ;
@@ -477,14 +478,14 @@ public final class Lines {
    private static final String ПОТОМ = ", потом ";
    private static final Map<String, Integer> ВЗГЛЯДЫ;
    static final double ТЕБЕ_СЛЫШНО = (double)16.0F;
-   private static final Map<class_2960, Integer> ВЗГЛЯД;
-   private static final Map<class_2960, String> ГОЛОС;
-   private static final Map<class_2960, String> ГОЛОС_СНАЧАЛА;
-   private static final Map<class_2960, class_2960> ГРУППА;
+   private static final Map<ResourceLocation, Integer> ВЗГЛЯД;
+   private static final Map<ResourceLocation, String> ГОЛОС;
+   private static final Map<ResourceLocation, String> ГОЛОС_СНАЧАЛА;
+   private static final Map<ResourceLocation, ResourceLocation> ГРУППА;
    private static final Pattern ГРУППА_СТРОКА;
-   private static final Set<class_2960> БОИТСЯ;
-   private static final Set<class_2960> ВЕНОЙ;
-   private static final Map<class_2960, Double> ИЗДАЛЕКА;
+   private static final Set<ResourceLocation> БОИТСЯ;
+   private static final Set<ResourceLocation> ВЕНОЙ;
+   private static final Map<ResourceLocation, Double> ИЗДАЛЕКА;
    private static final Pattern ИЗДАЛЕКА_СТРОКА;
    private static final double ИЗДАЛЕКА_ОБЫЧНО = (double)16.0F;
    private static final double ВЫСОКО;
@@ -527,12 +528,12 @@ public final class Lines {
       return сил < (double)3.0F ? (String)ЭНЕРГИЯ_МЕТКИ.get(0) : (сил < (double)5.0F ? (String)ЭНЕРГИЯ_МЕТКИ.get(1) : (сил < (double)7.0F ? (String)ЭНЕРГИЯ_МЕТКИ.get(2) : (сил < (double)9.0F ? (String)ЭНЕРГИЯ_МЕТКИ.get(3) : (String)ЭНЕРГИЯ_МЕТКИ.get(4))));
    }
 
-   public static class_2960 подарок(String род, String место) {
+   public static ResourceLocation подарок(String род, String место) {
       return McFriend.id("gift_" + род + "_" + место);
    }
 
-   private static Set<class_2960> подарки() {
-      Set<class_2960> все = new LinkedHashSet();
+   private static Set<ResourceLocation> подарки() {
+      Set<ResourceLocation> все = new LinkedHashSet();
 
       for(String род : List.of("pickaxe", "axe", "shovel", "hoe")) {
          for(String место : List.of("thanks", "spare", "third", "better_spare", "better_main")) {
@@ -547,18 +548,18 @@ public final class Lines {
       return Collections.unmodifiableSet(все);
    }
 
-   private static Set<class_2960> вместе(Set<class_2960> было, class_2960... ещё) {
-      Set<class_2960> все = new HashSet(было);
+   private static Set<ResourceLocation> вместе(Set<ResourceLocation> было, ResourceLocation... ещё) {
+      Set<ResourceLocation> все = new HashSet(было);
       Collections.addAll(все, ещё);
       return Set.copyOf(все);
    }
 
-   public static class_2960 цветок(String имя) {
+   public static ResourceLocation цветок(String имя) {
       return McFriend.id("flower_" + имя);
    }
 
-   private static Set<class_2960> цветы() {
-      Set<class_2960> все = new LinkedHashSet();
+   private static Set<ResourceLocation> цветы() {
+      Set<ResourceLocation> все = new LinkedHashSet();
 
       for(String имя : ЦВЕТЫ_ОБЫЧНЫЕ) {
          все.add(цветок(имя));
@@ -572,15 +573,15 @@ public final class Lines {
       return Collections.unmodifiableSet(все);
    }
 
-   public static boolean дождь(class_2960 вид) {
+   public static boolean дождь(ResourceLocation вид) {
       return ДОЖДЬ_НАЧАЛСЯ.equals(вид) || ДОЖДЬ_БЕЖИТ.equals(вид) || ДОЖДЬ_УКРЫЛСЯ.equals(вид) || ДОЖДЬ_ДОМА.equals(вид) || ДОЖДЬ_НЕГДЕ.equals(вид) || ДОЖДЬ_ЖДЁТ.equals(вид) || ДОЖДЬ_КОНЧИЛСЯ.equals(вид) || СНЕГ.equals(вид);
    }
 
-   public static boolean грохот(class_2960 вид) {
+   public static boolean грохот(ResourceLocation вид) {
       return ВЗРЫВ.equals(вид) || МОЛНИЯ.equals(вид) || СПРЯТАЛСЯ.equals(вид) || КРОВАТЬ.equals(вид) || ФИТИЛЬ.equals(вид) || ПОСЛЕ_ФИТИЛЯ.equals(вид);
    }
 
-   public static boolean вода(class_2960 вид) {
+   public static boolean вода(ResourceLocation вид) {
       return ПЕРЕД_ВОДОЙ.equals(вид) || ПЛЮХ.equals(вид) || ВЫЛЕЗ.equals(вид);
    }
 
@@ -589,8 +590,8 @@ public final class Lines {
       return встроенное != null ? встроенное : Trick.свой(слово);
    }
 
-   private static boolean тыРядом(class_1297 кто) {
-      return кто.method_37908().method_8604(кто.method_23317(), кто.method_23318(), кто.method_23321(), (double)16.0F, (ты) -> !ты.method_7325() && ты.method_5805()) != null;
+   private static boolean тыРядом(Entity кто) {
+      return кто.level().getNearestPlayer(кто.getX(), кто.getY(), кто.getZ(), (double)16.0F, (ты) -> !ты.isSpectator() && ты.isAlive()) != null;
    }
 
    private static List<String> прочитать(String имя) {
@@ -662,8 +663,8 @@ public final class Lines {
       отложено = 0;
       ГРУППА.clear();
 
-      for(class_2960 вид : class_7923.field_41177.method_10235()) {
-         List<String> строки = прочитать("minecraft".equals(вид.method_12836()) ? вид.method_12832() : вид.method_12836() + "_" + вид.method_12832());
+      for(ResourceLocation вид : BuiltInRegistries.ENTITY_TYPE.keySet()) {
+         List<String> строки = прочитать("minecraft".equals(вид.getNamespace()) ? вид.getPath() : вид.getNamespace() + "_" + вид.getPath());
          if (строки != null) {
             String группа = группа(строки);
             if (группа != null) {
@@ -674,42 +675,42 @@ public final class Lines {
          }
       }
 
-      for(class_2960 группа : new LinkedHashSet(ГРУППА.values())) {
-         List<String> строки = прочитать(группа.method_12832());
+      for(ResourceLocation группа : new LinkedHashSet(ГРУППА.values())) {
+         List<String> строки = прочитать(группа.getPath());
          if (строки == null) {
-            McFriend.LOGGER.warn("Реплики: группы «{}» нет — файла {}{}.md не нашлось", new Object[]{группа.method_12832(), "assets/mcfriend/lines/", группа.method_12832()});
+            McFriend.LOGGER.warn("Реплики: группы «{}» нет — файла {}{}.md не нашлось", new Object[]{группа.getPath(), "assets/mcfriend/lines/", группа.getPath()});
          } else {
             разобрать(группа, строки);
          }
       }
 
-      for(class_2960 что : НЕ_ЗВЕРИ) {
-         List<String> строки = прочитать(что.method_12832());
+      for(ResourceLocation что : НЕ_ЗВЕРИ) {
+         List<String> строки = прочитать(что.getPath());
          if (строки != null) {
             разобрать(что, строки);
          }
       }
 
-      for(class_2960 что : ЦВЕТЫ) {
-         List<String> строки = прочитать(что.method_12832());
+      for(ResourceLocation что : ЦВЕТЫ) {
+         List<String> строки = прочитать(что.getPath());
          if (строки != null) {
             разобрать(что, строки);
          }
       }
 
-      for(class_2960 что : ЕДА) {
-         List<String> строки = прочитать(что.method_12832());
+      for(ResourceLocation что : ЕДА) {
+         List<String> строки = прочитать(что.getPath());
          if (строки != null) {
             разобрать(что, строки);
          }
       }
 
-      for(class_2960 что : ПОДАРКИ) {
-         List<String> строки = прочитать(что.method_12832());
+      for(ResourceLocation что : ПОДАРКИ) {
+         List<String> строки = прочитать(что.getPath());
          if (строки != null) {
             разобрать(что, строки);
          } else {
-            McFriend.LOGGER.warn("Реплики: нет файла {}{}.md (инструменты, список беты п. 22)", "assets/mcfriend/lines/", что.method_12832());
+            McFriend.LOGGER.warn("Реплики: нет файла {}{}.md (инструменты, список беты п. 22)", "assets/mcfriend/lines/", что.getPath());
          }
       }
 
@@ -717,8 +718,8 @@ public final class Lines {
       McFriend.LOGGER.info("Реплики: {} зверей, {} фраз; ещё {} ждут условий и пока молчат", new Object[]{ПРО.size(), всего, отложено});
    }
 
-   private static void разобрать(class_2960 вид, List<String> строки) {
-      ЗОВУТ.put(вид, вид.method_12832());
+   private static void разобрать(ResourceLocation вид, List<String> строки) {
+      ЗОВУТ.put(вид, вид.getPath());
       ПРИОРИТЕТ.put(вид, 1);
 
       for(String сырая : строки) {
@@ -912,15 +913,15 @@ public final class Lines {
       }
    }
 
-   public static boolean знаем(class_1297 кто) {
+   public static boolean знаем(Entity кто) {
       return знаем(имя(кто));
    }
 
-   public static boolean знаем(class_2960 вид) {
+   public static boolean знаем(ResourceLocation вид) {
       return !((List)ПРО.getOrDefault(вид, List.of())).isEmpty();
    }
 
-   public static boolean сМетками(class_2960 вид, Set<String> метки) {
+   public static boolean сМетками(ResourceLocation вид, Set<String> метки) {
       for(Реплика р : (List)ПРО.getOrDefault(вид, List.of())) {
          if (р.условия().containsAll(метки)) {
             return true;
@@ -930,7 +931,7 @@ public final class Lines {
       return false;
    }
 
-   public static boolean сМеткой(class_2960 вид, String метка) {
+   public static boolean сМеткой(ResourceLocation вид, String метка) {
       for(Реплика р : (List)ПРО.getOrDefault(вид, List.of())) {
          if (р.условия().contains(метка)) {
             return true;
@@ -940,19 +941,19 @@ public final class Lines {
       return false;
    }
 
-   public static Фраза про(class_1297 кто, Met встречи, class_5819 жребий) {
+   public static Фраза про(Entity кто, Met встречи, RandomSource жребий) {
       return про(имя(кто), кто, встречи, жребий);
    }
 
-   public static Фраза про(class_2960 вид, class_1297 кто, Met встречи, class_5819 жребий) {
+   public static Фраза про(ResourceLocation вид, Entity кто, Met встречи, RandomSource жребий) {
       return про(вид, кто, встречи, жребий, Set.of());
    }
 
-   public static Фраза про(class_2960 вид, class_1297 кто, Met встречи, class_5819 жребий, Set<String> есть) {
+   public static Фраза про(ResourceLocation вид, Entity кто, Met встречи, RandomSource жребий, Set<String> есть) {
       return про(вид, кто, встречи, жребий, есть, Set.of());
    }
 
-   public static Фраза про(class_2960 вид, class_1297 кто, Met встречи, class_5819 жребий, Set<String> есть, Set<String> нужно) {
+   public static Фраза про(ResourceLocation вид, Entity кто, Met встречи, RandomSource жребий, Set<String> есть, Set<String> нужно) {
       List<Реплика> можно = new ArrayList();
 
       for(Реплика р : (List)ПРО.getOrDefault(вид, List.of())) {
@@ -1028,7 +1029,7 @@ public final class Lines {
             }
          }
 
-         Реплика выбрана = (Реплика)свежие.get(жребий.method_43048(свежие.size()));
+         Реплика выбрана = (Реплика)свежие.get(жребий.nextInt(свежие.size()));
          String взята = выбрана.текст();
          было.add(взята);
          встречи.прошлая(вид, взята);
@@ -1040,7 +1041,7 @@ public final class Lines {
       }
    }
 
-   public static List<Фраза> все(class_2960 вид) {
+   public static List<Фраза> все(ResourceLocation вид) {
       List<Фраза> все = new ArrayList();
 
       for(Реплика р : (List)ПРО.getOrDefault(вид, List.of())) {
@@ -1050,7 +1051,7 @@ public final class Lines {
       return все;
    }
 
-   private static Фраза собрать(Реплика выбрана, class_2960 вид) {
+   private static Фраза собрать(Реплика выбрана, ResourceLocation вид) {
       int взглядЗверя = взгляд(вид);
       String голосЗверя = голос(вид);
       String голосСначала = (String)ГОЛОС_СНАЧАЛА.get(вид);
@@ -1070,7 +1071,7 @@ public final class Lines {
       return new Фраза(List.copyOf(куски), взглядЗверя, голосЗверя, Set.copyOf(повадки));
    }
 
-   public static Set<String> тексты(class_2960 вид, String условие) {
+   public static Set<String> тексты(ResourceLocation вид, String условие) {
       Set<String> все = new HashSet();
 
       for(Реплика р : (List)ПРО.getOrDefault(вид, List.of())) {
@@ -1082,7 +1083,7 @@ public final class Lines {
       return все;
    }
 
-   private static boolean выполнено(Реплика р, class_2960 вид, class_1297 кто, Met встречи, Set<String> есть) {
+   private static boolean выполнено(Реплика р, ResourceLocation вид, Entity кто, Met встречи, Set<String> есть) {
       int встреч = встречи.встреч(вид);
 
       for(String условие : р.условия()) {
@@ -1101,8 +1102,8 @@ public final class Lines {
                var10000 = !встречи.сказанаРаз(вид, р.текст());
                break;
             case "есть шерсть":
-               if (кто instanceof class_1472 овца) {
-                  if (!овца.method_6629()) {
+               if (кто instanceof Sheep овца) {
+                  if (!овца.isSheared()) {
                      var10000 = true;
                      break;
                   }
@@ -1111,8 +1112,8 @@ public final class Lines {
                var10000 = false;
                break;
             case "стриженая":
-               if (кто instanceof class_1472 овца) {
-                  if (овца.method_6629()) {
+               if (кто instanceof Sheep овца) {
+                  if (овца.isSheared()) {
                      var10000 = true;
                      break;
                   }
@@ -1175,8 +1176,8 @@ public final class Lines {
                var10000 = летает(кто);
                break;
             case "висит":
-               if (кто instanceof class_1420 мышь) {
-                  if (мышь.method_6450()) {
+               if (кто instanceof Bat мышь) {
+                  if (мышь.isResting()) {
                      var10000 = true;
                      break;
                   }
@@ -1194,7 +1195,7 @@ public final class Lines {
                var10000 = солнцеВысоко(кто);
                break;
             case "полнолуние":
-               var10000 = кто.method_37908().method_30273() == 0;
+               var10000 = кто.level().getMoonPhase() == 0;
                break;
             default:
                var10000 = ОБСТАНОВКА.contains(условие) && есть.contains(условие);
@@ -1209,13 +1210,13 @@ public final class Lines {
       return true;
    }
 
-   public static boolean ручной(class_1297 кто) {
-      if (кто instanceof class_1321 зверь) {
-         return зверь.method_6181();
+   public static boolean ручной(Entity кто) {
+      if (кто instanceof TamableAnimal зверь) {
+         return зверь.isTame();
       } else {
          boolean var10000;
-         if (кто instanceof class_1496 лошадь) {
-            if (лошадь.method_6727()) {
+         if (кто instanceof AbstractHorse лошадь) {
+            if (лошадь.isTamed()) {
                var10000 = true;
                return var10000;
             }
@@ -1226,10 +1227,10 @@ public final class Lines {
       }
    }
 
-   private static boolean сидит(class_1297 кто) {
+   private static boolean сидит(Entity кто) {
       boolean var10000;
-      if (кто instanceof class_1321 зверь) {
-         if (зверь.method_6172()) {
+      if (кто instanceof TamableAnimal зверь) {
+         if (зверь.isInSittingPose()) {
             var10000 = true;
             return var10000;
          }
@@ -1239,26 +1240,26 @@ public final class Lines {
       return var10000;
    }
 
-   public static boolean боится(class_1297 кто) {
+   public static boolean боится(Entity кто) {
       return БОИТСЯ.contains(имя(кто));
    }
 
-   public static boolean боится(class_2960 вид) {
+   public static boolean боится(ResourceLocation вид) {
       return БОИТСЯ.contains(вид);
    }
 
-   public static boolean издалека(class_1297 кто) {
+   public static boolean издалека(Entity кто) {
       return ИЗДАЛЕКА.containsKey(имя(кто));
    }
 
-   public static double издалекаДаль(class_1297 кто) {
+   public static double издалекаДаль(Entity кто) {
       return (Double)ИЗДАЛЕКА.getOrDefault(имя(кто), (double)0.0F);
    }
 
-   private static boolean летает(class_1297 кто) {
+   private static boolean летает(Entity кто) {
       boolean var10000;
-      if (кто instanceof class_1420 мышь) {
-         if (!мышь.method_6450()) {
+      if (кто instanceof Bat мышь) {
+         if (!мышь.isResting()) {
             var10000 = true;
             return var10000;
          }
@@ -1268,59 +1269,59 @@ public final class Lines {
       return var10000;
    }
 
-   private static boolean сТорговцем(class_1297 кто) {
-      return !кто.method_37908().method_8390(class_3989.class, кто.method_5829().method_1014((double)16.0F), class_1297::method_5805).isEmpty();
+   private static boolean сТорговцем(Entity кто) {
+      return !кто.level().getEntitiesOfClass(WanderingTrader.class, кто.getBoundingBox().inflate((double)16.0F), Entity::isAlive).isEmpty();
    }
 
-   public static int приоритет(class_1297 кто) {
+   public static int приоритет(Entity кто) {
       return (Integer)ПРИОРИТЕТ.getOrDefault(имя(кто), 1);
    }
 
-   public static int взгляд(class_2960 вид) {
+   public static int взгляд(ResourceLocation вид) {
       return (Integer)ВЗГЛЯД.getOrDefault(вид, 6);
    }
 
-   private static String голос(class_2960 вид) {
+   private static String голос(ResourceLocation вид) {
       return (String)ГОЛОС.getOrDefault(вид, "спокойно");
    }
 
-   private static boolean вСнегу(class_1297 кто) {
-      class_2338 где = кто.method_24515();
-      return ((class_1959)кто.method_37908().method_23753(где).comp_349()).method_33599(где);
+   private static boolean вСнегу(Entity кто) {
+      BlockPos где = кто.blockPosition();
+      return ((Biome)кто.level().getBiome(где).value()).coldEnoughToSnow(где);
    }
 
-   private static boolean солнцеВысоко(class_1297 кто) {
-      return Math.cos((double)кто.method_37908().method_8442(1.0F)) >= ВЫСОКО;
+   private static boolean солнцеВысоко(Entity кто) {
+      return Math.cos((double)кто.level().getSunAngle(1.0F)) >= ВЫСОКО;
    }
 
-   private static boolean естьТакиеЖе(class_1297 кто) {
-      class_1299<?> вид = кто.method_5864();
-      return !кто.method_37908().method_8333(кто, кто.method_5829().method_1014((double)16.0F), (рядом) -> рядом.method_5864() == вид && рядом.method_5805()).isEmpty();
+   private static boolean естьТакиеЖе(Entity кто) {
+      EntityType<?> вид = кто.getType();
+      return !кто.level().getEntities(кто, кто.getBoundingBox().inflate((double)16.0F), (рядом) -> рядом.getType() == вид && рядом.isAlive()).isEmpty();
    }
 
-   public static class_2960 имя(class_1297 кто) {
-      class_2960 вид = class_7923.field_41177.method_10221(кто.method_5864());
-      return (class_2960)ГРУППА.getOrDefault(вид, вид);
+   public static ResourceLocation имя(Entity кто) {
+      ResourceLocation вид = BuiltInRegistries.ENTITY_TYPE.getKey(кто.getType());
+      return (ResourceLocation)ГРУППА.getOrDefault(вид, вид);
    }
 
-   public static String зовут(class_2960 вид) {
-      return (String)ЗОВУТ.getOrDefault(вид, вид.method_12832());
+   public static String зовут(ResourceLocation вид) {
+      return (String)ЗОВУТ.getOrDefault(вид, вид.getPath());
    }
 
-   public static Map<class_2960, String> звери() {
+   public static Map<ResourceLocation, String> звери() {
       return Collections.unmodifiableMap(ЗОВУТ);
    }
 
-   public static boolean незверь(class_2960 вид) {
+   public static boolean незверь(ResourceLocation вид) {
       return НЕ_ЗВЕРИ.contains(вид) || ПОДАРКИ.contains(вид);
    }
 
-   public static int сколько(class_2960 вид) {
+   public static int сколько(ResourceLocation вид) {
       return ((List)ПРО.getOrDefault(вид, List.of())).size();
    }
 
-   public static class_1299<?> вид(class_2960 имя) {
-      return (class_1299)class_7923.field_41177.method_17966(имя).orElse((Object)null);
+   public static EntityType<?> вид(ResourceLocation имя) {
+      return (EntityType)BuiltInRegistries.ENTITY_TYPE.getOptional(имя).orElse((Object)null);
    }
 
    static {

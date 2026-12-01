@@ -1,18 +1,19 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+
+
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
-import net.minecraft.class_1268;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-
 public final class BedCarry implements Task {
    static final int RANK = 15;
    static final int ИДТИ = 1800;
@@ -20,10 +21,10 @@ public final class BedCarry implements Task {
    static final double ДОШЁЛ = (double)1.0F;
    static final double ДАЛЕКО = (double)100.0F;
    private final BedShelter навес = new BedShelter();
-   private final Set<class_2338> плохие = new HashSet();
+   private final Set<BlockPos> плохие = new HashSet();
    private BedShelter.Место место;
    private int ставит = -1;
-   private class_243 взгляд;
+   private Vec3 взгляд;
    static final int ПРИЦЕЛ = 6;
    static final double ГЛЯДЯ = (double)15.0F;
    private boolean ищет;
@@ -41,11 +42,11 @@ public final class BedCarry implements Task {
    }
 
    public String doing() {
-      return this.место == null ? "ищет навес" : "к " + this.место.голова().method_23854();
+      return this.место == null ? "ищет навес" : "к " + this.место.голова().toShortString();
    }
 
    public boolean claims(BoryaEntity who) {
-      return who.method_37908() instanceof class_3218 && who.кровать().несёт();
+      return who.level() instanceof ServerLevel && who.кровать().несёт();
    }
 
    public void begin(BoryaEntity who) {
@@ -57,15 +58,15 @@ public final class BedCarry implements Task {
       this.шёл = 0;
       this.попыток = 0;
       this.плохие.clear();
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          who.безЛопаты(true);
          who.вплавь(true);
          BoryaBed к = who.кровать();
          if (к.несуВ() != null && к.несуСмотрит() != null) {
-            class_2338 встать = BedShelter.годится(мир, к.несуВ(), к.несуСмотрит(), (double)who.method_17682());
+            BlockPos встать = BedShelter.годится(мир, к.несуВ(), к.несуСмотрит(), (double)who.getBbHeight());
             if (встать != null) {
-               double даль = к.взялОтсюда() == null ? (double)0.0F : Math.sqrt(к.несуВ().method_10262(к.взялОтсюда()));
+               double даль = к.взялОтсюда() == null ? (double)0.0F : Math.sqrt(к.несуВ().distSqr(к.взялОтсюда()));
                this.идти(who, мир, new BedShelter.Место(к.несуВ(), к.несуСмотрит(), встать, false, даль));
                return;
             }
@@ -77,13 +78,13 @@ public final class BedCarry implements Task {
       }
    }
 
-   private void искать(BoryaEntity who, class_3218 мир) {
-      class_2338 откуда = who.кровать().взялОтсюда();
+   private void искать(BoryaEntity who, ServerLevel мир) {
+      BlockPos откуда = who.кровать().взялОтсюда();
       if (откуда == null) {
-         откуда = who.method_24515();
+         откуда = who.blockPosition();
       }
 
-      if (who.method_19538().method_1022(class_243.method_24953(откуда)) > (double)100.0F) {
+      if (who.position().distanceTo(Vec3.atCenterOf(откуда)) > (double)100.0F) {
          this.положитьРядом(who, мир, "унесло далеко от старого места");
       } else {
          this.место = null;
@@ -92,7 +93,7 @@ public final class BedCarry implements Task {
       }
    }
 
-   private void идти(BoryaEntity who, class_3218 мир, BedShelter.Место куда) {
+   private void идти(BoryaEntity who, ServerLevel мир, BedShelter.Место куда) {
       this.место = куда;
       this.шёл = 0;
       this.ставит = -1;
@@ -107,9 +108,9 @@ public final class BedCarry implements Task {
 
    public void tick(BoryaEntity who) {
       if (!this.кончил) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             if (!who.кровать().несёт()) {
                this.кончил = true;
                return;
@@ -134,7 +135,7 @@ public final class BedCarry implements Task {
 
             if (this.ставит < 0 && !this.дошёл(who)) {
                if (!this.идёт(who)) {
-                  this.неДошёл(who, мир, String.format(Locale.ROOT, "ноги встали в %.1f бл от места", who.method_19538().method_1022(class_243.method_24955(this.место.встать()))));
+                  this.неДошёл(who, мир, String.format(Locale.ROOT, "ноги встали в %.1f бл от места", who.position().distanceTo(Vec3.atBottomCenterOf(this.место.встать()))));
                   return;
                }
 
@@ -150,7 +151,7 @@ public final class BedCarry implements Task {
                who.stop();
             }
 
-            class_243 цель = BoryaBed.середина(this.место.голова(), this.место.смотрит());
+            Vec3 цель = BoryaBed.середина(this.место.голова(), this.место.смотрит());
             Gaze.глазами(who, цель);
             this.взгляд = who.eyes().точка();
             if (++this.ставит >= 6 && (Gaze.вбокДо(who, цель) <= (double)15.0F || this.ставит >= 30)) {
@@ -164,25 +165,25 @@ public final class BedCarry implements Task {
    }
 
    private boolean дошёл(BoryaEntity who) {
-      class_243 к = class_243.method_24955(this.место.встать());
-      double dx = who.method_23317() - к.field_1352;
-      double dz = who.method_23321() - к.field_1350;
-      return Math.sqrt(dx * dx + dz * dz) <= (double)1.0F && Math.abs(who.method_23318() - к.field_1351) <= (double)1.0F;
+      Vec3 к = Vec3.atBottomCenterOf(this.место.встать());
+      double dx = who.getX() - к.x;
+      double dz = who.getZ() - к.z;
+      return Math.sqrt(dx * dx + dz * dz) <= (double)1.0F && Math.abs(who.getY() - к.y) <= (double)1.0F;
    }
 
-   private void поставить(BoryaEntity who, class_3218 мир) {
+   private void поставить(BoryaEntity who, ServerLevel мир) {
       BedShelter.Место м = this.место;
-      if (BedShelter.годится(мир, м.голова(), м.смотрит(), (double)who.method_17682()) != null && BoryaBed.никого(мир, who, м.голова(), м.ноги())) {
+      if (BedShelter.годится(мир, м.голова(), м.смотрит(), (double)who.getBbHeight()) != null && BoryaBed.никого(мир, who, м.голова(), м.ноги())) {
          double мимо = Gaze.вбокДо(who, BoryaBed.середина(м.голова(), м.смотрит()));
          who.кровать().мимоПоставил(мимо);
          McFriend.LOGGER.info(String.format(Locale.ROOT, "Боря: ставлю кровать — взгляд мимо места на %.0f° (поворачивался %d тиков)", мимо, this.ставит));
          Gaze.отпустить(who, this.взгляд);
          this.взгляд = null;
-         who.method_6104(class_1268.field_5810);
+         who.swing(InteractionHand.OFF_HAND);
          BoryaBed.поставить(мир, who, who.кровать().несу(), м.голова(), м.смотрит());
          who.кровать().поставил(who, м.голова(), "под навес");
-         if (who.method_5829().method_994((new class_238(м.голова())).method_991(new class_238(м.ноги())))) {
-            who.method_5814((double)м.голова().method_10263() + (double)0.5F, (double)м.голова().method_10264() + (double)0.5625F, (double)м.голова().method_10260() + (double)0.5F);
+         if (who.getBoundingBox().intersects((new AABB(м.голова())).minmax(new AABB(м.ноги())))) {
+            who.setPos((double)м.голова().getX() + (double)0.5F, (double)м.голова().getY() + (double)0.5625F, (double)м.голова().getZ() + (double)0.5F);
          }
 
          this.кончил = true;
@@ -191,8 +192,8 @@ public final class BedCarry implements Task {
       }
    }
 
-   private void неДошёл(BoryaEntity who, class_3218 мир, String почему) {
-      McFriend.LOGGER.info("Боря: с кроватью до {} не дошёл — {}", this.место == null ? "места" : this.место.голова().method_23854(), почему);
+   private void неДошёл(BoryaEntity who, ServerLevel мир, String почему) {
+      McFriend.LOGGER.info("Боря: с кроватью до {} не дошёл — {}", this.место == null ? "места" : this.место.голова().toShortString(), почему);
       if (this.место != null) {
          this.плохие.add(this.место.голова());
       }
@@ -209,7 +210,7 @@ public final class BedCarry implements Task {
       }
    }
 
-   private void положитьРядом(BoryaEntity who, class_3218 мир, String почему) {
+   private void положитьРядом(BoryaEntity who, ServerLevel мир, String почему) {
       who.кровать().положитьРядом(who, мир, почему);
       this.кончил = true;
    }

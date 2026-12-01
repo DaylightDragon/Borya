@@ -1,23 +1,23 @@
 package net.donila.friend.move;
 
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.Direction;
+
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.class_1922;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2680;
-import net.minecraft.class_2791;
-import net.minecraft.class_2818;
-import net.minecraft.class_2826;
-import net.minecraft.class_3218;
-import net.minecraft.class_3486;
-import net.minecraft.class_3610;
-import net.minecraft.class_3612;
-import net.minecraft.class_4076;
-import net.minecraft.class_2350.class_2353;
-
 public final class Flood implements Hazard {
    public static final int CLEAR = 3;
    public static final int COLD = 4;
@@ -35,63 +35,63 @@ public final class Flood implements Hazard {
       return !this.levels.isEmpty();
    }
 
-   public static Hazard wet(final class_1922 level) {
+   public static Hazard wet(final BlockGetter level) {
       return new Hazard() {
-         public int body(class_2338 feet) {
-            return !Terrain.wet(level, feet) && !Terrain.wet(level, feet.method_10084()) ? 4 : 0;
+         public int body(BlockPos feet) {
+            return !Terrain.wet(level, feet) && !Terrain.wet(level, feet.above()) ? 4 : 0;
          }
 
-         public double toll(class_2338 feet, double walkCost) {
+         public double toll(BlockPos feet, double walkCost) {
             return (double)0.0F;
          }
       };
    }
 
-   public int body(class_2338 feet) {
-      return Math.min(this.at(feet), this.at(feet.method_10084()));
+   public int body(BlockPos feet) {
+      return Math.min(this.at(feet), this.at(feet.above()));
    }
 
-   public double toll(class_2338 feet, double walkCost) {
+   public double toll(BlockPos feet, double walkCost) {
       int level = this.body(feet);
       return level >= 3 ? (double)0.0F : TOLL[level] * walkCost;
    }
 
-   private int at(class_2338 pos) {
-      Byte level = (Byte)this.levels.get(pos.method_10063());
+   private int at(BlockPos pos) {
+      Byte level = (Byte)this.levels.get(pos.asLong());
       return level == null ? 4 : level;
    }
 
-   public static Flood around(class_3218 level, class_2338 centre) {
-      List<class_2338> flowing = new ArrayList();
-      class_2338.class_2339 cell = new class_2338.class_2339();
-      int fromX = centre.method_10263() - 8 >> 4;
-      int toX = centre.method_10263() + 8 >> 4;
-      int fromY = centre.method_10264() - 8 >> 4;
-      int toY = centre.method_10264() + 8 >> 4;
-      int fromZ = centre.method_10260() - 8 >> 4;
-      int toZ = centre.method_10260() + 8 >> 4;
+   public static Flood around(ServerLevel level, BlockPos centre) {
+      List<BlockPos> flowing = new ArrayList();
+      BlockPos.MutableBlockPos cell = new BlockPos.MutableBlockPos();
+      int fromX = centre.getX() - 8 >> 4;
+      int toX = centre.getX() + 8 >> 4;
+      int fromY = centre.getY() - 8 >> 4;
+      int toY = centre.getY() + 8 >> 4;
+      int fromZ = centre.getZ() - 8 >> 4;
+      int toZ = centre.getZ() + 8 >> 4;
 
       for(int sx = fromX; sx <= toX; ++sx) {
          for(int sz = fromZ; sz <= toZ; ++sz) {
-            class_2791 chunk = level.method_14178().method_12126(sx, sz, false);
-            if (chunk instanceof class_2818 full) {
+            ChunkAccess chunk = level.getChunkSource().getChunk(sx, sz, false);
+            if (chunk instanceof LevelChunk full) {
                for(int sy = fromY; sy <= toY; ++sy) {
-                  int index = full.method_31603(sy);
-                  if (index >= 0 && index < full.method_12006().length) {
-                     class_2826 section = full.method_12006()[index];
-                     if (section != null && !section.method_38292() && section.method_19523((state) -> state.method_26227().method_15767(class_3486.field_15517))) {
-                        int baseX = class_4076.method_18688(sx);
-                        int baseY = class_4076.method_18688(sy);
-                        int baseZ = class_4076.method_18688(sz);
+                  int index = full.getSectionIndexFromSectionY(sy);
+                  if (index >= 0 && index < full.getSections().length) {
+                     LevelChunkSection section = full.getSections()[index];
+                     if (section != null && !section.hasOnlyAir() && section.maybeHas((state) -> state.getFluidState().is(FluidTags.WATER))) {
+                        int baseX = SectionPos.sectionToBlockCoord(sx);
+                        int baseY = SectionPos.sectionToBlockCoord(sy);
+                        int baseZ = SectionPos.sectionToBlockCoord(sz);
 
                         for(int y = 0; y < 16; ++y) {
                            for(int z = 0; z < 16; ++z) {
                               for(int x = 0; x < 16; ++x) {
-                                 class_3610 fluid = section.method_12254(x, y, z).method_26227();
-                                 if (fluid.method_15767(class_3486.field_15517)) {
-                                    cell.method_10103(baseX + x, baseY + y, baseZ + z);
-                                    if (Math.abs(cell.method_10263() - centre.method_10263()) <= 8 && Math.abs(cell.method_10264() - centre.method_10264()) <= 8 && Math.abs(cell.method_10260() - centre.method_10260()) <= 8 && (level.method_14179().method_8674(cell, class_3612.field_15910) || level.method_14179().method_8674(cell, class_3612.field_15909)) && moves(level, cell, fluid)) {
-                                       flowing.add(cell.method_10062());
+                                 FluidState fluid = section.getBlockState(x, y, z).getFluidState();
+                                 if (fluid.is(FluidTags.WATER)) {
+                                    cell.set(baseX + x, baseY + y, baseZ + z);
+                                    if (Math.abs(cell.getX() - centre.getX()) <= 8 && Math.abs(cell.getY() - centre.getY()) <= 8 && Math.abs(cell.getZ() - centre.getZ()) <= 8 && (level.getFluidTicks().hasScheduledTick(cell, Fluids.WATER) || level.getFluidTicks().hasScheduledTick(cell, Fluids.FLOWING_WATER)) && moves(level, cell, fluid)) {
+                                       flowing.add(cell.immutable());
                                     }
                                  }
                               }
@@ -108,10 +108,10 @@ public final class Flood implements Hazard {
          return NONE;
       } else {
          Map<Long, Byte> levels = new HashMap();
-         List<class_2338> wave = new ArrayList();
+         List<BlockPos> wave = new ArrayList();
 
-         for(class_2338 pos : flowing) {
-            if (levels.put(pos.method_10063(), (byte)0) == null) {
+         for(BlockPos pos : flowing) {
+            if (levels.put(pos.asLong(), (byte)0) == null) {
                wave.add(pos);
             }
          }
@@ -119,17 +119,17 @@ public final class Flood implements Hazard {
          spread(level, flowing, levels, wave);
 
          for(int step = 1; step <= 2 && !wave.isEmpty(); ++step) {
-            List<class_2338> next = new ArrayList();
+            List<BlockPos> next = new ArrayList();
 
-            for(class_2338 from : wave) {
+            for(BlockPos from : wave) {
                for(int ox = -1; ox <= 1; ++ox) {
                   for(int oy = -1; oy <= 1; ++oy) {
                      for(int oz = -1; oz <= 1; ++oz) {
-                        class_2338 to = from.method_10069(ox, oy, oz);
-                        long key = to.method_10063();
+                        BlockPos to = from.offset(ox, oy, oz);
+                        long key = to.asLong();
                         if (!levels.containsKey(key)) {
-                           class_2680 state = level.method_8320(to);
-                           if (state.method_26220(level, to).method_1110()) {
+                           BlockState state = level.getBlockState(to);
+                           if (state.getCollisionShape(level, to).isEmpty()) {
                               levels.put(key, (byte)step);
                               next.add(to);
                            }
@@ -146,19 +146,19 @@ public final class Flood implements Hazard {
       }
    }
 
-   private static void spread(class_3218 level, List<class_2338> flowing, Map<Long, Byte> levels, List<class_2338> wave) {
+   private static void spread(ServerLevel level, List<BlockPos> flowing, Map<Long, Byte> levels, List<BlockPos> wave) {
       List<Flow> frontier = new ArrayList();
 
-      for(class_2338 pos : flowing) {
-         class_3610 fluid = level.method_8316(pos);
-         frontier.add(new Flow(pos, fluid.method_15771() ? 8 : fluid.method_15761(), fluid.method_15771()));
+      for(BlockPos pos : flowing) {
+         FluidState fluid = level.getFluidState(pos);
+         frontier.add(new Flow(pos, fluid.isSource() ? 8 : fluid.getAmount(), fluid.isSource()));
       }
 
       for(int step = 0; step < 8 && !frontier.isEmpty(); ++step) {
          List<Flow> next = new ArrayList();
 
          for(Flow flow : frontier) {
-            class_2338 below = flow.pos().method_10074();
+            BlockPos below = flow.pos().below();
             boolean falls = holds(level, below);
             if (falls) {
                reach(below, 8, levels, wave, next);
@@ -167,8 +167,8 @@ public final class Flood implements Hazard {
             if (!falls || flow.source()) {
                int left = flow.amount() - 1;
                if (left > 0) {
-                  for(class_2350 side : class_2353.field_11062) {
-                     class_2338 aside = flow.pos().method_10093(side);
+                  for(Direction side : Direction.Plane.HORIZONTAL) {
+                     BlockPos aside = flow.pos().relative(side);
                      if (holds(level, aside)) {
                         reach(aside, left, levels, wave, next);
                      }
@@ -182,22 +182,22 @@ public final class Flood implements Hazard {
 
    }
 
-   private static void reach(class_2338 pos, int amount, Map<Long, Byte> levels, List<class_2338> wave, List<Flow> next) {
-      if (!levels.containsKey(pos.method_10063())) {
-         levels.put(pos.method_10063(), (byte)0);
+   private static void reach(BlockPos pos, int amount, Map<Long, Byte> levels, List<BlockPos> wave, List<Flow> next) {
+      if (!levels.containsKey(pos.asLong())) {
+         levels.put(pos.asLong(), (byte)0);
          wave.add(pos);
          next.add(new Flow(pos, amount, false));
       }
    }
 
-   private static boolean moves(class_3218 level, class_2338 pos, class_3610 fluid) {
-      if (holds(level, pos.method_10074())) {
+   private static boolean moves(ServerLevel level, BlockPos pos, FluidState fluid) {
+      if (holds(level, pos.below())) {
          return true;
-      } else if (!fluid.method_15771() && fluid.method_15761() <= 1) {
+      } else if (!fluid.isSource() && fluid.getAmount() <= 1) {
          return false;
       } else {
-         for(class_2350 side : class_2353.field_11062) {
-            if (holds(level, pos.method_10093(side))) {
+         for(Direction side : Direction.Plane.HORIZONTAL) {
+            if (holds(level, pos.relative(side))) {
                return true;
             }
          }
@@ -206,11 +206,11 @@ public final class Flood implements Hazard {
       }
    }
 
-   private static boolean holds(class_3218 level, class_2338 pos) {
-      class_2680 state = level.method_8320(pos);
-      return state.method_26227().method_15769() && state.method_26188(class_3612.field_15910);
+   private static boolean holds(ServerLevel level, BlockPos pos) {
+      BlockState state = level.getBlockState(pos);
+      return state.getFluidState().isEmpty() && state.canBeReplaced(Fluids.WATER);
    }
 
-   private static record Flow(class_2338 pos, int amount, boolean source) {
+   private static record Flow(BlockPos pos, int amount, boolean source) {
    }
 }

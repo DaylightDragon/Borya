@@ -1,50 +1,51 @@
 package net.donila.friend.item;
 
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionResultHolder;
+
+
 import net.donila.friend.McFriend;
 import net.donila.friend.debug.TraceMode;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_1268;
-import net.minecraft.class_1269;
-import net.minecraft.class_1271;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1838;
-import net.minecraft.class_1937;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
-
-public class Recorder extends class_1792 {
+public class Recorder extends Item {
    private static boolean writing;
 
-   public Recorder(class_1792.class_1793 properties) {
+   public Recorder(Item.Properties properties) {
       super(properties);
    }
 
-   public class_1271<class_1799> method_7836(class_1937 level, class_1657 player, class_1268 hand) {
-      class_1799 held = player.method_5998(hand);
-      if (!level.field_9236) {
+   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+      ItemStack held = player.getItemInHand(hand);
+      if (!level.isClientSide) {
          toggle(player);
       }
 
-      return class_1271.method_22427(held);
+      return InteractionResultHolder.success(held);
    }
 
-   public class_1269 method_7884(class_1838 context) {
-      class_1657 player = context.method_8036();
-      if (!context.method_8045().field_9236 && player != null) {
+   public InteractionResult useOn(UseOnContext context) {
+      Player player = context.getPlayer();
+      if (!context.getLevel().isClientSide && player != null) {
          toggle(player);
       }
 
-      return class_1269.field_5812;
+      return InteractionResult.SUCCESS;
    }
 
-   private static void toggle(class_1657 player) {
+   private static void toggle(Player player) {
       writing = !writing;
       String line = writing ? "самописец: пишу каждый тик — иди и прыгай" : "самописец: остановлен, итог в логе";
       McFriend.LOGGER.info(line);
-      player.method_7353(class_2561.method_43470(line), true);
-      if (player instanceof class_3222 server) {
+      player.displayClientMessage(Component.literal(line), true);
+      if (player instanceof ServerPlayer server) {
          ServerPlayNetworking.send(server, new TraceMode(writing));
       }
 

@@ -1,45 +1,45 @@
 package net.donila.friend.entity;
 
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.Direction;
+
+
 import java.util.EnumSet;
 import net.donila.friend.perception.Eyes;
-import net.minecraft.class_1268;
-import net.minecraft.class_1304;
-import net.minecraft.class_1352;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2388;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2498;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3419;
-import net.minecraft.class_3489;
-import net.minecraft.class_1352.class_4134;
-
-public class MineGoal extends class_1352 {
+public class MineGoal extends Goal {
    static final double REACH = 3.2;
    private static final int SWING_TICKS = 6;
    private static final int GIVE_UP_TICKS = 100;
    private final FriendEntity friend;
-   private class_2338 target;
+   private BlockPos target;
    private double progress;
    private int walkedTicks;
    private int sinceSwing;
 
    public MineGoal(FriendEntity friend) {
       this.friend = friend;
-      this.method_6265(EnumSet.of(class_4134.field_18405, class_4134.field_18406));
+      this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
    }
 
-   public boolean method_6264() {
+   public boolean canUse() {
       if (!this.friend.hasPickaxe()) {
          return false;
       } else {
-         class_2338 wanted = this.friend.getMiningTarget();
+         BlockPos wanted = this.friend.getMiningTarget();
          if (wanted == null) {
             return false;
          } else if (!this.friend.canWalkTo(wanted)) {
@@ -51,9 +51,9 @@ public class MineGoal extends class_1352 {
       }
    }
 
-   public boolean method_6266() {
+   public boolean canContinueToUse() {
       if (this.target != null && this.friend.hasPickaxe()) {
-         if (!Eyes.isOre(this.friend.method_37908().method_8320(this.target))) {
+         if (!Eyes.isOre(this.friend.level().getBlockState(this.target))) {
             return false;
          } else {
             return this.walkedTicks < 100;
@@ -63,42 +63,42 @@ public class MineGoal extends class_1352 {
       }
    }
 
-   public void method_6269() {
+   public void start() {
       this.target = this.friend.getMiningTarget();
       this.progress = (double)0.0F;
       this.walkedTicks = 0;
       this.sinceSwing = 0;
    }
 
-   public void method_6270() {
+   public void stop() {
       this.clearCracks();
       if (this.target != null && this.walkedTicks >= 100) {
          this.friend.forgetMiningTarget(this.target);
       }
 
       this.target = null;
-      this.friend.method_5942().method_6340();
+      this.friend.getNavigation().stop();
    }
 
-   public boolean method_38846() {
+   public boolean requiresUpdateEveryTick() {
       return true;
    }
 
-   public void method_6268() {
+   public void tick() {
       if (this.target != null) {
-         class_243 centre = class_243.method_24953(this.target);
-         this.friend.method_5988().method_20248(centre.field_1352, centre.field_1351, centre.field_1350);
-         double distance = this.friend.method_33571().method_1022(centre);
+         Vec3 centre = Vec3.atCenterOf(this.target);
+         this.friend.getLookControl().setLookAt(centre.x, centre.y, centre.z);
+         double distance = this.friend.getEyePosition().distanceTo(centre);
          if (distance > 3.2) {
-            class_2338 current = this.friend.getMiningTarget();
+            BlockPos current = this.friend.getMiningTarget();
             if (current != null && !current.equals(this.target)) {
-               double toCurrent = this.friend.method_33571().method_1022(class_243.method_24953(current));
+               double toCurrent = this.friend.getEyePosition().distanceTo(Vec3.atCenterOf(current));
                if (toCurrent < distance) {
                   this.clearCracks();
                   this.target = current;
                   this.progress = (double)0.0F;
                   this.walkedTicks = 0;
-                  this.friend.method_5942().method_6340();
+                  this.friend.getNavigation().stop();
                   return;
                }
             }
@@ -106,30 +106,30 @@ public class MineGoal extends class_1352 {
             ++this.walkedTicks;
             this.progress = (double)0.0F;
             this.clearCracks();
-            if (this.friend.method_5942().method_31267()) {
+            if (this.friend.getNavigation().isStuck()) {
                this.friend.forgetMiningTarget(this.target);
                this.target = null;
             } else {
-               if (this.friend.method_5942().method_6357()) {
-                  this.friend.method_5942().method_6337(centre.field_1352, centre.field_1351, centre.field_1350, (double)1.0F);
+               if (this.friend.getNavigation().isDone()) {
+                  this.friend.getNavigation().moveTo(centre.x, centre.y, centre.z, (double)1.0F);
                }
 
             }
          } else {
-            this.friend.method_5942().method_6340();
-            class_2680 state = this.friend.method_37908().method_8320(this.target);
+            this.friend.getNavigation().stop();
+            BlockState state = this.friend.level().getBlockState(this.target);
             if (++this.sinceSwing >= 6) {
                this.sinceSwing = 0;
-               this.friend.method_6104(class_1268.field_5808);
-               class_2498 sound = state.method_26231();
-               this.friend.method_37908().method_8396((class_1657)null, this.target, sound.method_10596(), class_3419.field_15245, (sound.method_10597() + 1.0F) / 8.0F, sound.method_10599() * 0.5F);
+               this.friend.swing(InteractionHand.MAIN_HAND);
+               SoundType sound = state.getSoundType();
+               this.friend.level().playSound((Player)null, this.target, sound.getHitSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 8.0F, sound.getPitch() * 0.5F);
                this.spitChips(state);
             }
 
             this.progress += this.stepFor(state);
-            this.friend.method_37908().method_8517(this.friend.method_5628(), this.target, Math.min(9, (int)(this.progress * (double)10.0F)));
+            this.friend.level().destroyBlockProgress(this.friend.getId(), this.target, Math.min(9, (int)(this.progress * (double)10.0F)));
             if (this.progress >= (double)1.0F) {
-               this.friend.method_37908().method_8651(this.target, true, this.friend);
+               this.friend.level().destroyBlock(this.target, true, this.friend);
                this.friend.onMined(this.target);
                this.clearCracks();
                this.target = null;
@@ -139,39 +139,39 @@ public class MineGoal extends class_1352 {
       }
    }
 
-   private double stepFor(class_2680 state) {
-      float hardness = state.method_26214(this.friend.method_37908(), this.target);
+   private double stepFor(BlockState state) {
+      float hardness = state.getDestroySpeed(this.friend.level(), this.target);
       if (hardness < 0.0F) {
          return (double)0.0F;
       } else if (hardness == 0.0F) {
          return (double)1.0F;
       } else {
-         class_1799 tool = this.friend.method_6118(class_1304.field_6173);
-         float speed = tool.method_7924(state);
-         boolean right = tool.method_7951(state);
+         ItemStack tool = this.friend.getItemBySlot(EquipmentSlot.MAINHAND);
+         float speed = tool.getDestroySpeed(state);
+         boolean right = tool.isCorrectToolForDrops(state);
          return (double)(speed / hardness) / (right ? (double)30.0F : (double)100.0F);
       }
    }
 
-   private void spitChips(class_2680 state) {
-      class_1937 var3 = this.friend.method_37908();
-      if (var3 instanceof class_3218 level) {
-         class_243 var7 = class_243.method_24953(this.target);
-         class_243 toFriend = this.friend.method_33571().method_1020(var7);
-         class_2350 face = class_2350.method_10142(toFriend.field_1352, toFriend.field_1351, toFriend.field_1350);
-         class_243 spot = var7.method_1031((double)face.method_10148() * 0.55, (double)face.method_10164() * 0.55, (double)face.method_10165() * 0.55);
-         level.method_14199(new class_2388(class_2398.field_11217, state), spot.field_1352, spot.field_1351, spot.field_1350, 6, 0.12, 0.12, 0.12, 0.02);
+   private void spitChips(BlockState state) {
+      Level var3 = this.friend.level();
+      if (var3 instanceof ServerLevel level) {
+         Vec3 var7 = Vec3.atCenterOf(this.target);
+         Vec3 toFriend = this.friend.getEyePosition().subtract(var7);
+         Direction face = Direction.getNearest(toFriend.x, toFriend.y, toFriend.z);
+         Vec3 spot = var7.add((double)face.getStepX() * 0.55, (double)face.getStepY() * 0.55, (double)face.getStepZ() * 0.55);
+         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), spot.x, spot.y, spot.z, 6, 0.12, 0.12, 0.12, 0.02);
       }
    }
 
    private void clearCracks() {
       if (this.target != null) {
-         this.friend.method_37908().method_8517(this.friend.method_5628(), this.target, -1);
+         this.friend.level().destroyBlockProgress(this.friend.getId(), this.target, -1);
       }
 
    }
 
-   public static boolean isPickaxe(class_1799 stack) {
-      return stack.method_31573(class_3489.field_42614);
+   public static boolean isPickaxe(ItemStack stack) {
+      return stack.is(ItemTags.PICKAXES);
    }
 }

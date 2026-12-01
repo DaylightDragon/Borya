@@ -75,7 +75,7 @@ public final class TreeTask implements Task {
       this.run.bind(who);
       if (this.at != null && this.finished == null) {
          this.walk();
-         if (this.finished == null && this.at != null && this.started && !this.at.action.gazes() && this.run.lookAt != null && this.run.lookAt.method_5805()) {
+         if (this.finished == null && this.at != null && this.started && !this.at.action.gazes() && this.run.lookAt != null && this.run.lookAt.isAlive()) {
             Gaze.глазами(who, this.run.lookAt);
          }
 

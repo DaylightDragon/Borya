@@ -1,23 +1,24 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+
+
 import java.util.Locale;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1268;
-import net.minecraft.class_1297;
-import net.minecraft.class_1304;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_243;
-import net.minecraft.class_3532;
-
 public final class Инструмент implements Task {
    static final int RANK = 11;
    private static final float ВЫПАДЕТ = 0.085F;
    private Шаг шаг;
-   private class_1657 ты;
-   private class_243 рука;
-   private class_1799 былоВЛевой;
+   private Player ты;
+   private Vec3 рука;
+   private ItemStack былоВЛевой;
    private boolean держит;
    private int взялВ;
    private int смотритС;
@@ -27,7 +28,7 @@ public final class Инструмент implements Task {
 
    public Инструмент() {
       this.шаг = Шаг.СМОТРИТ;
-      this.былоВЛевой = class_1799.field_8037;
+      this.былоВЛевой = ItemStack.EMPTY;
    }
 
    public String name() {
@@ -60,14 +61,14 @@ public final class Инструмент implements Task {
       this.ты = null;
       this.рука = null;
       this.держит = false;
-      this.былоВЛевой = class_1799.field_8037;
+      this.былоВЛевой = ItemStack.EMPTY;
       Инструменты.Выбор пока = м.выбрать(who, Инструменты.Режим.РУКА);
-      if (пока != null && пока.вид() != null && !пока.вРуке().method_7960()) {
+      if (пока != null && пока.вид() != null && !пока.вРуке().isEmpty()) {
          who.stop();
          this.ты = пока.от();
-         this.взялВ = who.field_6012;
+         this.взялВ = who.tickCount;
          this.смотритС = -1;
-         this.былоВЛевой = who.method_6079();
+         this.былоВЛевой = who.getOffhandItem();
          this.вРуку(who, пока.вРуке());
          who.показывать(true);
          this.рука = гдеРука(who);
@@ -78,30 +79,30 @@ public final class Инструмент implements Task {
       }
    }
 
-   private void вРуку(BoryaEntity who, class_1799 что) {
-      who.method_5673(class_1304.field_6171, что.method_46651(1));
-      who.method_5946(class_1304.field_6171, 0.0F);
+   private void вРуку(BoryaEntity who, ItemStack что) {
+      who.setItemSlot(EquipmentSlot.OFFHAND, что.copyWithCount(1));
+      who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
       this.держит = true;
    }
 
-   private static class_243 гдеРука(BoryaEntity who) {
-      float угол = who.field_6283 * ((float)Math.PI / 180F);
+   private static Vec3 гдеРука(BoryaEntity who) {
+      float угол = who.yBodyRot * ((float)Math.PI / 180F);
       double вперёд = 0.55;
       double влево = 0.3;
-      return new class_243(who.method_23317() - (double)class_3532.method_15374(угол) * вперёд + (double)class_3532.method_15362(угол) * влево, who.method_23318() + (double)who.method_17682() * 0.58, who.method_23321() + (double)class_3532.method_15362(угол) * вперёд + (double)class_3532.method_15374(угол) * влево);
+      return new Vec3(who.getX() - (double)Mth.sin(угол) * вперёд + (double)Mth.cos(угол) * влево, who.getY() + (double)who.getBbHeight() * 0.58, who.getZ() + (double)Mth.cos(угол) * вперёд + (double)Mth.sin(угол) * влево);
    }
 
    public void tick(BoryaEntity who) {
       if (this.шаг != Шаг.ГОВОРИТ) {
          if (this.смотритС < 0) {
-            if (!who.eyes().наЦели() && who.field_6012 - this.взялВ < 12) {
+            if (!who.eyes().наЦели() && who.tickCount - this.взялВ < 12) {
                return;
             }
 
-            this.смотритС = who.field_6012;
+            this.смотритС = who.tickCount;
          }
 
-         if (who.field_6012 - this.смотритС >= 10) {
+         if (who.tickCount - this.смотритС >= 10) {
             this.сказать(who);
          }
 
@@ -111,7 +112,7 @@ public final class Инструмент implements Task {
          }
 
          if (this.ты != null && (!this.выбор.смотретьНаВещь() || this.кинул)) {
-            Gaze.глазами(who, (class_1297)this.ты);
+            Gaze.глазами(who, (Entity)this.ты);
          }
 
       }
@@ -133,7 +134,7 @@ public final class Инструмент implements Task {
             this.кинуть(who);
             this.кончил = true;
          } else {
-            if (!this.выбор.вРуке().method_7960() && !class_1799.method_31577(who.method_6079(), this.выбор.вРуке())) {
+            if (!this.выбор.вРуке().isEmpty() && !ItemStack.isSameItemSameComponents(who.getOffhandItem(), this.выбор.вРуке())) {
                this.вРуку(who, this.выбор.вРуке());
             }
 
@@ -158,7 +159,7 @@ public final class Инструмент implements Task {
       this.кинул = true;
       this.убратьИзРуки(who);
       if (this.выбор != null && !this.выбор.обратно().isEmpty()) {
-         who.method_6104(class_1268.field_5810);
+         who.swing(InteractionHand.OFF_HAND);
          who.снаряжение().инструменты().кинуть(who, this.выбор);
       }
 
@@ -168,9 +169,9 @@ public final class Инструмент implements Task {
       if (this.держит) {
          this.держит = false;
          who.показывать(false);
-         who.method_5673(class_1304.field_6171, this.былоВЛевой);
-         who.method_5946(class_1304.field_6171, 0.085F);
-         this.былоВЛевой = class_1799.field_8037;
+         who.setItemSlot(EquipmentSlot.OFFHAND, this.былоВЛевой);
+         who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
+         this.былоВЛевой = ItemStack.EMPTY;
       }
    }
 

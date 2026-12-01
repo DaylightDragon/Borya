@@ -1,7 +1,8 @@
 package net.donila.friend.face;
 
-import net.minecraft.class_243;
-import net.minecraft.class_2487;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.phys.Vec3;
+
 
 public record Face(float pupilX, float pupilY, float pupilW, float pupilH, boolean aiming, float aimX, float aimY, float aimZ, float leftUp, float leftUpTilt, float leftDown, float leftDownTilt, float rightUp, float rightUpTilt, float rightDown, float rightDownTilt, float eyeW, float eyeH, float gap, float band, float bump, float flare, float flareH, float reach, boolean lensPupil, float lensPad, float sweep, float eyeSpeed, float pupilTime, float lidTime, float glintFrom, float glintSize, float glintX, float glintY, float glintSecond, boolean alive, float sway, float swayAlive, float swayWait, float swayPause, float swaySpeed, boolean swaySmooth, int trick, int trickId, float trickHold, float hurtBack, boolean rimPupil, boolean rimWhole, float spread, float lift, float ahead, float thick, int blink) {
    public static final long BLINK_MILLIS = 233L;
@@ -42,8 +43,8 @@ public record Face(float pupilX, float pupilY, float pupilW, float pupilH, boole
       return какая == this.trick && номер == this.trickId ? this : new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, this.aiming, this.aimX, this.aimY, this.aimZ, this.leftUp, this.leftUpTilt, this.leftDown, this.leftDownTilt, this.rightUp, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, this.alive, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, какая, номер, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
    }
 
-   public Face looking(class_243 at, boolean живая) {
-      return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, true, (float)at.field_1352, (float)at.field_1351, (float)at.field_1350, this.leftUp, this.leftUpTilt, this.leftDown, this.leftDownTilt, this.rightUp, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, живая, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, this.trick, this.trickId, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
+   public Face looking(Vec3 at, boolean живая) {
+      return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, true, (float)at.x, (float)at.y, (float)at.z, this.leftUp, this.leftUpTilt, this.leftDown, this.leftDownTilt, this.rightUp, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, живая, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, this.trick, this.trickId, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
    }
 
    public Clip.Rect eye(boolean left) {
@@ -71,69 +72,69 @@ public record Face(float pupilX, float pupilY, float pupilW, float pupilH, boole
       }
    }
 
-   public class_2487 save() {
-      class_2487 tag = new class_2487();
-      tag.method_10548("зх", this.pupilX);
-      tag.method_10548("зу", this.pupilY);
-      tag.method_10556("целимся", this.aiming);
-      tag.method_10548("цх", this.aimX);
-      tag.method_10548("цу", this.aimY);
-      tag.method_10548("цз", this.aimZ);
-      tag.method_10548("зш", this.pupilW);
-      tag.method_10548("зв", this.pupilH);
-      tag.method_10548("лвв", this.leftUp);
-      tag.method_10548("лвн", this.leftUpTilt);
-      tag.method_10548("лнв", this.leftDown);
-      tag.method_10548("лнн", this.leftDownTilt);
-      tag.method_10548("пвв", this.rightUp);
-      tag.method_10548("пвн", this.rightUpTilt);
-      tag.method_10548("пнв", this.rightDown);
-      tag.method_10548("пнн", this.rightDownTilt);
-      tag.method_10548("гш", this.eyeW);
-      tag.method_10548("гв", this.eyeH);
-      tag.method_10548("промежуток", this.gap);
-      tag.method_10548("полоса", this.band);
-      tag.method_10548("выступ", this.bump);
-      tag.method_10548("вылет", this.flare);
-      tag.method_10548("вылетВысота", this.flareH);
-      tag.method_10548("заход", this.reach);
-      tag.method_10556("поЗрачку", this.lensPupil);
-      tag.method_10548("запас", this.lensPad);
-      tag.method_10548("размах", this.sweep);
-      tag.method_10548("скоростьЗрачка", this.eyeSpeed);
-      tag.method_10548("размерЗа", this.pupilTime);
-      tag.method_10548("векиЗа", this.lidTime);
-      tag.method_10548("бликОт", this.glintFrom);
-      tag.method_10548("бликРазмер", this.glintSize);
-      tag.method_10548("бликХ", this.glintX);
-      tag.method_10548("бликУ", this.glintY);
-      tag.method_10548("бликВторой", this.glintSecond);
-      tag.method_10556("живая", this.alive);
-      tag.method_10548("плавРазмах", this.sway);
-      tag.method_10548("плавНаЖивом", this.swayAlive);
-      tag.method_10548("плавЖдёт", this.swayWait);
-      tag.method_10548("плавПауза", this.swayPause);
-      tag.method_10548("плавСкорость", this.swaySpeed);
-      tag.method_10556("плавРовно", this.swaySmooth);
-      tag.method_10569("выходка", this.trick);
-      tag.method_10569("выходкаНомер", this.trickId);
-      tag.method_10548("выходкаДержит", this.trickHold);
-      tag.method_10548("отпускатьЗа", this.hurtBack);
-      tag.method_10556("торецЗрачком", this.rimPupil);
-      tag.method_10556("торецЦеликом", this.rimWhole);
-      tag.method_10548("ширина", this.spread);
-      tag.method_10548("выше", this.lift);
-      tag.method_10548("вперёд", this.ahead);
-      tag.method_10548("толщина", this.thick);
-      tag.method_10569("моргание", this.blink);
+   public CompoundTag save() {
+      CompoundTag tag = new CompoundTag();
+      tag.putFloat("зх", this.pupilX);
+      tag.putFloat("зу", this.pupilY);
+      tag.putBoolean("целимся", this.aiming);
+      tag.putFloat("цх", this.aimX);
+      tag.putFloat("цу", this.aimY);
+      tag.putFloat("цз", this.aimZ);
+      tag.putFloat("зш", this.pupilW);
+      tag.putFloat("зв", this.pupilH);
+      tag.putFloat("лвв", this.leftUp);
+      tag.putFloat("лвн", this.leftUpTilt);
+      tag.putFloat("лнв", this.leftDown);
+      tag.putFloat("лнн", this.leftDownTilt);
+      tag.putFloat("пвв", this.rightUp);
+      tag.putFloat("пвн", this.rightUpTilt);
+      tag.putFloat("пнв", this.rightDown);
+      tag.putFloat("пнн", this.rightDownTilt);
+      tag.putFloat("гш", this.eyeW);
+      tag.putFloat("гв", this.eyeH);
+      tag.putFloat("промежуток", this.gap);
+      tag.putFloat("полоса", this.band);
+      tag.putFloat("выступ", this.bump);
+      tag.putFloat("вылет", this.flare);
+      tag.putFloat("вылетВысота", this.flareH);
+      tag.putFloat("заход", this.reach);
+      tag.putBoolean("поЗрачку", this.lensPupil);
+      tag.putFloat("запас", this.lensPad);
+      tag.putFloat("размах", this.sweep);
+      tag.putFloat("скоростьЗрачка", this.eyeSpeed);
+      tag.putFloat("размерЗа", this.pupilTime);
+      tag.putFloat("векиЗа", this.lidTime);
+      tag.putFloat("бликОт", this.glintFrom);
+      tag.putFloat("бликРазмер", this.glintSize);
+      tag.putFloat("бликХ", this.glintX);
+      tag.putFloat("бликУ", this.glintY);
+      tag.putFloat("бликВторой", this.glintSecond);
+      tag.putBoolean("живая", this.alive);
+      tag.putFloat("плавРазмах", this.sway);
+      tag.putFloat("плавНаЖивом", this.swayAlive);
+      tag.putFloat("плавЖдёт", this.swayWait);
+      tag.putFloat("плавПауза", this.swayPause);
+      tag.putFloat("плавСкорость", this.swaySpeed);
+      tag.putBoolean("плавРовно", this.swaySmooth);
+      tag.putInt("выходка", this.trick);
+      tag.putInt("выходкаНомер", this.trickId);
+      tag.putFloat("выходкаДержит", this.trickHold);
+      tag.putFloat("отпускатьЗа", this.hurtBack);
+      tag.putBoolean("торецЗрачком", this.rimPupil);
+      tag.putBoolean("торецЦеликом", this.rimWhole);
+      tag.putFloat("ширина", this.spread);
+      tag.putFloat("выше", this.lift);
+      tag.putFloat("вперёд", this.ahead);
+      tag.putFloat("толщина", this.thick);
+      tag.putInt("моргание", this.blink);
       return tag;
    }
 
-   public static Face load(class_2487 tag) {
-      return tag != null && !tag.method_33133() ? new Face(get(tag, "зх", CALM.pupilX), get(tag, "зу", CALM.pupilY), get(tag, "зш", CALM.pupilW), get(tag, "зв", CALM.pupilH), tag.method_10545("целимся") && tag.method_10577("целимся"), get(tag, "цх", 0.0F), get(tag, "цу", 0.0F), get(tag, "цз", 0.0F), get(tag, "лвв", CALM.leftUp), get(tag, "лвн", CALM.leftUpTilt), get(tag, "лнв", CALM.leftDown), get(tag, "лнн", CALM.leftDownTilt), get(tag, "пвв", CALM.rightUp), get(tag, "пвн", CALM.rightUpTilt), get(tag, "пнв", CALM.rightDown), get(tag, "пнн", CALM.rightDownTilt), get(tag, "гш", CALM.eyeW), get(tag, "гв", CALM.eyeH), get(tag, "промежуток", CALM.gap), get(tag, "полоса", CALM.band), get(tag, "выступ", CALM.bump), get(tag, "вылет", CALM.flare), get(tag, "вылетВысота", CALM.flareH), get(tag, "заход", CALM.reach), tag.method_10545("поЗрачку") ? tag.method_10577("поЗрачку") : CALM.lensPupil, get(tag, "запас", CALM.lensPad), get(tag, "размах", CALM.sweep), get(tag, "скоростьЗрачка", CALM.eyeSpeed), get(tag, "размерЗа", CALM.pupilTime), get(tag, "векиЗа", CALM.lidTime), get(tag, "бликОт", CALM.glintFrom), get(tag, "бликРазмер", CALM.glintSize), get(tag, "бликХ", CALM.glintX), get(tag, "бликУ", CALM.glintY), get(tag, "бликВторой", CALM.glintSecond), tag.method_10545("живая") && tag.method_10577("живая"), get(tag, "плавРазмах", CALM.sway), get(tag, "плавНаЖивом", CALM.swayAlive), get(tag, "плавЖдёт", CALM.swayWait), get(tag, "плавПауза", CALM.swayPause), get(tag, "плавСкорость", CALM.swaySpeed), tag.method_10545("плавРовно") ? tag.method_10577("плавРовно") : CALM.swaySmooth, tag.method_10550("выходка"), tag.method_10550("выходкаНомер"), get(tag, "выходкаДержит", CALM.trickHold), get(tag, "отпускатьЗа", CALM.hurtBack), !tag.method_10545("торецЗрачком") || tag.method_10577("торецЗрачком"), tag.method_10545("торецЦеликом") && tag.method_10577("торецЦеликом"), get(tag, "ширина", CALM.spread), get(tag, "выше", CALM.lift), get(tag, "вперёд", CALM.ahead), get(tag, "толщина", CALM.thick), tag.method_10550("моргание")) : CALM;
+   public static Face load(CompoundTag tag) {
+      return tag != null && !tag.isEmpty() ? new Face(get(tag, "зх", CALM.pupilX), get(tag, "зу", CALM.pupilY), get(tag, "зш", CALM.pupilW), get(tag, "зв", CALM.pupilH), tag.contains("целимся") && tag.getBoolean("целимся"), get(tag, "цх", 0.0F), get(tag, "цу", 0.0F), get(tag, "цз", 0.0F), get(tag, "лвв", CALM.leftUp), get(tag, "лвн", CALM.leftUpTilt), get(tag, "лнв", CALM.leftDown), get(tag, "лнн", CALM.leftDownTilt), get(tag, "пвв", CALM.rightUp), get(tag, "пвн", CALM.rightUpTilt), get(tag, "пнв", CALM.rightDown), get(tag, "пнн", CALM.rightDownTilt), get(tag, "гш", CALM.eyeW), get(tag, "гв", CALM.eyeH), get(tag, "промежуток", CALM.gap), get(tag, "полоса", CALM.band), get(tag, "выступ", CALM.bump), get(tag, "вылет", CALM.flare), get(tag, "вылетВысота", CALM.flareH), get(tag, "заход", CALM.reach), tag.contains("поЗрачку") ? tag.getBoolean("поЗрачку") : CALM.lensPupil, get(tag, "запас", CALM.lensPad), get(tag, "размах", CALM.sweep), get(tag, "скоростьЗрачка", CALM.eyeSpeed), get(tag, "размерЗа", CALM.pupilTime), get(tag, "векиЗа", CALM.lidTime), get(tag, "бликОт", CALM.glintFrom), get(tag, "бликРазмер", CALM.glintSize), get(tag, "бликХ", CALM.glintX), get(tag, "бликУ", CALM.glintY), get(tag, "бликВторой", CALM.glintSecond), tag.contains("живая") && tag.getBoolean("живая"), get(tag, "плавРазмах", CALM.sway), get(tag, "плавНаЖивом", CALM.swayAlive), get(tag, "плавЖдёт", CALM.swayWait), get(tag, "плавПауза", CALM.swayPause), get(tag, "плавСкорость", CALM.swaySpeed), tag.contains("плавРовно") ? tag.getBoolean("плавРовно") : CALM.swaySmooth, tag.getInt("выходка"), tag.getInt("выходкаНомер"), get(tag, "выходкаДержит", CALM.trickHold), get(tag, "отпускатьЗа", CALM.hurtBack), !tag.contains("торецЗрачком") || tag.getBoolean("торецЗрачком"), tag.contains("торецЦеликом") && tag.getBoolean("торецЦеликом"), get(tag, "ширина", CALM.spread), get(tag, "выше", CALM.lift), get(tag, "вперёд", CALM.ahead), get(tag, "толщина", CALM.thick), tag.getInt("моргание")) : CALM;
    }
 
-   private static float get(class_2487 tag, String key, float fallback) {
-      return tag.method_10545(key) ? tag.method_10583(key) : fallback;
+   private static float get(CompoundTag tag, String key, float fallback) {
+      return tag.contains(key) ? tag.getFloat(key) : fallback;
    }
 }

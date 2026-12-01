@@ -1,17 +1,17 @@
 package net.donila.friend.move;
 
-import java.util.concurrent.CompletableFuture;
-import net.minecraft.class_156;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2794;
-import net.minecraft.class_3215;
-import net.minecraft.class_3218;
-import net.minecraft.class_3610;
-import net.minecraft.class_7138;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.Util;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerChunkCache;
 
+
+import java.util.concurrent.CompletableFuture;
 public final class Surface {
    public static final int NEAR = 48;
    private static final int FAR = 512;
@@ -21,25 +21,25 @@ public final class Surface {
    private Surface() {
    }
 
-   public static Exit find(class_3218 level, class_2338 from) {
+   public static Exit find(ServerLevel level, BlockPos from) {
       Exit near = near(level, from);
       return near != null ? near : fromMap(level, from);
    }
 
-   public static Exit near(class_3218 level, class_2338 from) {
+   public static Exit near(ServerLevel level, BlockPos from) {
       Exit небо = небоРядом(level, from);
       if (небо != null) {
          return небо;
-      } else if (open(level, from.method_10263(), from.method_10260(), from.method_10264())) {
-         return new Exit(top(level, from.method_10263(), from.method_10260()), "свой столб");
+      } else if (open(level, from.getX(), from.getZ(), from.getY())) {
+         return new Exit(top(level, from.getX(), from.getZ()), "свой столб");
       } else {
          for(int d = 1; d <= 48; ++d) {
             for(int dx = -d; dx <= d; ++dx) {
                for(int dz = -d; dz <= d; ++dz) {
                   if (Math.max(Math.abs(dx), Math.abs(dz)) == d) {
-                     int x = from.method_10263() + dx;
-                     int z = from.method_10260() + dz;
-                     if (level.method_14178().method_12123(x >> 4, z >> 4) && open(level, x, z, from.method_10264())) {
+                     int x = from.getX() + dx;
+                     int z = from.getZ() + dz;
+                     if (level.getChunkSource().hasChunk(x >> 4, z >> 4) && open(level, x, z, from.getY())) {
                         return new Exit(top(level, x, z), "сухой столб в " + d + " бл");
                      }
                   }
@@ -51,16 +51,16 @@ public final class Surface {
       }
    }
 
-   private static Exit небоРядом(class_3218 level, class_2338 from) {
+   private static Exit небоРядом(ServerLevel level, BlockPos from) {
       for(int d = 1; d <= 6; ++d) {
          for(int dx = -d; dx <= d; ++dx) {
             for(int dz = -d; dz <= d; ++dz) {
                if (Math.max(Math.abs(dx), Math.abs(dz)) == d) {
-                  int x = from.method_10263() + dx;
-                  int z = from.method_10260() + dz;
-                  if (level.method_14178().method_12123(x >> 4, z >> 4)) {
+                  int x = from.getX() + dx;
+                  int z = from.getZ() + dz;
+                  if (level.getChunkSource().hasChunk(x >> 4, z >> 4)) {
                      for(int dy : new int[]{0, 1, -1}) {
-                        class_2338 ноги = new class_2338(x, from.method_10264() + dy, z);
+                        BlockPos ноги = new BlockPos(x, from.getY() + dy, z);
                         if (outside(level, ноги) && Terrain.standable(level, ноги, 1.9)) {
                            return new Exit(ноги, "небо рядом в " + d + " бл");
                         }
@@ -74,37 +74,37 @@ public final class Surface {
       return null;
    }
 
-   public static CompletableFuture<Exit> farLater(class_3218 level, class_2338 from) {
-      class_2338 at = from.method_10062();
-      return CompletableFuture.supplyAsync(() -> fromMap(level, at), class_156.method_18349());
+   public static CompletableFuture<Exit> farLater(ServerLevel level, BlockPos from) {
+      BlockPos at = from.immutable();
+      return CompletableFuture.supplyAsync(() -> fromMap(level, at), Util.backgroundExecutor());
    }
 
-   public static boolean outside(class_3218 level, class_2338 feet) {
-      if (level.method_8316(feet).method_15769() && feet.method_10264() >= level.method_8615() - 1) {
-         return feet.method_10264() >= level.method_8624(class_2903.field_13203, feet.method_10263(), feet.method_10260());
+   public static boolean outside(ServerLevel level, BlockPos feet) {
+      if (level.getFluidState(feet).isEmpty() && feet.getY() >= level.getSeaLevel() - 1) {
+         return feet.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, feet.getX(), feet.getZ());
       } else {
          return false;
       }
    }
 
-   private static class_2338 top(class_3218 level, int x, int z) {
-      return new class_2338(x, level.method_8624(class_2903.field_13203, x, z), z);
+   private static BlockPos top(ServerLevel level, int x, int z) {
+      return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
    }
 
-   private static boolean open(class_3218 level, int x, int z, int feetY) {
-      int top = level.method_8624(class_2903.field_13203, x, z);
-      if (!level.method_8316(new class_2338(x, top - 1, z)).method_15769()) {
+   private static boolean open(ServerLevel level, int x, int z, int feetY) {
+      int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+      if (!level.getFluidState(new BlockPos(x, top - 1, z)).isEmpty()) {
          return false;
       } else {
          for(int y = feetY + 1; y < top; ++y) {
-            class_2338 cell = new class_2338(x, y, z);
-            if (!level.method_8316(cell).method_15769()) {
+            BlockPos cell = new BlockPos(x, y, z);
+            if (!level.getFluidState(cell).isEmpty()) {
                return false;
             }
 
-            for(class_2350 side : class_2353.field_11062) {
-               class_3610 fluid = level.method_8316(cell.method_10093(side));
-               if (!fluid.method_15769() && fluid.method_15771()) {
+            for(Direction side : Direction.Plane.HORIZONTAL) {
+               FluidState fluid = level.getFluidState(cell.relative(side));
+               if (!fluid.isEmpty() && fluid.isSource()) {
                   return false;
                }
             }
@@ -114,27 +114,27 @@ public final class Surface {
       }
    }
 
-   private static Exit fromMap(class_3218 level, class_2338 from) {
-      class_3215 source = level.method_14178();
-      class_2794 generator = source.method_12129();
-      class_7138 random = source.method_41248();
-      int sea = level.method_8615();
+   private static Exit fromMap(ServerLevel level, BlockPos from) {
+      ServerChunkCache source = level.getChunkSource();
+      ChunkGenerator generator = source.getGenerator();
+      RandomState random = source.randomState();
+      int sea = level.getSeaLevel();
 
       for(int d = 64; d <= 512; d += 16) {
-         class_2338 best = null;
+         BlockPos best = null;
          double bestGap = Double.MAX_VALUE;
 
          for(int dx = -d; dx <= d; dx += 16) {
             for(int dz = -d; dz <= d; dz += 16) {
                if (Math.max(Math.abs(dx), Math.abs(dz)) == d) {
-                  int x = from.method_10263() + dx;
-                  int z = from.method_10260() + dz;
-                  int ground = generator.method_16397(x, z, class_2903.field_13195, level, random);
+                  int x = from.getX() + dx;
+                  int z = from.getZ() + dz;
+                  int ground = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
                   if (ground > sea) {
                      double gap = (double)dx * (double)dx + (double)dz * (double)dz;
                      if (gap < bestGap) {
                         bestGap = gap;
-                        best = new class_2338(x, ground, z);
+                        best = new BlockPos(x, ground, z);
                      }
                   }
                }
@@ -149,6 +149,6 @@ public final class Surface {
       return null;
    }
 
-   public static record Exit(class_2338 feet, String how) {
+   public static record Exit(BlockPos feet, String how) {
    }
 }

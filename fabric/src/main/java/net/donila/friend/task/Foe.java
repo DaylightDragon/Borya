@@ -1,5 +1,39 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.monster.Evoker;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,42 +54,6 @@ import net.donila.friend.move.Terrain;
 import net.donila.friend.perception.Ears;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1267;
-import net.minecraft.class_1282;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1301;
-import net.minecraft.class_1308;
-import net.minecraft.class_1309;
-import net.minecraft.class_1548;
-import net.minecraft.class_1564;
-import net.minecraft.class_1569;
-import net.minecraft.class_1642;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2323;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2389;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_2680;
-import net.minecraft.class_2756;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3532;
-import net.minecraft.class_3959;
-import net.minecraft.class_4050;
-import net.minecraft.class_5712;
-import net.minecraft.class_5819;
-import net.minecraft.class_8103;
-import net.minecraft.class_8923;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_239.class_240;
-import net.minecraft.class_3959.class_242;
-import net.minecraft.class_3959.class_3960;
-
 public final class Foe implements Task {
    static final int RANK = 55;
    static final double ОПАСНО_БЛИЖЕ = (double)16.0F;
@@ -130,39 +128,39 @@ public final class Foe implements Task {
    static final double У_ТЕБЯ = (double)4.0F;
    private Шаг шаг;
    private static final Set<Шаг> ПРЯЧЕТСЯ;
-   private class_1308 моб;
+   private Mob моб;
    private int тиков;
    private int trip;
-   private class_2338 куда;
+   private BlockPos куда;
    private Burrow нора;
    private boolean нораПодЗемлёй;
    private boolean лёжа;
    private boolean сказал;
    private int доехал;
    private String откудаШаг;
-   private class_2338 через;
+   private BlockPos через;
    private boolean безОбхода;
    private long оглянулсяВ;
    private long оглянутьсяВ;
-   private class_1308 глядит;
-   private class_1657 заКем;
-   private Set<class_2338> дом;
+   private Mob глядит;
+   private Player заКем;
+   private Set<BlockPos> дом;
    private boolean закрыватьДвери;
-   private ArrayDeque<class_2338[]> комнаты;
+   private ArrayDeque<BlockPos[]> комнаты;
    private Поиск комнатаПоиск;
-   private class_2338 дверь;
-   private class_2338 уДвери;
+   private BlockPos дверь;
+   private BlockPos уДвери;
    private boolean закрывает;
-   private final Set<class_2338> неВышло;
+   private final Set<BlockPos> неВышло;
    private long заливкаВ;
    private boolean дырявый;
-   private class_2338 ждётУ;
+   private BlockPos ждётУ;
    private long спокойноС;
    private long прочьВ;
    private int прочьСдвиг;
    private long домНеДоверяетДо;
-   private class_2338[] кКомнате;
-   private Set<class_2338> ударенДома;
+   private BlockPos[] кКомнате;
+   private Set<BlockPos> ударенДома;
    private int кКомнатеТиков;
    private long ударенДомаВ;
    private long кТебеНельзяДо;
@@ -174,10 +172,10 @@ public final class Foe implements Task {
    private int толкнул;
    private long толкнутьВ;
    private long стонБыл;
-   private List<class_2338> проёмы;
-   private class_243 домаКуда;
+   private List<BlockPos> проёмы;
+   private Vec3 домаКуда;
    private long домаДо;
-   private class_243 тыБыл;
+   private Vec3 тыБыл;
    private long тыБылВ;
    private long тыБежишьС;
    private boolean самДомой;
@@ -207,7 +205,7 @@ public final class Foe implements Task {
    static final double МЕСТО_ОТЪЕХАЛО = (double)1.0F;
    static final double МЕСТО_ДОШЁЛ = (double)0.5F;
    static final double СТРЕЛА_ДО_ТЕБЯ = (double)8.0F;
-   private static final class_2338[] ИЩЕТ;
+   private static final BlockPos[] ИЩЕТ;
    private Поиск поиск;
    static final double У_СТОЛБА = (double)4.0F;
    private float сторонаВНоре;
@@ -225,9 +223,9 @@ public final class Foe implements Task {
    static final double СБОКУ = (double)2.0F;
    static final double СТОИШЬ_РЯДОМ = (double)3.0F;
    static final double ТЫ_ИДЁШЬ = 0.04;
-   private class_243 провожуБыл;
+   private Vec3 провожуБыл;
    private long провожуБылВ;
-   private class_243 провожуШёл;
+   private Vec3 провожуШёл;
    static final double НЕ_ТУДА = (double)16.0F;
    static final double ПРОВОДЫ_БЕГОМ = (double)6.0F;
    private double доДомаВНачале;
@@ -295,9 +293,9 @@ public final class Foe implements Task {
       return var10000;
    }
 
-   public static class_1657 прячетсяЗа(BoryaEntity who) {
+   public static Player прячетсяЗа(BoryaEntity who) {
       Task var2 = who.tasks().current();
-      class_1657 var10000;
+      Player var10000;
       if (var2 instanceof Foe дело) {
          if (дело.шаг == Шаг.ЗА_СПИНОЙ) {
             var10000 = дело.заКем;
@@ -350,7 +348,7 @@ public final class Foe implements Task {
    }
 
    public boolean claims(BoryaEntity who) {
-      if (who.method_37908() instanceof class_3218 && who.method_5805() && !who.погиб() && !who.method_6113()) {
+      if (who.level() instanceof ServerLevel && who.isAlive() && !who.погиб() && !who.isSleeping()) {
          if (!who.нораОткрыть().isEmpty() && !who.обморокСохранён()) {
             return true;
          } else if (who.проводить() != BoryaEntity.Проводить.НЕТ) {
@@ -378,14 +376,14 @@ public final class Foe implements Task {
       }
    }
 
-   private static class_1308 бежатьОт(BoryaEntity who) {
+   private static Mob бежатьОт(BoryaEntity who) {
       Enemies враги = who.враги();
-      class_1308 стрелок = враги.стрелок(who);
+      Mob стрелок = враги.стрелок(who);
       if (стрелок != null && !ЗлойВШахте.заСтеной(who, стрелок)) {
          return стрелок;
       } else {
-         class_1308 нацелился = враги.нацелился(who);
-         return нацелился != null && ((double)нацелился.method_5739(who) <= (double)10.0F || who.field_6235 > 0 || рядомСТобой(who)) && !Fight.возьмётся(who, нацелился) && !ЗлойВШахте.заСтеной(who, нацелился) ? нацелился : null;
+         Mob нацелился = враги.нацелился(who);
+         return нацелился != null && ((double)нацелился.distanceTo(who) <= (double)10.0F || who.hurtTime > 0 || рядомСТобой(who)) && !Fight.возьмётся(who, нацелился) && !ЗлойВШахте.заСтеной(who, нацелился) ? нацелился : null;
       }
    }
 
@@ -396,13 +394,13 @@ public final class Foe implements Task {
 
    public static Set<String> тонОтказа(BoryaEntity who) {
       Enemies враги = who.враги();
-      class_1308 м = враги.нацелился(who);
+      Mob м = враги.нацелился(who);
       return Set.of(Уверенность.тонДоДраки(who, м != null ? м : враги.ближний(who, (double)16.0F)));
    }
 
    public void begin(BoryaEntity who) {
       this.сброс();
-      if (who.method_37908().method_8510() - this.шлоВ > 200L) {
+      if (who.level().getGameTime() - this.шлоВ > 200L) {
          this.зарылсяСказал = false;
       }
 
@@ -447,16 +445,16 @@ public final class Foe implements Task {
                this.провожают(who);
             } else {
                Enemies враги = who.враги();
-               class_1308 крипер = враги.шипит(who, (double)8.0F);
+               Mob крипер = враги.шипит(who, (double)8.0F);
                if (крипер != null) {
                   this.отКрипера(who, крипер);
                } else {
-                  class_1308 вызыватель = вызыватель(who);
+                  Mob вызыватель = вызыватель(who);
                   if (вызыватель != null) {
                      враги.заметил(вызыватель);
                      this.отВызывателя(who, вызыватель);
                   } else {
-                     class_1308 нацелился = бежатьОт(who);
+                     Mob нацелился = бежатьОт(who);
                      if (нацелился != null) {
                         if (!враги.замечен(нацелился) && !сразу(who, нацелился)) {
                            if (враги.видит(нацелился)) {
@@ -467,23 +465,23 @@ public final class Foe implements Task {
 
                         } else {
                            враги.заметил(нацелился);
-                           this.бежать(who, нацелился, (class_2960)null);
+                           this.бежать(who, нацелился, (ResourceLocation)null);
                         }
                      } else {
-                        class_1308 рядом = who.ранен() ? враги.ближний(who, (double)16.0F) : null;
+                        Mob рядом = who.ранен() ? враги.ближний(who, (double)16.0F) : null;
                         if (рядом != null) {
                            враги.заметил(рядом);
                            this.бежать(who, рядом, Lines.БОЙ_РАНЕН);
                         } else {
-                           class_1308 новый = враги.новый(who);
+                           Mob новый = враги.новый(who);
                            if (новый != null) {
                               this.заметить(who, новый);
                            } else {
-                              class_1308 услышан = враги.услышан(who);
+                              Mob услышан = враги.услышан(who);
                               if (услышан != null) {
                                  this.оглянуться(who, услышан);
                               } else {
-                                 class_1308 от = пятиться(who);
+                                 Mob от = пятиться(who);
                                  if (от != null) {
                                     this.пятиться(who, от);
                                  }
@@ -501,10 +499,10 @@ public final class Foe implements Task {
 
    public void tick(BoryaEntity who) {
       if (this.шаг != Шаг.НЕТ) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
-            this.шлоВ = мир.method_8510();
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
+            this.шлоВ = мир.getGameTime();
             if (this.грохнуло(who, мир)) {
                return;
             }
@@ -519,7 +517,7 @@ public final class Foe implements Task {
             }
 
             if (СЛЫШИТ_НА_БЕГУ.contains(this.шаг)) {
-               class_1308 крипер = who.враги().шипит(who, (double)8.0F);
+               Mob крипер = who.враги().шипит(who, (double)8.0F);
                if (крипер != null) {
                   who.крадётся(false);
                   this.отКрипера(who, крипер);
@@ -619,13 +617,13 @@ public final class Foe implements Task {
       who.строить(false);
       who.строитьЕслиНет(false);
       this.через = null;
-      if (who.field_6235 > 0 && who.method_6065() instanceof class_1308) {
+      if (who.hurtTime > 0 && who.getLastHurtByMob() instanceof Mob) {
          boolean бежит = this.шаг == Шаг.В_КОМНАТУ && this.ещёБежитВКомнату(who);
          if (бежит || this.шаг == Шаг.ДОМА || this.шаг == Шаг.ДВЕРЬ || this.шаг == Шаг.В_КОМНАТУ) {
-            this.кКомнате = бежит ? new class_2338[]{this.дверь, this.уДвери} : null;
+            this.кКомнате = бежит ? new BlockPos[]{this.дверь, this.уДвери} : null;
             this.ударенДома = this.дом;
             this.кКомнатеТиков = this.тиков;
-            this.ударенДомаВ = who.method_37908().method_8510();
+            this.ударенДомаВ = who.level().getGameTime();
          }
       }
 
@@ -639,12 +637,12 @@ public final class Foe implements Task {
       }
 
       if (!(кто instanceof Faint) && !who.нораОткрыть().isEmpty()) {
-         class_1937 var4 = who.method_37908();
-         if (var4 instanceof class_3218) {
-            class_3218 мир = (class_3218)var4;
+         Level var4 = who.level();
+         if (var4 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var4;
 
-            for(class_2338 где : who.нораОткрыть()) {
-               мир.method_8651(где, true, who);
+            for(BlockPos где : who.нораОткрыть()) {
+               мир.destroyBlock(где, true, who);
                who.подобрать(где);
             }
 
@@ -655,7 +653,7 @@ public final class Foe implements Task {
       if (this.лёжа) {
          this.лёжа = false;
          if (!(кто instanceof Faint) && !(кто instanceof Fallen)) {
-            who.method_18380(class_4050.field_18076);
+            who.setPose(Pose.STANDING);
          }
       }
 
@@ -732,13 +730,13 @@ public final class Foe implements Task {
       return this.trip >= 0 && who.trip() == this.trip;
    }
 
-   private boolean послать(BoryaEntity who, class_2338 цель) {
+   private boolean послать(BoryaEntity who, BlockPos цель) {
       this.куда = цель;
-      this.послалВ = who.method_37908().method_8510();
+      this.послалВ = who.level().getGameTime();
       boolean вплавь = this.шаг == Шаг.ПРОВОЖАЮТ && !Tiredness.устал(who);
       who.вплавь(вплавь);
       if (вплавь) {
-         who.вплавьДо(who.method_37908().method_8510() + 40L);
+         who.вплавьДо(who.level().getGameTime() + 40L);
       }
 
       who.строить(false);
@@ -754,10 +752,10 @@ public final class Foe implements Task {
    }
 
    private boolean можноСлать(BoryaEntity who) {
-      return who.method_37908().method_8510() - this.послалВ >= 20L;
+      return who.level().getGameTime() - this.послалВ >= 20L;
    }
 
-   private void заметить(BoryaEntity who, class_1308 м) {
+   private void заметить(BoryaEntity who, Mob м) {
       who.враги().заметил(м);
       this.наШаг(Шаг.ГЛЯДИТ);
       this.моб = м;
@@ -768,11 +766,11 @@ public final class Foe implements Task {
       вздрогнуть(who, м);
       this.сказал = false;
       this.сказатьЗаметил = true;
-      McFriend.LOGGER.info("Боря: заметил злого — {} в {} бл", м.method_5864().method_5897().getString(), String.format(Locale.ROOT, "%.1f", м.method_5739(who)));
+      McFriend.LOGGER.info("Боря: заметил злого — {} в {} бл", м.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", м.distanceTo(who)));
    }
 
    private void сказатьКакДоехал(BoryaEntity who) {
-      if (this.сказатьЗаметил && this.моб != null && this.моб.method_5805() && (повёрнут(who, this.моб) || this.тиков >= 15)) {
+      if (this.сказатьЗаметил && this.моб != null && this.моб.isAlive() && (повёрнут(who, this.моб) || this.тиков >= 15)) {
          boolean var10001;
          label50: {
             this.сказатьЗаметил = false;
@@ -820,8 +818,8 @@ public final class Foe implements Task {
       this.рывком(who);
       this.сказатьКакДоехал(who);
       if (!this.досмотрел(who) || !this.бежатьЕсли(who)) {
-         if (this.моб != null && this.моб.method_5805()) {
-            Gaze.глазами(who, (class_1297)this.моб);
+         if (this.моб != null && this.моб.isAlive()) {
+            Gaze.глазами(who, (Entity)this.моб);
             if (this.тиков == 12 && !this.сказал) {
                if (who.eyes().выходкаСейчас() == 15) {
                   who.eyes().продлить(15, 1.0F);
@@ -831,7 +829,7 @@ public final class Foe implements Task {
             }
 
             if (this.тиков >= 30) {
-               class_1308 от = пятиться(who);
+               Mob от = пятиться(who);
                if (от != null) {
                   this.пятиться(who, от);
                } else {
@@ -845,26 +843,26 @@ public final class Foe implements Task {
       }
    }
 
-   private void оглянуться(BoryaEntity who, class_1308 м) {
+   private void оглянуться(BoryaEntity who, Mob м) {
       who.враги().оглянулся(м);
       this.наШаг(Шаг.ОГЛЯДЫВАЕТСЯ);
       this.моб = м;
       this.тиков = 0;
       this.доехал = -1;
-      boolean близко = (double)м.method_5739(who) <= (double)8.0F;
-      who.eyes().смотреть(м.method_33571(), false);
+      boolean близко = (double)м.distanceTo(who) <= (double)8.0F;
+      who.eyes().смотреть(м.getEyePosition(), false);
       if (близко) {
          вздрогнуть(who, м);
          this.рывком(who);
       }
 
-      McFriend.LOGGER.info("Боря: услышал злого — {}, оборачиваюсь{}", м.method_5864().method_5897().getString(), близко ? " рывком" : "");
+      McFriend.LOGGER.info("Боря: услышал злого — {}, оборачиваюсь{}", м.getType().getDescription().getString(), близко ? " рывком" : "");
    }
 
    private void рывком(BoryaEntity who) {
-      class_1308 м = this.моб;
-      if (м != null && м.method_5805() && (double)м.method_5739(who) <= (double)8.0F && !повёрнут(who, м)) {
-         who.eyes().вздрогнуть(м.method_33571(), 2);
+      Mob м = this.моб;
+      if (м != null && м.isAlive() && (double)м.distanceTo(who) <= (double)8.0F && !повёрнут(who, м)) {
+         who.eyes().вздрогнуть(м.getEyePosition(), 2);
       }
 
    }
@@ -873,12 +871,12 @@ public final class Foe implements Task {
       this.рывком(who);
       if (!this.досмотрел(who) || !this.бежатьЕсли(who)) {
          Enemies враги = who.враги();
-         class_1308 новый = враги.новый(who);
+         Mob новый = враги.новый(who);
          if (новый != null) {
             this.заметить(who, новый);
          } else {
-            if (this.тиков >= 30 || this.моб == null || !this.моб.method_5805()) {
-               class_1308 от = пятиться(who);
+            if (this.тиков >= 30 || this.моб == null || !this.моб.isAlive()) {
+               Mob от = пятиться(who);
                if (от != null) {
                   this.пятиться(who, от);
                } else {
@@ -890,21 +888,21 @@ public final class Foe implements Task {
       }
    }
 
-   static class_243 заметилНаБегу(BoryaEntity who, Object чья) {
+   static Vec3 заметилНаБегу(BoryaEntity who, Object чья) {
       Enemies враги = who.враги();
-      class_1308 новый = враги.новый(who);
+      Mob новый = враги.новый(who);
       if (новый == null) {
-         class_1308 услышан = враги.услышан(who);
+         Mob услышан = враги.услышан(who);
          if (услышан == null) {
             return null;
          } else {
             враги.оглянулся(услышан);
-            if ((double)услышан.method_5739(who) <= (double)8.0F) {
+            if ((double)услышан.distanceTo(who) <= (double)8.0F) {
                вздрогнуть(who, услышан);
             }
 
-            McFriend.LOGGER.info("Боря: услышал злого на бегу — {}", услышан.method_5864().method_5897().getString());
-            return услышан.method_33571();
+            McFriend.LOGGER.info("Боря: услышал злого на бегу — {}", услышан.getType().getDescription().getString());
+            return услышан.getEyePosition();
          }
       } else {
          boolean var10000;
@@ -934,14 +932,14 @@ public final class Foe implements Task {
             who.подЗемлёй().сказалПро(новый);
          }
 
-         McFriend.LOGGER.info("Боря: заметил злого на бегу — {} в {} бл{}", new Object[]{новый.method_5864().method_5897().getString(), String.format(Locale.ROOT, "%.1f", новый.method_5739(who)), сказал ? ", сказал" : ""});
-         return новый.method_33571();
+         McFriend.LOGGER.info("Боря: заметил злого на бегу — {} в {} бл{}", new Object[]{новый.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", новый.distanceTo(who)), сказал ? ", сказал" : ""});
+         return новый.getEyePosition();
       }
    }
 
-   private static class_1308 пятиться(BoryaEntity who) {
+   private static Mob пятиться(BoryaEntity who) {
       Enemies враги = who.враги();
-      class_1308 м = рядомСТобой(who) ? null : враги.подходит(who, (double)20.0F);
+      Mob м = рядомСТобой(who) ? null : враги.подходит(who, (double)20.0F);
       if (м == null) {
          м = враги.ближний(who, (double)10.0F);
          if (м != null && Threat.наКого(м) == who) {
@@ -952,11 +950,11 @@ public final class Foe implements Task {
       return м != null && !враги.сторонился(м) && !неПятится(who, м) && !ЗлойВШахте.заСтеной(who, м) ? м : null;
    }
 
-   private static boolean неПятится(BoryaEntity who, class_1308 м) {
+   private static boolean неПятится(BoryaEntity who, Mob м) {
       return Threat.наКого(м) == null && !Enemies.невраждебенСейчас(м) && "уверенный".equals(Уверенность.тонДоДраки(who, м));
    }
 
-   private void пятиться(BoryaEntity who, class_1308 м) {
+   private void пятиться(BoryaEntity who, Mob м) {
       this.наШаг(Шаг.ПЯТИТСЯ);
       this.моб = м;
       this.тиков = 0;
@@ -971,21 +969,21 @@ public final class Foe implements Task {
    private void пятится(BoryaEntity who) {
       if (!this.бежатьЕсли(who)) {
          Enemies враги = who.враги();
-         class_1308 м = this.моб;
+         Mob м = this.моб;
          boolean ты = рядомСТобой(who);
-         boolean хватит = м == null || !м.method_5805() || (double)м.method_5739(who) > (double)10.0F && (ты || !враги.подходит(м) || !((double)м.method_5739(who) <= (double)22.0F));
-         if (хватит || this.тиков > 200 || !Fear.шагНазад(who, (class_1297)м)) {
+         boolean хватит = м == null || !м.isAlive() || (double)м.distanceTo(who) > (double)10.0F && (ты || !враги.подходит(м) || !((double)м.distanceTo(who) <= (double)22.0F));
+         if (хватит || this.тиков > 200 || !Fear.шагНазад(who, (Entity)м)) {
             who.крадётся(false);
             if (!хватит) {
                if (Threat.наКого(м) == who) {
                   McFriend.LOGGER.info("Боря: пятиться {} — бегу", this.тиков > 200 ? "долго" : "некуда");
                   враги.заметил(м);
-                  this.бежать(who, м, (class_2960)null);
+                  this.бежать(who, м, (ResourceLocation)null);
                   return;
                }
 
                враги.сторонится(м);
-            } else if (ты && м != null && м.method_5805()) {
+            } else if (ты && м != null && м.isAlive()) {
                враги.сторонится(м);
             }
 
@@ -1001,9 +999,9 @@ public final class Foe implements Task {
    private boolean досмотрел(BoryaEntity who, int наперёд) {
       int тиков = this.тиков + наперёд;
       Enemies враги = who.враги();
-      class_1308 нацелился = враги.нацелился(who);
-      class_1308 близкий = враги.ближний(who, (double)8.0F);
-      boolean обернулсяКБлизкому = this.моб != null && this.моб.method_5805() && (double)this.моб.method_5739(who) <= (double)8.0F && повёрнут(who, this.моб) && !Sights.видноЧасть(who, this.моб);
+      Mob нацелился = враги.нацелился(who);
+      Mob близкий = враги.ближний(who, (double)8.0F);
+      boolean обернулсяКБлизкому = this.моб != null && this.моб.isAlive() && (double)this.моб.distanceTo(who) <= (double)8.0F && повёрнут(who, this.моб) && !Sights.видноЧасть(who, this.моб);
       if (тиков < 30 && враги.шипит(who, (double)8.0F) == null && (близкий == null || !повёрнут(who, близкий)) && !обернулсяКБлизкому && (нацелился == null || !сразу(who, нацелился))) {
          if (this.доехал < 0 && this.моб != null && враги.видит(this.моб) && повёрнут(who, this.моб)) {
             this.доехал = тиков;
@@ -1015,7 +1013,7 @@ public final class Foe implements Task {
       }
    }
 
-   static boolean можноВДраку(BoryaEntity who, class_1308 м) {
+   static boolean можноВДраку(BoryaEntity who, Mob м) {
       if (сразу(who, м)) {
          return true;
       } else {
@@ -1070,8 +1068,8 @@ public final class Foe implements Task {
 
    private void оглядыватьсяНаБегу(BoryaEntity who) {
       boolean бежит = this.бежит(who);
-      class_1308 за = who.враги().нацелился(who);
-      long сейчас = who.method_37908().method_8510();
+      Mob за = who.враги().нацелился(who);
+      long сейчас = who.level().getGameTime();
       if (бежит && за != null) {
          if (this.оглянулсяВ >= 0L) {
             if (сейчас - this.оглянулсяВ >= 10L) {
@@ -1083,7 +1081,7 @@ public final class Foe implements Task {
          } else {
             if (сейчас >= this.оглянутьсяВ) {
                this.оглянулсяВ = сейчас;
-               who.eyes().глянуть(за.method_33571());
+               who.eyes().глянуть(за.getEyePosition());
             }
 
          }
@@ -1106,43 +1104,43 @@ public final class Foe implements Task {
       return this.откудаШаг;
    }
 
-   static boolean повёрнут(BoryaEntity who, class_1308 м) {
-      class_243 глаза = м.method_33571();
-      float[] углы = Aim.pupil(who.method_23317(), who.method_23318() + 1.501, who.method_23321(), глаза.field_1352, глаза.field_1351, глаза.field_1350, who.method_5791(), who.method_36455(), 1.0F);
+   static boolean повёрнут(BoryaEntity who, Mob м) {
+      Vec3 глаза = м.getEyePosition();
+      float[] углы = Aim.pupil(who.getX(), who.getY() + 1.501, who.getZ(), глаза.x, глаза.y, глаза.z, who.getYHeadRot(), who.getXRot(), 1.0F);
       return Math.max(Math.abs(углы[0]), Math.abs(углы[1])) <= who.eyes().ходЗрачков();
    }
 
-   private static void вздрогнуть(BoryaEntity who, class_1308 м) {
-      who.eyes().выходка((double)м.method_5739(who) < (double)8.0F ? 5 : 15, 1.0F);
+   private static void вздрогнуть(BoryaEntity who, Mob м) {
+      who.eyes().выходка((double)м.distanceTo(who) < (double)8.0F ? 5 : 15, 1.0F);
    }
 
-   private static boolean сразу(BoryaEntity who, class_1308 м) {
-      return (double)м.method_5739(who) <= (double)3.0F || who.field_6235 > 0;
+   private static boolean сразу(BoryaEntity who, Mob м) {
+      return (double)м.distanceTo(who) <= (double)3.0F || who.hurtTime > 0;
    }
 
    private boolean бежатьЕсли(BoryaEntity who) {
       Enemies враги = who.враги();
-      class_1308 крипер = враги.шипит(who, (double)8.0F);
+      Mob крипер = враги.шипит(who, (double)8.0F);
       if (крипер != null) {
          who.крадётся(false);
          this.отКрипера(who, крипер);
          return true;
       } else {
-         class_1308 вызыватель = вызыватель(who);
+         Mob вызыватель = вызыватель(who);
          if (вызыватель != null) {
             who.крадётся(false);
             враги.заметил(вызыватель);
             this.отВызывателя(who, вызыватель);
             return true;
          } else {
-            class_1308 нацелился = бежатьОт(who);
+            Mob нацелился = бежатьОт(who);
             if (нацелился != null) {
                who.крадётся(false);
                враги.заметил(нацелился);
-               this.бежать(who, нацелился, (class_2960)null);
+               this.бежать(who, нацелился, (ResourceLocation)null);
                return true;
             } else {
-               class_1308 рядом = who.ранен() ? враги.ближний(who, (double)16.0F) : null;
+               Mob рядом = who.ранен() ? враги.ближний(who, (double)16.0F) : null;
                if (рядом != null) {
                   who.крадётся(false);
                   враги.заметил(рядом);
@@ -1156,11 +1154,11 @@ public final class Foe implements Task {
       }
    }
 
-   private void бежать(BoryaEntity who, class_1308 м, class_2960 первая) {
+   private void бежать(BoryaEntity who, Mob м, ResourceLocation первая) {
       this.моб = м;
       this.спокойноС = -1L;
-      class_3218 мир = (class_3218)who.method_37908();
-      boolean домМожно = мир.method_8510() >= this.домНеДоверяетДо;
+      ServerLevel мир = (ServerLevel)who.level();
+      boolean домМожно = мир.getGameTime() >= this.домНеДоверяетДо;
       boolean говорить = true;
       if (ЗлойВШахте.заложить(who, мир, м)) {
          this.кончить(who);
@@ -1173,8 +1171,8 @@ public final class Foe implements Task {
             говорить = false;
          }
 
-         Set<class_2338> места = домМожно ? домРядом(who, мир) : Set.of();
-         if (места.contains(who.method_24515())) {
+         Set<BlockPos> места = домМожно ? домРядом(who, мир) : Set.of();
+         if (места.contains(who.blockPosition())) {
             McFriend.LOGGER.info(who.враги().вДоме(who, места) == null ? "Боря: злой нацелился — я дома, сижу дома" : "Боря: злой нацелился — я дома, и он в доме");
             this.дом = места;
             this.закрыватьДвери = true;
@@ -1182,16 +1180,16 @@ public final class Foe implements Task {
          } else {
             if (битУТебя(who)) {
                McFriend.LOGGER.info("Боря: у тебя бьют, а я ранен — бегу без тебя");
-               this.кТебеНельзяДо = мир.method_8510() + 600L;
+               this.кТебеНельзяДо = мир.getGameTime() + 600L;
             }
 
-            class_1657 ты = мир.method_8510() >= this.кТебеНельзяДо && !who.вПутиДомой() ? игрок(who, (double)32.0F) : null;
+            Player ты = мир.getGameTime() >= this.кТебеНельзяДо && !who.вПутиДомой() ? игрок(who, (double)32.0F) : null;
             if (ты != null) {
                McFriend.LOGGER.info("Боря: злой нацелился — бегу к тебе");
                this.наШаг(Шаг.К_ТЕБЕ);
                this.тиков = 0;
                this.куда = null;
-               if (говорить && (м.method_5864() != class_1299.field_38095 || !Постройки.заметил(who, м, this))) {
+               if (говорить && (м.getType() != EntityType.WARDEN || !Постройки.заметил(who, м, this))) {
                   Remark.сказать(who, Lines.БОЙ_К_ТЕБЕ, this, Enemies.про(м));
                }
 
@@ -1202,8 +1200,8 @@ public final class Foe implements Task {
                this.безОбхода = false;
                this.кТебе(who, ты, true);
             } else {
-               class_2338 место = Burrow.серединаДома(места);
-               class_2338 вСвойХод = ЗлойВШахте.кудаБежать(who, мир, м);
+               BlockPos место = Burrow.серединаДома(места);
+               BlockPos вСвойХод = ЗлойВШахте.кудаБежать(who, мир, м);
                if (вСвойХод != null && место != null && ЗлойВШахте.домойОтВхода(who, мир, м, вСвойХод)) {
                   говорить = false;
                } else if (вСвойХод != null) {
@@ -1216,7 +1214,7 @@ public final class Foe implements Task {
                }
 
                if (место != null) {
-                  McFriend.LOGGER.info("Боря: злой нацелился — бегу домой, {}", место.method_23854());
+                  McFriend.LOGGER.info("Боря: злой нацелился — бегу домой, {}", место.toShortString());
                   this.наШаг(Шаг.ДОМОЙ);
                   this.тиков = 0;
                   this.комнатаВыбрана = false;
@@ -1233,10 +1231,10 @@ public final class Foe implements Task {
                   }
 
                   McFriend.LOGGER.info("Боря: домой не добежать — дальше");
-                  this.домНеДоверяетДо = мир.method_8510() + 1200L;
+                  this.домНеДоверяетДо = мир.getGameTime() + 1200L;
                }
 
-               if (домРядом(who, мир).contains(who.method_24515()) || !this.вКоробку(who, мир, м, говорить)) {
+               if (домРядом(who, мир).contains(who.blockPosition()) || !this.вКоробку(who, мир, м, говорить)) {
                   this.сказатьЗарылся = this.вНору(who, мир, говорить);
                }
             }
@@ -1244,75 +1242,75 @@ public final class Foe implements Task {
       }
    }
 
-   private static class_2338 обход(BoryaEntity who, class_1657 ты, class_2338 цель) {
-      List<class_1308> рядом = new ArrayList();
+   private static BlockPos обход(BoryaEntity who, Player ты, BlockPos цель) {
+      List<Mob> рядом = new ArrayList();
 
-      for(class_1308 м : who.враги().злые()) {
-         if (м.method_5805() && who.враги().знает(м) && (double)м.method_5739(ты) <= (double)16.0F) {
+      for(Mob м : who.враги().злые()) {
+         if (м.isAlive() && who.враги().знает(м) && (double)м.distanceTo(ты) <= (double)16.0F) {
             рядом.add(м);
          }
       }
 
-      class_243 от = who.method_19538();
-      class_243 до = class_243.method_24955(цель);
+      Vec3 от = who.position();
+      Vec3 до = Vec3.atBottomCenterOf(цель);
       double прямо = дальОтЗлых(от, до, рядом);
       if (!рядом.isEmpty() && !(прямо >= (double)2.0F)) {
          double сx = (double)0.0F;
          double сz = (double)0.0F;
 
-         for(class_1308 м : рядом) {
-            сx += м.method_23317();
-            сz += м.method_23321();
+         for(Mob м : рядом) {
+            сx += м.getX();
+            сz += м.getZ();
          }
 
-         double dx = ты.method_23317() - сx / (double)рядом.size();
-         double dz = ты.method_23321() - сz / (double)рядом.size();
+         double dx = ты.getX() - сx / (double)рядом.size();
+         double dz = ты.getZ() - сz / (double)рядом.size();
          double длина = Math.hypot(dx, dz);
          if (длина < 0.001) {
             return null;
          } else {
             dx /= длина;
             dz /= длина;
-            class_243 лево = new class_243(ты.method_23317() - dz * (double)3.0F, ты.method_23318(), ты.method_23321() + dx * (double)3.0F);
-            class_243 право = new class_243(ты.method_23317() + dz * (double)3.0F, ты.method_23318(), ты.method_23321() - dx * (double)3.0F);
+            Vec3 лево = new Vec3(ты.getX() - dz * (double)3.0F, ты.getY(), ты.getZ() + dx * (double)3.0F);
+            Vec3 право = new Vec3(ты.getX() + dz * (double)3.0F, ты.getY(), ты.getZ() - dx * (double)3.0F);
             double л = Math.min(дальОтЗлых(от, лево, рядом), дальОтЗлых(лево, до, рядом));
             double п = Math.min(дальОтЗлых(от, право, рядом), дальОтЗлых(право, до, рядом));
-            return Math.max(л, п) <= прямо ? null : class_2338.method_49638(л >= п ? лево : право);
+            return Math.max(л, п) <= прямо ? null : BlockPos.containing(л >= п ? лево : право);
          }
       } else {
          return null;
       }
    }
 
-   private static double дальОтЗлых(class_243 а, class_243 б, List<class_1308> злые) {
+   private static double дальОтЗлых(Vec3 а, Vec3 б, List<Mob> злые) {
       double мин = Double.MAX_VALUE;
 
-      for(class_1308 м : злые) {
-         double вx = б.field_1352 - а.field_1352;
-         double вz = б.field_1350 - а.field_1350;
+      for(Mob м : злые) {
+         double вx = б.x - а.x;
+         double вz = б.z - а.z;
          double дл = вx * вx + вz * вz;
-         double k = дл < 1.0E-6 ? (double)0.0F : class_3532.method_15350(((м.method_23317() - а.field_1352) * вx + (м.method_23321() - а.field_1350) * вz) / дл, (double)0.0F, (double)1.0F);
-         мин = Math.min(мин, Math.hypot(м.method_23317() - (а.field_1352 + вx * k), м.method_23321() - (а.field_1350 + вz * k)));
+         double k = дл < 1.0E-6 ? (double)0.0F : Mth.clamp(((м.getX() - а.x) * вx + (м.getZ() - а.z) * вz) / дл, (double)0.0F, (double)1.0F);
+         мин = Math.min(мин, Math.hypot(м.getX() - (а.x + вx * k), м.getZ() - (а.z + вz * k)));
       }
 
       return мин;
    }
 
-   private static boolean сзади(BoryaEntity who, class_1297 от, class_2338 где) {
-      double назадX = who.method_23317() - от.method_23317();
-      double назадZ = who.method_23321() - от.method_23321();
-      double кX = (double)где.method_10263() + (double)0.5F - who.method_23317();
-      double кZ = (double)где.method_10260() + (double)0.5F - who.method_23321();
+   private static boolean сзади(BoryaEntity who, Entity от, BlockPos где) {
+      double назадX = who.getX() - от.getX();
+      double назадZ = who.getZ() - от.getZ();
+      double кX = (double)где.getX() + (double)0.5F - who.getX();
+      double кZ = (double)где.getZ() + (double)0.5F - who.getZ();
       double длины = Math.hypot(назадX, назадZ) * Math.hypot(кX, кZ);
       return длины > 0.001 && (назадX * кX + назадZ * кZ) / длины >= -0.1;
    }
 
-   private static boolean злойСзади(BoryaEntity who, class_1297 от) {
-      double кX = who.method_23317() - от.method_23317();
-      double кZ = who.method_23321() - от.method_23321();
+   private static boolean злойСзади(BoryaEntity who, Entity от) {
+      double кX = who.getX() - от.getX();
+      double кZ = who.getZ() - от.getZ();
 
-      for(class_1308 м : who.method_37908().method_8390(class_1308.class, who.method_5829().method_1014((double)3.0F), (к) -> к != от && к.method_5805() && Enemies.злой(к))) {
-         if ((м.method_23317() - who.method_23317()) * кX + (м.method_23321() - who.method_23321()) * кZ > (double)0.0F) {
+      for(Mob м : who.level().getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate((double)3.0F), (к) -> к != от && к.isAlive() && Enemies.злой(к))) {
+         if ((м.getX() - who.getX()) * кX + (м.getZ() - who.getZ()) * кZ > (double)0.0F) {
             return true;
          }
       }
@@ -1320,39 +1318,39 @@ public final class Foe implements Task {
       return false;
    }
 
-   private static class_2338 заСпиной(BoryaEntity who, class_1657 ты, class_1308 м) {
-      class_243 от = м != null && м.method_5805() ? м.method_19538() : who.method_19538();
-      double dx = ты.method_23317() - от.field_1352;
-      double dz = ты.method_23321() - от.field_1350;
+   private static BlockPos заСпиной(BoryaEntity who, Player ты, Mob м) {
+      Vec3 от = м != null && м.isAlive() ? м.position() : who.position();
+      double dx = ты.getX() - от.x;
+      double dz = ты.getZ() - от.z;
       double длина = Math.hypot(dx, dz);
       if (длина < 0.01) {
-         dx = ты.method_23317() - who.method_23317();
-         dz = ты.method_23321() - who.method_23321();
+         dx = ты.getX() - who.getX();
+         dz = ты.getZ() - who.getZ();
          длина = Math.hypot(dx, dz);
       }
 
       if (длина < 0.01) {
          return null;
       } else {
-         int x = class_3532.method_15357(ты.method_23317() + dx / длина * (double)2.0F);
-         int z = class_3532.method_15357(ты.method_23321() + dz / длина * (double)2.0F);
-         return Spots.ground(who.method_37908(), x, z, ты.method_31478(), 1, 1, (double)who.method_17682());
+         int x = Mth.floor(ты.getX() + dx / длина * (double)2.0F);
+         int z = Mth.floor(ты.getZ() + dz / длина * (double)2.0F);
+         return Spots.ground(who.level(), x, z, ты.getBlockY(), 1, 1, (double)who.getBbHeight());
       }
    }
 
-   private void кТебе(BoryaEntity who, class_1657 ты, boolean сразу) {
-      class_2338 цель = this.тыУбегаешь(who) ? рядомСТобой(who, ты, (double)2.0F) : заСпиной(who, ты, this.страшный(who, ты));
+   private void кТебе(BoryaEntity who, Player ты, boolean сразу) {
+      BlockPos цель = this.тыУбегаешь(who) ? рядомСТобой(who, ты, (double)2.0F) : заСпиной(who, ты, this.страшный(who, ты));
       if (цель == null) {
-         цель = ты.method_24515();
+         цель = ты.blockPosition();
       }
 
-      if (this.через != null && who.method_19538().method_1022(class_243.method_24955(this.через)) <= 1.6) {
+      if (this.через != null && who.position().distanceTo(Vec3.atBottomCenterOf(this.через)) <= 1.6) {
          this.через = null;
          сразу = true;
       }
 
       if (this.через == null && !this.безОбхода && (сразу || this.можноСлать(who))) {
-         class_2338 через = обход(who, ты, цель);
+         BlockPos через = обход(who, ты, цель);
          if (через != null && this.послать(who, через)) {
             this.через = через;
             return;
@@ -1360,9 +1358,9 @@ public final class Foe implements Task {
       }
 
       if (this.через == null) {
-         boolean встал = !this.идёт(who) && who.method_19538().method_1022(class_243.method_24955(цель)) > 1.6;
+         boolean встал = !this.идёт(who) && who.position().distanceTo(Vec3.atBottomCenterOf(цель)) > 1.6;
          if (сразу || this.можноСлать(who)) {
-            if (сразу || this.куда == null || цель.method_10262(this.куда) > (double)2.25F || встал) {
+            if (сразу || this.куда == null || цель.distSqr(this.куда) > (double)2.25F || встал) {
                if (встал && !сразу) {
                   ++this.неДошёл;
                }
@@ -1374,9 +1372,9 @@ public final class Foe implements Task {
       }
    }
 
-   private class_1308 страшный(BoryaEntity who, class_1657 ты) {
+   private Mob страшный(BoryaEntity who, Player ты) {
       Enemies враги = who.враги();
-      class_1308 м = враги.стрелок(who);
+      Mob м = враги.стрелок(who);
       if (м == null) {
          м = враги.нацелился(who);
       }
@@ -1389,51 +1387,51 @@ public final class Foe implements Task {
          м = враги.ближний(who, (double)16.0F);
       }
 
-      return м != null ? м : (this.моб != null && this.моб.method_5805() ? this.моб : null);
+      return м != null ? м : (this.моб != null && this.моб.isAlive() ? this.моб : null);
    }
 
    private static int спокойно(BoryaEntity who) {
       return who.враги().убилиПоследнего() ? 20 : 40;
    }
 
-   private static boolean опасно(BoryaEntity who, class_1657 ты) {
+   private static boolean опасно(BoryaEntity who, Player ты) {
       Enemies враги = who.враги();
       return враги.злыеУ(ты) || who.ранен() && враги.ближний(who, (double)16.0F) != null;
    }
 
    private static boolean битУТебя(BoryaEntity who) {
-      class_1657 ты = игрок(who, (double)32.0F);
-      return ты != null && who.ранен() && who.method_6065() instanceof class_1308 && who.field_6012 - who.method_6117() <= 40 && (double)ты.method_5739(who) <= (double)4.0F;
+      Player ты = игрок(who, (double)32.0F);
+      return ты != null && who.ранен() && who.getLastHurtByMob() instanceof Mob && who.tickCount - who.getLastHurtByMobTimestamp() <= 40 && (double)ты.distanceTo(who) <= (double)4.0F;
    }
 
    private boolean стрелаНаБегу(BoryaEntity who) {
-      class_1282 чем = who.method_6081();
-      if (чем != null && who.field_6235 > 0 && чем.method_48789(class_8103.field_42247)) {
-         class_1937 var4 = who.method_37908();
-         if (var4 instanceof class_3218) {
-            class_3218 мир = (class_3218)var4;
-            class_1657 ты = игрок(who, (double)64.0F);
-            if (ты != null && (double)ты.method_5739(who) <= (double)8.0F) {
+      DamageSource чем = who.getLastDamageSource();
+      if (чем != null && who.hurtTime > 0 && чем.is(DamageTypeTags.IS_PROJECTILE)) {
+         Level var4 = who.level();
+         if (var4 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var4;
+            Player ты = игрок(who, (double)64.0F);
+            if (ты != null && (double)ты.distanceTo(who) <= (double)8.0F) {
                return false;
             }
 
-            class_1297 var7 = чем.method_5529();
-            class_1308 var10000;
-            if (var7 instanceof class_1308) {
-               class_1308 стрелок = (class_1308)var7;
+            Entity var7 = чем.getEntity();
+            Mob var10000;
+            if (var7 instanceof Mob) {
+               Mob стрелок = (Mob)var7;
                var10000 = стрелок;
             } else {
-               var10000 = this.страшный(who, (class_1657)null);
+               var10000 = this.страшный(who, (Player)null);
             }
 
-            class_1308 от = var10000;
-            String доТебя = ты == null ? "—" : String.format(Locale.ROOT, "%.1f", ты.method_5739(who));
+            Mob от = var10000;
+            String доТебя = ты == null ? "—" : String.format(Locale.ROOT, "%.1f", ты.distanceTo(who));
             if (!this.вКоробку(who, мир, от, true) && !this.зарыться(who, мир, true)) {
                return false;
             }
 
             McFriend.LOGGER.info("Боря: стрела на бегу к тебе, до тебя {} бл — дальше не бегу, прячусь на месте", доТебя);
-            this.кТебеНельзяДо = мир.method_8510() + 600L;
+            this.кТебеНельзяДо = мир.getGameTime() + 600L;
             return true;
          }
       }
@@ -1443,24 +1441,24 @@ public final class Foe implements Task {
 
    private void уТебя(BoryaEntity who) {
       if (this.шаг != Шаг.К_ТЕБЕ || !this.стрелаНаБегу(who)) {
-         if (битУТебя(who) && who.method_37908().method_8510() >= this.кТебеНельзяДо) {
-            class_1308 от = this.страшный(who, (class_1657)null);
+         if (битУТебя(who) && who.level().getGameTime() >= this.кТебеНельзяДо) {
+            Mob от = this.страшный(who, (Player)null);
             if (от != null) {
-               this.бежать(who, от, (class_2960)null);
+               this.бежать(who, от, (ResourceLocation)null);
                return;
             }
          }
 
-         class_1657 ты = игрок(who, (double)64.0F);
+         Player ты = игрок(who, (double)64.0F);
          if (ты == null) {
-            class_1308 м = this.страшный(who, (class_1657)null);
+            Mob м = this.страшный(who, (Player)null);
             if (м == null) {
                this.спасся(who);
             } else {
-               this.бежать(who, м, (class_2960)null);
+               this.бежать(who, м, (ResourceLocation)null);
             }
          } else {
-            long сейчас = who.method_37908().method_8510();
+            long сейчас = who.level().getGameTime();
             if (опасно(who, ты)) {
                this.спокойноС = -1L;
             } else if (this.спокойноС < 0L) {
@@ -1470,14 +1468,14 @@ public final class Foe implements Task {
             if (this.спокойноС >= 0L && сейчас - this.спокойноС >= (long)спокойно(who)) {
                this.спасся(who);
             } else {
-               class_1308 страшный = this.страшный(who, ты);
+               Mob страшный = this.страшный(who, ты);
                this.замеритьТебя(who, ты, страшный);
-               if (this.тыУбегаешь(who) && (double)ты.method_5739(who) > (double)24.0F) {
+               if (this.тыУбегаешь(who) && (double)ты.distanceTo(who) > (double)24.0F) {
                   McFriend.LOGGER.info("Боря: ты убежал — не догнать, бегу без тебя");
                   this.кТебеНельзяДо = сейчас + 600L;
-                  class_1308 м = this.страшный(who, (class_1657)null);
+                  Mob м = this.страшный(who, (Player)null);
                   if (м != null) {
-                     this.бежать(who, м, (class_2960)null);
+                     this.бежать(who, м, (ResourceLocation)null);
                   } else {
                      this.спасся(who);
                   }
@@ -1487,18 +1485,18 @@ public final class Foe implements Task {
                      this.кТебе(who, ты, false);
                   }
 
-                  double доМеста = this.куда == null ? (double)0.0F : who.method_19538().method_1022(class_243.method_24955(this.куда));
+                  double доМеста = this.куда == null ? (double)0.0F : who.position().distanceTo(Vec3.atBottomCenterOf(this.куда));
                   if (this.через == null || this.неДошёл < 3 && (this.идёт(who) || !(доМеста > 1.6) || this.тиков <= 20)) {
-                     if (this.шаг == Шаг.К_ТЕБЕ && !this.идёт(who) && доМеста > 1.6 && this.тиков > 20 && !добежал(who, ты) && (who.field_6235 > 0 || who.враги().нацелился(who) != null && (double)who.враги().нацелился(who).method_5739(who) < (double)8.0F)) {
+                     if (this.шаг == Шаг.К_ТЕБЕ && !this.идёт(who) && доМеста > 1.6 && this.тиков > 20 && !добежал(who, ты) && (who.hurtTime > 0 || who.враги().нацелился(who) != null && (double)who.враги().нацелился(who).distanceTo(who) < (double)8.0F)) {
                         this.неДошёл = 3;
                      }
 
                      if (this.неДошёл >= 3) {
                         if (добежал(who, ты)) {
-                           McFriend.LOGGER.info("Боря: на место не встать, но я рядом с тобой, в {} бл — за спину", String.format(Locale.ROOT, "%.1f", ты.method_5739(who)));
+                           McFriend.LOGGER.info("Боря: на место не встать, но я рядом с тобой, в {} бл — за спину", String.format(Locale.ROOT, "%.1f", ты.distanceTo(who)));
                            this.неДошёл = 0;
                            this.через = null;
-                           this.куда = who.method_24515();
+                           this.куда = who.blockPosition();
                            this.наШаг(Шаг.ЗА_СПИНОЙ);
                            this.тиков = 0;
                            this.заКем = ты;
@@ -1512,9 +1510,9 @@ public final class Foe implements Task {
                            McFriend.LOGGER.info("Боря: к тебе не пройти — бегу без тебя");
                            this.кТебеНельзяДо = сейчас + 600L;
                            this.неДошёл = 0;
-                           class_1308 м = this.страшный(who, (class_1657)null);
+                           Mob м = this.страшный(who, (Player)null);
                            if (м != null) {
-                              this.бежать(who, м, (class_2960)null);
+                              this.бежать(who, м, (ResourceLocation)null);
                            } else {
                               this.спасся(who);
                            }
@@ -1543,14 +1541,14 @@ public final class Foe implements Task {
                               this.отдатьМобов(who, ты);
                            }
 
-                           class_2338 место = страшный != null ? заСпиной(who, ты, страшный) : null;
-                           double доНего = место == null ? доМеста : who.method_19538().method_1022(class_243.method_24955(место));
+                           BlockPos место = страшный != null ? заСпиной(who, ты, страшный) : null;
+                           double доНего = место == null ? доМеста : who.position().distanceTo(Vec3.atBottomCenterOf(место));
                            boolean уехало = доНего > (double)3.0F;
                            boolean местоСзади = место != null && доНего > (this.пятитсяЗаТобой ? (double)0.5F : (double)1.0F) && сзади(who, страшный, место);
-                           boolean надоНазад = страшный != null && ((double)ты.method_5739(who) < (this.пятитсяЗаТобой ? 1.3 : (double)1.0F) || местоСзади);
+                           boolean надоНазад = страшный != null && ((double)ты.distanceTo(who) < (this.пятитсяЗаТобой ? 1.3 : (double)1.0F) || местоСзади);
                            if (надоНазад && !уехало && место != null && !this.тыУбегаешь(who) && !злойСзади(who, страшный) && Fear.лицомК(who, страшный, место)) {
                               this.пятитсяЗаТобой = true;
-                              this.куда = who.method_24515();
+                              this.куда = who.blockPosition();
                               who.присесть(false);
                            } else {
                               this.пятитсяЗаТобой = false;
@@ -1571,14 +1569,14 @@ public final class Foe implements Task {
                                  this.тиков = 0;
                                  who.присесть(false);
                                  who.удирает(true);
-                                 this.глядетьНа(who, (class_1308)null);
+                                 this.глядетьНа(who, (Mob)null);
                                  this.кТебе(who, ты, true);
                               }
                            }
                         }
                      }
                   } else {
-                     McFriend.LOGGER.info("Боря: обход не вышел, {} — прямо к тебе", this.через.method_23854());
+                     McFriend.LOGGER.info("Боря: обход не вышел, {} — прямо к тебе", this.через.toShortString());
                      this.через = null;
                      this.безОбхода = true;
                      this.неДошёл = 0;
@@ -1590,16 +1588,16 @@ public final class Foe implements Task {
       }
    }
 
-   private void замеритьТебя(BoryaEntity who, class_1657 ты, class_1308 злой) {
-      long сейчас = who.method_37908().method_8510();
+   private void замеритьТебя(BoryaEntity who, Player ты, Mob злой) {
+      long сейчас = who.level().getGameTime();
       if (this.тыБыл == null || сейчас - this.тыБылВ >= 10L) {
          boolean прочь = false;
          if (this.тыБыл != null && злой != null && сейчас - this.тыБылВ <= 15L) {
-            double шx = ты.method_23317() - this.тыБыл.field_1352;
-            double шz = ты.method_23321() - this.тыБыл.field_1350;
+            double шx = ты.getX() - this.тыБыл.x;
+            double шz = ты.getZ() - this.тыБыл.z;
             double шаг = Math.hypot(шx, шz);
-            double отx = ты.method_23317() - злой.method_23317();
-            double отz = ты.method_23321() - злой.method_23321();
+            double отx = ты.getX() - злой.getX();
+            double отz = ты.getZ() - злой.getZ();
             double от = Math.hypot(отx, отz);
             прочь = шаг >= 2.4 && от > 0.01 && (шx * отx + шz * отz) / (шаг * от) >= 0.7;
          }
@@ -1610,26 +1608,26 @@ public final class Foe implements Task {
             this.тыБежишьС = this.тыБылВ;
          }
 
-         this.тыБыл = ты.method_19538();
+         this.тыБыл = ты.position();
          this.тыБылВ = сейчас;
       }
    }
 
-   private static boolean добежал(BoryaEntity who, class_1657 ты) {
-      return (double)ты.method_5739(who) <= (double)6.0F && who.method_6057(ты);
+   private static boolean добежал(BoryaEntity who, Player ты) {
+      return (double)ты.distanceTo(who) <= (double)6.0F && who.hasLineOfSight(ты);
    }
 
    private boolean тыУбегаешь(BoryaEntity who) {
-      return this.тыБежишьС >= 0L && who.method_37908().method_8510() - this.тыБежишьС >= 20L;
+      return this.тыБежишьС >= 0L && who.level().getGameTime() - this.тыБежишьС >= 20L;
    }
 
-   private void отдатьМобов(BoryaEntity who, class_1657 ты) {
-      if (ты.method_33190()) {
+   private void отдатьМобов(BoryaEntity who, Player ты) {
+      if (ты.canBeSeenAsEnemy()) {
          int сколько = 0;
 
-         for(class_1308 м : who.враги().злые()) {
-            if (м.method_5805() && м.method_5968() == who) {
-               м.method_5980(ты);
+         for(Mob м : who.враги().злые()) {
+            if (м.isAlive() && м.getTarget() == who) {
+               м.setTarget(ты);
                ++сколько;
             }
          }
@@ -1641,9 +1639,9 @@ public final class Foe implements Task {
       }
    }
 
-   private void глядетьНа(BoryaEntity who, class_1308 м) {
+   private void глядетьНа(BoryaEntity who, Mob м) {
       if (м != null && who.враги().видит(м)) {
-         Gaze.глазами(who, (class_1297)м);
+         Gaze.глазами(who, (Entity)м);
          this.глядит = м;
       } else if (this.глядит != null) {
          Gaze.отпустить(who, this.глядит);
@@ -1653,27 +1651,27 @@ public final class Foe implements Task {
    }
 
    private void бежитДомой(BoryaEntity who) {
-      class_3218 мир = (class_3218)who.method_37908();
+      ServerLevel мир = (ServerLevel)who.level();
       if (ЗлойВШахте.наБегу(who, мир, this.моб)) {
          this.кончить(who);
       } else {
-         if (!this.комнатаВыбрана && this.дом.contains(who.method_24515()) && !who.закроетЗаСобой()) {
+         if (!this.комнатаВыбрана && this.дом.contains(who.blockPosition()) && !who.закроетЗаСобой()) {
             this.комнатаВыбрана = true;
-            Set<class_2338> комната = this.комнатаГде(who.method_24515());
+            Set<BlockPos> комната = this.комнатаГде(who.blockPosition());
             if (this.куда != null && !комната.contains(this.куда)) {
-               class_2338 сюда = Burrow.серединаДома(комната);
-               McFriend.LOGGER.info("Боря: вошёл, дверь за собой закрыл — вглубь не иду, встану в {}", сюда.method_23854());
+               BlockPos сюда = Burrow.серединаДома(комната);
+               McFriend.LOGGER.info("Боря: вошёл, дверь за собой закрыл — вглубь не иду, встану в {}", сюда.toShortString());
                this.послать(who, сюда);
             }
          }
 
-         if (!this.дом.contains(who.method_24515()) || this.идёт(who) && this.куда != null && (!(who.method_19538().method_1022(class_243.method_24955(this.куда)) <= (double)1.0F) || who.закроетЗаСобой())) {
+         if (!this.дом.contains(who.blockPosition()) || this.идёт(who) && this.куда != null && (!(who.position().distanceTo(Vec3.atBottomCenterOf(this.куда)) <= (double)1.0F) || who.закроетЗаСобой())) {
             if (!this.самДомой || this.идёт(who) && this.тиков <= 600) {
                if (!this.идёт(who) || this.тиков > 600) {
                   McFriend.LOGGER.info("Боря: до дома не добежал — дальше");
                   ЗлойВШахте.неДобежал(who, this.куда);
-                  this.домНеДоверяетДо = мир.method_8510() + 1200L;
-                  this.бежать(who, this.страшный(who, игрок(who, (double)32.0F)), (class_2960)null);
+                  this.домНеДоверяетДо = мир.getGameTime() + 1200L;
+                  this.бежать(who, this.страшный(who, игрок(who, (double)32.0F)), (ResourceLocation)null);
                }
 
             } else {
@@ -1690,18 +1688,18 @@ public final class Foe implements Task {
       }
    }
 
-   private Set<class_2338> комнатаГде(class_2338 я) {
-      Set<class_2338> комната = new HashSet();
-      ArrayDeque<class_2338> очередь = new ArrayDeque();
+   private Set<BlockPos> комнатаГде(BlockPos я) {
+      Set<BlockPos> комната = new HashSet();
+      ArrayDeque<BlockPos> очередь = new ArrayDeque();
       комната.add(я);
       очередь.add(я);
 
       while(!очередь.isEmpty()) {
-         class_2338 к = (class_2338)очередь.poll();
+         BlockPos к = (BlockPos)очередь.poll();
 
-         for(class_2350 ход : class_2353.field_11062) {
+         for(Direction ход : Direction.Plane.HORIZONTAL) {
             for(int dy = -1; dy <= 1; ++dy) {
-               class_2338 рядом = к.method_10093(ход).method_10086(dy);
+               BlockPos рядом = к.relative(ход).above(dy);
                if (this.дом.contains(рядом) && комната.add(рядом)) {
                   очередь.add(рядом);
                }
@@ -1729,7 +1727,7 @@ public final class Foe implements Task {
    private void дома(BoryaEntity who) {
       if (!this.опасноДома(who) && !this.закрытьЕсли(who)) {
          Enemies враги = who.враги();
-         class_1308 ломится = враги.неспокойный(who, (double)32.0F);
+         Mob ломится = враги.неспокойный(who, (double)32.0F);
          this.глядетьНа(who, ломится);
          if (ломится == null) {
             this.оглядыватьсяДома(who);
@@ -1743,13 +1741,13 @@ public final class Foe implements Task {
    }
 
    private void оглядыватьсяДома(BoryaEntity who) {
-      class_3218 мир = (class_3218)who.method_37908();
-      long сейчас = мир.method_8510();
+      ServerLevel мир = (ServerLevel)who.level();
+      long сейчас = мир.getGameTime();
       Enemies враги = who.враги();
-      class_243 стон = враги.стонПосле(this.стонБыл);
+      Vec3 стон = враги.стонПосле(this.стонБыл);
       if (стон != null) {
          this.стонБыл = враги.стонВ();
-         class_243 куда = this.проёмК(who, мир, стон);
+         Vec3 куда = this.проёмК(who, мир, стон);
          if (куда != null) {
             who.eyes().оглянуться(куда, 25);
             this.домаКуда = куда;
@@ -1760,13 +1758,13 @@ public final class Foe implements Task {
                who.eyes().выходка(15, 1.0F);
             }
 
-            McFriend.LOGGER.info("Боря: дома — стонут за стеной, гляжу на {} {}", мир.method_8320(class_2338.method_49638(куда)).method_26204() instanceof class_2323 ? "дверь" : "окно", class_2338.method_49638(куда).method_23854());
+            McFriend.LOGGER.info("Боря: дома — стонут за стеной, гляжу на {} {}", мир.getBlockState(BlockPos.containing(куда)).getBlock() instanceof DoorBlock ? "дверь" : "окно", BlockPos.containing(куда).toShortString());
          }
       }
 
       if (this.домаКуда == null || сейчас >= this.домаДо) {
          this.домаКуда = this.кудаДома(who, мир);
-         this.домаДо = сейчас + 50L + (long)who.method_59922().method_43048(50);
+         this.домаДо = сейчас + 50L + (long)who.getRandom().nextInt(50);
       }
 
       if (this.домаКуда != null) {
@@ -1775,24 +1773,24 @@ public final class Foe implements Task {
 
    }
 
-   private List<class_2338> проёмы(BoryaEntity who, class_3218 мир) {
+   private List<BlockPos> проёмы(BoryaEntity who, ServerLevel мир) {
       if (this.проёмы != null) {
          return this.проёмы;
       } else {
-         Set<class_2338> нашли = new LinkedHashSet();
-         class_2338 я = who.method_24515();
+         Set<BlockPos> нашли = new LinkedHashSet();
+         BlockPos я = who.blockPosition();
 
-         for(class_2338 клетка : this.дом) {
-            if (!(клетка.method_10262(я) > (double)144.0F)) {
-               for(class_2350 вбок : class_2353.field_11062) {
+         for(BlockPos клетка : this.дом) {
+            if (!(клетка.distSqr(я) > (double)144.0F)) {
+               for(Direction вбок : Direction.Plane.HORIZONTAL) {
                   for(int вверх = 0; вверх <= 2; ++вверх) {
-                     class_2338 где = клетка.method_10093(вбок).method_10086(вверх);
+                     BlockPos где = клетка.relative(вбок).above(вверх);
                      if (!this.дом.contains(где)) {
-                        class_2680 блок = мир.method_8320(где);
-                        if (блок.method_26204() instanceof class_2323) {
-                           нашли.add(блок.method_11654(class_2323.field_10946) == class_2756.field_12609 ? где.method_10062() : где.method_10084());
-                        } else if (блок.method_26204() instanceof class_8923 || блок.method_26204() instanceof class_2389) {
-                           нашли.add(где.method_10062());
+                        BlockState блок = мир.getBlockState(где);
+                        if (блок.getBlock() instanceof DoorBlock) {
+                           нашли.add(блок.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? где.immutable() : где.above());
+                        } else if (блок.getBlock() instanceof TransparentBlock || блок.getBlock() instanceof IronBarsBlock) {
+                           нашли.add(где.immutable());
                         }
                      }
                   }
@@ -1805,18 +1803,18 @@ public final class Foe implements Task {
       }
    }
 
-   private class_243 проёмК(BoryaEntity who, class_3218 мир, class_243 стон) {
-      class_243 глаза = who.method_33571();
-      double кx = стон.field_1352 - глаза.field_1352;
-      double кz = стон.field_1350 - глаза.field_1350;
+   private Vec3 проёмК(BoryaEntity who, ServerLevel мир, Vec3 стон) {
+      Vec3 глаза = who.getEyePosition();
+      double кx = стон.x - глаза.x;
+      double кz = стон.z - глаза.z;
       double к = Math.hypot(кx, кz);
-      class_243 лучше = null;
+      Vec3 лучше = null;
       double ближе = Math.cos(Math.toRadians((double)70.0F));
       if (к > 0.01) {
-         for(class_2338 где : this.проёмы(who, мир)) {
-            class_243 с = class_243.method_24953(где);
-            double дx = с.field_1352 - глаза.field_1352;
-            double дz = с.field_1350 - глаза.field_1350;
+         for(BlockPos где : this.проёмы(who, мир)) {
+            Vec3 с = Vec3.atCenterOf(где);
+            double дx = с.x - глаза.x;
+            double дz = с.z - глаза.z;
             double д = Math.hypot(дx, дz);
             if (!(д < (double)0.5F) && !(д > (double)12.0F)) {
                double угол = (кx * дx + кz * дz) / (к * д);
@@ -1831,16 +1829,16 @@ public final class Foe implements Task {
       return лучше != null ? лучше : this.своюДверь(who, мир);
    }
 
-   private class_243 своюДверь(BoryaEntity who, class_3218 мир) {
-      class_243 лучше = null;
+   private Vec3 своюДверь(BoryaEntity who, ServerLevel мир) {
+      Vec3 лучше = null;
       double ближе = Double.MAX_VALUE;
 
-      for(class_2338 где : this.проёмы(who, мир)) {
-         if (мир.method_8320(где).method_26204() instanceof class_2323) {
-            double д = who.method_33571().method_1025(class_243.method_24953(где));
+      for(BlockPos где : this.проёмы(who, мир)) {
+         if (мир.getBlockState(где).getBlock() instanceof DoorBlock) {
+            double д = who.getEyePosition().distanceToSqr(Vec3.atCenterOf(где));
             if (д < ближе && Sights.видноВКлетке(who, где)) {
                ближе = д;
-               лучше = class_243.method_24953(где);
+               лучше = Vec3.atCenterOf(где);
             }
          }
       }
@@ -1848,43 +1846,43 @@ public final class Foe implements Task {
       return лучше;
    }
 
-   private class_243 кудаДома(BoryaEntity who, class_3218 мир) {
-      class_5819 жребий = who.method_59922();
-      if (жребий.method_43048(5) < 2) {
-         class_243 дверь = this.своюДверь(who, мир);
-         if (дверь != null && (this.домаКуда == null || дверь.method_1025(this.домаКуда) > (double)0.25F)) {
+   private Vec3 кудаДома(BoryaEntity who, ServerLevel мир) {
+      RandomSource жребий = who.getRandom();
+      if (жребий.nextInt(5) < 2) {
+         Vec3 дверь = this.своюДверь(who, мир);
+         if (дверь != null && (this.домаКуда == null || дверь.distanceToSqr(this.домаКуда) > (double)0.25F)) {
             return дверь;
          }
       }
 
-      List<class_243> можно = new ArrayList();
+      List<Vec3> можно = new ArrayList();
 
-      for(class_2338 где : this.проёмы(who, мир)) {
+      for(BlockPos где : this.проёмы(who, мир)) {
          if (Sights.видноВКлетке(who, где)) {
-            можно.add(class_243.method_24953(где));
+            можно.add(Vec3.atCenterOf(где));
          }
       }
 
       for(Sights.Приметное п : Sights.приметное(мир, who, 6, 2, жребий)) {
          if ((п.вид() == Sights.Примета.ВЕЩЬ || п.вид() == Sights.Примета.СВЕТ) && this.уКомнаты(п.где()) && Sights.видноВКлетке(who, п.где())) {
-            можно.add(class_243.method_24953(п.где()));
+            можно.add(Vec3.atCenterOf(п.где()));
          }
       }
 
       if (this.домаКуда != null) {
-         class_243 было = this.домаКуда;
-         можно.removeIf((в) -> в.method_1025(было) < (double)0.25F);
+         Vec3 было = this.домаКуда;
+         можно.removeIf((в) -> в.distanceToSqr(было) < (double)0.25F);
       }
 
-      return можно.isEmpty() ? null : (class_243)можно.get(жребий.method_43048(можно.size()));
+      return можно.isEmpty() ? null : (Vec3)можно.get(жребий.nextInt(можно.size()));
    }
 
-   private boolean уКомнаты(class_2338 где) {
+   private boolean уКомнаты(BlockPos где) {
       if (this.дом.contains(где)) {
          return true;
       } else {
-         for(class_2350 к : class_2350.values()) {
-            if (this.дом.contains(где.method_10093(к))) {
+         for(Direction к : Direction.values()) {
+            if (this.дом.contains(где.relative(к))) {
                return true;
             }
          }
@@ -1895,25 +1893,25 @@ public final class Foe implements Task {
 
    private boolean опасноДома(BoryaEntity who) {
       Enemies враги = who.враги();
-      class_1308 вДоме = враги.вДоме(who, this.дом);
-      class_1308 нацелился = враги.нацелился(who);
-      boolean настиг = нацелился != null && (double)нацелился.method_5739(who) < (double)2.0F && нацелился.method_6057(who);
+      Mob вДоме = враги.вДоме(who, this.дом);
+      Mob нацелился = враги.нацелился(who);
+      boolean настиг = нацелился != null && (double)нацелился.distanceTo(who) < (double)2.0F && нацелился.hasLineOfSight(who);
       if (вДоме == null && !настиг && this.всёЕщёДома(who)) {
          this.комнаты = null;
          return false;
       } else {
-         class_1308 ворвался = вДоме != null ? вДоме : (настиг ? нацелился : null);
+         Mob ворвался = вДоме != null ? вДоме : (настиг ? нацелился : null);
          if (ворвался != null && this.всёЕщёДома(who)) {
-            class_1937 var8 = who.method_37908();
-            if (var8 instanceof class_3218) {
-               class_3218 мир = (class_3218)var8;
+            Level var8 = who.level();
+            if (var8 instanceof ServerLevel) {
+               ServerLevel мир = (ServerLevel)var8;
                if (this.комнаты == null) {
                   this.комнаты = this.комнатыРядом(who, мир, ворвался);
                   this.комнатаПоиск = new Поиск(who, Set.of());
                   this.комнатаПоиск.учесть(ворвался);
                }
 
-               class_2338[] где = this.комната(мир);
+               BlockPos[] где = this.комната(мир);
                if (где == ИЩЕТ) {
                   return true;
                }
@@ -1933,51 +1931,51 @@ public final class Foe implements Task {
    }
 
    private boolean всёЕщёДома(BoryaEntity who) {
-      class_2338 где = who.method_24515();
+      BlockPos где = who.blockPosition();
       if (this.дом.contains(где)) {
          return true;
       } else {
-         class_2680 s = who.method_37908().method_8320(где);
-         if (!(s.method_26204() instanceof class_2323)) {
+         BlockState s = who.level().getBlockState(где);
+         if (!(s.getBlock() instanceof DoorBlock)) {
             return false;
          } else {
-            class_2350 вдоль = (class_2350)s.method_11654(class_2323.field_10938);
-            return this.дом.contains(где.method_10093(вдоль)) || this.дом.contains(где.method_10093(вдоль.method_10153()));
+            Direction вдоль = (Direction)s.getValue(DoorBlock.FACING);
+            return this.дом.contains(где.relative(вдоль)) || this.дом.contains(где.relative(вдоль.getOpposite()));
          }
       }
    }
 
-   private void изДома(BoryaEntity who, class_1308 вДоме, class_1308 нацелился, boolean настиг) {
+   private void изДома(BoryaEntity who, Mob вДоме, Mob нацелился, boolean настиг) {
       McFriend.LOGGER.info("Боря: дома опасно ({}) — бегу дальше", вДоме != null ? "злой в доме" : (настиг ? "настиг" : "я не дома"));
       this.отДвери(who);
-      this.домНеДоверяетДо = who.method_37908().method_8510() + 1200L;
+      this.домНеДоверяетДо = who.level().getGameTime() + 1200L;
       this.бежать(who, вДоме != null ? вДоме : (нацелился != null ? нацелился : this.моб), вДоме != null ? Lines.БОЙ_В_ДОМЕ : null);
    }
 
-   private ArrayDeque<class_2338[]> комнатыРядом(BoryaEntity who, class_3218 мир, class_1308 вДоме) {
+   private ArrayDeque<BlockPos[]> комнатыРядом(BoryaEntity who, ServerLevel мир, Mob вДоме) {
       Поиск поиск = new Поиск(who, Set.of());
       поиск.учесть(вДоме);
-      List<class_1308> злые = поиск.злые;
-      List<class_2338[]> все = new ArrayList();
+      List<Mob> злые = поиск.злые;
+      List<BlockPos[]> все = new ArrayList();
 
-      for(class_2338 у : this.дом) {
-         if (!(у.method_10262(who.method_24515()) > (double)256.0F)) {
-            for(class_2350 к : class_2353.field_11062) {
-               class_2338 дверь = у.method_10093(к);
-               class_2680 s = мир.method_8320(дверь);
-               if (Terrain.openableDoor(s) && s.method_11654(class_2323.field_10946) == class_2756.field_12607 && ((class_2350)s.method_11654(class_2323.field_10938)).method_10166() == к.method_10166() && !this.неВышло.contains(дверь) && неМимо(who, у, злые)) {
-                  все.add(new class_2338[]{дверь.method_10062(), у});
+      for(BlockPos у : this.дом) {
+         if (!(у.distSqr(who.blockPosition()) > (double)256.0F)) {
+            for(Direction к : Direction.Plane.HORIZONTAL) {
+               BlockPos дверь = у.relative(к);
+               BlockState s = мир.getBlockState(дверь);
+               if (Terrain.openableDoor(s) && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER && ((Direction)s.getValue(DoorBlock.FACING)).getAxis() == к.getAxis() && !this.неВышло.contains(дверь) && неМимо(who, у, злые)) {
+                  все.add(new BlockPos[]{дверь.immutable(), у});
                }
             }
          }
       }
 
-      все.sort(Comparator.comparingDouble((кx) -> who.method_5707(class_243.method_24955(кx[1]))));
+      все.sort(Comparator.comparingDouble((кx) -> who.distanceToSqr(Vec3.atBottomCenterOf(кx[1]))));
       return new ArrayDeque(все.subList(0, Math.min(6, все.size())));
    }
 
-   private class_2338[] комната(class_3218 мир) {
-      class_2338[] к = (class_2338[])this.комнаты.poll();
+   private BlockPos[] комната(ServerLevel мир) {
+      BlockPos[] к = (BlockPos[])this.комнаты.poll();
       if (к == null) {
          return null;
       } else {
@@ -1992,19 +1990,19 @@ public final class Foe implements Task {
    }
 
    private boolean послеУдараДома(BoryaEntity who) {
-      Set<class_2338> места = this.ударенДома;
-      class_2338[] где = this.кКомнате;
+      Set<BlockPos> места = this.ударенДома;
+      BlockPos[] где = this.кКомнате;
       this.ударенДома = null;
       this.кКомнате = null;
-      if (who.method_37908().method_8510() - this.ударенДомаВ > 40L) {
+      if (who.level().getGameTime() - this.ударенДомаВ > 40L) {
          return false;
       } else {
-         class_1308 злой = who.враги().нацелился(who);
+         Mob злой = who.враги().нацелился(who);
          if (злой == null) {
-            class_1309 var6 = who.method_6065();
-            if (var6 instanceof class_1308) {
-               class_1308 м = (class_1308)var6;
-               if (м.method_5805()) {
+            LivingEntity var6 = who.getLastHurtByMob();
+            if (var6 instanceof Mob) {
+               Mob м = (Mob)var6;
+               if (м.isAlive()) {
                   злой = м;
                }
             }
@@ -2012,8 +2010,8 @@ public final class Foe implements Task {
 
          this.дом = места;
          if (this.всёЕщёДома(who) && злой != null) {
-            class_1308 вДоме = who.враги().вДоме(who, места);
-            boolean настиг = (double)злой.method_5739(who) < (double)2.0F && злой.method_6057(who);
+            Mob вДоме = who.враги().вДоме(who, места);
+            boolean настиг = (double)злой.distanceTo(who) < (double)2.0F && злой.hasLineOfSight(who);
             if (где != null || вДоме != null || настиг) {
                this.моб = злой;
                this.закрыватьДвери = true;
@@ -2033,7 +2031,7 @@ public final class Foe implements Task {
          }
 
          this.дом = Set.of();
-         this.домНеДоверяетДо = who.method_37908().method_8510() + 1200L;
+         this.домНеДоверяетДо = who.level().getGameTime() + 1200L;
          return false;
       }
    }
@@ -2063,20 +2061,20 @@ public final class Foe implements Task {
    }
 
    private boolean ещёБежитВКомнату(BoryaEntity who) {
-      class_2680 s = who.method_37908().method_8320(this.дверь);
-      return s.method_26204() instanceof class_2323 && ((Boolean)s.method_11654(class_2323.field_10945) || who.method_19538().method_1022(class_243.method_24955(this.уДвери)) > 1.6);
+      BlockState s = who.level().getBlockState(this.дверь);
+      return s.getBlock() instanceof DoorBlock && ((Boolean)s.getValue(DoorBlock.OPEN) || who.position().distanceTo(Vec3.atBottomCenterOf(this.уДвери)) > 1.6);
    }
 
-   private static boolean неМимо(BoryaEntity who, class_2338 куда, List<class_1308> злые) {
-      class_243 а = who.method_19538();
-      class_243 б = class_243.method_24955(куда);
+   private static boolean неМимо(BoryaEntity who, BlockPos куда, List<Mob> злые) {
+      Vec3 а = who.position();
+      Vec3 б = Vec3.atBottomCenterOf(куда);
 
-      for(class_1308 м : злые) {
-         if (м.method_19538().method_1022(а) < (double)2.0F) {
-            if (б.method_1020(а).method_1029().method_1026(м.method_19538().method_1020(а).method_1029()) > (double)0.5F) {
+      for(Mob м : злые) {
+         if (м.position().distanceTo(а) < (double)2.0F) {
+            if (б.subtract(а).normalize().dot(м.position().subtract(а).normalize()) > (double)0.5F) {
                return false;
             }
-         } else if (доОтрезка(м.method_19538(), а, б) < (double)2.0F) {
+         } else if (доОтрезка(м.position(), а, б) < (double)2.0F) {
             return false;
          }
       }
@@ -2084,16 +2082,16 @@ public final class Foe implements Task {
       return true;
    }
 
-   private static double доОтрезка(class_243 т, class_243 а, class_243 б) {
-      double dx = б.field_1352 - а.field_1352;
-      double dz = б.field_1350 - а.field_1350;
+   private static double доОтрезка(Vec3 т, Vec3 а, Vec3 б) {
+      double dx = б.x - а.x;
+      double dz = б.z - а.z;
       double длина = dx * dx + dz * dz;
-      double доля = длина < 1.0E-6 ? (double)0.0F : class_3532.method_15350(((т.field_1352 - а.field_1352) * dx + (т.field_1350 - а.field_1350) * dz) / длина, (double)0.0F, (double)1.0F);
-      return Math.hypot(т.field_1352 - (а.field_1352 + dx * доля), т.field_1350 - (а.field_1350 + dz * доля));
+      double доля = длина < 1.0E-6 ? (double)0.0F : Mth.clamp(((т.x - а.x) * dx + (т.z - а.z) * dz) / длина, (double)0.0F, (double)1.0F);
+      return Math.hypot(т.x - (а.x + dx * доля), т.z - (а.z + dz * доля));
    }
 
-   private void вКомнату(BoryaEntity who, class_2338[] где, class_1308 вДоме) {
-      McFriend.LOGGER.info("Боря: злой в доме — прячусь в другой комнате, за дверью {}", где[0].method_23854());
+   private void вКомнату(BoryaEntity who, BlockPos[] где, Mob вДоме) {
+      McFriend.LOGGER.info("Боря: злой в доме — прячусь в другой комнате, за дверью {}", где[0].toShortString());
       who.неЗакрывать(this.дверь);
       this.дверь = где[0];
       this.уДвери = где[1];
@@ -2104,29 +2102,29 @@ public final class Foe implements Task {
       who.удирает(true);
       who.eyes().отпустить();
       Remark.сказать(who, Lines.БОЙ_В_ДОМЕ, this, Enemies.про(вДоме));
-      if (who.method_19538().method_1022(class_243.method_24955(где[1])) <= (double)1.0F) {
+      if (who.position().distanceTo(Vec3.atBottomCenterOf(где[1])) <= (double)1.0F) {
          if (this.идёт(who)) {
             who.stop();
          }
 
          this.trip = -1;
       } else if (!this.послать(who, где[1])) {
-         this.изДома(who, вДоме, (class_1308)null, false);
+         this.изДома(who, вДоме, (Mob)null, false);
       }
 
    }
 
    private void вКомнате(BoryaEntity who) {
-      class_2680 s = who.method_37908().method_8320(this.дверь);
-      class_1308 нацелился = who.враги().нацелился(who);
-      boolean настиг = нацелился != null && (double)нацелился.method_5739(who) < (double)2.0F && нацелился.method_6057(who);
-      boolean наМесте = who.method_19538().method_1022(class_243.method_24955(this.уДвери)) <= 1.6;
+      BlockState s = who.level().getBlockState(this.дверь);
+      Mob нацелился = who.враги().нацелился(who);
+      boolean настиг = нацелился != null && (double)нацелился.distanceTo(who) < (double)2.0F && нацелился.hasLineOfSight(who);
+      boolean наМесте = who.position().distanceTo(Vec3.atBottomCenterOf(this.уДвери)) <= 1.6;
       boolean закрывают = who.закрываетДверь();
-      if (s.method_26204() instanceof class_2323 && this.тиков <= 200) {
+      if (s.getBlock() instanceof DoorBlock && this.тиков <= 200) {
          label82: {
             if (настиг) {
                if (наМесте) {
-                  if (!(Boolean)s.method_11654(class_2323.field_10945)) {
+                  if (!(Boolean)s.getValue(DoorBlock.OPEN)) {
                      break label82;
                   }
                } else if (!неМимо(who, this.уДвери, List.of(нацелился))) {
@@ -2134,14 +2132,14 @@ public final class Foe implements Task {
                }
             }
 
-            if ((!this.закрывает || закрывают || !(Boolean)s.method_11654(class_2323.field_10945)) && (this.идёт(who) || наМесте || закрывают)) {
+            if ((!this.закрывает || закрывают || !(Boolean)s.getValue(DoorBlock.OPEN)) && (this.идёт(who) || наМесте || закрывают)) {
                if (закрывают) {
                   return;
                }
 
-               if (!(Boolean)s.method_11654(class_2323.field_10945)) {
+               if (!(Boolean)s.getValue(DoorBlock.OPEN)) {
                   if (наМесте) {
-                     McFriend.LOGGER.info("Боря: спрятался за дверью {}", this.дверь.method_23854());
+                     McFriend.LOGGER.info("Боря: спрятался за дверью {}", this.дверь.toShortString());
                      this.неВышло.add(this.дверь);
                      this.отДвери(who);
                      this.вДоме(who);
@@ -2170,18 +2168,18 @@ public final class Foe implements Task {
 
    private boolean закрытьЕсли(BoryaEntity who) {
       if (this.закрыватьДвери && !who.закрываетДверь()) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             if (this.поиск == null) {
-               if (мир.method_8510() < this.заливкаВ) {
+               if (мир.getGameTime() < this.заливкаВ) {
                   return false;
                }
 
                this.поиск = new Поиск(who, this.неВышло);
             }
 
-            class_2338[] найдена = this.искать(who, мир);
+            BlockPos[] найдена = this.искать(who, мир);
             if (найдена == null) {
                return false;
             }
@@ -2211,10 +2209,10 @@ public final class Foe implements Task {
       return false;
    }
 
-   private class_2338[] искать(BoryaEntity who, class_3218 мир) {
+   private BlockPos[] искать(BoryaEntity who, ServerLevel мир) {
       Поиск п = this.поиск;
       long с = System.nanoTime();
-      Breach.Итог итог = Breach.найти(мир, who.method_24515(), this.дом, п.где, п.падение, п.мимо);
+      Breach.Итог итог = Breach.найти(мир, who.blockPosition(), this.дом, п.где, п.падение, п.мимо);
       п.нс += System.nanoTime() - с;
       п.клеток += итог.клеток();
       ++п.заливок;
@@ -2224,31 +2222,31 @@ public final class Foe implements Task {
          if (п.двери.size() < 4) {
             return null;
          }
-      } else if (итог.вид() == Breach.Вид.ДЫРЯВЫЙ && п.двери.isEmpty() && !this.дырявый && this.дом.contains(who.method_24515())) {
+      } else if (итог.вид() == Breach.Вид.ДЫРЯВЫЙ && п.двери.isEmpty() && !this.дырявый && this.дом.contains(who.blockPosition())) {
          this.дырявый = true;
          McFriend.LOGGER.info("Боря: дом дырявый — с улицы дойдут мимо дверей, двери не трогаю (заливка {} клеток)", п.клеток);
       }
 
       this.поиск = null;
-      this.заливкаВ = мир.method_8510() + 10L;
+      this.заливкаВ = мир.getGameTime() + 10L;
       return this.выбрать(who, мир, п);
    }
 
-   private class_2338[] выбрать(BoryaEntity who, class_3218 мир, Поиск п) {
+   private BlockPos[] выбрать(BoryaEntity who, ServerLevel мир, Поиск п) {
       Breach.Итог лучше = null;
       double ближе = Double.MAX_VALUE;
 
       for(Breach.Итог д : п.двери) {
-         class_243 середина = class_243.method_24953(д.дверь());
-         double мне = who.method_19538().method_1022(середина);
-         if (!п.злые.stream().anyMatch((м) -> м.method_19538().method_1022(середина) < мне)) {
+         Vec3 середина = Vec3.atCenterOf(д.дверь());
+         double мне = who.position().distanceTo(середина);
+         if (!п.злые.stream().anyMatch((м) -> м.position().distanceTo(середина) < мне)) {
             if (тыУ(мир, д.дверь())) {
                if (!д.дверь().equals(this.ждётУ)) {
                   this.ждётУ = д.дверь();
-                  McFriend.LOGGER.info("Боря: ты у двери {} — жду, пока отойдёшь", д.дверь().method_23854());
+                  McFriend.LOGGER.info("Боря: ты у двери {} — жду, пока отойдёшь", д.дверь().toShortString());
                }
             } else {
-               double даль = who.method_5707(class_243.method_24955(д.изнутри()));
+               double даль = who.distanceToSqr(Vec3.atBottomCenterOf(д.изнутри()));
                if (даль < ближе) {
                   ближе = даль;
                   лучше = д;
@@ -2261,16 +2259,16 @@ public final class Foe implements Task {
          return null;
       } else {
          this.ждётУ = null;
-         McFriend.LOGGER.info("Боря: с улицы дойдут через дверь {} — иду закрыть (дверей {}, заливок {} по тику, {} клеток, {} мс)", new Object[]{лучше.дверь().method_23854(), п.двери.size(), п.заливок, п.клеток, String.format(Locale.ROOT, "%.2f", (double)п.нс / (double)1000000.0F)});
-         return new class_2338[]{лучше.дверь(), лучше.изнутри()};
+         McFriend.LOGGER.info("Боря: с улицы дойдут через дверь {} — иду закрыть (дверей {}, заливок {} по тику, {} клеток, {} мс)", new Object[]{лучше.дверь().toShortString(), п.двери.size(), п.заливок, п.клеток, String.format(Locale.ROOT, "%.2f", (double)п.нс / (double)1000000.0F)});
+         return new BlockPos[]{лучше.дверь(), лучше.изнутри()};
       }
    }
 
-   private static boolean тыУ(class_3218 мир, class_2338 дверь) {
-      class_243 середина = class_243.method_24955(дверь);
+   private static boolean тыУ(ServerLevel мир, BlockPos дверь) {
+      Vec3 середина = Vec3.atBottomCenterOf(дверь);
 
-      for(class_1657 ты : мир.method_18456()) {
-         if (class_1301.field_6155.test(ты) && ты.method_5805() && Math.abs(ты.method_23318() - середина.field_1351) < (double)2.0F && ты.method_19538().method_1020(середина).method_37267() < (double)2.0F) {
+      for(Player ты : мир.players()) {
+         if (EntitySelector.NO_SPECTATORS.test(ты) && ты.isAlive() && Math.abs(ты.getY() - середина.y) < (double)2.0F && ты.position().subtract(середина).horizontalDistance() < (double)2.0F) {
             return true;
          }
       }
@@ -2280,13 +2278,13 @@ public final class Foe implements Task {
 
    private void кДвери(BoryaEntity who) {
       if (!this.опасноДома(who)) {
-         class_2680 s = who.method_37908().method_8320(this.дверь);
-         if (s.method_26204() instanceof class_2323 && (Boolean)s.method_11654(class_2323.field_10945)) {
-            class_1937 var4 = who.method_37908();
-            if (var4 instanceof class_3218) {
-               class_3218 мир = (class_3218)var4;
+         BlockState s = who.level().getBlockState(this.дверь);
+         if (s.getBlock() instanceof DoorBlock && (Boolean)s.getValue(DoorBlock.OPEN)) {
+            Level var4 = who.level();
+            if (var4 instanceof ServerLevel) {
+               ServerLevel мир = (ServerLevel)var4;
                if (тыУ(мир, this.дверь)) {
-                  McFriend.LOGGER.info("Боря: ты у двери {} — жду, пока отойдёшь", this.дверь.method_23854());
+                  McFriend.LOGGER.info("Боря: ты у двери {} — жду, пока отойдёшь", this.дверь.toShortString());
                   this.ждётУ = this.дверь;
                   this.отДвери(who);
                   this.вДоме(who);
@@ -2300,7 +2298,7 @@ public final class Foe implements Task {
                   boolean уДвери = доДвери(who, this.дверь) <= 1.6;
                   if (!this.идёт(who) || уДвери) {
                      if (!уДвери && доДвери(who, this.дверь) > 2.2) {
-                        McFriend.LOGGER.info("Боря: до двери {} не дошёл — сижу дома как есть", this.дверь.method_23854());
+                        McFriend.LOGGER.info("Боря: до двери {} не дошёл — сижу дома как есть", this.дверь.toShortString());
                         this.неВышло.add(this.дверь);
                         this.отДвери(who);
                         this.вДоме(who);
@@ -2320,21 +2318,21 @@ public final class Foe implements Task {
                   }
                }
             } else {
-               McFriend.LOGGER.info("Боря: дверь {} закрыть не вышло — сижу дома как есть", this.дверь.method_23854());
+               McFriend.LOGGER.info("Боря: дверь {} закрыть не вышло — сижу дома как есть", this.дверь.toShortString());
                this.неВышло.add(this.дверь);
                this.отДвери(who);
                this.вДоме(who);
             }
          } else {
-            McFriend.LOGGER.info("Боря: дверь {} закрыта — сижу дома", this.дверь.method_23854());
+            McFriend.LOGGER.info("Боря: дверь {} закрыта — сижу дома", this.дверь.toShortString());
             this.отДвери(who);
             this.вДоме(who);
          }
       }
    }
 
-   private static double доДвери(BoryaEntity who, class_2338 дверь) {
-      return who.method_19538().method_1020(class_243.method_24955(дверь)).method_37267();
+   private static double доДвери(BoryaEntity who, BlockPos дверь) {
+      return who.position().subtract(Vec3.atBottomCenterOf(дверь)).horizontalDistance();
    }
 
    private void отДвери(BoryaEntity who) {
@@ -2346,7 +2344,7 @@ public final class Foe implements Task {
       this.поиск = null;
    }
 
-   private boolean вНору(BoryaEntity who, class_3218 мир, boolean говорить) {
+   private boolean вНору(BoryaEntity who, ServerLevel мир, boolean говорить) {
       if (this.зарыться(who, мир, говорить)) {
          return true;
       } else {
@@ -2356,7 +2354,7 @@ public final class Foe implements Task {
       }
    }
 
-   private boolean зарыться(BoryaEntity who, class_3218 мир, boolean говорить) {
+   private boolean зарыться(BoryaEntity who, ServerLevel мир, boolean говорить) {
       Burrow нора = Burrow.найтиБезДома(who, мир);
       if (нора == null) {
          return false;
@@ -2369,7 +2367,7 @@ public final class Foe implements Task {
          }
 
          this.нора = нора;
-         this.нораПодЗемлёй = Where.подЗемлёй(мир, who.method_24515());
+         this.нораПодЗемлёй = Where.подЗемлёй(мир, who.blockPosition());
          this.наШаг(Шаг.НОРА);
          this.тиков = 0;
          this.изНорыЗабыть();
@@ -2380,9 +2378,9 @@ public final class Foe implements Task {
       }
    }
 
-   private void прячется(BoryaEntity who, class_3218 мир) {
-      class_1308 нацелился = who.враги().нацелился(who);
-      if (нацелился != null && (double)нацелился.method_5739(who) < (double)2.0F && !this.нора.лёг && !this.загнан) {
+   private void прячется(BoryaEntity who, ServerLevel мир) {
+      Mob нацелился = who.враги().нацелился(who);
+      if (нацелился != null && (double)нацелился.distanceTo(who) < (double)2.0F && !this.нора.лёг && !this.загнан) {
          this.нора = null;
          this.моб = нацелился;
          if (!this.наСтолб(who, мир, нацелился)) {
@@ -2390,16 +2388,16 @@ public final class Foe implements Task {
             this.прочь(who);
          }
       } else {
-         if (нацелился != null && this.загнан && !this.нора.лёг && (double)нацелился.method_5739(who) < (double)2.0F && this.толкнул < 2 && мир.method_8510() >= this.толкнутьВ) {
+         if (нацелился != null && this.загнан && !this.нора.лёг && (double)нацелился.distanceTo(who) < (double)2.0F && this.толкнул < 2 && мир.getGameTime() >= this.толкнутьВ) {
             ++this.толкнул;
-            this.толкнутьВ = мир.method_8510() + 12L;
+            this.толкнутьВ = мир.getGameTime() + 12L;
             Bunker.оттолкнуть(who, нацелился);
          }
 
          if (!this.нора.tick(who, мир)) {
             McFriend.LOGGER.info("Боря: спрятаться не вышло — {}", this.нора);
             this.нора = null;
-            this.нораСноваВ = мир.method_8510() + 100L;
+            this.нораСноваВ = мир.getGameTime() + 100L;
             this.прочь(who);
          } else {
             if (this.нора.лёг) {
@@ -2421,24 +2419,24 @@ public final class Foe implements Task {
       }
    }
 
-   private void зарылся(BoryaEntity who, class_3218 мир) {
+   private void зарылся(BoryaEntity who, ServerLevel мир) {
       if (this.сказатьЗарылся && !this.зарылсяСказал) {
          this.сказатьЗарылся = false;
          this.зарылсяСказал = true;
-         class_1657 кому = мир.method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)512.0F, (кто) -> кто.method_5805());
+         Player кому = мир.getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)512.0F, (кто) -> кто.isAlive());
          if (кому != null) {
-            кому.method_7353(class_2561.method_43469(who.нораСтоя() ? "mcfriend.box.hid" : "mcfriend.burrow.hid", new Object[]{who.method_31477(), who.method_31478(), who.method_31479()}), false);
+            кому.displayClientMessage(Component.translatable(who.нораСтоя() ? "mcfriend.box.hid" : "mcfriend.burrow.hid", new Object[]{who.getBlockX(), who.getBlockY(), who.getBlockZ()}), false);
          }
 
       }
    }
 
-   private boolean вКоробку(BoryaEntity who, class_3218 мир, class_1308 от, boolean говорить) {
+   private boolean вКоробку(BoryaEntity who, ServerLevel мир, Mob от, boolean говорить) {
       Bunker коробка = Bunker.вокруг(who, мир, от);
       if (коробка == null) {
          return false;
       } else {
-         if (от != null && (double)от.method_5739(who) < (double)1.5F) {
+         if (от != null && (double)от.distanceTo(who) < (double)1.5F) {
             if (this.наСтолб(who, мир, от)) {
                return true;
             }
@@ -2447,21 +2445,21 @@ public final class Foe implements Task {
                return false;
             }
 
-            if (this.толкнул < 2 && мир.method_8510() >= this.толкнутьВ) {
+            if (this.толкнул < 2 && мир.getGameTime() >= this.толкнутьВ) {
                ++this.толкнул;
-               this.толкнутьВ = мир.method_8510() + 12L;
+               this.толкнутьВ = мир.getGameTime() + 12L;
                Bunker.оттолкнуть(who, от);
             }
          }
 
-         McFriend.LOGGER.info("Боря: {} в {} бл — окапываюсь в {}", new Object[]{от != null ? от.method_5864().method_5897().getString() : "злых нет", от != null ? String.format(Locale.ROOT, "%.1f", от.method_5739(who)) : "-", коробка.низ.method_23854()});
+         McFriend.LOGGER.info("Боря: {} в {} бл — окапываюсь в {}", new Object[]{от != null ? от.getType().getDescription().getString() : "злых нет", от != null ? String.format(Locale.ROOT, "%.1f", от.distanceTo(who)) : "-", коробка.низ.toShortString()});
          if (говорить) {
             Remark.сказать(who, Lines.БОЙ_КОРОБКА, this, от != null ? Enemies.про(от) : Set.of());
          }
 
          коробка.толкнул = this.толкнул;
          this.коробка = коробка;
-         this.нораПодЗемлёй = Where.подЗемлёй(мир, who.method_24515());
+         this.нораПодЗемлёй = Where.подЗемлёй(мир, who.blockPosition());
          this.нора = null;
          this.моб = от;
          this.сказатьЗарылся = true;
@@ -2479,10 +2477,10 @@ public final class Foe implements Task {
       }
    }
 
-   private void строитКоробку(BoryaEntity who, class_3218 мир) {
+   private void строитКоробку(BoryaEntity who, ServerLevel мир) {
       if (this.коробка.готов()) {
-         McFriend.LOGGER.info("Боря: окопался — {} блоков, {}", this.коробка.поставлено.size(), this.коробка.низ.method_23854());
-         List<class_2338> ломать = new ArrayList(who.нораОткрыть());
+         McFriend.LOGGER.info("Боря: окопался — {} блоков, {}", this.коробка.поставлено.size(), this.коробка.низ.toShortString());
+         List<BlockPos> ломать = new ArrayList(who.нораОткрыть());
          ломать.addAll(this.коробка.чтоЛомать(who, мир));
          who.нораОткрыть(ломать);
          who.нораСтоя(true);
@@ -2494,9 +2492,9 @@ public final class Foe implements Task {
          this.зарылся(who, мир);
       } else if (this.коробка.наМесте(who) && this.коробка.строить(who, мир)) {
          if (this.коробка.ждёт()) {
-            class_1308 нацелился = who.враги().нацелился(who);
-            if (нацелился != null && who.method_6057(нацелился)) {
-               Gaze.глазами(who, (class_1297)нацелился);
+            Mob нацелился = who.враги().нацелился(who);
+            if (нацелился != null && who.hasLineOfSight(нацелился)) {
+               Gaze.глазами(who, (Entity)нацелился);
             }
          }
 
@@ -2504,7 +2502,7 @@ public final class Foe implements Task {
          McFriend.LOGGER.info("Боря: коробка не вышла — поставил {}", this.коробка.поставлено.size());
          this.толкнул = this.коробка.толкнул;
          this.коробка = null;
-         class_1308 нацелился = who.враги().нацелился(who);
+         Mob нацелился = who.враги().нацелился(who);
          if (нацелился == null || !this.наСтолб(who, мир, нацелился)) {
             this.прочь(who);
          }
@@ -2516,17 +2514,17 @@ public final class Foe implements Task {
       return who.враги().рядом(who, (double)16.0F);
    }
 
-   private boolean пробита(BoryaEntity who, class_3218 мир) {
-      if (who.field_6012 % 10 == 0 && this.дыра(who, мир)) {
-         class_1308 от = who.враги().нацелился(who);
+   private boolean пробита(BoryaEntity who, ServerLevel мир) {
+      if (who.tickCount % 10 == 0 && this.дыра(who, мир)) {
+         Mob от = who.враги().нацелился(who);
          McFriend.LOGGER.info("Боря: коробку пробили");
          if (this.вКоробку(who, мир, от, false)) {
             return true;
          } else {
             who.нораОткрыть(List.of());
-            class_1308 кто = от != null ? от : this.моб;
-            if (кто != null && кто.method_5805()) {
-               this.бежать(who, кто, (class_2960)null);
+            Mob кто = от != null ? от : this.моб;
+            if (кто != null && кто.isAlive()) {
+               this.бежать(who, кто, (ResourceLocation)null);
             } else {
                this.спасся(who);
             }
@@ -2538,9 +2536,9 @@ public final class Foe implements Task {
       }
    }
 
-   private boolean дыра(BoryaEntity who, class_3218 мир) {
-      for(class_2338 где : who.нораОткрыть()) {
-         if (мир.method_8320(где).method_26215()) {
+   private boolean дыра(BoryaEntity who, ServerLevel мир) {
+      for(BlockPos где : who.нораОткрыть()) {
+         if (мир.getBlockState(где).isAir()) {
             return true;
          }
       }
@@ -2548,12 +2546,12 @@ public final class Foe implements Task {
       return false;
    }
 
-   private boolean наСтолб(BoryaEntity who, class_3218 мир, class_1308 от) {
-      Pillar столб = от instanceof class_1642 ? Pillar.под(who, мир, от) : null;
+   private boolean наСтолб(BoryaEntity who, ServerLevel мир, Mob от) {
+      Pillar столб = от instanceof Zombie ? Pillar.под(who, мир, от) : null;
       if (столб == null) {
          return false;
       } else {
-         McFriend.LOGGER.info("Боря: {} в {} бл — ставлю столб в {} блока", new Object[]{от.method_5864().method_5897().getString(), String.format(Locale.ROOT, "%.1f", от.method_5739(who)), столб.высота});
+         McFriend.LOGGER.info("Боря: {} в {} бл — ставлю столб в {} блока", new Object[]{от.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", от.distanceTo(who)), столб.высота});
          this.столб = столб;
          this.наШаг(Шаг.СТОЛБ);
          this.тиков = 0;
@@ -2567,7 +2565,7 @@ public final class Foe implements Task {
       }
    }
 
-   private void строитСтолб(BoryaEntity who, class_3218 мир) {
+   private void строитСтолб(BoryaEntity who, ServerLevel мир) {
       if (this.столб.готов()) {
          McFriend.LOGGER.info("Боря: на столбе — сижу, пока не уйдёт");
          if (!this.столб.сказал) {
@@ -2578,10 +2576,10 @@ public final class Foe implements Task {
          this.наШаг(Шаг.НА_СТОЛБЕ);
          this.тиков = 0;
       } else if (this.столб.наСтолбе(who) && this.столб.строить(who, мир)) {
-         class_1308 внизу = who.враги().нацелился(who);
+         Mob внизу = who.враги().нацелился(who);
          if (внизу != null) {
             this.моб = внизу;
-            Gaze.глазами(who, (class_1297)внизу);
+            Gaze.глазами(who, (Entity)внизу);
          }
 
       } else {
@@ -2591,14 +2589,14 @@ public final class Foe implements Task {
       }
    }
 
-   private void наСтолбе(BoryaEntity who, class_3218 мир) {
-      class_1308 достаёт = Wood.достаёт(who);
+   private void наСтолбе(BoryaEntity who, ServerLevel мир) {
+      Mob достаёт = Wood.достаёт(who);
       if (this.столб.наСтолбе(who) && достаёт == null) {
          this.столб.держать(who);
-         class_1308 внизу = who.враги().нацелился(who);
+         Mob внизу = who.враги().нацелился(who);
          if (внизу != null) {
             this.моб = внизу;
-            Gaze.глазами(who, (class_1297)внизу);
+            Gaze.глазами(who, (Entity)внизу);
          } else {
             if (тихоРядом(who) && !злойУСтолба(who)) {
                McFriend.LOGGER.info("Боря: ушёл — слезаю, разбирая столб");
@@ -2608,11 +2606,11 @@ public final class Foe implements Task {
 
          }
       } else {
-         McFriend.LOGGER.info("Боря: со столба — {}", достаёт != null ? "достаёт " + достаёт.method_5864().method_5897().getString() : "сбили");
+         McFriend.LOGGER.info("Боря: со столба — {}", достаёт != null ? "достаёт " + достаёт.getType().getDescription().getString() : "сбили");
          this.столб = null;
-         class_1308 от = достаёт != null ? достаёт : who.враги().нацелился(who);
+         Mob от = достаёт != null ? достаёт : who.враги().нацелился(who);
          if (от != null) {
-            this.бежать(who, от, (class_2960)null);
+            this.бежать(who, от, (ResourceLocation)null);
          } else {
             this.спасся(who);
          }
@@ -2621,8 +2619,8 @@ public final class Foe implements Task {
    }
 
    private static boolean злойУСтолба(BoryaEntity who) {
-      for(class_1308 м : who.враги().злые()) {
-         if (м.method_5805() && Math.hypot(м.method_23317() - who.method_23317(), м.method_23321() - who.method_23321()) <= (double)4.0F) {
+      for(Mob м : who.враги().злые()) {
+         if (м.isAlive() && Math.hypot(м.getX() - who.getX(), м.getZ() - who.getZ()) <= (double)4.0F) {
             return true;
          }
       }
@@ -2630,7 +2628,7 @@ public final class Foe implements Task {
       return false;
    }
 
-   private void слезает(BoryaEntity who, class_3218 мир) {
+   private void слезает(BoryaEntity who, ServerLevel мир) {
       if (who.враги().нацелился(who) != null) {
          McFriend.LOGGER.info("Боря: слезал — снова нацелился, наверх");
          this.наШаг(Шаг.СТОЛБ);
@@ -2657,23 +2655,23 @@ public final class Foe implements Task {
          }
 
          this.лёжа = false;
-         if (who.method_41328(class_4050.field_18078)) {
-            who.method_18380(class_4050.field_18076);
+         if (who.hasPose(Pose.SLEEPING)) {
+            who.setPose(Pose.STANDING);
          }
 
-         class_243 стоя = who.method_18798();
-         who.method_18800((double)0.0F, стоя.field_1351, (double)0.0F);
+         Vec3 стоя = who.getDeltaMovement();
+         who.setDeltaMovement((double)0.0F, стоя.y, (double)0.0F);
          return;
       }
 
       this.лёжа = true;
       who.удирает(false);
-      if (!who.method_41328(class_4050.field_18078)) {
-         who.method_18380(class_4050.field_18078);
+      if (!who.hasPose(Pose.SLEEPING)) {
+         who.setPose(Pose.SLEEPING);
       }
 
-      class_243 v = who.method_18798();
-      who.method_18800((double)0.0F, v.field_1351, (double)0.0F);
+      Vec3 v = who.getDeltaMovement();
+      who.setDeltaMovement((double)0.0F, v.y, (double)0.0F);
    }
 
    private void бояться(BoryaEntity who) {
@@ -2682,27 +2680,27 @@ public final class Foe implements Task {
       }
 
       who.осматриваться();
-      if (who.field_6012 - this.вНореБыл > 40) {
+      if (who.tickCount - this.вНореБыл > 40) {
          McFriend.LOGGER.info("Боря: в норе — {}, голова по сторонам, лицо страх", this.лёжа ? "лёжа" : "присел");
       }
 
-      this.вНореБыл = who.field_6012;
-      if (who.field_6012 >= this.сторонаВНореДо || this.сторонаВНореДо - who.field_6012 > 120) {
-         float угол = 20.0F + who.method_59922().method_43057() * 40.0F;
+      this.вНореБыл = who.tickCount;
+      if (who.tickCount >= this.сторонаВНореДо || this.сторонаВНореДо - who.tickCount > 120) {
+         float угол = 20.0F + who.getRandom().nextFloat() * 40.0F;
          this.сторонаВНоре = this.сторонаВНоре > 0.0F ? -угол : угол;
-         float наклон = who.method_59922().method_43057() < 0.3F ? -(5.0F + who.method_59922().method_43057() * 15.0F) : 0.0F;
-         this.сторонаВНореДо = who.field_6012 + 40 + who.method_59922().method_43048(61);
-         class_243 куда = who.method_33571().method_1019(class_243.method_1030(наклон, who.field_6283 + this.сторонаВНоре).method_1021((double)8.0F));
+         float наклон = who.getRandom().nextFloat() < 0.3F ? -(5.0F + who.getRandom().nextFloat() * 15.0F) : 0.0F;
+         this.сторонаВНореДо = who.tickCount + 40 + who.getRandom().nextInt(61);
+         Vec3 куда = who.getEyePosition().add(Vec3.directionFromRotation(наклон, who.yBodyRot + this.сторонаВНоре).scale((double)8.0F));
          who.eyes().смотреть(куда, false);
-         who.eyes().выходка(16, (float)(this.сторонаВНореДо - who.field_6012) / 20.0F + 0.5F);
+         who.eyes().выходка(16, (float)(this.сторонаВНореДо - who.tickCount) / 20.0F + 0.5F);
       }
    }
 
-   private boolean ночьДляНоры(class_3218 мир) {
-      return мир.method_23886() && мир.method_8407() != class_1267.field_5801 && !this.нораПодЗемлёй;
+   private boolean ночьДляНоры(ServerLevel мир) {
+      return мир.isNight() && мир.getDifficulty() != Difficulty.PEACEFUL && !this.нораПодЗемлёй;
    }
 
-   private void вНоре(BoryaEntity who, class_3218 мир) {
+   private void вНоре(BoryaEntity who, ServerLevel мир) {
       this.лечь(who);
       this.бояться(who);
       boolean вКоробке = who.нораСтоя();
@@ -2737,7 +2735,7 @@ public final class Foe implements Task {
                this.коробка = null;
                this.нора = null;
                this.лёжа = false;
-               who.method_18380(class_4050.field_18076);
+               who.setPose(Pose.STANDING);
                this.кончить(who);
             } else if (!this.ночьДляНоры(мир) || who.вПутиДомой() && !who.ранен()) {
                if (вКоробке) {
@@ -2766,9 +2764,9 @@ public final class Foe implements Task {
       }
    }
 
-   private static Set<class_2338> домРядом(BoryaEntity who, class_3218 мир) {
+   private static Set<BlockPos> домРядом(BoryaEntity who, ServerLevel мир) {
       HomeMemory.Дом дом = who.дом().дом();
-      return дом != null && мир.method_8477(class_2338.method_49637(дом.x(), (double)дом.низ(), дом.z())) ? Burrow.местаДома(who, мир, (double)100.0F) : Set.of();
+      return дом != null && мир.isLoaded(BlockPos.containing(дом.x(), (double)дом.низ(), дом.z())) ? Burrow.местаДома(who, мир, (double)100.0F) : Set.of();
    }
 
    private static boolean тихоРядом(BoryaEntity who) {
@@ -2777,24 +2775,24 @@ public final class Foe implements Task {
    }
 
    private static boolean тихоУНоры(BoryaEntity who) {
-      class_1657 ты = игрок(who, (double)7.0F);
+      Player ты = игрок(who, (double)7.0F);
       return ты != null ? who.враги().уНоры(who, ты).isEmpty() : тихоРядом(who);
    }
 
-   private boolean откопали(BoryaEntity who, class_3218 мир) {
-      class_1657 ты = игрок(who, (double)8.0F);
-      if (ты != null && who.field_6012 % 5 == 0) {
-         List<class_2338> вход = who.нораВход().isEmpty() ? who.нораОткрыть() : who.нораВход();
-         if (вход.stream().noneMatch((где) -> мир.method_8320(где).method_26215())) {
+   private boolean откопали(BoryaEntity who, ServerLevel мир) {
+      Player ты = игрок(who, (double)8.0F);
+      if (ты != null && who.tickCount % 5 == 0) {
+         List<BlockPos> вход = who.нораВход().isEmpty() ? who.нораОткрыть() : who.нораВход();
+         if (вход.stream().noneMatch((где) -> мир.getBlockState(где).isAir())) {
             return false;
          } else {
             McFriend.LOGGER.info("Боря: ты меня откопал");
-            List<class_1308> злые = who.враги().уНоры(who, ты);
+            List<Mob> злые = who.враги().уНоры(who, ты);
             if (!злые.isEmpty() && Burrow.вРост(who)) {
                who.нораОткрыть(List.of());
                this.лёжа = false;
-               who.method_18380(class_4050.field_18076);
-               this.бежать(who, (class_1308)злые.get(0), (class_2960)null);
+               who.setPose(Pose.STANDING);
+               this.бежать(who, (Mob)злые.get(0), (ResourceLocation)null);
                return true;
             } else {
                this.наШаг(this.ночьДляНоры(мир) && !who.отказалиПроводить() ? Шаг.ВЫКАПЫВАЕТСЯ : Шаг.ВЫХОДИТ);
@@ -2807,14 +2805,14 @@ public final class Foe implements Task {
       }
    }
 
-   private void вылезКТебе(BoryaEntity who, class_3218 мир, class_1657 ты) {
+   private void вылезКТебе(BoryaEntity who, ServerLevel мир, Player ты) {
       McFriend.LOGGER.info("Боря: вылез к тебе{}", this.приТебе ? ", зарылся при тебе" : "");
-      if (мир.method_8510() - this.кричалТутВ < 100L || !Remark.сказать(who, Lines.БОЙ_ВЫЛЕЗ, this, this.тыПришёл())) {
+      if (мир.getGameTime() - this.кричалТутВ < 100L || !Remark.сказать(who, Lines.БОЙ_ВЫЛЕЗ, this, this.тыПришёл())) {
          who.eyes().выходка(9, 1.0F);
       }
 
-      class_2338 место = Spots.near(who.method_37908(), Spots.of(who.method_37908()), ты.method_24515(), 1, 4, 4, 3, ты.method_24515(), (double)who.method_17682());
-      if (место != null && !место.equals(who.method_24515())) {
+      BlockPos место = Spots.near(who.level(), Spots.of(who.level()), ты.blockPosition(), 1, 4, 4, 3, ты.blockPosition(), (double)who.getBbHeight());
+      if (место != null && !место.equals(who.blockPosition())) {
          this.наШаг(Шаг.ВЫШЕЛ_К_ТЕБЕ);
          this.тиков = 0;
          who.hurry(true);
@@ -2841,9 +2839,9 @@ public final class Foe implements Task {
    }
 
    private void кричатьИзНоры(BoryaEntity who, boolean тихо) {
-      class_1657 ты = игрок(who, (double)16.0F);
-      double даль = ты == null ? Double.MAX_VALUE : (double)ты.method_5739(who);
-      long сейчас = who.method_37908().method_8510();
+      Player ты = игрок(who, (double)16.0F);
+      double даль = ты == null ? Double.MAX_VALUE : (double)ты.distanceTo(who);
+      long сейчас = who.level().getGameTime();
       if (даль <= (double)4.0F) {
          this.кНореПодошёл = true;
       }
@@ -2888,9 +2886,9 @@ public final class Foe implements Task {
       this.ближеС = -1L;
    }
 
-   private boolean домойСам(BoryaEntity who, class_3218 мир) {
-      Set<class_2338> места = домРядом(who, мир);
-      class_2338 место = Burrow.серединаДома(места);
+   private boolean домойСам(BoryaEntity who, ServerLevel мир) {
+      Set<BlockPos> места = домРядом(who, мир);
+      BlockPos место = Burrow.серединаДома(места);
       if (место == null) {
          return false;
       } else {
@@ -2914,19 +2912,19 @@ public final class Foe implements Task {
       }
    }
 
-   private void выходит(BoryaEntity who, class_3218 мир) {
+   private void выходит(BoryaEntity who, ServerLevel мир) {
       if (who.нораСтоя() && who.враги().нацелился(who) != null && this.вКоробку(who, мир, who.враги().нацелился(who), false)) {
          McFriend.LOGGER.info("Боря: выходил из коробки — снова нацелился, закрываюсь");
       } else if (!Burrow.открыть(who, мир, this)) {
          this.лечь(who);
       } else {
          this.лёжа = false;
-         who.method_18380(class_4050.field_18076);
-         class_1657 ты = игрок(who, (double)7.0F);
+         who.setPose(Pose.STANDING);
+         Player ты = игрок(who, (double)7.0F);
          if (ты != null && !тыДрался(ты)) {
-            List<class_1308> злые = who.враги().уНоры(who, ты);
+            List<Mob> злые = who.враги().уНоры(who, ты);
             if (!злые.isEmpty()) {
-               this.бежать(who, (class_1308)злые.get(0), (class_2960)null);
+               this.бежать(who, (Mob)злые.get(0), (ResourceLocation)null);
             } else {
                this.вылезКТебе(who, мир, ты);
             }
@@ -2938,10 +2936,10 @@ public final class Foe implements Task {
    }
 
    private void прочь(BoryaEntity who) {
-      class_1308 стрелок = who.враги().стрелок(who);
-      class_2338 укрытие = стрелок != null ? укрытие(who, стрелок) : null;
+      Mob стрелок = who.враги().стрелок(who);
+      BlockPos укрытие = стрелок != null ? укрытие(who, стрелок) : null;
       if (укрытие != null) {
-         McFriend.LOGGER.info("Боря: стреляют — в укрытие {}", укрытие.method_23854());
+         McFriend.LOGGER.info("Боря: стреляют — в укрытие {}", укрытие.toShortString());
          Remark.сказать(who, Lines.БОЙ_СТРЕЛЯЕТ, this);
          this.моб = стрелок;
          this.наШаг(Шаг.УКРЫТИЕ);
@@ -2951,20 +2949,20 @@ public final class Foe implements Task {
          who.удирает(true);
          this.послать(who, укрытие);
       } else {
-         class_1308 от = this.моб != null && this.моб.method_5805() ? this.моб : who.враги().нацелился(who);
+         Mob от = this.моб != null && this.моб.isAlive() ? this.моб : who.враги().нацелился(who);
          if (от == null) {
             this.кончить(who);
          } else {
             this.моб = от;
             this.наШаг(Шаг.ПРОЧЬ);
             this.тиков = 0;
-            class_2338 цель = прочьОт(who, от, (double)14.0F, this.прочьСдвиг);
+            BlockPos цель = прочьОт(who, от, (double)14.0F, this.прочьСдвиг);
             who.безЛопаты(true);
             who.удирает(true);
-            this.прочьВ = who.method_37908().method_8510();
+            this.прочьВ = who.level().getGameTime();
             if (цель != null) {
                this.загнан = false;
-               this.глядетьНа(who, (class_1308)null);
+               this.глядетьНа(who, (Mob)null);
                this.послать(who, цель);
             } else {
                this.некуда(who);
@@ -2975,12 +2973,12 @@ public final class Foe implements Task {
    }
 
    private void некуда(BoryaEntity who) {
-      class_3218 мир = (class_3218)who.method_37908();
+      ServerLevel мир = (ServerLevel)who.level();
       boolean был = this.загнан;
       this.загнан = true;
       this.куда = null;
-      if (!this.вКоробку(who, мир, this.моб != null && this.моб.method_5805() ? this.моб : who.враги().нацелился(who), false)) {
-         if (мир.method_8510() >= this.нораСноваВ && this.зарыться(who, мир, false)) {
+      if (!this.вКоробку(who, мир, this.моб != null && this.моб.isAlive() ? this.моб : who.враги().нацелился(who), false)) {
+         if (мир.getGameTime() >= this.нораСноваВ && this.зарыться(who, мир, false)) {
             this.сказатьЗарылся = true;
          } else {
             who.удирает(false);
@@ -2993,20 +2991,20 @@ public final class Foe implements Task {
    }
 
    private void убегает(BoryaEntity who) {
-      long сейчас = who.method_37908().method_8510();
-      class_1308 нацелился = who.враги().нацелился(who);
+      long сейчас = who.level().getGameTime();
+      Mob нацелился = who.враги().нацелился(who);
       if (нацелился != null || who.ранен() && who.враги().ближний(who, (double)16.0F) != null) {
          this.спокойноС = -1L;
-         if (нацелился == null || !who.method_24828() || !((double)нацелился.method_5739(who) >= (double)8.0F) || !this.вКоробку(who, (class_3218)who.method_37908(), нацелился, true) && !this.наСтолб(who, (class_3218)who.method_37908(), нацелился)) {
+         if (нацелился == null || !who.onGround() || !((double)нацелился.distanceTo(who) >= (double)8.0F) || !this.вКоробку(who, (ServerLevel)who.level(), нацелился, true) && !this.наСтолб(who, (ServerLevel)who.level(), нацелился)) {
             boolean идёт = this.идёт(who);
             boolean думает = идёт && who.getRoute().isEmpty();
             if (идёт && !думает) {
                this.прочьСдвиг = 0;
             }
 
-            class_1308 злой = нацелился != null ? нацелился : who.враги().ближний(who, (double)16.0F);
-            boolean вплотную = злой != null && (double)злой.method_5739(who) < (double)4.0F;
-            if (!идёт && !this.загнан && вплотную && this.куда != null && who.method_19538().method_1022(class_243.method_24955(this.куда)) > 1.6) {
+            Mob злой = нацелился != null ? нацелился : who.враги().ближний(who, (double)16.0F);
+            boolean вплотную = злой != null && (double)злой.distanceTo(who) < (double)4.0F;
+            if (!идёт && !this.загнан && вплотную && this.куда != null && who.position().distanceTo(Vec3.atBottomCenterOf(this.куда)) > 1.6) {
                this.некуда(who);
                if (this.шаг != Шаг.ПРОЧЬ) {
                   return;
@@ -3022,8 +3020,8 @@ public final class Foe implements Task {
                   }
                }
 
-               if (who.method_6057(злой)) {
-                  Gaze.глазами(who, (class_1297)злой);
+               if (who.hasLineOfSight(злой)) {
+                  Gaze.глазами(who, (Entity)злой);
                   this.глядит = злой;
                }
 
@@ -3051,16 +3049,16 @@ public final class Foe implements Task {
       }
    }
 
-   private boolean грохнуло(BoryaEntity who, class_3218 мир) {
-      long сейчас = мир.method_8510();
-      Ears.Звук взрыв = who.уши().найти(сейчас, (з) -> з.это(class_5712.field_28178));
+   private boolean грохнуло(BoryaEntity who, ServerLevel мир) {
+      long сейчас = мир.getGameTime();
+      Ears.Звук взрыв = who.уши().найти(сейчас, (з) -> з.это(GameEvent.EXPLODE));
       if (взрыв == null) {
          return false;
       } else {
-         boolean знакомый = взрыв.кто() instanceof class_1548 && who.враги().помнит(взрыв.кто().method_5667());
+         boolean знакомый = взрыв.кто() instanceof Creeper && who.враги().помнит(взрыв.кто().getUUID());
          if (знакомый && !Boom.опасноРядом(who) && !this.claims(who)) {
             McFriend.LOGGER.info("Боря: рванул крипер, больше никого — гляну, где рванул ({})", this.шаг.label);
-            class_1657 ты = игрок(who, (double)16.0F);
+            Player ты = игрок(who, (double)16.0F);
             if (ты != null) {
                who.послеДраки(ты);
             } else {
@@ -3080,11 +3078,11 @@ public final class Foe implements Task {
    }
 
    private boolean щитОтКрипера(BoryaEntity who) {
-      class_1308 крипер = who.враги().шипит(who, (double)6.0F);
+      Mob крипер = who.враги().шипит(who, (double)6.0F);
       if (крипер != null) {
          label20: {
-            if (крипер instanceof class_1548) {
-               class_1548 к = (class_1548)крипер;
+            if (крипер instanceof Creeper) {
+               Creeper к = (Creeper)крипер;
                if (Fight.успеет(who, к)) {
                   break label20;
                }
@@ -3107,8 +3105,8 @@ public final class Foe implements Task {
       return false;
    }
 
-   private void отКрипера(BoryaEntity who, class_1308 крипер) {
-      McFriend.LOGGER.info("Боря: крипер шипит в {} бл — прочь", String.format(Locale.ROOT, "%.1f", крипер.method_5739(who)));
+   private void отКрипера(BoryaEntity who, Mob крипер) {
+      McFriend.LOGGER.info("Боря: крипер шипит в {} бл — прочь", String.format(Locale.ROOT, "%.1f", крипер.distanceTo(who)));
       this.наШаг(Шаг.ОТ_КРИПЕРА);
       this.моб = крипер;
       this.тиков = 0;
@@ -3119,8 +3117,8 @@ public final class Foe implements Task {
       this.отКрипераНоги(who, крипер);
    }
 
-   private void отКрипераНоги(BoryaEntity who, class_1308 крипер) {
-      class_2338 цель = прочьОт(who, крипер, (double)11.0F, 0);
+   private void отКрипераНоги(BoryaEntity who, Mob крипер) {
+      BlockPos цель = прочьОт(who, крипер, (double)11.0F, 0);
       if (цель != null) {
          this.послать(who, цель);
       }
@@ -3128,19 +3126,19 @@ public final class Foe implements Task {
    }
 
    private void отКрипера(BoryaEntity who) {
-      class_1308 крипер = this.моб;
-      boolean далеко = крипер == null || !крипер.method_5805() || (double)крипер.method_5739(who) >= (double)8.0F;
+      Mob крипер = this.моб;
+      boolean далеко = крипер == null || !крипер.isAlive() || (double)крипер.distanceTo(who) >= (double)8.0F;
       if (!далеко && Enemies.шипит(крипер) && this.тиков <= 120) {
          if (!this.идёт(who) && this.можноСлать(who)) {
             this.отКрипераНоги(who, крипер);
          }
 
       } else {
-         class_1308 нацелился = who.враги().нацелился(who);
+         Mob нацелился = who.враги().нацелился(who);
          if (нацелился != null && нацелился != крипер) {
-            this.бежать(who, нацелился, (class_2960)null);
-         } else if (крипер != null && крипер.method_5805() && Threat.наКого(крипер) == who && !далеко) {
-            this.бежать(who, крипер, (class_2960)null);
+            this.бежать(who, нацелился, (ResourceLocation)null);
+         } else if (крипер != null && крипер.isAlive() && Threat.наКого(крипер) == who && !далеко) {
+            this.бежать(who, крипер, (ResourceLocation)null);
          } else {
             this.спасся(who);
          }
@@ -3148,12 +3146,12 @@ public final class Foe implements Task {
       }
    }
 
-   static class_1308 вызыватель(BoryaEntity who) {
-      class_1308 ближний = null;
+   static Mob вызыватель(BoryaEntity who) {
+      Mob ближний = null;
       double ближе = Double.MAX_VALUE;
 
-      for(class_1564 м : who.method_37908().method_8390(class_1564.class, who.method_5829().method_1014((double)22.0F), (мx) -> мx.method_5805() && мx.method_5968() != null)) {
-         double д = (double)м.method_5739(who);
+      for(Evoker м : who.level().getEntitiesOfClass(Evoker.class, who.getBoundingBox().inflate((double)22.0F), (мx) -> мx.isAlive() && мx.getTarget() != null)) {
+         double д = (double)м.distanceTo(who);
          if (д <= (double)22.0F && д < ближе && !Fight.возьмётся(who, м)) {
             ближний = м;
             ближе = д;
@@ -3163,11 +3161,11 @@ public final class Foe implements Task {
       return ближний;
    }
 
-   private void отВызывателя(BoryaEntity who, class_1308 м) {
+   private void отВызывателя(BoryaEntity who, Mob м) {
       if (this.шаг != Шаг.ОТ_ВЫЗЫВАТЕЛЯ) {
          this.отВызывателяДаль = (double)26.0F;
-         this.отВызывателяУдар = who.method_6117();
-         McFriend.LOGGER.info("Боря: вызыватель в {} бл — отхожу от клыков", String.format(Locale.ROOT, "%.1f", м.method_5739(who)));
+         this.отВызывателяУдар = who.getLastHurtByMobTimestamp();
+         McFriend.LOGGER.info("Боря: вызыватель в {} бл — отхожу от клыков", String.format(Locale.ROOT, "%.1f", м.distanceTo(who)));
       }
 
       this.наШаг(Шаг.ОТ_ВЫЗЫВАТЕЛЯ);
@@ -3178,9 +3176,9 @@ public final class Foe implements Task {
       this.отВызывателяНоги(who, м);
    }
 
-   private void отВызывателяНоги(BoryaEntity who, class_1308 м) {
-      double ещё = Math.max((double)4.0F, this.отВызывателяДаль - (double)м.method_5739(who) + (double)2.0F);
-      class_2338 цель = прочьОт(who, м, ещё, 0);
+   private void отВызывателяНоги(BoryaEntity who, Mob м) {
+      double ещё = Math.max((double)4.0F, this.отВызывателяДаль - (double)м.distanceTo(who) + (double)2.0F);
+      BlockPos цель = прочьОт(who, м, ещё, 0);
       if (цель != null) {
          this.послать(who, цель);
       }
@@ -3189,21 +3187,21 @@ public final class Foe implements Task {
 
    private void отходитОтВызывателя(BoryaEntity who) {
       Enemies враги = who.враги();
-      class_1308 крипер = враги.шипит(who, (double)8.0F);
+      Mob крипер = враги.шипит(who, (double)8.0F);
       if (крипер != null) {
          this.отКрипера(who, крипер);
       } else {
-         class_1308 другой = вызыватель(who);
+         Mob другой = вызыватель(who);
          if (другой != null) {
             this.моб = другой;
          }
 
-         class_1308 м = this.моб;
-         if (м instanceof class_1564) {
-            class_1564 вызыватель = (class_1564)м;
-            if (вызыватель.method_5805() && вызыватель.method_37908() == who.method_37908() && !((double)вызыватель.method_5739(who) > (double)48.0F) && (вызыватель.method_5968() != null || !((double)вызыватель.method_5739(who) > (double)22.0F))) {
-               if (who.method_6117() != this.отВызывателяУдар && who.method_6065() instanceof class_1564) {
-                  this.отВызывателяУдар = who.method_6117();
+         Mob м = this.моб;
+         if (м instanceof Evoker) {
+            Evoker вызыватель = (Evoker)м;
+            if (вызыватель.isAlive() && вызыватель.level() == who.level() && !((double)вызыватель.distanceTo(who) > (double)48.0F) && (вызыватель.getTarget() != null || !((double)вызыватель.distanceTo(who) > (double)22.0F))) {
+               if (who.getLastHurtByMobTimestamp() != this.отВызывателяУдар && who.getLastHurtByMob() instanceof Evoker) {
+                  this.отВызывателяУдар = who.getLastHurtByMobTimestamp();
                   this.отВызывателяДаль = Math.min((double)42.0F, this.отВызывателяДаль + (double)8.0F);
                   McFriend.LOGGER.info("Боря: клыки задели и тут — отхожу дальше, на {} бл", (int)this.отВызывателяДаль);
                   who.удирает(true);
@@ -3211,7 +3209,7 @@ public final class Foe implements Task {
                   return;
                }
 
-               if ((double)вызыватель.method_5739(who) >= this.отВызывателяДаль - (double)2.0F) {
+               if ((double)вызыватель.distanceTo(who) >= this.отВызывателяДаль - (double)2.0F) {
                   if (this.идёт(who)) {
                      who.stop();
                   }
@@ -3236,18 +3234,18 @@ public final class Foe implements Task {
       }
    }
 
-   static class_2338 прочьОт(BoryaEntity who, class_1308 от, double даль, int сдвиг) {
-      double dx = who.method_23317() - от.method_23317();
-      double dz = who.method_23321() - от.method_23321();
-      double угол = Math.hypot(dx, dz) < 0.01 ? who.method_59922().method_43058() * Math.PI * (double)2.0F : Math.atan2(dz, dx);
+   static BlockPos прочьОт(BoryaEntity who, Mob от, double даль, int сдвиг) {
+      double dx = who.getX() - от.getX();
+      double dz = who.getZ() - от.getZ();
+      double угол = Math.hypot(dx, dz) < 0.01 ? who.getRandom().nextDouble() * Math.PI * (double)2.0F : Math.atan2(dz, dx);
 
       for(double сколько : new double[]{даль, даль * 0.7}) {
          for(int i = сдвиг; i < ПРОЧЬ_ВЕЕР.length; ++i) {
             double куда = угол + ПРОЧЬ_ВЕЕР[i];
-            int x = class_3532.method_15357(who.method_23317() + Math.cos(куда) * сколько);
-            int z = class_3532.method_15357(who.method_23321() + Math.sin(куда) * сколько);
-            class_2338 клетка = Spots.ground(who.method_37908(), x, z, who.method_31478(), 8, 8, (double)who.method_17682());
-            if (клетка != null && class_243.method_24955(клетка).method_1022(от.method_19538()) >= сколько - (double)1.0F) {
+            int x = Mth.floor(who.getX() + Math.cos(куда) * сколько);
+            int z = Mth.floor(who.getZ() + Math.sin(куда) * сколько);
+            BlockPos клетка = Spots.ground(who.level(), x, z, who.getBlockY(), 8, 8, (double)who.getBbHeight());
+            if (клетка != null && Vec3.atBottomCenterOf(клетка).distanceTo(от.position()) >= сколько - (double)1.0F) {
                return клетка;
             }
          }
@@ -3256,19 +3254,19 @@ public final class Foe implements Task {
       return null;
    }
 
-   private static class_2338 укрытие(BoryaEntity who, class_1308 стрелок) {
-      class_2338 лучше = null;
+   private static BlockPos укрытие(BoryaEntity who, Mob стрелок) {
+      BlockPos лучше = null;
       double ближе = Double.MAX_VALUE;
-      class_243 глаза = стрелок.method_33571();
+      Vec3 глаза = стрелок.getEyePosition();
 
       for(int dx = -10; dx <= 10; ++dx) {
          for(int dz = -10; dz <= 10; ++dz) {
             double даль = (double)(dx * dx + dz * dz);
             if (!(даль > (double)100.0F) && !(даль >= ближе)) {
-               class_2338 клетка = Spots.ground(who.method_37908(), who.method_31477() + dx, who.method_31479() + dz, who.method_31478(), 3, 3, (double)who.method_17682());
-               if (клетка != null && !(class_243.method_24955(клетка).method_1022(стрелок.method_19538()) < (double)4.0F)) {
-                  class_243 низ = class_243.method_24955(клетка);
-                  if (закрыто(who, глаза, низ.method_1031((double)0.0F, (double)who.method_5751(), (double)0.0F), стрелок) && закрыто(who, глаза, низ.method_1031((double)0.0F, (double)who.method_17682() * (double)0.5F, (double)0.0F), стрелок)) {
+               BlockPos клетка = Spots.ground(who.level(), who.getBlockX() + dx, who.getBlockZ() + dz, who.getBlockY(), 3, 3, (double)who.getBbHeight());
+               if (клетка != null && !(Vec3.atBottomCenterOf(клетка).distanceTo(стрелок.position()) < (double)4.0F)) {
+                  Vec3 низ = Vec3.atBottomCenterOf(клетка);
+                  if (закрыто(who, глаза, низ.add((double)0.0F, (double)who.getEyeHeight(), (double)0.0F), стрелок) && закрыто(who, глаза, низ.add((double)0.0F, (double)who.getBbHeight() * (double)0.5F, (double)0.0F), стрелок)) {
                      ближе = даль;
                      лучше = клетка;
                   }
@@ -3280,15 +3278,15 @@ public final class Foe implements Task {
       return лучше;
    }
 
-   private static boolean закрыто(BoryaEntity who, class_243 от, class_243 до, class_1308 стрелок) {
-      return who.method_37908().method_17742(new class_3959(от, до, class_3960.field_17558, class_242.field_1348, стрелок)).method_17783() != class_240.field_1333;
+   private static boolean закрыто(BoryaEntity who, Vec3 от, Vec3 до, Mob стрелок) {
+      return who.level().clip(new ClipContext(от, до, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, стрелок)).getType() != HitResult.Type.MISS;
    }
 
    private void вУкрытии(BoryaEntity who) {
-      long сейчас = who.method_37908().method_8510();
-      class_1308 стрелок = who.враги().стрелок(who);
-      class_1308 нацелился = who.враги().нацелился(who);
-      if (нацелился != null && (double)нацелился.method_5739(who) < (double)3.0F) {
+      long сейчас = who.level().getGameTime();
+      Mob стрелок = who.враги().стрелок(who);
+      Mob нацелился = who.враги().нацелился(who);
+      if (нацелился != null && (double)нацелился.distanceTo(who) < (double)3.0F) {
          this.моб = нацелился;
          this.прочь(who);
       } else if (стрелок == null && нацелился == null) {
@@ -3303,7 +3301,7 @@ public final class Foe implements Task {
       } else {
          this.спокойноС = -1L;
          if (стрелок != null && !this.идёт(who) && this.тиков % 20 == 0) {
-            class_2338 другое = укрытие(who, стрелок);
+            BlockPos другое = укрытие(who, стрелок);
             if (другое != null && !другое.equals(this.куда)) {
                who.удирает(true);
                this.послать(who, другое);
@@ -3318,12 +3316,12 @@ public final class Foe implements Task {
       }
    }
 
-   private void выкапывается(BoryaEntity who, class_3218 мир) {
+   private void выкапывается(BoryaEntity who, ServerLevel мир) {
       if (!Burrow.открыть(who, мир, this)) {
          this.лечь(who);
       } else {
          this.лёжа = false;
-         who.method_18380(class_4050.field_18076);
+         who.setPose(Pose.STANDING);
          if (this.сразуИдём) {
             this.сразуИдём = false;
             who.проводить(BoryaEntity.Проводить.ПРОВОЖАЮТ);
@@ -3332,7 +3330,7 @@ public final class Foe implements Task {
             this.проводыНачались(who);
             this.провожают(who);
          } else {
-            class_1657 рядом = игрок(who, (double)7.0F);
+            Player рядом = игрок(who, (double)7.0F);
             if (who.switched("ходить за мной") && рядом != null) {
                this.вылезКТебе(who, мир, рядом);
             } else if (доДома(who) <= домСам && this.домойСам(who, мир)) {
@@ -3352,13 +3350,13 @@ public final class Foe implements Task {
       }
    }
 
-   private void просит(BoryaEntity who, class_3218 мир) {
+   private void просит(BoryaEntity who, ServerLevel мир) {
       if (this.бежатьЕсли(who)) {
          this.проситьСнова = true;
-      } else if (!мир.method_23886() || !никогоВИгре(мир)) {
-         class_1657 ты = игрок(who, (double)24.0F);
-         if (мир.method_23886() && ты != null) {
-            Gaze.глазами(who, (class_1297)ты);
+      } else if (!мир.isNight() || !никогоВИгре(мир)) {
+         Player ты = игрок(who, (double)24.0F);
+         if (мир.isNight() && ты != null) {
+            Gaze.глазами(who, (Entity)ты);
             String ответ = who.ответПроводить();
             if ("провожу".equals(ответ)) {
                who.проводить(BoryaEntity.Проводить.ПРОВОЖАЮТ);
@@ -3376,7 +3374,7 @@ public final class Foe implements Task {
 
          } else {
             who.проводить(BoryaEntity.Проводить.НЕТ);
-            if (мир.method_23886()) {
+            if (мир.isNight()) {
                McFriend.LOGGER.info("Боря: ты ушёл, не ответив — зарываюсь обратно");
                this.вНору(who, мир, false);
             } else {
@@ -3404,19 +3402,19 @@ public final class Foe implements Task {
    private void проводыНачались(BoryaEntity who) {
       this.доДомаВНачале = доДома(who);
       this.неТудаСказал = false;
-      this.проводыС = who.method_37908().method_8510();
+      this.проводыС = who.level().getGameTime();
    }
 
    private static double доДома(BoryaEntity who) {
       HomeMemory.Дом дом = who.дом().дом();
-      return дом == null ? Double.MAX_VALUE : Math.hypot(who.method_23317() - дом.x(), who.method_23321() - дом.z());
+      return дом == null ? Double.MAX_VALUE : Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z());
    }
 
    private static boolean домЦел(HomeMemory.Дом дом) {
       return дом != null && (дом.вероятность() > (double)0.0F || дом.ночует());
    }
 
-   private void освежитьДом(BoryaEntity who, class_3218 мир) {
+   private void освежитьДом(BoryaEntity who, ServerLevel мир) {
       HomeMemory.Дом д = who.дом().дом();
       if (д != this.домПроводов) {
          boolean былПуст = this.дом.isEmpty();
@@ -3433,9 +3431,9 @@ public final class Foe implements Task {
       }
    }
 
-   private boolean домСтоит(BoryaEntity who, class_3218 мир) {
-      class_1657 var4 = игрок(who, (double)64.0F);
-      if (var4 instanceof class_3222 ты) {
+   private boolean домСтоит(BoryaEntity who, ServerLevel мир) {
+      Player var4 = игрок(who, (double)64.0F);
+      if (var4 instanceof ServerPlayer ты) {
          who.дом().проверить(who, ты);
       }
 
@@ -3444,7 +3442,7 @@ public final class Foe implements Task {
    }
 
    private void провожают(BoryaEntity who) {
-      class_3218 мир = (class_3218)who.method_37908();
+      ServerLevel мир = (ServerLevel)who.level();
       this.домПроводов = who.дом().дом();
       this.дом = домЦел(this.домПроводов) ? Burrow.местаДома(who, мир, Double.MAX_VALUE) : Set.of();
       this.наШаг(Шаг.ПРОВОЖАЮТ);
@@ -3459,7 +3457,7 @@ public final class Foe implements Task {
       this.вольно(who);
    }
 
-   private void провожаешь(BoryaEntity who, class_3218 мир) {
+   private void провожаешь(BoryaEntity who, ServerLevel мир) {
       if (!this.бежатьЕсли(who)) {
          if (Sleep.тыЛёг(мир, who)) {
             this.проводыКончились(who);
@@ -3468,21 +3466,21 @@ public final class Foe implements Task {
             this.кончить(who);
          } else {
             this.освежитьДом(who, мир);
-            if (this.дом.contains(who.method_24515()) && this.домСтоит(who, мир) && this.дом.contains(who.method_24515())) {
+            if (this.дом.contains(who.blockPosition()) && this.домСтоит(who, мир) && this.дом.contains(who.blockPosition())) {
                this.проводыКончились(who);
                McFriend.LOGGER.info("Боря: проводил — дома");
                who.бросили(false);
                Remark.сказать(who, Lines.БОЙ_ДОШЛИ, this);
                this.кончить(who);
-            } else if (!мир.method_23886()) {
+            } else if (!мир.isNight()) {
                this.проводыКончились(who);
                McFriend.LOGGER.info("Боря: провожал — утро, дальше сам");
                who.бросили(false);
                Remark.сказать(who, Lines.БОЙ_УТРО, this, небо(who));
                this.кончить(who);
             } else if (!никогоВИгре(мир)) {
-               class_1657 ты = игрок(who, (double)64.0F);
-               if (ты != null && !((double)ты.method_5739(who) > (double)24.0F)) {
+               Player ты = игрок(who, (double)64.0F);
+               if (ты != null && !((double)ты.distanceTo(who) > (double)24.0F)) {
                   if (!this.дом.isEmpty() && доДома(who) <= домСамПроводы && тихоРядом(who) && this.домСтоит(who, мир) && this.домойСам(who, мир)) {
                      this.проводыКончились(who);
                      McFriend.LOGGER.info("Боря: провожал — дом рядом, дальше сам");
@@ -3494,12 +3492,12 @@ public final class Foe implements Task {
                         Remark.сказать(who, Lines.БОЙ_НЕ_ТУДА, this);
                      }
 
-                     if (who.method_37908().method_8510() - this.проводыС >= 600L) {
+                     if (who.level().getGameTime() - this.проводыС >= 600L) {
                         Remark.сказать(who, Lines.БОЙ_ПО_ДОРОГЕ, this, небо(who));
                      }
 
                      Enemies враги = who.враги();
-                     class_1308 новый = враги.новый(who);
+                     Mob новый = враги.новый(who);
                      if (новый != null) {
                         враги.заметил(новый);
                         вздрогнуть(who, новый);
@@ -3508,37 +3506,37 @@ public final class Foe implements Task {
                         }
                      }
 
-                     class_1308 отКого = пятиться(who);
+                     Mob отКого = пятиться(who);
                      if (отКого != null) {
                         McFriend.LOGGER.info("Боря: провожаешь — злой рядом, пячусь, как без проводов");
                         this.пятиться(who, отКого);
                      } else {
-                        if (who.method_5799() && !Tiredness.устал(who)) {
-                           who.вплавьДо(who.method_37908().method_8510() + 40L);
+                        if (who.isInWater() && !Tiredness.устал(who)) {
+                           who.вплавьДо(who.level().getGameTime() + 40L);
                         }
 
                         if (this.тиков % 5 == 0 && (this.можноСлать(who) || this.идёт(who))) {
-                           long сейчас = who.method_37908().method_8510();
-                           class_243 тыСейчас = ты.method_19538();
+                           long сейчас = who.level().getGameTime();
+                           Vec3 тыСейчас = ты.position();
                            boolean стоишь = true;
                            if (this.провожуБыл != null && сейчас > this.провожуБылВ) {
-                              double шёл = Math.hypot(тыСейчас.field_1352 - this.провожуБыл.field_1352, тыСейчас.field_1350 - this.провожуБыл.field_1350);
+                              double шёл = Math.hypot(тыСейчас.x - this.провожуБыл.x, тыСейчас.z - this.провожуБыл.z);
                               if (шёл / (double)(сейчас - this.провожуБылВ) >= 0.04) {
                                  стоишь = false;
-                                 this.провожуШёл = new class_243(тыСейчас.field_1352 - this.провожуБыл.field_1352, (double)0.0F, тыСейчас.field_1350 - this.провожуБыл.field_1350);
+                                 this.провожуШёл = new Vec3(тыСейчас.x - this.провожуБыл.x, (double)0.0F, тыСейчас.z - this.провожуБыл.z);
                               }
                            }
 
                            this.провожуБыл = тыСейчас;
                            this.провожуБылВ = сейчас;
-                           if (!стоишь || !((double)who.method_5739(ты) <= (double)3.0F)) {
-                              class_2338 место = рядомСТобой(who, ты, (double)2.0F, стоишь ? null : this.провожуШёл);
+                           if (!стоишь || !((double)who.distanceTo(ты) <= (double)3.0F)) {
+                              BlockPos место = рядомСТобой(who, ты, (double)2.0F, стоишь ? null : this.провожуШёл);
                               if (место != null) {
-                                 boolean уехало = this.куда == null || место.method_10262(this.куда) > (double)2.25F;
-                                 boolean встал = !this.идёт(who) && who.method_19538().method_1022(class_243.method_24955(место)) > 1.2;
+                                 boolean уехало = this.куда == null || место.distSqr(this.куда) > (double)2.25F;
+                                 boolean встал = !this.идёт(who) && who.position().distanceTo(Vec3.atBottomCenterOf(место)) > 1.2;
                                  if ((уехало || встал) && this.можноСлать(who)) {
                                     who.hurry(true);
-                                    who.догоняет(ты.method_5624() || (double)who.method_5739(ты) > (double)6.0F);
+                                    who.догоняет(ты.isSprinting() || (double)who.distanceTo(ты) > (double)6.0F);
                                     who.eyes().отпустить();
                                     this.послать(who, место);
                                  }
@@ -3551,10 +3549,10 @@ public final class Foe implements Task {
                } else {
                   this.проводыКончились(who);
                   McFriend.LOGGER.info("Боря: провожал — ты ушёл, не успел; зарываюсь");
-                  class_1657 далеко = мир.method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)512.0F, class_1301.field_6155);
+                  Player далеко = мир.getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)512.0F, EntitySelector.NO_SPECTATORS);
                   if (далеко != null) {
-                     далеко.method_7353(class_2561.method_43469("mcfriend.escort.lost", new Object[]{who.method_31477(), who.method_31478(), who.method_31479()}), false);
-                     who.бросили(далеко.method_5805());
+                     далеко.displayClientMessage(Component.translatable("mcfriend.escort.lost", new Object[]{who.getBlockX(), who.getBlockY(), who.getBlockZ()}), false);
+                     who.бросили(далеко.isAlive());
                   }
 
                   this.вНору(who, мир, false);
@@ -3566,15 +3564,15 @@ public final class Foe implements Task {
 
    private static Set<String> небо(BoryaEntity who) {
       Set<String> метки = new HashSet();
-      if (!who.method_37908().method_8419() && !who.method_37908().method_8546()) {
+      if (!who.level().isRaining() && !who.level().isThundering()) {
          метки.add("ясно");
       }
 
-      метки.add(who.method_37908().method_8311(class_2338.method_49638(who.method_33571())) ? "не под крышей" : "под крышей");
+      метки.add(who.level().canSeeSky(BlockPos.containing(who.getEyePosition())) ? "не под крышей" : "под крышей");
       return метки;
    }
 
-   private static Set<String> заметилМетки(BoryaEntity who, class_1308 м) {
+   private static Set<String> заметилМетки(BoryaEntity who, Mob м) {
       Set<String> метки = new HashSet(Enemies.про(м));
       if (доДома(who) <= (double)24.0F) {
          метки.add("у дома");
@@ -3590,50 +3588,50 @@ public final class Foe implements Task {
       this.неТудаСказал = false;
    }
 
-   private static class_2338 рядомСТобой(BoryaEntity who, class_1657 ты, double сбоку) {
-      class_243 взгляд = ты.method_5828(1.0F);
-      if (Math.hypot(взгляд.field_1352, взгляд.field_1350) < 0.01) {
-         взгляд = new class_243(who.method_23317() - ты.method_23317(), (double)0.0F, who.method_23321() - ты.method_23321());
+   private static BlockPos рядомСТобой(BoryaEntity who, Player ты, double сбоку) {
+      Vec3 взгляд = ты.getViewVector(1.0F);
+      if (Math.hypot(взгляд.x, взгляд.z) < 0.01) {
+         взгляд = new Vec3(who.getX() - ты.getX(), (double)0.0F, who.getZ() - ты.getZ());
       }
 
       return рядомСТобой(who, ты, сбоку, взгляд);
    }
 
-   private static class_2338 рядомСТобой(BoryaEntity who, class_1657 ты, double сбоку, class_243 ход) {
-      double вx = ход == null ? (double)0.0F : ход.field_1352;
-      double вz = ход == null ? (double)0.0F : ход.field_1350;
+   private static BlockPos рядомСТобой(BoryaEntity who, Player ты, double сбоку, Vec3 ход) {
+      double вx = ход == null ? (double)0.0F : ход.x;
+      double вz = ход == null ? (double)0.0F : ход.z;
       double длина = Math.hypot(вx, вz);
       double бx;
       double бz;
       if (длина < 0.01) {
-         double кнего = Math.max(0.01, Math.hypot(who.method_23317() - ты.method_23317(), who.method_23321() - ты.method_23321()));
-         бx = (who.method_23317() - ты.method_23317()) / кнего;
-         бz = (who.method_23321() - ты.method_23321()) / кнего;
+         double кнего = Math.max(0.01, Math.hypot(who.getX() - ты.getX(), who.getZ() - ты.getZ()));
+         бx = (who.getX() - ты.getX()) / кнего;
+         бz = (who.getZ() - ты.getZ()) / кнего;
       } else {
          бx = -вz / длина;
          бz = вx / длина;
-         if (бx * (who.method_23317() - ты.method_23317()) + бz * (who.method_23321() - ты.method_23321()) < (double)0.0F) {
+         if (бx * (who.getX() - ты.getX()) + бz * (who.getZ() - ты.getZ()) < (double)0.0F) {
             бx = -бx;
             бz = -бz;
          }
       }
 
-      int x = class_3532.method_15357(ты.method_23317() + бx * сбоку);
-      int z = class_3532.method_15357(ты.method_23321() + бz * сбоку);
-      class_2338 плечом = Spots.ground(who.method_37908(), x, z, ты.method_31478(), 3, 3, (double)who.method_17682());
+      int x = Mth.floor(ты.getX() + бx * сбоку);
+      int z = Mth.floor(ты.getZ() + бz * сбоку);
+      BlockPos плечом = Spots.ground(who.level(), x, z, ты.getBlockY(), 3, 3, (double)who.getBbHeight());
       if (плечом != null) {
          return плечом;
       } else {
-         class_2338 рядом = Spots.near(who.method_37908(), Spots.of(who.method_37908()), ты.method_24515(), 2, 4, 4, 3, who.method_24515(), (double)who.method_17682());
+         BlockPos рядом = Spots.near(who.level(), Spots.of(who.level()), ты.blockPosition(), 2, 4, 4, 3, who.blockPosition(), (double)who.getBbHeight());
          if (рядом != null) {
             return рядом;
          } else {
-            class_2338 ноги = ты.method_24515();
+            BlockPos ноги = ты.blockPosition();
 
-            for(class_2338 вода : List.of(ноги, ноги.method_10074())) {
-               if (Terrain.wet(who.method_37908().method_8320(вода))) {
-                  class_2338 верх;
-                  for(верх = вода; Terrain.wet(who.method_37908().method_8320(верх.method_10084())); верх = верх.method_10084()) {
+            for(BlockPos вода : List.of(ноги, ноги.below())) {
+               if (Terrain.wet(who.level().getBlockState(вода))) {
+                  BlockPos верх;
+                  for(верх = вода; Terrain.wet(who.level().getBlockState(верх.above())); верх = верх.above()) {
                   }
 
                   return верх;
@@ -3647,7 +3645,7 @@ public final class Foe implements Task {
 
    private void спасся(BoryaEntity who) {
       McFriend.LOGGER.info("Боря: опасность кончилась ({})", this.шаг.label);
-      class_1657 ты = игрок(who, (double)16.0F);
+      Player ты = игрок(who, (double)16.0F);
       if (ты != null && тыДрался(ты)) {
          who.послеДраки(ты);
          who.враги().забытьДраку();
@@ -3658,16 +3656,16 @@ public final class Foe implements Task {
       this.кончить(who);
    }
 
-   static boolean тыДрался(class_1657 ты) {
-      return ты.method_6052() instanceof class_1569 && ты.field_6012 - ты.method_6083() <= 100;
+   static boolean тыДрался(Player ты) {
+      return ты.getLastHurtMob() instanceof Enemy && ты.tickCount - ты.getLastHurtMobTimestamp() <= 100;
    }
 
-   private static boolean никогоВИгре(class_3218 мир) {
-      return мир.method_8503().method_3760().method_14574() == 0;
+   private static boolean никогоВИгре(ServerLevel мир) {
+      return мир.getServer().getPlayerList().getPlayerCount() == 0;
    }
 
-   static class_1657 игрок(BoryaEntity who, double даль) {
-      return who.шахта().тыНедоступен() ? null : who.method_37908().method_8604(who.method_23317(), who.method_23318(), who.method_23321(), даль, (кто) -> class_1301.field_6155.test(кто) && кто.method_5805());
+   static Player игрок(BoryaEntity who, double даль) {
+      return who.шахта().тыНедоступен() ? null : who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), даль, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
    }
 
    static boolean рядомСТобой(BoryaEntity who) {
@@ -3677,7 +3675,7 @@ public final class Foe implements Task {
    static {
       СЛЫШИТ_НА_БЕГУ = EnumSet.of(Шаг.К_ТЕБЕ, Шаг.ЗА_СПИНОЙ, Шаг.ДОМОЙ, Шаг.НОРА, Шаг.ПРОЧЬ);
       ПРЯЧЕТСЯ = EnumSet.of(Шаг.ПЯТИТСЯ, Шаг.К_ТЕБЕ, Шаг.ЗА_СПИНОЙ, Шаг.ДОМОЙ, Шаг.ДОМА, Шаг.ДВЕРЬ, Шаг.В_КОМНАТУ, Шаг.НОРА, Шаг.СТОЛБ, Шаг.НА_СТОЛБЕ, Шаг.КОРОБКА, Шаг.В_КОРОБКЕ, Шаг.В_НОРЕ, Шаг.ПРОЧЬ, Шаг.ОТ_КРИПЕРА, Шаг.УКРЫТИЕ, Шаг.ОТ_ВЫЗЫВАТЕЛЯ);
-      ИЩЕТ = new class_2338[0];
+      ИЩЕТ = new BlockPos[0];
    }
 
    static enum Шаг {
@@ -3721,33 +3719,33 @@ public final class Foe implements Task {
    }
 
    private static final class Поиск {
-      final List<class_1308> злые = new ArrayList();
-      final List<class_2338> где = new ArrayList();
-      final Set<class_2338> мимо;
+      final List<Mob> злые = new ArrayList();
+      final List<BlockPos> где = new ArrayList();
+      final Set<BlockPos> мимо;
       final List<Breach.Итог> двери = new ArrayList();
       int падение = 3;
       int заливок;
       int клеток;
       long нс;
 
-      Поиск(BoryaEntity who, Set<class_2338> неВышло) {
+      Поиск(BoryaEntity who, Set<BlockPos> неВышло) {
          this.мимо = new HashSet(неВышло);
 
-         for(class_1308 м : who.враги().злые()) {
-            if (м.method_5805() && who.враги().знает(м)) {
+         for(Mob м : who.враги().злые()) {
+            if (м.isAlive() && who.враги().знает(м)) {
                this.злые.add(м);
-               this.где.add(м.method_24515());
-               this.падение = Math.max(this.падение, м.method_5850());
+               this.где.add(м.blockPosition());
+               this.падение = Math.max(this.падение, м.getMaxFallDistance());
             }
          }
 
       }
 
-      void учесть(class_1308 м) {
+      void учесть(Mob м) {
          if (!this.злые.contains(м)) {
             this.злые.add(м);
-            this.где.add(м.method_24515());
-            this.падение = Math.max(this.падение, м.method_5850());
+            this.где.add(м.blockPosition());
+            this.падение = Math.max(this.падение, м.getMaxFallDistance());
          }
 
       }

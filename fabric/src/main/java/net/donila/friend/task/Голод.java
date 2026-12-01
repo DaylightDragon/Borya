@@ -1,5 +1,15 @@
 package net.donila.friend.task;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -10,15 +20,6 @@ import net.donila.friend.food.Food;
 import net.donila.friend.meter.Meter;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_124;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2487;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-
 public final class Голод {
    static final long ПРОСИТ_НЕ_ЧАЩЕ = 6000L;
    static final long ЖДАЛ_ДОЛЬШЕ = 2400L;
@@ -53,8 +54,8 @@ public final class Голод {
    static final double ПОЛОСКА = (double)10.0F;
 
    public void tick(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          BoryaEntity.Подобрал подобрал = who.подобрал();
          if (подобрал != null && подобрал.когда() > this.виделДо) {
             List<BoryaEntity.Подобрал> новое = new ArrayList();
@@ -66,23 +67,23 @@ public final class Голод {
             }
 
             this.виделДо = подобрал.когда();
-            this.дали(who, новое, мир.method_8510());
+            this.дали(who, новое, мир.getGameTime());
          }
 
          double сыт = who.meters().value("сытость");
          Meter сытость = who.meters().get("сытость");
          if (сытость != null) {
-            сытость.speed(who.method_6113() ? (double)0.5F : (double)1.0F);
+            сытость.speed(who.isSleeping() ? (double)0.5F : (double)1.0F);
          }
 
          if (сыт < (double)5.0F) {
             if (!this.голоден) {
                this.голоден = true;
-               this.сразуПросит = !who.method_5752().contains("голод_без_жребия") && who.method_59922().method_43048(10) == 0;
+               this.сразуПросит = !who.getTags().contains("голод_без_жребия") && who.getRandom().nextInt(10) == 0;
                this.поелСКнопки = false;
             }
 
-            if (who.field_6012 % 20 == 0) {
+            if (who.tickCount % 20 == 0) {
                this.безТебя(who, мир);
             }
          } else {
@@ -96,25 +97,25 @@ public final class Голод {
 
          if (сыт >= (double)2.0F) {
             this.сообщил = false;
-         } else if (!this.сообщил && this.некуда && !who.погиб() && Поесть.выбрать(who, сыт).method_7960() && !(who.tasks().current() instanceof Поесть)) {
+         } else if (!this.сообщил && this.некуда && !who.погиб() && Поесть.выбрать(who, сыт).isEmpty() && !(who.tasks().current() instanceof Поесть)) {
             this.сообщил = true;
             McFriend.LOGGER.info("Боря: голоден, сытость {}, еды не достать — в чат", String.format(Locale.ROOT, "%.1f", сыт));
 
-            for(class_3222 ты : мир.method_8503().method_3760().method_14571()) {
-               ты.method_7353(class_2561.method_43471("mcfriend.hungry").method_27692(class_124.field_1061), false);
+            for(ServerPlayer ты : мир.getServer().getPlayerList().getPlayers()) {
+               ты.displayClientMessage(Component.translatable("mcfriend.hungry").withStyle(ChatFormatting.RED), false);
             }
          }
 
-         if (сыт <= (double)0.0F && who.method_5805() && !who.погиб() && !who.method_6113() && who.method_6032() > 1.0F && who.field_6012 % 80 == 0) {
-            who.method_5643(who.method_48923().method_48825(), Math.min(1.0F, who.method_6032() - 1.0F));
+         if (сыт <= (double)0.0F && who.isAlive() && !who.погиб() && !who.isSleeping() && who.getHealth() > 1.0F && who.tickCount % 80 == 0) {
+            who.hurt(who.damageSources().starve(), Math.min(1.0F, who.getHealth() - 1.0F));
          }
 
          if (this.поелСКнопки && !(who.tasks().current() instanceof Поесть)) {
             if (!who.switched("ходить за мной")) {
                this.поелСКнопки = false;
             } else {
-               class_1657 ты = мир.method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)8.0F, (кто) -> !кто.method_7325() && кто.method_5805());
-               if (ты != null && who.method_6057(ты)) {
+               Player ты = мир.getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)8.0F, (кто) -> !кто.isSpectator() && кто.isAlive());
+               if (ты != null && who.hasLineOfSight(ты)) {
                   this.поелСКнопки = false;
                   Remark.сказать(who, Lines.ЕДА_ПОЕЛ, (Object)null);
                }
@@ -125,13 +126,13 @@ public final class Голод {
    }
 
    private void дали(BoryaEntity who, List<BoryaEntity.Подобрал> новое, long сейчас) {
-      class_1657 от = null;
+      Player от = null;
       List<BoryaEntity.Подобрал> еда = new ArrayList();
 
       for(BoryaEntity.Подобрал п : новое) {
-         if (п.от() != null && !п.от().method_7325() && Поесть.можноИзРук(п.что()) && (от == null || п.от() == от)) {
+         if (п.от() != null && !п.от().isSpectator() && Поесть.можноИзРук(п.что()) && (от == null || п.от() == от)) {
             if (who.рыба().дело(п)) {
-               McFriend.LOGGER.info("Боря: {} — рыба в минуту после «сколько дашь рыбы», про еду молчу", п.что().method_7964().getString());
+               McFriend.LOGGER.info("Боря: {} — рыба в минуту после «сколько дашь рыбы», про еду молчу", п.что().getHoverName().getString());
             } else {
                от = п.от();
                еда.add(п);
@@ -149,22 +150,22 @@ public final class Голод {
          }
 
          BoryaEntity.Подобрал первая = (BoryaEntity.Подобрал)еда.get(0);
-         if (this.кусочекОт != null && this.кусочекОт.equals(от.method_5667()) && первая.когда() - this.кусочекВ <= 600L) {
+         if (this.кусочекОт != null && this.кусочекОт.equals(от.getUUID()) && первая.когда() - this.кусочекВ <= 600L) {
             this.кусочекОт = null;
             this.кусочекДали = первая;
-            McFriend.LOGGER.info("Боря: ты дал {} на «дашь откусить?» — съем сразу и спасибо", первая.что().method_7964().getString());
+            McFriend.LOGGER.info("Боря: ты дал {} на «дашь откусить?» — съем сразу и спасибо", первая.что().getHoverName().getString());
          } else {
             StringBuilder что = new StringBuilder();
             double прибыло = (double)0.0F;
 
             for(BoryaEntity.Подобрал п : еда) {
-               что.append(что.isEmpty() ? "" : ", ").append(п.что().method_7947()).append(' ').append(п.что().method_7964().getString());
+               что.append(что.isEmpty() ? "" : ", ").append(п.что().getCount()).append(' ').append(п.что().getHoverName().getString());
                if (Поесть.можноСамому(п.что())) {
-                  прибыло += Food.restores(п.что()) * (double)п.что().method_7947();
+                  прибыло += Food.restores(п.что()) * (double)п.что().getCount();
                }
             }
 
-            if (!who.злится() && !who.method_6113() && !who.вОбмороке() && !Foe.рядомОпасно(who)) {
+            if (!who.злится() && !who.isSleeping() && !who.вОбмороке() && !Foe.рядомОпасно(who)) {
                double было = Поесть.запас(who) - прибыло;
                if (было < (double)10.0F) {
                   who.ответить(Lines.ЕДА_БЕЗ_ПРОСЬБЫ, от);
@@ -204,11 +205,11 @@ public final class Голод {
    }
 
    boolean можноПросить(BoryaEntity who, long сейчас) {
-      return this.просилВ < 0L || сейчас - this.просилВ >= (who.method_5752().contains("голод_просит_быстро") ? 500L : 6000L);
+      return this.просилВ < 0L || сейчас - this.просилВ >= (who.getTags().contains("голод_просит_быстро") ? 500L : 6000L);
    }
 
-   private void безТебя(BoryaEntity who, class_3218 мир) {
-      long сейчас = мир.method_8510();
+   private void безТебя(BoryaEntity who, ServerLevel мир) {
+      long сейчас = мир.getGameTime();
       if (Поесть.рядом(who, мир) == null) {
          if (this.безТебяС < 0L) {
             this.безТебяС = сейчас;
@@ -227,13 +228,13 @@ public final class Голод {
 
    private static void безВышел(BoryaEntity who) {
       if (Lines.ШАХТА_ВЫШЕЛ.equals(who.скажуКогдаПодойдёшь())) {
-         who.скажуКогдаПодойдёшь((class_2960)null, (class_1657)null, 0L);
+         who.скажуКогдаПодойдёшь((ResourceLocation)null, (Player)null, 0L);
       }
 
    }
 
    boolean ждалБы(BoryaEntity who, long сейчас) {
-      return this.голоден && this.безТебяС >= 0L && сейчас - this.безТебяС >= (who.method_5752().contains("голод_ждал_быстро") ? 400L : 2400L);
+      return this.голоден && this.безТебяС >= 0L && сейчас - this.безТебяС >= (who.getTags().contains("голод_ждал_быстро") ? 400L : 2400L);
    }
 
    boolean ждалТебя() {
@@ -266,8 +267,8 @@ public final class Голод {
       return this.ждётОт != null;
    }
 
-   public void ответНет(class_1657 ты) {
-      if (this.ждётОт != null && this.ждётОт.equals(ты.method_5667())) {
+   public void ответНет(Player ты) {
+      if (this.ждётОт != null && this.ждётОт.equals(ты.getUUID())) {
          this.ответилНет = true;
       }
 
@@ -307,17 +308,17 @@ public final class Голод {
       this.обошёлВ = сейчас;
    }
 
-   public void save(class_2487 tag) {
-      tag.method_10544("ГолодПросилВ", this.просилВ);
-      tag.method_10556("ГолодСообщил", this.сообщил);
-      tag.method_10544("ГолодБезТебяС", this.безТебяС);
-      tag.method_10556("ГолодЖдалТебя", this.ждалТебя);
+   public void save(CompoundTag tag) {
+      tag.putLong("ГолодПросилВ", this.просилВ);
+      tag.putBoolean("ГолодСообщил", this.сообщил);
+      tag.putLong("ГолодБезТебяС", this.безТебяС);
+      tag.putBoolean("ГолодЖдалТебя", this.ждалТебя);
    }
 
-   public void load(class_2487 tag, long сейчас) {
-      this.просилВ = tag.method_10545("ГолодПросилВ") ? Math.min(tag.method_10537("ГолодПросилВ"), сейчас) : -1L;
-      this.сообщил = tag.method_10577("ГолодСообщил");
-      this.безТебяС = tag.method_10545("ГолодБезТебяС") && tag.method_10537("ГолодБезТебяС") >= 0L ? Math.min(tag.method_10537("ГолодБезТебяС"), сейчас) : -1L;
-      this.ждалТебя = tag.method_10577("ГолодЖдалТебя");
+   public void load(CompoundTag tag, long сейчас) {
+      this.просилВ = tag.contains("ГолодПросилВ") ? Math.min(tag.getLong("ГолодПросилВ"), сейчас) : -1L;
+      this.сообщил = tag.getBoolean("ГолодСообщил");
+      this.безТебяС = tag.contains("ГолодБезТебяС") && tag.getLong("ГолодБезТебяС") >= 0L ? Math.min(tag.getLong("ГолодБезТебяС"), сейчас) : -1L;
+      this.ждалТебя = tag.getBoolean("ГолодЖдалТебя");
    }
 }

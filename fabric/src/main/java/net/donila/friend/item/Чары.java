@@ -1,19 +1,20 @@
 package net.donila.friend.item;
 
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.minecraft.class_1799;
-import net.minecraft.class_1887;
-import net.minecraft.class_1893;
-import net.minecraft.class_5321;
-import net.minecraft.class_6880;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 
+
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 public final class Чары {
    private Чары() {
    }
 
-   public static int уровень(class_1799 вещь, class_5321<class_1887> чары) {
-      for(Object2IntMap.Entry<class_6880<class_1887>> ч : вещь.method_58657().method_57539()) {
-         if (((class_6880)ч.getKey()).method_40225(чары)) {
+   public static int уровень(ItemStack вещь, ResourceKey<Enchantment> чары) {
+      for(Object2IntMap.Entry<Holder<Enchantment>> ч : вещь.getEnchantments().entrySet()) {
+         if (((Holder)ч.getKey()).is(чары)) {
             return ч.getIntValue();
          }
       }
@@ -21,8 +22,8 @@ public final class Чары {
       return 0;
    }
 
-   public static double эффективность(class_1799 вещь) {
-      int у = уровень(вещь, class_1893.field_9131);
+   public static double эффективность(ItemStack вещь) {
+      int у = уровень(вещь, Enchantments.EFFICIENCY);
       return у > 0 ? (double)(у * у) + (double)1.0F : (double)0.0F;
    }
 }

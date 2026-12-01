@@ -1,19 +1,20 @@
 package net.donila.friend.home;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.IntArrayTag;
+
+
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1301;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2487;
-import net.minecraft.class_2495;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-
 public final class HomeMemory {
    public static final int КАЖДЫЕ = 200;
    private static final int РАДИУС = 48;
@@ -27,7 +28,7 @@ public final class HomeMemory {
    private Дом ждёт;
    private int тиков;
    private List<HomeGuess.Оценка> последние = List.of();
-   private class_3222 игрок;
+   private ServerPlayer игрок;
    static final double ДРУГИЕ_ЗА = (double)0.5F;
    static final int НОЧЕЙ_ПОДРЯД = 2;
    static final long НЕ_БЫЛ = 72000L;
@@ -56,20 +57,20 @@ public final class HomeMemory {
       return this.последние;
    }
 
-   public class_3222 игрок() {
+   public ServerPlayer игрок() {
       return this.игрок;
    }
 
    public boolean tick(BoryaEntity who) {
       if (++this.тиков >= 200) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             this.тиков = 0;
-            class_1657 var4 = мир.method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)128.0F, class_1301.field_6155);
-            if (var4 instanceof class_3222) {
-               class_3222 игрок = (class_3222)var4;
-               if (игрок.method_5805()) {
+            Player var4 = мир.getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)128.0F, EntitySelector.NO_SPECTATORS);
+            if (var4 instanceof ServerPlayer) {
+               ServerPlayer игрок = (ServerPlayer)var4;
+               if (игрок.isAlive()) {
                   this.проверить(who, игрок);
                   return true;
                }
@@ -82,10 +83,10 @@ public final class HomeMemory {
       return false;
    }
 
-   public void проверить(BoryaEntity who, class_3222 игрок) {
-      class_3218 мир = игрок.method_51469();
-      long сейчас = мир.method_8510();
-      List<HomeGuess.Оценка> рядом = HomeGuess.оценить(мир, игрок.method_24515(), 48, игрок);
+   public void проверить(BoryaEntity who, ServerPlayer игрок) {
+      ServerLevel мир = игрок.serverLevel();
+      long сейчас = мир.getGameTime();
+      List<HomeGuess.Оценка> рядом = HomeGuess.оценить(мир, игрок.blockPosition(), 48, игрок);
       this.последние = рядом;
       this.игрок = игрок;
       this.ночи(игрок, рядом);
@@ -106,7 +107,7 @@ public final class HomeMemory {
       }
    }
 
-   private Дом предложить(class_3222 игрок, List<HomeGuess.Оценка> рядом, long сейчас) {
+   private Дом предложить(ServerPlayer игрок, List<HomeGuess.Оценка> рядом, long сейчас) {
       if (this.дом != null && this.ночей >= 2 && this.неБыл(игрок, сейчас)) {
          HomeGuess.Оценка новый = рядом.isEmpty() ? null : (HomeGuess.Оценка)рядом.get(0);
          if (новый != null && новый.ступень().ordinal() >= HomeGuess.Ступень.ПОЧТИ_ДОМ.ordinal() && !this.тот(this.дом, новый)) {
@@ -123,8 +124,8 @@ public final class HomeMemory {
       }
 
       boolean видно = this.дом != null && this.видно(this.дом, игрок);
-      class_2338 кровать = игрок.method_26281() == игрок.method_51469().method_27983() ? игрок.method_26280() : null;
-      if (this.дом != null && !видно && кровать != null && Math.hypot((double)кровать.method_10263() + (double)0.5F - this.дом.x(), (double)кровать.method_10260() + (double)0.5F - this.дом.z()) <= (double)9.0F) {
+      BlockPos кровать = игрок.getRespawnDimension() == игрок.serverLevel().dimension() ? игрок.getRespawnPosition() : null;
+      if (this.дом != null && !видно && кровать != null && Math.hypot((double)кровать.getX() + (double)0.5F - this.дом.x(), (double)кровать.getZ() + (double)0.5F - this.дом.z()) <= (double)9.0F) {
          return this.дом;
       } else {
          Дом нынешний = this.дом;
@@ -146,8 +147,8 @@ public final class HomeMemory {
       }
    }
 
-   private void ночи(class_3222 игрок, List<HomeGuess.Оценка> рядом) {
-      long день = игрок.method_51469().method_8532() / 24000L;
+   private void ночи(ServerPlayer игрок, List<HomeGuess.Оценка> рядом) {
+      long день = игрок.serverLevel().getDayTime() / 24000L;
       if (this.день >= 0L && день >= this.день) {
          if (день != this.день) {
             HomeGuess.Оценка там = null;
@@ -184,12 +185,12 @@ public final class HomeMemory {
       }
    }
 
-   private boolean неБыл(class_3222 игрок, long сейчас) {
-      long был = Presence.of(игрок.method_51469()).последний(игрок.method_5667(), this.дом.x(), this.дом.z(), this.дом.низ(), this.дом.верх(), (double)16.0F);
+   private boolean неБыл(ServerPlayer игрок, long сейчас) {
+      long был = Presence.of(игрок.serverLevel()).последний(игрок.getUUID(), this.дом.x(), this.дом.z(), this.дом.низ(), this.дом.верх(), (double)16.0F);
       return был == Long.MIN_VALUE || сейчас - был >= 72000L;
    }
 
-   private Дом какДом(HomeGuess.Оценка о, class_3222 игрок, long сейчас) {
+   private Дом какДом(HomeGuess.Оценка о, ServerPlayer игрок, long сейчас) {
       Zones.Зона з = о.зона();
       double cx = (double)0.0F;
       double cz = (double)0.0F;
@@ -205,7 +206,7 @@ public final class HomeMemory {
 
       boolean тотЖе = this.дом != null && this.тот(this.дом, о);
       HomeGuess.Ступень ступень = тотЖе ? HomeGuess.ступень(о.вероятность(), this.дом.ступень()) : о.ступень();
-      return new Дом(тотЖе ? this.дом.x() : cx, тотЖе ? this.дом.z() : cz, з.низ(), з.верх(), ux, uz, ступень, о.вероятность(), о.есть(HomeGuess.Улика.НОЧУЕТ), тотЖе ? this.дом.с() : сейчас, игрок.method_5667());
+      return new Дом(тотЖе ? this.дом.x() : cx, тотЖе ? this.дом.z() : cz, з.низ(), з.верх(), ux, uz, ступень, о.вероятность(), о.есть(HomeGuess.Улика.НОЧУЕТ), тотЖе ? this.дом.с() : сейчас, игрок.getUUID());
    }
 
    private boolean тот(Дом дом, HomeGuess.Оценка о) {
@@ -227,8 +228,8 @@ public final class HomeMemory {
       }
    }
 
-   private boolean видно(Дом дом, class_3222 игрок) {
-      return Math.abs(дом.x() - игрок.method_23317()) <= (double)44.0F && Math.abs(дом.z() - игрок.method_23321()) <= (double)44.0F && Math.abs((double)дом.низ() - игрок.method_23318()) <= (double)44.0F && игрок.method_51469().method_14178().method_21730((int)Math.floor(дом.x()) >> 4, (int)Math.floor(дом.z()) >> 4) != null;
+   private boolean видно(Дом дом, ServerPlayer игрок) {
+      return Math.abs(дом.x() - игрок.getX()) <= (double)44.0F && Math.abs(дом.z() - игрок.getZ()) <= (double)44.0F && Math.abs((double)дом.низ() - игрок.getY()) <= (double)44.0F && игрок.serverLevel().getChunkSource().getChunkNow((int)Math.floor(дом.x()) >> 4, (int)Math.floor(дом.z()) >> 4) != null;
    }
 
    private static boolean одно(Дом а, Дом б) {
@@ -253,49 +254,49 @@ public final class HomeMemory {
       }
    }
 
-   public void save(class_2487 tag) {
-      tag.method_10569("ДомНочей", this.ночей);
-      tag.method_10549("ДомДругойX", this.другойX);
-      tag.method_10549("ДомДругойZ", this.другойZ);
-      tag.method_10544("ДомДень", this.день);
+   public void save(CompoundTag tag) {
+      tag.putInt("ДомНочей", this.ночей);
+      tag.putDouble("ДомДругойX", this.другойX);
+      tag.putDouble("ДомДругойZ", this.другойZ);
+      tag.putLong("ДомДень", this.день);
       if (this.дом != null) {
-         class_2487 д = new class_2487();
-         д.method_10549("x", this.дом.x());
-         д.method_10549("z", this.дом.z());
-         д.method_10569("низ", this.дом.низ());
-         д.method_10569("верх", this.дом.верх());
-         д.method_10566("углыX", new class_2495(биты(this.дом.углыX())));
-         д.method_10566("углыZ", new class_2495(биты(this.дом.углыZ())));
-         д.method_10582("ступень", this.дом.ступень().name());
-         д.method_10549("вероятность", this.дом.вероятность());
-         д.method_10556("ночует", this.дом.ночует());
-         д.method_10544("с", this.дом.с());
+         CompoundTag д = new CompoundTag();
+         д.putDouble("x", this.дом.x());
+         д.putDouble("z", this.дом.z());
+         д.putInt("низ", this.дом.низ());
+         д.putInt("верх", this.дом.верх());
+         д.put("углыX", new IntArrayTag(биты(this.дом.углыX())));
+         д.put("углыZ", new IntArrayTag(биты(this.дом.углыZ())));
+         д.putString("ступень", this.дом.ступень().name());
+         д.putDouble("вероятность", this.дом.вероятность());
+         д.putBoolean("ночует", this.дом.ночует());
+         д.putLong("с", this.дом.с());
          if (this.дом.чей() != null) {
-            д.method_25927("чей", this.дом.чей());
+            д.putUUID("чей", this.дом.чей());
          }
 
-         tag.method_10566("Дом", д);
+         tag.put("Дом", д);
       }
    }
 
-   public void load(class_2487 tag) {
+   public void load(CompoundTag tag) {
       this.дом = null;
       this.ждёт = null;
-      this.ночей = tag.method_10550("ДомНочей");
-      this.другойX = tag.method_10574("ДомДругойX");
-      this.другойZ = tag.method_10574("ДомДругойZ");
-      this.день = tag.method_10545("ДомДень") ? tag.method_10537("ДомДень") : -1L;
-      if (tag.method_10545("Дом")) {
-         class_2487 д = tag.method_10562("Дом");
+      this.ночей = tag.getInt("ДомНочей");
+      this.другойX = tag.getDouble("ДомДругойX");
+      this.другойZ = tag.getDouble("ДомДругойZ");
+      this.день = tag.contains("ДомДень") ? tag.getLong("ДомДень") : -1L;
+      if (tag.contains("Дом")) {
+         CompoundTag д = tag.getCompound("Дом");
 
          HomeGuess.Ступень ступень;
          try {
-            ступень = HomeGuess.Ступень.valueOf(д.method_10558("ступень"));
+            ступень = HomeGuess.Ступень.valueOf(д.getString("ступень"));
          } catch (IllegalArgumentException var5) {
             ступень = HomeGuess.Ступень.ПОСТРОЙКА;
          }
 
-         this.дом = new Дом(д.method_10574("x"), д.method_10574("z"), д.method_10550("низ"), д.method_10550("верх"), числа(д.method_10561("углыX")), числа(д.method_10561("углыZ")), ступень, д.method_10574("вероятность"), д.method_10577("ночует"), д.method_10537("с"), д.method_25928("чей") ? д.method_25926("чей") : null);
+         this.дом = new Дом(д.getDouble("x"), д.getDouble("z"), д.getInt("низ"), д.getInt("верх"), числа(д.getIntArray("углыX")), числа(д.getIntArray("углыZ")), ступень, д.getDouble("вероятность"), д.getBoolean("ночует"), д.getLong("с"), д.hasUUID("чей") ? д.getUUID("чей") : null);
       }
    }
 

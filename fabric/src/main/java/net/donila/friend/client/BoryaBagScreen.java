@@ -1,17 +1,18 @@
 package net.donila.friend.client;
 
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+
+
 import net.donila.friend.entity.BoryaBag;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1661;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_332;
-import net.minecraft.class_465;
-
 @Environment(EnvType.CLIENT)
-public final class BoryaBagScreen extends class_465<BoryaBag> {
-   private static final class_2960 СУНДУК = class_2960.method_60656("textures/gui/container/generic_54.png");
+public final class BoryaBagScreen extends AbstractContainerScreen<BoryaBag> {
+   private static final ResourceLocation СУНДУК = ResourceLocation.withDefaultNamespace("textures/gui/container/generic_54.png");
    private static final String ПОДПИСЬ = "в руке";
    private static final String БРОНЯ = "броня";
    private static final int ВЛЕВО = 12;
@@ -19,56 +20,56 @@ public final class BoryaBagScreen extends class_465<BoryaBag> {
    private static final int ВПРАВО = 28;
    private static final int ВНИЗ = 107;
 
-   public BoryaBagScreen(BoryaBag menu, class_1661 твой, class_2561 title) {
+   public BoryaBagScreen(BoryaBag menu, Inventory твой, Component title) {
       super(menu, твой, title);
-      this.field_2779 = 204;
-      this.field_25270 = this.field_2779 - 94;
+      this.imageHeight = 204;
+      this.inventoryLabelY = this.imageHeight - 94;
    }
 
-   public void method_25394(class_332 g, int mouseX, int mouseY, float partialTick) {
-      super.method_25394(g, mouseX, mouseY, partialTick);
-      this.method_2380(g, mouseX, mouseY);
+   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+      super.render(g, mouseX, mouseY, partialTick);
+      this.renderTooltip(g, mouseX, mouseY);
    }
 
-   protected void method_2389(class_332 g, float partialTick, int mouseX, int mouseY) {
-      int x = (this.field_22789 - this.field_2792) / 2;
-      int y = (this.field_22790 - this.field_2779) / 2;
+   protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+      int x = (this.width - this.imageWidth) / 2;
+      int y = (this.height - this.imageHeight) / 2;
       int рядов = 5;
-      g.method_25302(СУНДУК, x, y, 0, 0, this.field_2792, рядов * 18 + 17);
-      g.method_25302(СУНДУК, x, y + рядов * 18 + 17, 0, 126, this.field_2792, 96);
-      g.method_25294(x + 7 + 144, y + 17 + 54, x + 7 + 162, y + 17 + 72, -3750202);
+      g.blit(СУНДУК, x, y, 0, 0, this.imageWidth, рядов * 18 + 17);
+      g.blit(СУНДУК, x, y + рядов * 18 + 17, 0, 126, this.imageWidth, 96);
+      g.fill(x + 7 + 144, y + 17 + 54, x + 7 + 162, y + 17 + 72, -3750202);
       int sx = x + -30;
       int sy = y + 18;
       int л = sx - 12;
       int в = sy - 18;
       int п = sx + 28;
       int н = sy + 107;
-      g.method_25294(л, в, п, н, -16777216);
-      g.method_25294(л + 1, в + 1, п - 1, н - 1, -3750202);
-      g.method_25294(л + 1, в + 1, п - 2, в + 2, -1);
-      g.method_25294(л + 1, в + 1, л + 2, н - 2, -1);
-      g.method_25294(л + 2, н - 2, п - 1, н - 1, -11184811);
-      g.method_25294(п - 2, в + 2, п - 1, н - 1, -11184811);
-      g.method_25302(СУНДУК, sx - 1, sy - 1, 7, 17, 18, 18);
+      g.fill(л, в, п, н, -16777216);
+      g.fill(л + 1, в + 1, п - 1, н - 1, -3750202);
+      g.fill(л + 1, в + 1, п - 2, в + 2, -1);
+      g.fill(л + 1, в + 1, л + 2, н - 2, -1);
+      g.fill(л + 2, н - 2, п - 1, н - 1, -11184811);
+      g.fill(п - 2, в + 2, п - 1, н - 1, -11184811);
+      g.blit(СУНДУК, sx - 1, sy - 1, 7, 17, 18, 18);
 
       for(int i = 0; i < 4; ++i) {
-         g.method_25302(СУНДУК, sx - 1, y + 48 + i * 18 - 1, 7, 17, 18, 18);
+         g.blit(СУНДУК, sx - 1, y + 48 + i * 18 - 1, 7, 17, 18, 18);
       }
 
    }
 
-   protected void method_2388(class_332 g, int mouseX, int mouseY) {
-      super.method_2388(g, mouseX, mouseY);
-      int ширина = this.field_22793.method_1727("в руке");
-      g.method_51433(this.field_22793, "в руке", -22 - ширина / 2, 7, -12566464, false);
-      ширина = this.field_22793.method_1727("броня");
-      g.method_51433(this.field_22793, "броня", -22 - ширина / 2, 38, -12566464, false);
+   protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+      super.renderLabels(g, mouseX, mouseY);
+      int ширина = this.font.width("в руке");
+      g.drawString(this.font, "в руке", -22 - ширина / 2, 7, -12566464, false);
+      ширина = this.font.width("броня");
+      g.drawString(this.font, "броня", -22 - ширина / 2, 38, -12566464, false);
    }
 
-   protected boolean method_2381(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
+   protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
       int sx = guiLeft + -30;
       int sy = guiTop + 18;
       boolean наПлашке = mouseX >= (double)(sx - 12) && mouseX < (double)(sx + 28) && mouseY >= (double)(sy - 18) && mouseY < (double)(sy + 107);
-      return !наПлашке && super.method_2381(mouseX, mouseY, guiLeft, guiTop, mouseButton);
+      return !наПлашке && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, mouseButton);
    }
 }

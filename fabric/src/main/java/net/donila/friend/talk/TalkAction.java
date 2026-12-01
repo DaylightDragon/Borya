@@ -1,5 +1,12 @@
 package net.donila.friend.talk;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -10,12 +17,6 @@ import net.donila.friend.nodes.Action;
 import net.donila.friend.nodes.Run;
 import net.donila.friend.nodes.Step;
 import net.donila.friend.task.Gaze;
-import net.minecraft.class_1297;
-import net.minecraft.class_1542;
-import net.minecraft.class_1657;
-import net.minecraft.class_243;
-import net.minecraft.class_3222;
-
 public final class TalkAction implements Action {
    static final double HEARING = (double)32.0F;
    static final double FETCH_FROM = (double)16.0F;
@@ -30,18 +31,18 @@ public final class TalkAction implements Action {
    private final boolean looking;
    private final int held;
    private Talk.Line line;
-   private class_1657 to;
+   private Player to;
    private int said;
-   private class_1542 fetching;
-   private class_243 aimedAt;
+   private ItemEntity fetching;
+   private Vec3 aimedAt;
    private int trip;
    private int walked;
    private int nextLook;
-   private final Set<class_1542> refused;
+   private final Set<ItemEntity> refused;
    private Object взгляд;
 
    public TalkAction(String name, String task, List<String> answers, boolean wait, int seconds, boolean looking, int held) {
-      this.aimedAt = class_243.field_1353;
+      this.aimedAt = Vec3.ZERO;
       this.trip = -1;
       this.refused = new HashSet();
       this.name = name;
@@ -59,10 +60,10 @@ public final class TalkAction implements Action {
 
    public Step start(Run run) {
       BoryaEntity who = run.who();
-      this.to = run.player() != null ? run.player() : who.method_37908().method_18460(who, (double)32.0F);
-      this.said = who.field_6012;
-      class_1657 var4 = this.to;
-      if (var4 instanceof class_3222 player) {
+      this.to = run.player() != null ? run.player() : who.level().getNearestPlayer(who, (double)32.0F);
+      this.said = who.tickCount;
+      Player var4 = this.to;
+      if (var4 instanceof ServerPlayer player) {
          this.line = Talk.begin(who, player, this.name, this.task, this.answers, this.wait, this.seconds, who.switched("говорить через ЛЛМ"), who.tasks().current());
          this.watch(who);
          return this.line.answer() == null ? Step.RUNNING : this.step(run);
@@ -82,7 +83,7 @@ public final class TalkAction implements Action {
       if (answer == null) {
          this.fetch(who);
          return Step.RUNNING;
-      } else if (!this.wait && who.field_6012 - this.said < this.pause()) {
+      } else if (!this.wait && who.tickCount - this.said < this.pause()) {
          this.watch(who);
          return Step.RUNNING;
       } else {
@@ -103,12 +104,12 @@ public final class TalkAction implements Action {
          }
 
          if (this.fetching == null) {
-            if (who.field_6012 < this.nextLook) {
+            if (who.tickCount < this.nextLook) {
                this.watch(who);
                return;
             }
 
-            this.nextLook = who.field_6012 + 5;
+            this.nextLook = who.tickCount + 5;
             this.fetching = this.thrown(who);
             if (this.fetching == null) {
                this.watch(who);
@@ -117,11 +118,11 @@ public final class TalkAction implements Action {
 
             this.trip = -1;
             this.walked = 0;
-            McFriend.LOGGER.info("Боря: «{}» — за брошенным: {}", this.name, this.fetching.method_6983().method_7964().getString());
+            McFriend.LOGGER.info("Боря: «{}» — за брошенным: {}", this.name, this.fetching.getItem().getHoverName().getString());
          }
 
          if (this.looking) {
-            Gaze.глазами(who, (class_1297)this.fetching);
+            Gaze.глазами(who, (Entity)this.fetching);
             this.взгляд = this.fetching;
          }
 
@@ -138,9 +139,9 @@ public final class TalkAction implements Action {
          } else if (++this.walked > 200) {
             this.giveUp(who, "иду слишком долго");
          } else {
-            if (who.field_6012 >= this.nextLook) {
-               this.nextLook = who.field_6012 + 5;
-               if (this.fetching.method_19538().method_1025(this.aimedAt) > (double)2.25F) {
+            if (who.tickCount >= this.nextLook) {
+               this.nextLook = who.tickCount + 5;
+               if (this.fetching.position().distanceToSqr(this.aimedAt) > (double)2.25F) {
                   this.aim(who);
                }
             }
@@ -151,16 +152,16 @@ public final class TalkAction implements Action {
       }
    }
 
-   private class_1542 thrown(BoryaEntity who) {
+   private ItemEntity thrown(BoryaEntity who) {
       if (this.to == null) {
          return null;
       } else {
-         class_1542 best = null;
+         ItemEntity best = null;
          double closest = (double)256.0F;
 
-         for(class_1542 dropped : who.method_37908().method_18467(class_1542.class, who.method_5829().method_1009((double)16.0F, (double)8.0F, (double)16.0F))) {
-            if (alive(dropped) && !this.refused.contains(dropped) && dropped.method_24921() == this.to) {
-               double away = who.method_5858(dropped);
+         for(ItemEntity dropped : who.level().getEntitiesOfClass(ItemEntity.class, who.getBoundingBox().inflate((double)16.0F, (double)8.0F, (double)16.0F))) {
+            if (alive(dropped) && !this.refused.contains(dropped) && dropped.getOwner() == this.to) {
+               double away = who.distanceToSqr(dropped);
                if (away < closest) {
                   closest = away;
                   best = dropped;
@@ -173,11 +174,11 @@ public final class TalkAction implements Action {
    }
 
    private void aim(BoryaEntity who) {
-      who.sendTo(this.fetching.method_24515());
-      this.aimedAt = this.fetching.method_19538();
+      who.sendTo(this.fetching.blockPosition());
+      this.aimedAt = this.fetching.position();
       this.trip = who.trip();
       this.walked = 0;
-      this.nextLook = who.field_6012 + 5;
+      this.nextLook = who.tickCount + 5;
    }
 
    private void giveUp(BoryaEntity who, String why) {
@@ -199,8 +200,8 @@ public final class TalkAction implements Action {
    }
 
    private void watch(BoryaEntity who) {
-      if (this.looking && this.to != null && this.to.method_5805()) {
-         Gaze.глазами(who, (class_1297)this.to);
+      if (this.looking && this.to != null && this.to.isAlive()) {
+         Gaze.глазами(who, (Entity)this.to);
          this.взгляд = this.to;
       }
 
@@ -215,13 +216,13 @@ public final class TalkAction implements Action {
       return this.trip >= 0 && who.trip() == this.trip;
    }
 
-   private boolean within(BoryaEntity who, class_1542 what) {
+   private boolean within(BoryaEntity who, ItemEntity what) {
       double reach = Settings.get().pickupReach();
-      return who.method_5829().method_1009(reach, (double)0.5F, reach).method_994(what.method_5829());
+      return who.getBoundingBox().inflate(reach, (double)0.5F, reach).intersects(what.getBoundingBox());
    }
 
-   private static boolean alive(class_1542 what) {
-      return what.method_5805() && !what.method_31481();
+   private static boolean alive(ItemEntity what) {
+      return what.isAlive() && !what.isRemoved();
    }
 
    public void stop(Run run) {

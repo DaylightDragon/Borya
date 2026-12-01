@@ -1,49 +1,48 @@
 package net.donila.friend.box;
 
-import java.util.function.Predicate;
-import net.minecraft.class_1263;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_1937;
-import net.minecraft.class_2248;
-import net.minecraft.class_2281;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_243;
-import net.minecraft.class_2531;
-import net.minecraft.class_2586;
-import net.minecraft.class_2680;
-import net.minecraft.class_2741;
-import net.minecraft.class_2745;
-import net.minecraft.class_3414;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3708;
-import net.minecraft.class_3726;
-import net.minecraft.class_3959;
-import net.minecraft.class_3965;
-import net.minecraft.class_239.class_240;
-import net.minecraft.class_3959.class_242;
-import net.minecraft.class_3959.class_3960;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.Container;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.TrappedChestBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
+
+import java.util.function.Predicate;
 public final class Box {
    private Box() {
    }
 
-   public static class_1263 at(class_1937 level, class_2338 where) {
+   public static Container at(Level level, BlockPos where) {
       if (trapped(level, where)) {
          return null;
       } else {
-         class_2680 state = level.method_8320(where);
-         class_2248 var4 = state.method_26204();
-         if (var4 instanceof class_2281) {
-            class_2281 chest = (class_2281)var4;
-            return class_2281.method_17458(chest, state, level, where, true);
+         BlockState state = level.getBlockState(where);
+         Block var4 = state.getBlock();
+         if (var4 instanceof ChestBlock) {
+            ChestBlock chest = (ChestBlock)var4;
+            return ChestBlock.getContainer(chest, state, level, where, true);
          } else {
-            class_2586 var6 = level.method_8321(where);
-            class_1263 var10000;
-            if (var6 instanceof class_1263) {
-               class_1263 box = (class_1263)var6;
+            BlockEntity var6 = level.getBlockEntity(where);
+            Container var10000;
+            if (var6 instanceof Container) {
+               Container box = (Container)var6;
                var10000 = box;
             } else {
                var10000 = null;
@@ -54,28 +53,28 @@ public final class Box {
       }
    }
 
-   public static boolean trapped(class_1937 level, class_2338 where) {
-      return level.method_8320(where).method_26204() instanceof class_2531;
+   public static boolean trapped(Level level, BlockPos where) {
+      return level.getBlockState(where).getBlock() instanceof TrappedChestBlock;
    }
 
-   public static boolean visible(class_1937 level, class_243 eyes, class_2338 where) {
-      class_3965 hit = level.method_17742(new class_3959(eyes, class_243.method_24953(where), class_3960.field_17558, class_242.field_1348, class_3726.method_16194()));
-      return hit.method_17783() == class_240.field_1333 || hit.method_17777().equals(where);
+   public static boolean visible(Level level, Vec3 eyes, BlockPos where) {
+      BlockHitResult hit = level.clip(new ClipContext(eyes, Vec3.atCenterOf(where), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+      return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(where);
    }
 
-   public static int moveOne(class_1263 from, class_1263 into, Predicate<class_1799> fits) {
+   public static int moveOne(Container from, Container into, Predicate<ItemStack> fits) {
       if (from != null && into != null) {
-         for(int slot = 0; slot < from.method_5439(); ++slot) {
-            class_1799 stack = from.method_5438(slot);
-            if (!stack.method_7960() && fits.test(stack)) {
-               int was = stack.method_7947();
-               int left = fit(into, stack.method_46651(was));
+         for(int slot = 0; slot < from.getContainerSize(); ++slot) {
+            ItemStack stack = from.getItem(slot);
+            if (!stack.isEmpty() && fits.test(stack)) {
+               int was = stack.getCount();
+               int left = fit(into, stack.copyWithCount(was));
                int went = was - left;
                if (went != 0) {
-                  stack.method_7934(went);
-                  from.method_5447(slot, stack.method_7960() ? class_1799.field_8037 : stack);
-                  from.method_5431();
-                  into.method_5431();
+                  stack.shrink(went);
+                  from.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
+                  from.setChanged();
+                  into.setChanged();
                   return went;
                }
             }
@@ -87,47 +86,47 @@ public final class Box {
       }
    }
 
-   public static void open(class_1937 level, class_2338 where) {
+   public static void open(Level level, BlockPos where) {
       lid(level, where, true);
    }
 
-   public static void close(class_1937 level, class_2338 where) {
+   public static void close(Level level, BlockPos where) {
       lid(level, where, false);
    }
 
-   private static void lid(class_1937 level, class_2338 where, boolean open) {
-      class_2680 state = level.method_8320(where);
-      if (state.method_26204() instanceof class_2281) {
-         level.method_8427(where, state.method_26204(), 1, open ? 1 : 0);
-         class_2350 other = class_2281.method_9758(state);
-         if (state.method_11654(class_2741.field_12506) != class_2745.field_12569) {
-            class_2338 half = where.method_10093(other);
-            level.method_8427(half, level.method_8320(half).method_26204(), 1, open ? 1 : 0);
+   private static void lid(Level level, BlockPos where, boolean open) {
+      BlockState state = level.getBlockState(where);
+      if (state.getBlock() instanceof ChestBlock) {
+         level.blockEvent(where, state.getBlock(), 1, open ? 1 : 0);
+         Direction other = ChestBlock.getConnectedDirection(state);
+         if (state.getValue(BlockStateProperties.CHEST_TYPE) != ChestType.SINGLE) {
+            BlockPos half = where.relative(other);
+            level.blockEvent(half, level.getBlockState(half).getBlock(), 1, open ? 1 : 0);
          }
 
-         sound(level, where, open ? class_3417.field_14982 : class_3417.field_14823);
+         sound(level, where, open ? SoundEvents.CHEST_OPEN : SoundEvents.CHEST_CLOSE);
       } else {
-         if (state.method_26204() instanceof class_3708) {
-            sound(level, where, open ? class_3417.field_17604 : class_3417.field_17603);
+         if (state.getBlock() instanceof BarrelBlock) {
+            sound(level, where, open ? SoundEvents.BARREL_OPEN : SoundEvents.BARREL_CLOSE);
          }
 
       }
    }
 
-   private static void sound(class_1937 level, class_2338 where, class_3414 what) {
-      level.method_43128((class_1657)null, (double)where.method_10263() + (double)0.5F, (double)where.method_10264() + (double)0.5F, (double)where.method_10260() + (double)0.5F, what, class_3419.field_15245, 0.5F, level.method_8409().method_43057() * 0.1F + 0.9F);
+   private static void sound(Level level, BlockPos where, SoundEvent what) {
+      level.playSound((Player)null, (double)where.getX() + (double)0.5F, (double)where.getY() + (double)0.5F, (double)where.getZ() + (double)0.5F, what, SoundSource.BLOCKS, 0.5F, level.getRandom().nextFloat() * 0.1F + 0.9F);
    }
 
-   public static int count(class_1263 box, Predicate<class_1799> fits) {
+   public static int count(Container box, Predicate<ItemStack> fits) {
       if (box == null) {
          return 0;
       } else {
          int total = 0;
 
-         for(int slot = 0; slot < box.method_5439(); ++slot) {
-            class_1799 stack = box.method_5438(slot);
-            if (!stack.method_7960() && fits.test(stack)) {
-               total += stack.method_7947();
+         for(int slot = 0; slot < box.getContainerSize(); ++slot) {
+            ItemStack stack = box.getItem(slot);
+            if (!stack.isEmpty() && fits.test(stack)) {
+               total += stack.getCount();
             }
          }
 
@@ -135,13 +134,13 @@ public final class Box {
       }
    }
 
-   public static boolean has(class_1263 box, Predicate<class_1799> fits) {
+   public static boolean has(Container box, Predicate<ItemStack> fits) {
       if (box == null) {
          return false;
       } else {
-         for(int slot = 0; slot < box.method_5439(); ++slot) {
-            class_1799 stack = box.method_5438(slot);
-            if (!stack.method_7960() && fits.test(stack)) {
+         for(int slot = 0; slot < box.getContainerSize(); ++slot) {
+            ItemStack stack = box.getItem(slot);
+            if (!stack.isEmpty() && fits.test(stack)) {
                return true;
             }
          }
@@ -150,26 +149,26 @@ public final class Box {
       }
    }
 
-   public static int move(class_1263 from, class_1263 into, Predicate<class_1799> fits, int howMany) {
+   public static int move(Container from, Container into, Predicate<ItemStack> fits, int howMany) {
       if (from != null && into != null && howMany > 0) {
          int moved = 0;
 
-         for(int slot = 0; slot < from.method_5439() && moved < howMany; ++slot) {
-            class_1799 stack = from.method_5438(slot);
-            if (!stack.method_7960() && fits.test(stack)) {
-               int want = Math.min(stack.method_7947(), howMany - moved);
-               class_1799 part = stack.method_46651(want);
+         for(int slot = 0; slot < from.getContainerSize() && moved < howMany; ++slot) {
+            ItemStack stack = from.getItem(slot);
+            if (!stack.isEmpty() && fits.test(stack)) {
+               int want = Math.min(stack.getCount(), howMany - moved);
+               ItemStack part = stack.copyWithCount(want);
                int left = fit(into, part);
                int went = want - left;
                if (went == 0) {
                   break;
                }
 
-               stack.method_7934(went);
-               if (stack.method_7960()) {
-                  from.method_5447(slot, class_1799.field_8037);
+               stack.shrink(went);
+               if (stack.isEmpty()) {
+                  from.setItem(slot, ItemStack.EMPTY);
                } else {
-                  from.method_5447(slot, stack);
+                  from.setItem(slot, stack);
                }
 
                moved += went;
@@ -177,8 +176,8 @@ public final class Box {
          }
 
          if (moved > 0) {
-            from.method_5431();
-            into.method_5431();
+            from.setChanged();
+            into.setChanged();
          }
 
          return moved;
@@ -187,28 +186,28 @@ public final class Box {
       }
    }
 
-   private static int fit(class_1263 into, class_1799 stack) {
-      int left = stack.method_7947();
+   private static int fit(Container into, ItemStack stack) {
+      int left = stack.getCount();
 
-      for(int slot = 0; slot < into.method_5439() && left > 0; ++slot) {
-         class_1799 there = into.method_5438(slot);
-         if (!there.method_7960() && class_1799.method_31577(there, stack)) {
-            int room = Math.min(there.method_7914(), into.method_5444()) - there.method_7947();
+      for(int slot = 0; slot < into.getContainerSize() && left > 0; ++slot) {
+         ItemStack there = into.getItem(slot);
+         if (!there.isEmpty() && ItemStack.isSameItemSameComponents(there, stack)) {
+            int room = Math.min(there.getMaxStackSize(), into.getMaxStackSize()) - there.getCount();
             if (room > 0) {
                int put = Math.min(room, left);
-               there.method_7933(put);
-               into.method_5447(slot, there);
+               there.grow(put);
+               into.setItem(slot, there);
                left -= put;
             }
          }
       }
 
-      for(int slot = 0; slot < into.method_5439() && left > 0; ++slot) {
-         if (into.method_5438(slot).method_7960()) {
-            class_1799 part = stack.method_46651(1);
-            if (into.method_5437(slot, part)) {
-               int put = Math.min(Math.min(stack.method_7914(), into.method_5444()), left);
-               into.method_5447(slot, stack.method_46651(put));
+      for(int slot = 0; slot < into.getContainerSize() && left > 0; ++slot) {
+         if (into.getItem(slot).isEmpty()) {
+            ItemStack part = stack.copyWithCount(1);
+            if (into.canPlaceItem(slot, part)) {
+               int put = Math.min(Math.min(stack.getMaxStackSize(), into.getMaxStackSize()), left);
+               into.setItem(slot, stack.copyWithCount(put));
                left -= put;
             }
          }

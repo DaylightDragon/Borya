@@ -1,5 +1,9 @@
 package net.donila.friend.client.skills;
 
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.Resource;
+
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -11,9 +15,6 @@ import java.util.Optional;
 import net.donila.friend.McFriend;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_3298;
-import net.minecraft.class_3300;
-
 @Environment(EnvType.CLIENT)
 final class SkillClip {
    final int fps;
@@ -92,13 +93,13 @@ final class SkillClip {
       return true;
    }
 
-   static SkillClip загрузить(class_3300 ресурсы) {
-      Optional<class_3298> r = ресурсы.method_14486(McFriend.id("skills/clip.json"));
+   static SkillClip загрузить(ResourceManager ресурсы) {
+      Optional<Resource> r = ресурсы.getResource(McFriend.id("skills/clip.json"));
       if (r.isEmpty()) {
          return null;
       } else {
          try {
-            InputStream in = ((class_3298)r.get()).method_14482();
+            InputStream in = ((Resource)r.get()).open();
 
             SkillClip var3;
             try {

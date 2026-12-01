@@ -1,5 +1,9 @@
 package net.donila.friend.diary;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,9 +13,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import net.minecraft.class_2487;
-import net.minecraft.class_2499;
-
 public final class Diary {
    public static final long СУТКИ = 24000L;
    private static final Map<String, Класс> КЛАССЫ = new ConcurrentHashMap();
@@ -164,63 +165,63 @@ public final class Diary {
       return this.entries.isEmpty();
    }
 
-   public void save(class_2487 tag) {
+   public void save(CompoundTag tag) {
       if (!this.entries.isEmpty()) {
-         class_2499 list = new class_2499();
+         ListTag list = new ListTag();
 
          for(Entry entry : this.entries) {
-            class_2487 one = new class_2487();
-            one.method_10544("номер", entry.id());
-            one.method_10544("когда", entry.when());
-            one.method_10582("что", entry.what());
+            CompoundTag one = new CompoundTag();
+            one.putLong("номер", entry.id());
+            one.putLong("когда", entry.when());
+            one.putString("что", entry.what());
             if (!entry.detail().isEmpty()) {
-               one.method_10582("с", entry.detail());
+               one.putString("с", entry.detail());
             }
 
             if (!entry.thing().isEmpty()) {
-               one.method_10582("вещь", entry.thing());
+               one.putString("вещь", entry.thing());
             }
 
             if (entry.count() > 1) {
-               one.method_10569("сколько", entry.count());
+               one.putInt("сколько", entry.count());
             }
 
             if (!entry.chapter().isEmpty()) {
-               one.method_10582("дело", entry.chapter());
+               one.putString("дело", entry.chapter());
             }
 
             if (!entry.why().isEmpty()) {
-               one.method_10582("почему", entry.why());
+               one.putString("почему", entry.why());
             }
 
             if (!entry.whom().isEmpty()) {
-               one.method_10582("кому", entry.whom());
+               one.putString("кому", entry.whom());
             }
 
             if (!entry.place().isEmpty()) {
-               one.method_10582("где", entry.place());
+               one.putString("где", entry.place());
             }
 
             if (!entry.daytime().isEmpty()) {
-               one.method_10582("когда", entry.daytime());
+               one.putString("когда", entry.daytime());
             }
 
             list.add(one);
          }
 
-         tag.method_10566("Журнал", list);
+         tag.put("Журнал", list);
       }
    }
 
-   public void load(class_2487 tag) {
+   public void load(CompoundTag tag) {
       this.entries.clear();
-      if (tag.method_10545("Журнал")) {
-         class_2499 list = tag.method_10554("Журнал", 10);
+      if (tag.contains("Журнал")) {
+         ListTag list = tag.getList("Журнал", 10);
 
          for(int i = 0; i < list.size(); ++i) {
-            class_2487 one = list.method_10602(i);
-            long id = one.method_10537("номер");
-            this.entries.addLast(new Entry(id, one.method_10537("когда"), one.method_10558("что"), one.method_10558("с"), one.method_10558("вещь"), Math.max(1, one.method_10550("сколько")), one.method_10558("дело"), one.method_10558("почему"), one.method_10558("кому"), one.method_10558("где"), one.method_10558("когда")));
+            CompoundTag one = list.getCompound(i);
+            long id = one.getLong("номер");
+            this.entries.addLast(new Entry(id, one.getLong("когда"), one.getString("что"), one.getString("с"), one.getString("вещь"), Math.max(1, one.getInt("сколько")), one.getString("дело"), one.getString("почему"), one.getString("кому"), one.getString("где"), one.getString("когда")));
             if (id >= this.nextId) {
                this.nextId = id + 1L;
             }

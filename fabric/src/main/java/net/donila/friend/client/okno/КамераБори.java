@@ -1,5 +1,57 @@
 package net.donila.friend.client.okno;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import com.mojang.blaze3d.shaders.FogShape;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import com.mojang.blaze3d.platform.Lighting;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.core.SectionPos;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import com.mojang.blaze3d.vertex.MeshData;
+import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import net.minecraft.world.level.block.RenderShape;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.Camera;
+import com.mojang.blaze3d.shaders.Uniform;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
+import com.mojang.blaze3d.vertex.Tesselator;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.client.renderer.LevelRenderer;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -11,58 +63,6 @@ import java.util.List;
 import net.donila.friend.okno.ОкноБориСостояние;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1059;
-import net.minecraft.class_1297;
-import net.minecraft.class_1309;
-import net.minecraft.class_156;
-import net.minecraft.class_1921;
-import net.minecraft.class_1944;
-import net.minecraft.class_1959;
-import net.minecraft.class_2248;
-import net.minecraft.class_2338;
-import net.minecraft.class_2343;
-import net.minecraft.class_243;
-import net.minecraft.class_2464;
-import net.minecraft.class_2586;
-import net.minecraft.class_2680;
-import net.minecraft.class_2826;
-import net.minecraft.class_284;
-import net.minecraft.class_286;
-import net.minecraft.class_287;
-import net.minecraft.class_289;
-import net.minecraft.class_290;
-import net.minecraft.class_291;
-import net.minecraft.class_2960;
-import net.minecraft.class_308;
-import net.minecraft.class_310;
-import net.minecraft.class_332;
-import net.minecraft.class_3486;
-import net.minecraft.class_3532;
-import net.minecraft.class_3610;
-import net.minecraft.class_4076;
-import net.minecraft.class_4184;
-import net.minecraft.class_4587;
-import net.minecraft.class_4597;
-import net.minecraft.class_4608;
-import net.minecraft.class_4696;
-import net.minecraft.class_5819;
-import net.minecraft.class_5944;
-import net.minecraft.class_6367;
-import net.minecraft.class_6854;
-import net.minecraft.class_757;
-import net.minecraft.class_761;
-import net.minecraft.class_765;
-import net.minecraft.class_776;
-import net.minecraft.class_778;
-import net.minecraft.class_824;
-import net.minecraft.class_8251;
-import net.minecraft.class_827;
-import net.minecraft.class_898;
-import net.minecraft.class_9799;
-import net.minecraft.class_9801;
-import net.minecraft.class_1959.class_1963;
-import net.minecraft.class_291.class_8555;
-import net.minecraft.class_293.class_5596;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
@@ -70,7 +70,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public final class КамераБори {
-   static class_5944 шейдер;
+   static ShaderInstance шейдер;
    static final float ВПОЛОБОРОТА = 40.0F;
    static final float НАКЛОН = 15.0F;
    static final float НАКЛОН_МИН = -10.0F;
@@ -87,8 +87,8 @@ public final class КамераБори {
    static final int СВЕТ_БОРИ = 11;
    static final int СВЕТ_ВЕЩЕЙ = 9;
    static final int СВЕТ_СУЩЕСТВ = 9;
-   private static final class_2960 ДОЖДЬ = class_2960.method_60656("textures/environment/rain.png");
-   private static final class_2960 СНЕГ = class_2960.method_60656("textures/environment/snow.png");
+   private static final ResourceLocation ДОЖДЬ = ResourceLocation.withDefaultNamespace("textures/environment/rain.png");
+   private static final ResourceLocation СНЕГ = ResourceLocation.withDefaultNamespace("textures/environment/snow.png");
    static final int ОСАДКИ_ВОКРУГ = 10;
    private static final float[] СТРУЙКА_X = new float[1024];
    private static final float[] СТРУЙКА_Z = new float[1024];
@@ -97,9 +97,9 @@ public final class КамераБори {
    static final float МЫШЬ_ВВЕРХ = 120.0F;
    private static final float ГРАД = ((float)Math.PI / 180F);
    private static final Long2ObjectOpenHashMap<Сетка> СЕТКИ;
-   private static class_9799[] буферы;
-   private static class_6367 картинка;
-   private static class_6367 маска;
+   private static ByteBufferBuilder[] буферы;
+   private static TextureTarget картинка;
+   private static TextureTarget маска;
    private static float база;
    private static float тянутоВбок;
    private static float тянутоВверх;
@@ -126,7 +126,7 @@ public final class КамераБори {
 
    static void тянуть(double поШирине, double поВысоте) {
       тянутоВбок += (float)(поШирине * (double)240.0F);
-      тянутоВверх = class_3532.method_15363(тянутоВверх + (float)(поВысоте * (double)120.0F), -25.0F, 65.0F);
+      тянутоВверх = Mth.clamp(тянутоВверх + (float)(поВысоте * (double)120.0F), -25.0F, 65.0F);
    }
 
    static void отпустить() {
@@ -144,7 +144,7 @@ public final class КамераБори {
       СЕТКИ.clear();
       МирКопия.ОН.убранные.clear();
       if (буферы != null) {
-         for(class_9799 б : буферы) {
+         for(ByteBufferBuilder б : буферы) {
             б.close();
          }
 
@@ -152,12 +152,12 @@ public final class КамераБори {
       }
 
       if (картинка != null) {
-         картинка.method_1238();
+         картинка.destroyBuffers();
          картинка = null;
       }
 
       if (маска != null) {
-         маска.method_1238();
+         маска.destroyBuffers();
          маска = null;
       }
 
@@ -173,7 +173,7 @@ public final class КамераБори {
    }
 
    private static void освободить(Сетка с) {
-      for(class_291 vb : с.слои()) {
+      for(VertexBuffer vb : с.слои()) {
          if (vb != null) {
             vb.close();
          }
@@ -181,18 +181,18 @@ public final class КамераБори {
 
    }
 
-   static void рисовать(class_332 g, class_1309 кого, int x1, int y1, int x2, int y2, float доля) {
-      class_310 игра = class_310.method_1551();
+   static void рисовать(GuiGraphics g, LivingEntity кого, int x1, int y1, int x2, int y2, float доля) {
+      Minecraft игра = Minecraft.getInstance();
       int w = x2 - x1;
       int h = y2 - y1;
       if (w > 0 && h > 0 && шейдер != null) {
-         g.method_51452();
-         long сейчас = class_156.method_658();
+         g.flush();
+         long сейчас = Util.getMillis();
          float dt = было == 0L ? 0.0F : Math.min(0.1F, (float)(сейчас - было) / 1000.0F);
          было = сейчас;
-         class_243 он = кого.method_30950(доля);
-         float цель = class_3532.method_17821(доля, кого.field_6220, кого.field_6283) + 180.0F - 40.0F;
-         база = Float.isNaN(база) ? цель : база + class_3532.method_15393(цель - база) * (1.0F - (float)Math.exp((double)(-dt / 0.5F)));
+         Vec3 он = кого.getPosition(доля);
+         float цель = Mth.rotLerp(доля, кого.yBodyRotO, кого.yBodyRot) + 180.0F - 40.0F;
+         база = Float.isNaN(база) ? цель : база + Mth.wrapDegrees(цель - база) * (1.0F - (float)Math.exp((double)(-dt / 0.5F)));
          if (!тянут) {
             float тает = (float)Math.exp((double)(-dt / 0.25F));
             тянутоВбок *= тает;
@@ -200,45 +200,45 @@ public final class КамераБори {
          }
 
          float поворот = база + тянутоВбок;
-         float наклон = class_3532.method_15363(15.0F + тянутоВверх, -10.0F, 80.0F);
-         class_243 середина = он.method_1031((double)0.0F, (double)(кого.method_17682() * 0.55F), (double)0.0F);
-         class_243 камера = середина.method_1020(class_243.method_1030(наклон, поворот).method_1021((double)4.2F));
+         float наклон = Mth.clamp(15.0F + тянутоВверх, -10.0F, 80.0F);
+         Vec3 середина = он.add((double)0.0F, (double)(кого.getBbHeight() * 0.55F), (double)0.0F);
+         Vec3 камера = середина.subtract(Vec3.directionFromRotation(наклон, поворот).scale((double)4.2F));
          строить(камера);
          ОкноБориСостояние с = ОкноБориScreen.состояние;
          float солнце = с == null ? 0.0F : с.солнце();
          float дождь = с == null ? 0.0F : с.дождь();
          float гроза = с == null ? 0.0F : с.гроза();
          МирКопия мир = МирКопия.ОН;
-         int надГоловой = мир.method_8314(class_1944.field_9284, class_2338.method_49637(он.field_1352, он.field_1351 + (double)кого.method_5751(), он.field_1350));
+         int надГоловой = мир.getBrightness(LightLayer.SKY, BlockPos.containing(он.x, он.y + (double)кого.getEyeHeight(), он.z));
          небо = Float.isNaN(небо) ? (float)надГоловой : небо + ((float)надГоловой - небо) * (1.0F - (float)Math.exp((double)(-dt / 0.6F)));
          float[] вода = вода(мир, камера, dt);
          float[] фон = вода != null ? вода : фон(мир, он, солнце, дождь, гроза, небо / 15.0F);
          if (картинка == null) {
-            картинка = new class_6367(w, h, true, class_310.field_1703);
-            маска = new class_6367(w, h, false, class_310.field_1703);
-         } else if (картинка.field_1482 != w || картинка.field_1481 != h) {
-            картинка.method_1234(w, h, class_310.field_1703);
-            маска.method_1234(w, h, class_310.field_1703);
+            картинка = new TextureTarget(w, h, true, Minecraft.ON_OSX);
+            маска = new TextureTarget(w, h, false, Minecraft.ON_OSX);
+         } else if (картинка.width != w || картинка.height != h) {
+            картинка.resize(w, h, Minecraft.ON_OSX);
+            маска.resize(w, h, Minecraft.ON_OSX);
          }
 
-         картинка.method_1236(фон[0], фон[1], фон[2], 1.0F);
-         картинка.method_1230(class_310.field_1703);
-         картинка.method_1235(true);
+         картинка.setClearColor(фон[0], фон[1], фон[2], 1.0F);
+         картинка.clear(Minecraft.ON_OSX);
+         картинка.bindWrite(true);
          Matrix4f проекция = (new Matrix4f()).perspective(0.87266463F, (float)w / (float)h, 0.05F, 128.0F);
          Matrix4f вид = (new Matrix4f()).rotateX(наклон * ((float)Math.PI / 180F)).rotateY((поворот + 180.0F) * ((float)Math.PI / 180F));
          мир(игра, проекция, вид, камера, середина, он, фон, солнце, дождь, гроза, w, h);
          вещиИБоря(игра, кого, проекция, вид, камера, середина, он, доля, поворот, наклон, фон);
          прозрачное(игра, проекция, вид, камера);
          частицы(игра, проекция, вид, камера, поворот, наклон, доля, фон);
-         игра.method_1522().method_1235(true);
+         игра.getMainRenderTarget().bindWrite(true);
          вставить(g, игра, x1, y1, x2, y2);
       }
    }
 
-   private static float[] фон(МирКопия мир, class_243 он, float солнце, float дождь, float гроза, float открыто) {
-      class_1959 место = мир.место(class_3532.method_15357(он.field_1352), class_3532.method_15357(он.field_1351), class_3532.method_15357(он.field_1350));
-      int цвет = место != null ? место.method_8697() : 7907327;
-      float яр = 0.18F + 0.82F * class_3532.method_15363(class_3532.method_15362(солнце * ((float)Math.PI * 2F)) * 2.0F + 0.5F, 0.0F, 1.0F);
+   private static float[] фон(МирКопия мир, Vec3 он, float солнце, float дождь, float гроза, float открыто) {
+      Biome место = мир.место(Mth.floor(он.x), Mth.floor(он.y), Mth.floor(он.z));
+      int цвет = место != null ? место.getSkyColor() : 7907327;
+      float яр = 0.18F + 0.82F * Mth.clamp(Mth.cos(солнце * ((float)Math.PI * 2F)) * 2.0F + 0.5F, 0.0F, 1.0F);
       float r = (float)(цвет >> 16 & 255) / 255.0F * яр;
       float g = (float)(цвет >> 8 & 255) / 255.0F * яр;
       float b = (float)(цвет & 255) / 255.0F * яр;
@@ -259,13 +259,13 @@ public final class КамераБори {
       }
 
       float пещера = 0.035F;
-      return new float[]{class_3532.method_16439(открыто, пещера, r), class_3532.method_16439(открыто, пещера, g), class_3532.method_16439(открыто, пещера * 1.25F, b)};
+      return new float[]{Mth.lerp(открыто, пещера, r), Mth.lerp(открыто, пещера, g), Mth.lerp(открыто, пещера * 1.25F, b)};
    }
 
-   private static float[] вода(МирКопия мир, class_243 камера, float dt) {
-      class_2338 где = class_2338.method_49638(камера);
-      class_3610 в = мир.method_8316(где);
-      boolean вВоде = в.method_15767(class_3486.field_15517) && камера.field_1351 < (double)((float)где.method_10264() + в.method_15763(мир, где));
+   private static float[] вода(МирКопия мир, Vec3 камера, float dt) {
+      BlockPos где = BlockPos.containing(камера);
+      FluidState в = мир.getFluidState(где);
+      boolean вВоде = в.is(FluidTags.WATER) && камера.y < (double)((float)где.getY() + в.getHeight(мир, где));
       float тиков = dt * 20.0F;
       водаТиков = вВоде ? Math.min(600.0F, водаТиков + тиков) : Math.max(0.0F, водаТиков - 10.0F * тиков);
       if (!вВоде) {
@@ -273,11 +273,11 @@ public final class КамераБори {
          водаОт = 0.0F;
          return null;
       } else {
-         float зрение = водаТиков >= 600.0F ? 1.0F : class_3532.method_15363(водаТиков / 100.0F, 0.0F, 1.0F) * 0.6F + (водаТиков < 100.0F ? 0.0F : class_3532.method_15363((водаТиков - 100.0F) / 500.0F, 0.0F, 1.0F)) * 0.39999998F;
+         float зрение = водаТиков >= 600.0F ? 1.0F : Mth.clamp(водаТиков / 100.0F, 0.0F, 1.0F) * 0.6F + (водаТиков < 100.0F ? 0.0F : Mth.clamp((водаТиков - 100.0F) / 500.0F, 0.0F, 1.0F)) * 0.39999998F;
          водаОт = -8.0F;
          водаДо = 96.0F * Math.max(0.25F, зрение);
-         class_1959 место = мир.место(где.method_10263(), где.method_10264(), где.method_10260());
-         int цвет = место != null ? место.method_8713() : 329011;
+         Biome место = мир.место(где.getX(), где.getY(), где.getZ());
+         int цвет = место != null ? место.getWaterFogColor() : 329011;
          float r = (float)(цвет >> 16 & 255) / 255.0F;
          float g = (float)(цвет >> 8 & 255) / 255.0F;
          float b = (float)(цвет & 255) / 255.0F;
@@ -296,7 +296,7 @@ public final class КамераБори {
       return водаДо > водаОт ? (float)зажать((отКамеры - (double)водаОт) / (double)(водаДо - водаОт), (double)0.0F, (double)1.0F) : 0.0F;
    }
 
-   private static void строить(class_243 камера) {
+   private static void строить(Vec3 камера) {
       МирКопия мир = МирКопия.ОН;
 
       for(long где : мир.убранные.toLongArray()) {
@@ -325,16 +325,16 @@ public final class КамераБори {
 
    }
 
-   private static long ближний(LongOpenHashSet какие, class_243 камера) {
+   private static long ближний(LongOpenHashSet какие, Vec3 камера) {
       long лучший = 0L;
       double ближе = Double.MAX_VALUE;
       LongIterator it = какие.iterator();
 
       while(it.hasNext()) {
          long где = it.nextLong();
-         double dx = (double)(class_4076.method_18688(class_4076.method_18686(где)) + 8) - камера.field_1352;
-         double dy = (double)(class_4076.method_18688(class_4076.method_18689(где)) + 8) - камера.field_1351;
-         double dz = (double)(class_4076.method_18688(class_4076.method_18690(где)) + 8) - камера.field_1350;
+         double dx = (double)(SectionPos.sectionToBlockCoord(SectionPos.x(где)) + 8) - камера.x;
+         double dy = (double)(SectionPos.sectionToBlockCoord(SectionPos.y(где)) + 8) - камера.y;
+         double dz = (double)(SectionPos.sectionToBlockCoord(SectionPos.z(где)) + 8) - камера.z;
          double d = dx * dx + dy * dy + dz * dz;
          if (d < ближе) {
             ближе = d;
@@ -345,57 +345,57 @@ public final class КамераБори {
       return лучший;
    }
 
-   private static Сетка построить(МирКопия мир, long где, class_243 камера) {
-      class_2826 секция = мир.секция(где);
-      if (секция != null && !секция.method_38292()) {
-         class_310 игра = class_310.method_1551();
-         class_776 блоки = игра.method_1541();
-         List<class_1921> слои = class_1921.method_22720();
+   private static Сетка построить(МирКопия мир, long где, Vec3 камера) {
+      LevelChunkSection секция = мир.секция(где);
+      if (секция != null && !секция.hasOnlyAir()) {
+         Minecraft игра = Minecraft.getInstance();
+         BlockRenderDispatcher блоки = игра.getBlockRenderer();
+         List<RenderType> слои = RenderType.chunkBufferLayers();
          if (буферы == null) {
-            буферы = new class_9799[слои.size()];
+            буферы = new ByteBufferBuilder[слои.size()];
 
             for(int i = 0; i < слои.size(); ++i) {
-               буферы[i] = new class_9799(((class_1921)слои.get(i)).method_22722());
+               буферы[i] = new ByteBufferBuilder(((RenderType)слои.get(i)).bufferSize());
             }
          }
 
-         class_287[] строят = new class_287[слои.size()];
-         class_4587 поза = new class_4587();
-         class_5819 случай = class_5819.method_43047();
-         int ox = class_4076.method_18688(class_4076.method_18686(где));
-         int oy = class_4076.method_18688(class_4076.method_18689(где));
-         int oz = class_4076.method_18688(class_4076.method_18690(где));
-         class_2338.class_2339 p = new class_2338.class_2339();
-         List<class_2586> вещи = new ArrayList();
-         class_778.method_20544();
+         BufferBuilder[] строят = new BufferBuilder[слои.size()];
+         PoseStack поза = new PoseStack();
+         RandomSource случай = RandomSource.create();
+         int ox = SectionPos.sectionToBlockCoord(SectionPos.x(где));
+         int oy = SectionPos.sectionToBlockCoord(SectionPos.y(где));
+         int oz = SectionPos.sectionToBlockCoord(SectionPos.z(где));
+         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+         List<BlockEntity> вещи = new ArrayList();
+         ModelBlockRenderer.enableCaching();
 
          try {
             for(int y = 0; y < 16; ++y) {
                for(int z = 0; z < 16; ++z) {
                   for(int x = 0; x < 16; ++x) {
-                     class_2680 блок = секция.method_12254(x, y, z);
-                     if (!блок.method_26215()) {
-                        p.method_10103(ox + x, oy + y, oz + z);
-                        class_3610 вода = блок.method_26227();
-                        if (!вода.method_15769()) {
-                           int i = слой(слои, class_4696.method_23680(вода));
-                           блоки.method_3352(p, мир, строитель(строят, i), блок, вода);
+                     BlockState блок = секция.getBlockState(x, y, z);
+                     if (!блок.isAir()) {
+                        p.set(ox + x, oy + y, oz + z);
+                        FluidState вода = блок.getFluidState();
+                        if (!вода.isEmpty()) {
+                           int i = слой(слои, ItemBlockRenderTypes.getRenderLayer(вода));
+                           блоки.renderLiquid(p, мир, строитель(строят, i), блок, вода);
                         }
 
-                        class_2464 форма = блок.method_26217();
-                        if (форма == class_2464.field_11458) {
-                           int i = слой(слои, class_4696.method_23679(блок));
-                           поза.method_22903();
-                           поза.method_46416((float)x, (float)y, (float)z);
-                           блоки.method_3355(блок, p, мир, поза, строитель(строят, i), true, случай);
-                           поза.method_22909();
-                        } else if (форма == class_2464.field_11456) {
-                           class_2248 вещь = блок.method_26204();
-                           if (вещь instanceof class_2343) {
-                              class_2343 сущ = (class_2343)вещь;
-                              class_2586 вещь = сущ.method_10123(p.method_10062(), блок);
+                        RenderShape форма = блок.getRenderShape();
+                        if (форма == RenderShape.MODEL) {
+                           int i = слой(слои, ItemBlockRenderTypes.getChunkRenderType(блок));
+                           поза.pushPose();
+                           поза.translate((float)x, (float)y, (float)z);
+                           блоки.renderBatched(блок, p, мир, поза, строитель(строят, i), true, случай);
+                           поза.popPose();
+                        } else if (форма == RenderShape.ENTITYBLOCK_ANIMATED) {
+                           Block вещь = блок.getBlock();
+                           if (вещь instanceof EntityBlock) {
+                              EntityBlock сущ = (EntityBlock)вещь;
+                              BlockEntity вещь = сущ.newBlockEntity(p.immutable(), блок);
                               if (вещь != null) {
-                                 вещь.method_31662(игра.field_1687);
+                                 вещь.setLevel(игра.level);
                                  вещи.add(вещь);
                               }
                            }
@@ -405,29 +405,29 @@ public final class КамераБори {
                }
             }
          } finally {
-            class_778.method_20545();
+            ModelBlockRenderer.clearCache();
          }
 
-         class_291[] var28 = new class_291[слои.size()];
+         VertexBuffer[] var28 = new VertexBuffer[слои.size()];
 
          for(int var29 = 0; var29 < слои.size(); ++var29) {
-            class_9801 сетка = строят[var29] == null ? null : строят[var29].method_60794();
+            MeshData сетка = строят[var29] == null ? null : строят[var29].build();
             if (сетка != null) {
-               if (слои.get(var29) == class_1921.method_23583()) {
-                  сетка.method_60819(буферы[var29], class_8251.method_49906((float)(камера.field_1352 - (double)ox), (float)(камера.field_1351 - (double)oy), (float)(камера.field_1350 - (double)oz)));
+               if (слои.get(var29) == RenderType.translucent()) {
+                  сетка.sortQuads(буферы[var29], VertexSorting.byDistance((float)(камера.x - (double)ox), (float)(камера.y - (double)oy), (float)(камера.z - (double)oz)));
                }
 
-               class_291 vb = new class_291(class_8555.field_44793);
-               vb.method_1353();
-               vb.method_1352(сетка);
+               VertexBuffer vb = new VertexBuffer(VertexBuffer.Usage.STATIC);
+               vb.bind();
+               vb.upload(сетка);
                var28[var29] = vb;
             }
          }
 
-         class_291.method_1354();
+         VertexBuffer.unbind();
 
-         for(class_9799 б : буферы) {
-            б.method_60809();
+         for(ByteBufferBuilder б : буферы) {
+            б.clear();
          }
 
          return new Сетка(var28, вещи);
@@ -436,91 +436,91 @@ public final class КамераБори {
       }
    }
 
-   private static class_287 строитель(class_287[] строят, int i) {
+   private static BufferBuilder строитель(BufferBuilder[] строят, int i) {
       if (строят[i] == null) {
-         строят[i] = new class_287(буферы[i], class_5596.field_27382, class_290.field_1590);
+         строят[i] = new BufferBuilder(буферы[i], VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
       }
 
       return строят[i];
    }
 
-   private static int слой(List<class_1921> слои, class_1921 какой) {
+   private static int слой(List<RenderType> слои, RenderType какой) {
       int i = слои.indexOf(какой);
       return i < 0 ? 0 : i;
    }
 
-   private static void мир(class_310 игра, Matrix4f проекция, Matrix4f вид, class_243 камера, class_243 середина, class_243 он, float[] фон, float солнце, float дождь, float гроза, int w, int h) {
-      class_5944 sh = шейдер;
-      List<class_1921> слои = class_1921.method_22720();
-      float д = 1.0F - class_3532.method_15363(1.0F - (class_3532.method_15362(солнце * ((float)Math.PI * 2F)) * 2.0F + 0.2F), 0.0F, 1.0F);
+   private static void мир(Minecraft игра, Matrix4f проекция, Matrix4f вид, Vec3 камера, Vec3 середина, Vec3 он, float[] фон, float солнце, float дождь, float гроза, int w, int h) {
+      ShaderInstance sh = шейдер;
+      List<RenderType> слои = RenderType.chunkBufferLayers();
+      float д = 1.0F - Mth.clamp(1.0F - (Mth.cos(солнце * ((float)Math.PI * 2F)) * 2.0F + 0.2F), 0.0F, 1.0F);
       д *= 1.0F - дождь * 5.0F / 16.0F;
       д *= 1.0F - гроза * 5.0F / 16.0F;
       float темнота = д * 0.8F + 0.2F;
-      float оттенок = class_3532.method_16439(0.35F, темнота, 1.0F);
-      class_243 к = середина.method_1020(камера);
-      sh.method_35785("SkyFactor").method_1251(темнота * 0.95F + 0.05F);
-      sh.method_35785("SkyTint").method_1249(оттенок, оттенок, 1.0F);
-      sh.method_35785("Gamma").method_1251(1.0F);
-      sh.method_35785("Lift").method_1251(0.25F);
-      sh.method_35785("CutTo").method_1249((float)к.field_1352, (float)к.field_1351, (float)к.field_1350);
-      sh.method_35785("CutRadius").method_1251(1.25F);
-      sh.method_35785("CutEnd").method_1251(1.0F - 0.45F / (float)к.method_1033());
-      sh.method_35785("CutFeet").method_1251((float)(он.field_1351 - камера.field_1351) + 1.05F);
-      sh.method_35785("CapTint").method_1254(ЗЕМЛЯ[0], ЗЕМЛЯ[1], ЗЕМЛЯ[2], 1.0F);
-      sh.method_35785("MaskSize").method_1255((float)w, (float)h);
-      sh.method_35785("FogCenter").method_1249((float)(он.field_1352 - камера.field_1352), (float)(середина.field_1351 - камера.field_1351), (float)(он.field_1350 - камера.field_1350));
-      sh.method_35785("FogFrom").method_1251(22.0F);
-      sh.method_35785("FogTo").method_1251(30.0F);
-      sh.method_35785("FogTint").method_1254(фон[0], фон[1], фон[2], 1.0F);
-      sh.method_35785("WaterFrom").method_1251(водаОт);
-      sh.method_35785("WaterTo").method_1251(водаДо);
-      RenderSystem.setShaderTexture(0, class_1059.field_5275);
-      int атлас = игра.method_1531().method_4619(class_1059.field_5275).method_4624();
+      float оттенок = Mth.lerp(0.35F, темнота, 1.0F);
+      Vec3 к = середина.subtract(камера);
+      sh.safeGetUniform("SkyFactor").set(темнота * 0.95F + 0.05F);
+      sh.safeGetUniform("SkyTint").set(оттенок, оттенок, 1.0F);
+      sh.safeGetUniform("Gamma").set(1.0F);
+      sh.safeGetUniform("Lift").set(0.25F);
+      sh.safeGetUniform("CutTo").set((float)к.x, (float)к.y, (float)к.z);
+      sh.safeGetUniform("CutRadius").set(1.25F);
+      sh.safeGetUniform("CutEnd").set(1.0F - 0.45F / (float)к.length());
+      sh.safeGetUniform("CutFeet").set((float)(он.y - камера.y) + 1.05F);
+      sh.safeGetUniform("CapTint").set(ЗЕМЛЯ[0], ЗЕМЛЯ[1], ЗЕМЛЯ[2], 1.0F);
+      sh.safeGetUniform("MaskSize").set((float)w, (float)h);
+      sh.safeGetUniform("FogCenter").set((float)(он.x - камера.x), (float)(середина.y - камера.y), (float)(он.z - камера.z));
+      sh.safeGetUniform("FogFrom").set(22.0F);
+      sh.safeGetUniform("FogTo").set(30.0F);
+      sh.safeGetUniform("FogTint").set(фон[0], фон[1], фон[2], 1.0F);
+      sh.safeGetUniform("WaterFrom").set(водаОт);
+      sh.safeGetUniform("WaterTo").set(водаДо);
+      RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
+      int атлас = игра.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getId();
       RenderSystem.enableCull();
       RenderSystem.disableBlend();
-      маска.method_1236(0.0F, 0.0F, 0.0F, 0.0F);
-      маска.method_1230(class_310.field_1703);
-      маска.method_1235(true);
+      маска.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+      маска.clear(Minecraft.ON_OSX);
+      маска.bindWrite(true);
       RenderSystem.disableDepthTest();
       RenderSystem.depthMask(false);
 
       for(int i = 0; i < слои.size(); ++i) {
-         if (!сквозь((class_1921)слои.get(i))) {
+         if (!сквозь((RenderType)слои.get(i))) {
             нарисовать(игра, sh, слои, i, 1.0F, атлас, проекция, вид, камера);
          }
       }
 
-      картинка.method_1235(true);
+      картинка.bindWrite(true);
       RenderSystem.enableDepthTest();
       RenderSystem.depthFunc(515);
       RenderSystem.depthMask(true);
       GL11.glCullFace(1028);
-      нарисовать(игра, sh, слои, слои.indexOf(class_1921.method_23577()), 2.0F, маска.method_30277(), проекция, вид, камера);
+      нарисовать(игра, sh, слои, слои.indexOf(RenderType.solid()), 2.0F, маска.getColorTextureId(), проекция, вид, камера);
       GL11.glCullFace(1029);
       RenderSystem.disableBlend();
 
       for(int i = 0; i < слои.size(); ++i) {
-         if (!сквозь((class_1921)слои.get(i))) {
+         if (!сквозь((RenderType)слои.get(i))) {
             нарисовать(игра, sh, слои, i, 0.0F, атлас, проекция, вид, камера);
          }
       }
 
-      class_291.method_1354();
+      VertexBuffer.unbind();
       RenderSystem.disableBlend();
       RenderSystem.defaultBlendFunc();
    }
 
-   private static void частицы(class_310 игра, Matrix4f проекция, Matrix4f вид, class_243 камера, float поворот, float наклон, float доля, float[] фон) {
-      if (игра.field_1687 != null) {
-         картинка.method_1235(true);
+   private static void частицы(Minecraft игра, Matrix4f проекция, Matrix4f вид, Vec3 камера, float поворот, float наклон, float доля, float[] фон) {
+      if (игра.level != null) {
+         картинка.bindWrite(true);
          Matrix4f былаПроекция = new Matrix4f(RenderSystem.getProjectionMatrix());
-         class_8251 былаСортировка = RenderSystem.getVertexSorting();
+         VertexSorting былаСортировка = RenderSystem.getVertexSorting();
          float туманОт = RenderSystem.getShaderFogStart();
          float туманДо = RenderSystem.getShaderFogEnd();
          float[] туманЦвет = (float[])RenderSystem.getShaderFogColor().clone();
-         class_6854 туманФорма = RenderSystem.getShaderFogShape();
+         FogShape туманФорма = RenderSystem.getShaderFogShape();
          Matrix4fStack стек = RenderSystem.getModelViewStack();
-         RenderSystem.setProjectionMatrix(проекция, class_8251.field_43360);
+         RenderSystem.setProjectionMatrix(проекция, VertexSorting.DISTANCE_TO_ORIGIN);
          стек.pushMatrix();
          стек.identity();
          стек.mul(вид);
@@ -528,12 +528,12 @@ public final class КамераБори {
          RenderSystem.setShaderFogStart(водаДо > водаОт ? водаОт : 26.2F);
          RenderSystem.setShaderFogEnd(водаДо > водаОт ? Math.min(водаДо, 34.2F) : 34.2F);
          RenderSystem.setShaderFogColor(фон[0], фон[1], фон[2], 1.0F);
-         RenderSystem.setShaderFogShape(class_6854.field_36350);
+         RenderSystem.setShaderFogShape(FogShape.SPHERE);
          RenderSystem.enableDepthTest();
          КАМЕРА_ЧАСТИЦ.поставить(камера, поворот, наклон);
 
          try {
-            игра.field_1713.method_3049(игра.field_1773.method_22974(), КАМЕРА_ЧАСТИЦ, доля);
+            игра.particleEngine.render(игра.gameRenderer.lightTexture(), КАМЕРА_ЧАСТИЦ, доля);
          } finally {
             стек.popMatrix();
             RenderSystem.applyModelViewMatrix();
@@ -550,89 +550,89 @@ public final class КамераБори {
       }
    }
 
-   private static void прозрачное(class_310 игра, Matrix4f проекция, Matrix4f вид, class_243 камера) {
-      class_5944 sh = шейдер;
-      List<class_1921> слои = class_1921.method_22720();
-      картинка.method_1235(true);
-      RenderSystem.setShaderTexture(0, class_1059.field_5275);
-      int атлас = игра.method_1531().method_4619(class_1059.field_5275).method_4624();
+   private static void прозрачное(Minecraft игра, Matrix4f проекция, Matrix4f вид, Vec3 камера) {
+      ShaderInstance sh = шейдер;
+      List<RenderType> слои = RenderType.chunkBufferLayers();
+      картинка.bindWrite(true);
+      RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
+      int атлас = игра.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getId();
       RenderSystem.enableDepthTest();
       RenderSystem.depthFunc(515);
       RenderSystem.depthMask(true);
       RenderSystem.enableCull();
       RenderSystem.enableBlend();
       RenderSystem.blendFuncSeparate(770, 771, 1, 771);
-      sh.method_35785("CutRadius").method_1251(0.0F);
+      sh.safeGetUniform("CutRadius").set(0.0F);
 
       for(int i = 0; i < слои.size(); ++i) {
-         if (сквозь((class_1921)слои.get(i))) {
+         if (сквозь((RenderType)слои.get(i))) {
             нарисовать(игра, sh, слои, i, 0.0F, атлас, проекция, вид, камера);
          }
       }
 
-      sh.method_35785("CutRadius").method_1251(1.25F);
-      class_291.method_1354();
+      sh.safeGetUniform("CutRadius").set(1.25F);
+      VertexBuffer.unbind();
       RenderSystem.disableBlend();
       RenderSystem.defaultBlendFunc();
    }
 
-   private static boolean сквозь(class_1921 слой) {
-      return слой == class_1921.method_23583() || слой == class_1921.method_29997();
+   private static boolean сквозь(RenderType слой) {
+      return слой == RenderType.translucent() || слой == RenderType.tripwire();
    }
 
-   private static void нарисовать(class_310 игра, class_5944 sh, List<class_1921> слои, int i, float режим, int вМаске, Matrix4f проекция, Matrix4f вид, class_243 камера) {
+   private static void нарисовать(Minecraft игра, ShaderInstance sh, List<RenderType> слои, int i, float режим, int вМаске, Matrix4f проекция, Matrix4f вид, Vec3 камера) {
       if (i >= 0) {
-         class_1921 слой = (class_1921)слои.get(i);
-         игра.method_1531().method_4619(class_1059.field_5275).method_4527(false, слой != class_1921.method_23581());
-         sh.method_60897(class_5596.field_27382, вид, проекция, игра.method_22683());
-         sh.method_35785("ColorModulator").method_1254(1.0F, 1.0F, 1.0F, 1.0F);
-         sh.method_35785("AlphaCut").method_1251(слой == class_1921.method_23579() ? 0.5F : (слой != class_1921.method_23581() && слой != class_1921.method_29997() ? 0.0F : 0.1F));
-         sh.method_35785("Mode").method_1251(режим);
-         sh.method_34583("MaskSampler", вМаске);
-         sh.method_34586();
-         class_284 сдвиг = sh.field_29482;
+         RenderType слой = (RenderType)слои.get(i);
+         игра.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, слой != RenderType.cutout());
+         sh.setDefaultUniforms(VertexFormat.Mode.QUADS, вид, проекция, игра.getWindow());
+         sh.safeGetUniform("ColorModulator").set(1.0F, 1.0F, 1.0F, 1.0F);
+         sh.safeGetUniform("AlphaCut").set(слой == RenderType.cutoutMipped() ? 0.5F : (слой != RenderType.cutout() && слой != RenderType.tripwire() ? 0.0F : 0.1F));
+         sh.safeGetUniform("Mode").set(режим);
+         sh.setSampler("MaskSampler", вМаске);
+         sh.apply();
+         Uniform сдвиг = sh.CHUNK_OFFSET;
          ObjectIterator var11 = СЕТКИ.long2ObjectEntrySet().iterator();
 
          while(var11.hasNext()) {
             Long2ObjectMap.Entry<Сетка> е = (Long2ObjectMap.Entry)var11.next();
-            class_291 vb = ((Сетка)е.getValue()).слои()[i];
+            VertexBuffer vb = ((Сетка)е.getValue()).слои()[i];
             if (vb != null) {
                long где = е.getLongKey();
                if (сдвиг != null) {
-                  сдвиг.method_1249((float)((double)class_4076.method_18688(class_4076.method_18686(где)) - камера.field_1352), (float)((double)class_4076.method_18688(class_4076.method_18689(где)) - камера.field_1351), (float)((double)class_4076.method_18688(class_4076.method_18690(где)) - камера.field_1350));
-                  сдвиг.method_1300();
+                  сдвиг.set((float)((double)SectionPos.sectionToBlockCoord(SectionPos.x(где)) - камера.x), (float)((double)SectionPos.sectionToBlockCoord(SectionPos.y(где)) - камера.y), (float)((double)SectionPos.sectionToBlockCoord(SectionPos.z(где)) - камера.z));
+                  сдвиг.upload();
                }
 
-               vb.method_1353();
-               vb.method_35665();
+               vb.bind();
+               vb.draw();
             }
          }
 
          if (сдвиг != null) {
-            сдвиг.method_1249(0.0F, 0.0F, 0.0F);
+            сдвиг.set(0.0F, 0.0F, 0.0F);
          }
 
-         sh.method_34585();
+         sh.clear();
       }
    }
 
-   private static float дымка(class_243 т, class_243 камера, class_243 он, class_243 середина) {
-      double dx = т.field_1352 - (он.field_1352 - камера.field_1352);
-      double dy = т.field_1351 - (середина.field_1351 - камера.field_1351);
-      double dz = т.field_1350 - (он.field_1350 - камера.field_1350);
+   private static float дымка(Vec3 т, Vec3 камера, Vec3 он, Vec3 середина) {
+      double dx = т.x - (он.x - камера.x);
+      double dy = т.y - (середина.y - камера.y);
+      double dz = т.z - (он.z - камера.z);
       double d = Math.max(Math.sqrt(dx * dx + dz * dz), Math.abs(dy));
       double q = зажать((d - (double)22.0F) / (double)8.0F, (double)0.0F, (double)1.0F);
-      return Math.max((float)(q * q * ((double)3.0F - (double)2.0F * q)), водаДоля(т.method_1033()));
+      return Math.max((float)(q * q * ((double)3.0F - (double)2.0F * q)), водаДоля(т.length()));
    }
 
    private static double зажать(double x, double a, double b) {
       return Math.max(a, Math.min(b, x));
    }
 
-   private static void вДымке(class_4597.class_4598 буфер, float доля, float[] фон, Runnable что) {
+   private static void вДымке(MultiBufferSource.BufferSource буфер, float доля, float[] фон, Runnable что) {
       if (доля <= 0.001F) {
          что.run();
-         буфер.method_22993();
+         буфер.endBatch();
       } else {
          float былоОт = RenderSystem.getShaderFogStart();
          float былоДо = RenderSystem.getShaderFogEnd();
@@ -641,66 +641,66 @@ public final class КамераБори {
          RenderSystem.setShaderFogEnd(0.0F);
          RenderSystem.setShaderFogColor(фон[0], фон[1], фон[2], доля);
          что.run();
-         буфер.method_22993();
+         буфер.endBatch();
          RenderSystem.setShaderFogStart(былоОт);
          RenderSystem.setShaderFogEnd(былоДо);
          RenderSystem.setShaderFogColor(былЦвет[0], былЦвет[1], былЦвет[2], былЦвет[3]);
       }
    }
 
-   private static void вещиИБоря(class_310 игра, class_1309 кого, Matrix4f проекция, Matrix4f вид, class_243 камера, class_243 середина, class_243 он, float доля, float поворот, float наклон, float[] фон) {
+   private static void вещиИБоря(Minecraft игра, LivingEntity кого, Matrix4f проекция, Matrix4f вид, Vec3 камера, Vec3 середина, Vec3 он, float доля, float поворот, float наклон, float[] фон) {
       Matrix4f былаПроекция = new Matrix4f(RenderSystem.getProjectionMatrix());
-      class_8251 былаСортировка = RenderSystem.getVertexSorting();
-      RenderSystem.setProjectionMatrix(проекция, class_8251.field_43360);
+      VertexSorting былаСортировка = RenderSystem.getVertexSorting();
+      RenderSystem.setProjectionMatrix(проекция, VertexSorting.DISTANCE_TO_ORIGIN);
       Matrix4fStack стопка = RenderSystem.getModelViewStack();
       стопка.pushMatrix();
       стопка.set(вид);
       RenderSystem.applyModelViewMatrix();
-      class_308.method_27869();
-      class_4597.class_4598 буфер = игра.method_22940().method_23000();
-      class_4587 поза = new class_4587();
+      Lighting.setupLevel();
+      MultiBufferSource.BufferSource буфер = игра.renderBuffers().bufferSource();
+      PoseStack поза = new PoseStack();
       МирКопия мир = МирКопия.ОН;
-      class_243 к = середина.method_1020(камера);
-      float ноги = (float)(он.field_1351 - камера.field_1351);
-      class_824 рисуетВещи = игра.method_31975();
+      Vec3 к = середина.subtract(камера);
+      float ноги = (float)(он.y - камера.y);
+      BlockEntityRenderDispatcher рисуетВещи = игра.getBlockEntityRenderDispatcher();
       ObjectIterator var20 = СЕТКИ.values().iterator();
 
       while(var20.hasNext()) {
          Сетка с = (Сетка)var20.next();
 
-         for(class_2586 вещь : с.вещи()) {
-            class_827<class_2586> р = рисуетВещи.method_3550(вещь);
-            class_2338 p = вещь.method_11016();
-            float туман = дымка(p.method_46558().method_1020(камера), камера, он, середина);
-            if (р != null && !(туман >= 0.999F) && !вырезано(p.method_46558().method_1020(камера), к, ноги)) {
-               поза.method_22903();
-               поза.method_22904((double)p.method_10263() - камера.field_1352, (double)p.method_10264() - камера.field_1351, (double)p.method_10260() - камера.field_1350);
+         for(BlockEntity вещь : с.вещи()) {
+            BlockEntityRenderer<BlockEntity> р = рисуетВещи.getRenderer(вещь);
+            BlockPos p = вещь.getBlockPos();
+            float туман = дымка(p.getCenter().subtract(камера), камера, он, середина);
+            if (р != null && !(туман >= 0.999F) && !вырезано(p.getCenter().subtract(камера), к, ноги)) {
+               поза.pushPose();
+               поза.translate((double)p.getX() - камера.x, (double)p.getY() - камера.y, (double)p.getZ() - камера.z);
                вДымке(буфер, туман, фон, () -> {
                   try {
-                     р.method_3569(вещь, доля, поза, буфер, свет(мир, p, 9), class_4608.field_21444);
+                     р.render(вещь, доля, поза, буфер, свет(мир, p, 9), OverlayTexture.NO_OVERLAY);
                   } catch (RuntimeException var8) {
                   }
 
                });
-               поза.method_22909();
+               поза.popPose();
             }
          }
       }
 
-      class_898 рисуетСуществ = игра.method_1561();
-      рисуетСуществ.method_24196((new Quaternionf()).rotationYXZ((float)Math.PI - поворот * ((float)Math.PI / 180F), -наклон * ((float)Math.PI / 180F), 0.0F));
-      рисуетСуществ.method_3948(false);
+      EntityRenderDispatcher рисуетСуществ = игра.getEntityRenderDispatcher();
+      рисуетСуществ.overrideCameraOrientation((new Quaternionf()).rotationYXZ((float)Math.PI - поворот * ((float)Math.PI / 180F), -наклон * ((float)Math.PI / 180F), 0.0F));
+      рисуетСуществ.setRenderShadow(false);
 
-      for(class_1297 кто : СуществаВОкне.кого()) {
-         class_243 где = кто.method_30950(доля);
-         class_243 серединаКто = где.method_1031((double)0.0F, (double)кто.method_17682() * (double)0.5F, (double)0.0F).method_1020(камера);
+      for(Entity кто : СуществаВОкне.кого()) {
+         Vec3 где = кто.getPosition(доля);
+         Vec3 серединаКто = где.add((double)0.0F, (double)кто.getBbHeight() * (double)0.5F, (double)0.0F).subtract(камера);
          float туман = дымка(серединаКто, камера, он, середина);
-         class_2338 ногиКто = class_2338.method_49637(где.field_1352, где.field_1351 + 0.1, где.field_1350);
-         if (!(туман >= 0.999F) && !вырезано(серединаКто, к, ноги) && (!мир.есть(ногиКто) || !мир.method_8320(ногиКто).method_26216(мир, ногиКто))) {
-            int светКто = свет(мир, class_2338.method_49637(где.field_1352, где.field_1351 + (double)кто.method_5751(), где.field_1350), 9);
+         BlockPos ногиКто = BlockPos.containing(где.x, где.y + 0.1, где.z);
+         if (!(туман >= 0.999F) && !вырезано(серединаКто, к, ноги) && (!мир.есть(ногиКто) || !мир.getBlockState(ногиКто).isSolidRender(мир, ногиКто))) {
+            int светКто = свет(мир, BlockPos.containing(где.x, где.y + (double)кто.getEyeHeight(), где.z), 9);
             вДымке(буфер, туман, фон, () -> {
                try {
-                  RenderSystem.runAsFancy(() -> рисуетСуществ.method_3954(кто, где.field_1352 - камера.field_1352, где.field_1351 - камера.field_1351, где.field_1350 - камера.field_1350, class_3532.method_16439(доля, кто.field_5982, кто.method_36454()), доля, поза, буфер, светКто));
+                  RenderSystem.runAsFancy(() -> рисуетСуществ.render(кто, где.x - камера.x, где.y - камера.y, где.z - камера.z, Mth.lerp(доля, кто.yRotO, кто.getYRot()), доля, поза, буфер, светКто));
                } catch (RuntimeException var9) {
                }
 
@@ -708,44 +708,44 @@ public final class КамераБори {
          }
       }
 
-      int свет = свет(мир, class_2338.method_49637(он.field_1352, он.field_1351 + (double)кого.method_5751(), он.field_1350), 11);
-      RenderSystem.runAsFancy(() -> рисуетСуществ.method_3954(кого, он.field_1352 - камера.field_1352, он.field_1351 - камера.field_1351, он.field_1350 - камера.field_1350, class_3532.method_16439(доля, кого.field_5982, кого.method_36454()), доля, поза, буфер, свет));
-      буфер.method_22993();
-      рисуетСуществ.method_3948(true);
+      int свет = свет(мир, BlockPos.containing(он.x, он.y + (double)кого.getEyeHeight(), он.z), 11);
+      RenderSystem.runAsFancy(() -> рисуетСуществ.render(кого, он.x - камера.x, он.y - камера.y, он.z - камера.z, Mth.lerp(доля, кого.yRotO, кого.getYRot()), доля, поза, буфер, свет));
+      буфер.endBatch();
+      рисуетСуществ.setRenderShadow(true);
       осадки(игра, мир, камера, доля);
-      class_308.method_24211();
+      Lighting.setupFor3DItems();
       стопка.popMatrix();
       RenderSystem.applyModelViewMatrix();
       RenderSystem.setProjectionMatrix(былаПроекция, былаСортировка);
    }
 
-   private static void осадки(class_310 игра, МирКопия мир, class_243 камера, float доля) {
+   private static void осадки(Minecraft игра, МирКопия мир, Vec3 камера, float доля) {
       ОкноБориСостояние с = ОкноБориScreen.состояние;
       float сила = с == null ? 0.0F : с.дождь();
       if (!(сила <= 0.0F)) {
-         игра.field_1773.method_22974().method_3316();
-         int i = class_3532.method_15357(камера.field_1352);
-         int j = class_3532.method_15357(камера.field_1351);
-         int k = class_3532.method_15357(камера.field_1350);
+         игра.gameRenderer.lightTexture().turnOnLightLayer();
+         int i = Mth.floor(камера.x);
+         int j = Mth.floor(камера.y);
+         int k = Mth.floor(камера.z);
          int l = 10;
          int m = -1;
-         long тики = class_156.method_658() / 50L;
+         long тики = Util.getMillis() / 50L;
          float g = (float)тики + доля;
-         class_289 т = class_289.method_1348();
-         class_287 б = null;
+         Tesselator т = Tesselator.getInstance();
+         BufferBuilder б = null;
          RenderSystem.disableCull();
          RenderSystem.enableBlend();
          RenderSystem.defaultBlendFunc();
          RenderSystem.enableDepthTest();
          RenderSystem.depthMask(false);
-         RenderSystem.setShader(class_757::method_34546);
-         class_2338.class_2339 p = new class_2338.class_2339();
+         RenderSystem.setShader(GameRenderer::getParticleShader);
+         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 
          for(int n = k - l; n <= k + l; ++n) {
             for(int o = i - l; o <= i + l; ++o) {
-               class_1959 место = мир.место(o, j, n);
+               Biome место = мир.место(o, j, n);
                int q = мир.верх(o, n);
-               if (место != null && место.method_48163() && q != Integer.MIN_VALUE) {
+               if (место != null && место.hasPrecipitation() && q != Integer.MIN_VALUE) {
                   int по = (n - k + 16) * 32 + o - i + 16;
                   double d = (double)СТРУЙКА_X[по] * (double)0.5F;
                   double e = (double)СТРУЙКА_Z[по] * (double)0.5F;
@@ -753,61 +753,61 @@ public final class КамераБори {
                   int s = Math.max(j + l, q);
                   int t = Math.max(q, j);
                   if (r != s) {
-                     class_5819 случай = class_5819.method_43049((long)(o * o * 3121 + o * 45238971 ^ n * n * 418711 + n * 13761));
-                     p.method_10103(o, r, n);
-                     class_1959.class_1963 что = место.method_48162(p);
-                     float x1 = (float)((double)o - камера.field_1352 - d + (double)0.5F);
-                     float z1 = (float)((double)n - камера.field_1350 - e + (double)0.5F);
-                     float x2 = (float)((double)o - камера.field_1352 + d + (double)0.5F);
-                     float z2 = (float)((double)n - камера.field_1350 + e + (double)0.5F);
-                     float верх = (float)((double)s - камера.field_1351);
-                     float низ = (float)((double)r - камера.field_1351);
-                     double dx = (double)o + (double)0.5F - камера.field_1352;
-                     double dz = (double)n + (double)0.5F - камера.field_1350;
+                     RandomSource случай = RandomSource.create((long)(o * o * 3121 + o * 45238971 ^ n * n * 418711 + n * 13761));
+                     p.set(o, r, n);
+                     Biome.Precipitation что = место.getPrecipitationAt(p);
+                     float x1 = (float)((double)o - камера.x - d + (double)0.5F);
+                     float z1 = (float)((double)n - камера.z - e + (double)0.5F);
+                     float x2 = (float)((double)o - камера.x + d + (double)0.5F);
+                     float z2 = (float)((double)n - камера.z + e + (double)0.5F);
+                     float верх = (float)((double)s - камера.y);
+                     float низ = (float)((double)r - камера.y);
+                     double dx = (double)o + (double)0.5F - камера.x;
+                     double dz = (double)n + (double)0.5F - камера.z;
                      float даль = (float)Math.sqrt(dx * dx + dz * dz) / (float)l;
-                     p.method_10103(o, t, n);
-                     int свет = class_761.method_23794(мир, p);
-                     if (что == class_1963.field_9382) {
+                     p.set(o, t, n);
+                     int свет = LevelRenderer.getLightColor(мир, p);
+                     if (что == Biome.Precipitation.RAIN) {
                         if (m != 0) {
                            if (m >= 0) {
-                              class_286.method_43433(б.method_60800());
+                              BufferUploader.drawWithShader(б.buildOrThrow());
                            }
 
                            m = 0;
                            RenderSystem.setShaderTexture(0, ДОЖДЬ);
-                           б = т.method_60827(class_5596.field_27382, class_290.field_1584);
+                           б = т.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
                         }
 
                         int u = (int)(тики & 131071L);
                         int v = o * o * 3121 + o * 45238971 + n * n * 418711 + n * 13761 & 255;
-                        float h = 3.0F + случай.method_43057();
+                        float h = 3.0F + случай.nextFloat();
                         float сдвиг = -((float)(u + v) + доля) / 32.0F * h % 32.0F;
                         float а = ((1.0F - даль * даль) * 0.5F + 0.5F) * сила;
-                        б.method_22912(x1, верх, z1).method_22913(0.0F, (float)r * 0.25F + сдвиг).method_22915(1.0F, 1.0F, 1.0F, а).method_60803(свет);
-                        б.method_22912(x2, верх, z2).method_22913(1.0F, (float)r * 0.25F + сдвиг).method_22915(1.0F, 1.0F, 1.0F, а).method_60803(свет);
-                        б.method_22912(x2, низ, z2).method_22913(1.0F, (float)s * 0.25F + сдвиг).method_22915(1.0F, 1.0F, 1.0F, а).method_60803(свет);
-                        б.method_22912(x1, низ, z1).method_22913(0.0F, (float)s * 0.25F + сдвиг).method_22915(1.0F, 1.0F, 1.0F, а).method_60803(свет);
-                     } else if (что == class_1963.field_9383) {
+                        б.addVertex(x1, верх, z1).setUv(0.0F, (float)r * 0.25F + сдвиг).setColor(1.0F, 1.0F, 1.0F, а).setLight(свет);
+                        б.addVertex(x2, верх, z2).setUv(1.0F, (float)r * 0.25F + сдвиг).setColor(1.0F, 1.0F, 1.0F, а).setLight(свет);
+                        б.addVertex(x2, низ, z2).setUv(1.0F, (float)s * 0.25F + сдвиг).setColor(1.0F, 1.0F, 1.0F, а).setLight(свет);
+                        б.addVertex(x1, низ, z1).setUv(0.0F, (float)s * 0.25F + сдвиг).setColor(1.0F, 1.0F, 1.0F, а).setLight(свет);
+                     } else if (что == Biome.Precipitation.SNOW) {
                         if (m != 1) {
                            if (m >= 0) {
-                              class_286.method_43433(б.method_60800());
+                              BufferUploader.drawWithShader(б.buildOrThrow());
                            }
 
                            m = 1;
                            RenderSystem.setShaderTexture(0, СНЕГ);
-                           б = т.method_60827(class_5596.field_27382, class_290.field_1584);
+                           б = т.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
                         }
 
                         float падает = -((float)(тики & 511L) + доля) / 512.0F;
-                        float вбок = (float)(случай.method_43058() + (double)g * 0.01 * (double)((float)случай.method_43059()));
-                        float вниз = (float)(случай.method_43058() + (double)(g * (float)случай.method_43059()) * 0.001);
+                        float вбок = (float)(случай.nextDouble() + (double)g * 0.01 * (double)((float)случай.nextGaussian()));
+                        float вниз = (float)(случай.nextDouble() + (double)(g * (float)случай.nextGaussian()) * 0.001);
                         float а = ((1.0F - даль * даль) * 0.3F + 0.5F) * сила;
                         int небо = ((свет >> 16 & '\uffff') * 3 + 240) / 4;
                         int факел = ((свет & '\uffff') * 3 + 240) / 4;
-                        б.method_22912(x1, верх, z1).method_22913(0.0F + вбок, (float)r * 0.25F + падает + вниз).method_22915(1.0F, 1.0F, 1.0F, а).method_22921(факел, небо);
-                        б.method_22912(x2, верх, z2).method_22913(1.0F + вбок, (float)r * 0.25F + падает + вниз).method_22915(1.0F, 1.0F, 1.0F, а).method_22921(факел, небо);
-                        б.method_22912(x2, низ, z2).method_22913(1.0F + вбок, (float)s * 0.25F + падает + вниз).method_22915(1.0F, 1.0F, 1.0F, а).method_22921(факел, небо);
-                        б.method_22912(x1, низ, z1).method_22913(0.0F + вбок, (float)s * 0.25F + падает + вниз).method_22915(1.0F, 1.0F, 1.0F, а).method_22921(факел, небо);
+                        б.addVertex(x1, верх, z1).setUv(0.0F + вбок, (float)r * 0.25F + падает + вниз).setColor(1.0F, 1.0F, 1.0F, а).setUv2(факел, небо);
+                        б.addVertex(x2, верх, z2).setUv(1.0F + вбок, (float)r * 0.25F + падает + вниз).setColor(1.0F, 1.0F, 1.0F, а).setUv2(факел, небо);
+                        б.addVertex(x2, низ, z2).setUv(1.0F + вбок, (float)s * 0.25F + падает + вниз).setColor(1.0F, 1.0F, 1.0F, а).setUv2(факел, небо);
+                        б.addVertex(x1, низ, z1).setUv(0.0F + вбок, (float)s * 0.25F + падает + вниз).setColor(1.0F, 1.0F, 1.0F, а).setUv2(факел, небо);
                      }
                   }
                }
@@ -815,47 +815,47 @@ public final class КамераБори {
          }
 
          if (m >= 0) {
-            class_286.method_43433(б.method_60800());
+            BufferUploader.drawWithShader(б.buildOrThrow());
          }
 
          RenderSystem.enableCull();
          RenderSystem.disableBlend();
          RenderSystem.depthMask(true);
-         игра.field_1773.method_22974().method_3315();
+         игра.gameRenderer.lightTexture().turnOffLightLayer();
       }
    }
 
-   private static int свет(МирКопия мир, class_2338 p, int неТемнее) {
-      return class_765.method_23687(Math.max(мир.method_8314(class_1944.field_9282, p), неТемнее), мир.method_8314(class_1944.field_9284, p));
+   private static int свет(МирКопия мир, BlockPos p, int неТемнее) {
+      return LightTexture.pack(Math.max(мир.getBrightness(LightLayer.BLOCK, p), неТемнее), мир.getBrightness(LightLayer.SKY, p));
    }
 
-   private static boolean вырезано(class_243 т, class_243 к, float ноги) {
-      double l2 = к.method_1027();
-      if (!(l2 < 1.0E-4) && !(т.field_1351 <= (double)(ноги + 1.05F))) {
-         double t = т.method_1026(к) / l2;
-         return t > (double)0.0F && t < (double)1.0F - (double)0.45F / Math.sqrt(l2) && т.method_1022(к.method_1021(t)) < (double)1.25F;
+   private static boolean вырезано(Vec3 т, Vec3 к, float ноги) {
+      double l2 = к.lengthSqr();
+      if (!(l2 < 1.0E-4) && !(т.y <= (double)(ноги + 1.05F))) {
+         double t = т.dot(к) / l2;
+         return t > (double)0.0F && t < (double)1.0F - (double)0.45F / Math.sqrt(l2) && т.distanceTo(к.scale(t)) < (double)1.25F;
       } else {
          return false;
       }
    }
 
-   private static void вставить(class_332 g, class_310 игра, int x1, int y1, int x2, int y2) {
-      float gs = (float)игра.method_22683().method_4495();
+   private static void вставить(GuiGraphics g, Minecraft игра, int x1, int y1, int x2, int y2) {
+      float gs = (float)игра.getWindow().getGuiScale();
       float ax = (float)x1 / gs;
       float ay = (float)y1 / gs;
       float bx = (float)x2 / gs;
       float by = (float)y2 / gs;
-      Matrix4f m = g.method_51448().method_23760().method_23761();
+      Matrix4f m = g.pose().last().pose();
       RenderSystem.disableDepthTest();
       RenderSystem.disableBlend();
-      RenderSystem.setShader(class_757::method_34542);
-      RenderSystem.setShaderTexture(0, картинка.method_30277());
-      class_287 б = class_289.method_1348().method_60827(class_5596.field_27382, class_290.field_1585);
-      б.method_22918(m, ax, ay, 0.0F).method_22913(0.0F, 1.0F);
-      б.method_22918(m, ax, by, 0.0F).method_22913(0.0F, 0.0F);
-      б.method_22918(m, bx, by, 0.0F).method_22913(1.0F, 0.0F);
-      б.method_22918(m, bx, ay, 0.0F).method_22913(1.0F, 1.0F);
-      class_286.method_43433(б.method_60800());
+      RenderSystem.setShader(GameRenderer::getPositionTexShader);
+      RenderSystem.setShaderTexture(0, картинка.getColorTextureId());
+      BufferBuilder б = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+      б.addVertex(m, ax, ay, 0.0F).setUv(0.0F, 1.0F);
+      б.addVertex(m, ax, by, 0.0F).setUv(0.0F, 0.0F);
+      б.addVertex(m, bx, by, 0.0F).setUv(1.0F, 0.0F);
+      б.addVertex(m, bx, ay, 0.0F).setUv(1.0F, 1.0F);
+      BufferUploader.drawWithShader(б.buildOrThrow());
       RenderSystem.enableDepthTest();
    }
 
@@ -864,7 +864,7 @@ public final class КамераБори {
          for(int j = 0; j < 32; ++j) {
             float f = (float)(j - 16);
             float g = (float)(i - 16);
-            float h = class_3532.method_15355(f * f + g * g);
+            float h = Mth.sqrt(f * f + g * g);
             СТРУЙКА_X[i << 5 | j] = -g / h;
             СТРУЙКА_Z[i << 5 | j] = f / h;
          }
@@ -877,14 +877,14 @@ public final class КамераБори {
    }
 
    @Environment(EnvType.CLIENT)
-   private static record Сетка(class_291[] слои, List<class_2586> вещи) {
+   private static record Сетка(VertexBuffer[] слои, List<BlockEntity> вещи) {
    }
 
    @Environment(EnvType.CLIENT)
-   private static final class КамераЧастиц extends class_4184 {
-      void поставить(class_243 где, float поворот, float наклон) {
-         this.method_19322(где);
-         this.method_19325(поворот, наклон);
+   private static final class КамераЧастиц extends Camera {
+      void поставить(Vec3 где, float поворот, float наклон) {
+         this.setPosition(где);
+         this.setRotation(поворот, наклон);
       }
    }
 }

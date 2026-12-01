@@ -1,21 +1,23 @@
 package net.donila.friend.mixin;
 
-import net.minecraft.class_1309;
-import net.minecraft.class_1361;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.LivingEntity;
+
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin({class_1361.class})
+@Mixin({LookAtPlayerGoal.class})
 public interface LookAtPlayerGoalAccess {
-   @Accessor("field_6485")
-   Class<? extends class_1309> mcfriend$наКого();
+   @Accessor("lookAtType")
+   Class<? extends LivingEntity> mcfriend$наКого();
 
-   @Accessor("field_6482")
+   @Accessor("lookDistance")
    float mcfriend$докуда();
 
-   @Accessor("field_6481")
+   @Accessor("probability")
    float mcfriend$часто();
 
-   @Accessor("field_33761")
+   @Accessor("onlyHorizontal")
    boolean mcfriend$толькоВбок();
 }

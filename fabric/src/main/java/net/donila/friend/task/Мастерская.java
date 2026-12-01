@@ -1,5 +1,19 @@
 package net.donila.friend.task;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.Container;
+
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,19 +24,6 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1304;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-
 final class Мастерская {
    static final int СТУКОВ = 3;
    static final int МЕЖДУ = 7;
@@ -30,38 +31,38 @@ final class Мастерская {
    static final int ФРАЗА_ЖДЁТ = 200;
    static final double ВПЛОТНУЮ = (double)2.0F;
    static final int ДОЙТИ = 1200;
-   private final class_2338 верстак;
+   private final BlockPos верстак;
    private final ArrayDeque<ДеревянныеВещи.Изделие> очередь;
    final List<ДеревянныеВещи.Изделие> сделал = new ArrayList();
    private Шаг шаг;
    private int тиков;
    private int стуков;
    private boolean показывает;
-   private class_1799 былоВЛевой;
-   private class_1799 сделанная;
+   private ItemStack былоВЛевой;
+   private ItemStack сделанная;
    private int trip;
-   private class_2338 послан;
+   private BlockPos послан;
    private long идтиНеРаньше;
    private long дойтиДо;
    private int неВышло;
    String почему;
    private Object фраза;
    private int фразуЖдёт;
-   private class_243 рука;
+   private Vec3 рука;
    boolean безФразы;
 
-   Мастерская(class_2338 верстак, List<? extends ДеревянныеВещи.Изделие> что) {
+   Мастерская(BlockPos верстак, List<? extends ДеревянныеВещи.Изделие> что) {
       this.шаг = Шаг.ИДТИ;
-      this.былоВЛевой = class_1799.field_8037;
-      this.сделанная = class_1799.field_8037;
+      this.былоВЛевой = ItemStack.EMPTY;
+      this.сделанная = ItemStack.EMPTY;
       this.trip = -1;
       this.дойтиДо = -1L;
       this.почему = "";
-      this.верстак = верстак.method_10062();
+      this.верстак = верстак.immutable();
       this.очередь = new ArrayDeque(что);
    }
 
-   class_2338 верстак() {
+   BlockPos верстак() {
       return this.верстак;
    }
 
@@ -69,27 +70,27 @@ final class Мастерская {
       return (ДеревянныеВещи.Изделие)this.очередь.peek();
    }
 
-   class_1799 мастерит() {
+   ItemStack мастерит() {
       ДеревянныеВещи.Изделие з = (ДеревянныеВещи.Изделие)this.очередь.peek();
-      return з == null ? class_1799.field_8037 : new class_1799(з.предмет());
+      return з == null ? ItemStack.EMPTY : new ItemStack(з.предмет());
    }
 
    Шаг шаг() {
       return this.шаг;
    }
 
-   boolean тик(BoryaEntity who, class_3218 мир, Object чья) {
+   boolean тик(BoryaEntity who, ServerLevel мир, Object чья) {
       if (this.шаг != Шаг.ГОТОВО && this.шаг != Шаг.НЕ_ВЫШЛО) {
-         if (!мир.method_8320(this.верстак).method_27852(class_2246.field_9980)) {
+         if (!мир.getBlockState(this.верстак).is(Blocks.CRAFTING_TABLE)) {
             return this.неВышло(who, "верстака нет");
          } else if (who.отвечает()) {
             return false;
          } else {
-            class_243 центр = class_243.method_24953(this.верстак);
+            Vec3 центр = Vec3.atCenterOf(this.верстак);
             switch (this.шаг.ordinal()) {
                case 0:
                   if (this.дойтиДо < 0L) {
-                     this.дойтиДо = мир.method_8510() + 1200L;
+                     this.дойтиДо = мир.getGameTime() + 1200L;
                   }
 
                   if (this.подойти(who, мир)) {
@@ -100,7 +101,7 @@ final class Мастерская {
                      this.trip = -1;
                      this.шаг = Шаг.ПОВЕРНУТЬСЯ;
                      this.тиков = 0;
-                  } else if (this.неВышло >= 3 || мир.method_8510() > this.дойтиДо) {
+                  } else if (this.неВышло >= 3 || мир.getGameTime() > this.дойтиДо) {
                      return this.неВышло(who, "не дошёл до верстака");
                   }
                   break;
@@ -115,15 +116,15 @@ final class Мастерская {
                case 2:
                   Gaze.глазами(who, центр);
                   if (this.тиков % 7 == 0 && this.стуков < 3) {
-                     who.method_6104(class_1268.field_5808);
-                     мир.method_8396((class_1657)null, this.верстак, class_3417.field_14808, class_3419.field_15245, 0.7F, 0.85F + who.method_59922().method_43057() * 0.2F);
+                     who.swing(InteractionHand.MAIN_HAND);
+                     мир.playSound((Player)null, this.верстак, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.7F, 0.85F + who.getRandom().nextFloat() * 0.2F);
                      ++this.стуков;
                   }
 
                   ++this.тиков;
                   if (this.стуков >= 3 && this.тиков >= 21) {
                      ДеревянныеВещи.Изделие в = (ДеревянныеВещи.Изделие)this.очередь.peek();
-                     class_1799 var10000;
+                     ItemStack var10000;
                      if (в instanceof ДеревянныеВещи.Заказ) {
                         ДеревянныеВещи.Заказ заказ = (ДеревянныеВещи.Заказ)в;
                         var10000 = ДеревянныеВещи.сделать(who, мир, заказ);
@@ -131,34 +132,34 @@ final class Мастерская {
                         var10000 = ЖелезныеВещи.сделать(who, мир, (ЖелезныеВещи.Доспех)в);
                      }
 
-                     class_1799 вещь = var10000;
-                     if (вещь.method_7960()) {
+                     ItemStack вещь = var10000;
+                     if (вещь.isEmpty()) {
                         String var10002 = в.ступень() == ДеревянныеВещи.Ступень.ЖЕЛЕЗО ? "не хватило слитков, палок или досок на " : (в.ступень() == ДеревянныеВещи.Ступень.КАМЕНЬ ? "не хватило камня или палок на " : "не хватило дерева на ");
                         return this.неВышло(who, var10002 + в.имя());
                      }
 
                      who.запасЖелеза().пересчитать();
                      this.показать(who, вещь);
-                     this.сделанная = вещь.method_7972();
-                     class_1799 остаток = who.stow(вещь);
-                     if (!остаток.method_7960()) {
-                        who.method_5775(остаток);
+                     this.сделанная = вещь.copy();
+                     ItemStack остаток = who.stow(вещь);
+                     if (!остаток.isEmpty()) {
+                        who.spawnAtLocation(остаток);
                      }
 
-                     мир.method_8396((class_1657)null, who.method_24515(), class_3417.field_15197, class_3419.field_15254, 0.3F, 1.5F);
-                     McFriend.LOGGER.info("Боря: добыча — сделал {} у верстака {}", в.имя(), this.верстак.method_23854());
+                     мир.playSound((Player)null, who.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3F, 1.5F);
+                     McFriend.LOGGER.info("Боря: добыча — сделал {} у верстака {}", в.имя(), this.верстак.toShortString());
                      this.фраза = null;
                      this.фразуЖдёт = 0;
                      if (!this.безФразы && ДеревянныеВещи.тыРядом(who) != null) {
                         Object знак = new Object();
-                        List<class_2960> все = List.of(Lines.ИНСТР_СДЕЛАЛ, Lines.КАМЕНЬ_СДЕЛАЛ, Lines.ЖЕЛЕЗО_СДЕЛАЛ);
-                        class_2960 вид = в.ступень() == ДеревянныеВещи.Ступень.ЖЕЛЕЗО ? Lines.ЖЕЛЕЗО_СДЕЛАЛ : (в.ступень() == ДеревянныеВещи.Ступень.КАМЕНЬ ? Lines.КАМЕНЬ_СДЕЛАЛ : Lines.ИНСТР_СДЕЛАЛ);
-                        long t = мир.method_8510();
+                        List<ResourceLocation> все = List.of(Lines.ИНСТР_СДЕЛАЛ, Lines.КАМЕНЬ_СДЕЛАЛ, Lines.ЖЕЛЕЗО_СДЕЛАЛ);
+                        ResourceLocation вид = в.ступень() == ДеревянныеВещи.Ступень.ЖЕЛЕЗО ? Lines.ЖЕЛЕЗО_СДЕЛАЛ : (в.ступень() == ДеревянныеВещи.Ступень.КАМЕНЬ ? Lines.КАМЕНЬ_СДЕЛАЛ : Lines.ИНСТР_СДЕЛАЛ);
+                        long t = мир.getGameTime();
                         boolean можно = все.stream().allMatch((дx) -> дx.equals(вид) || who.said().можно(дx, t));
                         if (можно && Remark.сказать(who, вид, знак, Set.of(), Set.of(), Map.of("вещь", в.имя()))) {
                            this.фраза = знак;
 
-                           for(class_2960 д : все) {
+                           for(ResourceLocation д : все) {
                               if (!д.equals(вид)) {
                                  who.said().было(д, t);
                               }
@@ -189,7 +190,7 @@ final class Мастерская {
                         Снаряжение.надеть(who);
                      }
 
-                     this.сделанная = class_1799.field_8037;
+                     this.сделанная = ItemStack.EMPTY;
                      this.сделал.add((ДеревянныеВещи.Изделие)this.очередь.poll());
                      if (this.очередь.isEmpty()) {
                         this.отпуститьВзгляд(who);
@@ -220,19 +221,19 @@ final class Мастерская {
       return true;
    }
 
-   private static void вЛапуЛучшую(BoryaEntity who, class_1799 сделал) {
-      class_1799 вЛапе = who.method_6047();
+   private static void вЛапуЛучшую(BoryaEntity who, ItemStack сделал) {
+      ItemStack вЛапе = who.getMainHandItem();
       int ячейка = МешокБори.своя(сделал);
-      if (!сделал.method_7960() && !вЛапе.method_7960() && ячейка >= 0 && МешокБори.своя(вЛапе) == ячейка && МешокБори.весИнструмента(сделал) > МешокБори.весИнструмента(вЛапе)) {
-         class_1263 мешок = who.bag();
+      if (!сделал.isEmpty() && !вЛапе.isEmpty() && ячейка >= 0 && МешокБори.своя(вЛапе) == ячейка && МешокБори.весИнструмента(сделал) > МешокБори.весИнструмента(вЛапе)) {
+         Container мешок = who.bag();
 
-         for(int i = 0; i < мешок.method_5439(); ++i) {
-            class_1799 s = мешок.method_5438(i);
-            if (class_1799.method_31577(s, сделал)) {
-               мешок.method_5447(i, вЛапе);
-               who.method_6122(class_1268.field_5808, s);
-               who.method_5946(class_1304.field_6173, 2.0F);
-               McFriend.LOGGER.info("Боря: добыча — {} в лапу вместо {}", s.method_7964().getString(), вЛапе.method_7964().getString());
+         for(int i = 0; i < мешок.getContainerSize(); ++i) {
+            ItemStack s = мешок.getItem(i);
+            if (ItemStack.isSameItemSameComponents(s, сделал)) {
+               мешок.setItem(i, вЛапе);
+               who.setItemInHand(InteractionHand.MAIN_HAND, s);
+               who.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
+               McFriend.LOGGER.info("Боря: добыча — {} в лапу вместо {}", s.getHoverName().getString(), вЛапе.getHoverName().getString());
                return;
             }
          }
@@ -240,13 +241,13 @@ final class Мастерская {
       }
    }
 
-   private void показать(BoryaEntity who, class_1799 вещь) {
+   private void показать(BoryaEntity who, ItemStack вещь) {
       if (!this.показывает) {
-         this.былоВЛевой = who.method_6079().method_7972();
+         this.былоВЛевой = who.getOffhandItem().copy();
       }
 
-      who.method_5673(class_1304.field_6171, вещь.method_46651(1));
-      who.method_5946(class_1304.field_6171, 0.0F);
+      who.setItemSlot(EquipmentSlot.OFFHAND, вещь.copyWithCount(1));
+      who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
       who.показывать(true);
       this.показывает = true;
    }
@@ -255,9 +256,9 @@ final class Мастерская {
       if (this.показывает) {
          this.показывает = false;
          who.показывать(false);
-         who.method_5673(class_1304.field_6171, this.былоВЛевой);
-         who.method_5946(class_1304.field_6171, 0.085F);
-         this.былоВЛевой = class_1799.field_8037;
+         who.setItemSlot(EquipmentSlot.OFFHAND, this.былоВЛевой);
+         who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
+         this.былоВЛевой = ItemStack.EMPTY;
       }
    }
 
@@ -271,7 +272,7 @@ final class Мастерская {
 
    private void отпуститьВзгляд(BoryaEntity who) {
       Gaze.отпустить(who, this.рука);
-      Gaze.отпустить(who, class_243.method_24953(this.верстак));
+      Gaze.отпустить(who, Vec3.atCenterOf(this.верстак));
       this.рука = null;
    }
 
@@ -286,16 +287,16 @@ final class Мастерская {
       this.trip = -1;
    }
 
-   private boolean подойти(BoryaEntity who, class_3218 мир) {
-      double dx = who.method_23317() - ((double)this.верстак.method_10263() + (double)0.5F);
-      double dz = who.method_23321() - ((double)this.верстак.method_10260() + (double)0.5F);
-      if (Math.hypot(dx, dz) <= (double)2.0F && Math.abs(who.method_23318() - (double)this.верстак.method_10264()) < (double)2.5F) {
+   private boolean подойти(BoryaEntity who, ServerLevel мир) {
+      double dx = who.getX() - ((double)this.верстак.getX() + (double)0.5F);
+      double dz = who.getZ() - ((double)this.верстак.getZ() + (double)0.5F);
+      if (Math.hypot(dx, dz) <= (double)2.0F && Math.abs(who.getY() - (double)this.верстак.getY()) < (double)2.5F) {
          return true;
       } else {
-         long сейчас = мир.method_8510();
+         long сейчас = мир.getGameTime();
          boolean идёт = this.trip >= 0 && who.trip() == this.trip;
          if (!идёт && сейчас >= this.идтиНеРаньше) {
-            class_2338 куда = ДеревянныеВещи.гдеВстать(мир, who, this.верстак);
+            BlockPos куда = ДеревянныеВещи.гдеВстать(мир, who, this.верстак);
             if (куда != null && who.sendTo(куда)) {
                this.trip = who.trip();
                this.послан = куда;

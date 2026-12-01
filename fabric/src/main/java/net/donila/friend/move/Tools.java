@@ -1,46 +1,47 @@
 package net.donila.friend.move;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.Container;
+
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
-import net.minecraft.class_1263;
-import net.minecraft.class_1799;
-import net.minecraft.class_2680;
-
 public final class Tools {
    public static final Tools BARE = new Tools(List.of(), (double)0.0F);
-   private final List<class_1799> kit;
+   private final List<ItemStack> kit;
    private final double efficiency;
-   private final Map<class_2680, class_1799> memory = new ConcurrentHashMap();
+   private final Map<BlockState, ItemStack> memory = new ConcurrentHashMap();
 
-   private Tools(List<class_1799> kit, double efficiency) {
+   private Tools(List<ItemStack> kit, double efficiency) {
       this.kit = kit;
       this.efficiency = efficiency;
    }
 
-   public static Tools of(class_1799 hand, class_1263 bag, double efficiency) {
-      List<class_1799> kit = new ArrayList();
+   public static Tools of(ItemStack hand, Container bag, double efficiency) {
+      List<ItemStack> kit = new ArrayList();
       add(kit, hand);
       if (bag != null) {
-         for(int slot = 0; slot < bag.method_5439(); ++slot) {
-            add(kit, bag.method_5438(slot));
+         for(int slot = 0; slot < bag.getContainerSize(); ++slot) {
+            add(kit, bag.getItem(slot));
          }
       }
 
       return new Tools(List.copyOf(kit), efficiency);
    }
 
-   public static Tools of(class_1799 hand, class_1263 bag, double efficiency, Predicate<class_1799> можно) {
-      List<class_1799> kit = new ArrayList();
+   public static Tools of(ItemStack hand, Container bag, double efficiency, Predicate<ItemStack> можно) {
+      List<ItemStack> kit = new ArrayList();
       if (можно.test(hand)) {
          add(kit, hand);
       }
 
       if (bag != null) {
-         for(int slot = 0; slot < bag.method_5439(); ++slot) {
-            class_1799 stack = bag.method_5438(slot);
+         for(int slot = 0; slot < bag.getContainerSize(); ++slot) {
+            ItemStack stack = bag.getItem(slot);
             if (можно.test(stack)) {
                add(kit, stack);
             }
@@ -50,41 +51,41 @@ public final class Tools {
       return new Tools(List.copyOf(kit), efficiency);
    }
 
-   public static Tools of(List<class_1799> stacks, double efficiency) {
-      List<class_1799> kit = new ArrayList();
+   public static Tools of(List<ItemStack> stacks, double efficiency) {
+      List<ItemStack> kit = new ArrayList();
 
-      for(class_1799 stack : stacks) {
+      for(ItemStack stack : stacks) {
          add(kit, stack);
       }
 
       return new Tools(List.copyOf(kit), efficiency);
    }
 
-   private static void add(List<class_1799> kit, class_1799 stack) {
-      if (stack != null && !stack.method_7960()) {
-         for(class_1799 had : kit) {
-            if (class_1799.method_31577(had, stack)) {
+   private static void add(List<ItemStack> kit, ItemStack stack) {
+      if (stack != null && !stack.isEmpty()) {
+         for(ItemStack had : kit) {
+            if (ItemStack.isSameItemSameComponents(had, stack)) {
                return;
             }
          }
 
-         kit.add(stack.method_7972());
+         kit.add(stack.copy());
       }
    }
 
-   public class_1799 best(class_2680 state) {
+   public ItemStack best(BlockState state) {
       if (this.kit.isEmpty()) {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       } else {
-         class_1799 known = (class_1799)this.memory.get(state);
+         ItemStack known = (ItemStack)this.memory.get(state);
          if (known != null) {
             return known;
          } else {
-            class_1799 pick = class_1799.field_8037;
-            double cheapest = Breaking.perHardness(state, class_1799.field_8037, this.efficiency, (double)1.0F, true);
-            boolean добыча = Breaking.сДобычей(state, class_1799.field_8037);
+            ItemStack pick = ItemStack.EMPTY;
+            double cheapest = Breaking.perHardness(state, ItemStack.EMPTY, this.efficiency, (double)1.0F, true);
+            boolean добыча = Breaking.сДобычей(state, ItemStack.EMPTY);
 
-            for(class_1799 stack : this.kit) {
+            for(ItemStack stack : this.kit) {
                double price = Breaking.perHardness(state, stack, this.efficiency, (double)1.0F, true);
                boolean сДобычей = Breaking.сДобычей(state, stack);
                if (Breaking.лучшеДляДобычи(сДобычей, price, добыча, cheapest)) {
@@ -115,7 +116,7 @@ public final class Tools {
          StringBuilder sb = new StringBuilder("набор из " + this.kit.size() + ": ");
 
          for(int i = 0; i < this.kit.size(); ++i) {
-            sb.append(i == 0 ? "" : ", ").append(((class_1799)this.kit.get(i)).method_7909());
+            sb.append(i == 0 ? "" : ", ").append(((ItemStack)this.kit.get(i)).getItem());
          }
 
          return sb.toString();

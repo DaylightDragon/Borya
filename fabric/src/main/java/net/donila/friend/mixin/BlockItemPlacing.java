@@ -1,33 +1,35 @@
 package net.donila.friend.mixin;
 
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.InteractionResult;
+
+
 import net.donila.friend.home.Placed;
-import net.minecraft.class_1269;
-import net.minecraft.class_1747;
-import net.minecraft.class_1750;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin({class_1747.class})
+@Mixin({BlockItem.class})
 public abstract class BlockItemPlacing {
    @Inject(
-      method = {"method_7712"},
+      method = {"place"},
       at = {@At("HEAD")}
    )
-   private void mcfriend$начал(class_1750 context, CallbackInfoReturnable<class_1269> cir) {
-      if (context.method_8036() != null && !context.method_8045().method_8608()) {
+   private void mcfriend$начал(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> cir) {
+      if (context.getPlayer() != null && !context.getLevel().isClientSide()) {
          Placed.ставитНачал();
       }
 
    }
 
    @Inject(
-      method = {"method_7712"},
+      method = {"place"},
       at = {@At("RETURN")}
    )
-   private void mcfriend$кончил(class_1750 context, CallbackInfoReturnable<class_1269> cir) {
-      if (context.method_8036() != null && !context.method_8045().method_8608()) {
+   private void mcfriend$кончил(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> cir) {
+      if (context.getPlayer() != null && !context.getLevel().isClientSide()) {
          Placed.ставитКончил();
       }
 

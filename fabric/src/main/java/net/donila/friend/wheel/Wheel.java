@@ -1,5 +1,17 @@
 package net.donila.friend.wheel;
 
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.core.Direction;
+
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -28,17 +40,6 @@ import net.donila.friend.wood.Axes;
 import net.donila.friend.wood.Chops;
 import net.donila.friend.wood.Request;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_1937;
-import net.minecraft.class_2244;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2561;
-import net.minecraft.class_2680;
-import net.minecraft.class_2742;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-
 public final class Wheel {
    public static final String ИДИ = "иди";
    public static final String НЕ_ХОДИ = "не_ходи";
@@ -86,24 +87,24 @@ public final class Wheel {
    private Wheel() {
    }
 
-   public static BoryaEntity ближний(class_3222 игрок) {
-      Stream var10000 = игрок.method_51469().method_18198(ModEntities.BORYA, (б) -> б.method_5805() && б.method_5858(игрок) <= (double)16384.0F).stream();
+   public static BoryaEntity ближний(ServerPlayer игрок) {
+      Stream var10000 = игрок.serverLevel().getEntities(ModEntities.BORYA, (б) -> б.isAlive() && б.distanceToSqr(игрок) <= (double)16384.0F).stream();
       Objects.requireNonNull(игрок);
-      return (BoryaEntity)var10000.min(Comparator.comparingDouble(игрок::method_5858)).orElse((Object)null);
+      return (BoryaEntity)var10000.min(Comparator.comparingDouble(игрок::distanceToSqr)).orElse((Object)null);
    }
 
-   public static class_2338 кровать(class_3222 игрок, long смотрю) {
+   public static BlockPos кровать(ServerPlayer игрок, long смотрю) {
       if (смотрю == Long.MIN_VALUE) {
          return null;
       } else {
-         class_2338 где = class_2338.method_10092(смотрю);
-         class_3218 мир = игрок.method_51469();
-         if (мир.method_8477(где) && !(игрок.method_33571().method_1022(где.method_46558()) > (double)6.0F)) {
-            class_2680 s = мир.method_8320(где);
-            if (!(s.method_26204() instanceof class_2244)) {
+         BlockPos где = BlockPos.of(смотрю);
+         ServerLevel мир = игрок.serverLevel();
+         if (мир.isLoaded(где) && !(игрок.getEyePosition().distanceTo(где.getCenter()) > (double)6.0F)) {
+            BlockState s = мир.getBlockState(где);
+            if (!(s.getBlock() instanceof BedBlock)) {
                return null;
             } else {
-               return s.method_11654(class_2244.field_9967) == class_2742.field_12560 ? где : где.method_10093((class_2350)s.method_11654(class_2244.field_11177));
+               return s.getValue(BedBlock.PART) == BedPart.HEAD ? где : где.relative((Direction)s.getValue(BedBlock.FACING));
             }
          } else {
             return null;
@@ -111,22 +112,22 @@ public final class Wheel {
       }
    }
 
-   public static List<WheelShow.Ответ> ответы(class_3222 игрок, BoryaEntity боря, class_2338 кровать) {
+   public static List<WheelShow.Ответ> ответы(ServerPlayer игрок, BoryaEntity боря, BlockPos кровать) {
       List<WheelShow.Ответ> ответы = new ArrayList();
       String ждёшь = ждёшь(боря);
       if (боря.switched("ходить за мной")) {
          boolean заперта = боря.шахта().заперта();
          boolean далеко = боря.заМнойДалеко();
          if (далеко) {
-            boolean спит = боря.method_6113();
+            boolean спит = боря.isSleeping();
             boolean обморок = боря.вОбмороке();
             boolean замурован = боря.замуровал() != null;
             ответы.add(new WheelShow.Ответ("домой", "Иди домой", !заперта && !спит && !обморок && !замурован && ждёшь.isEmpty(), заперта ? "Сначала выйдите из шахты" : (замурован ? "Боря замурован" : (обморок ? "Боря в обмороке" : (спит ? "Боря спит" : ждёшь)))));
          } else {
             ответы.add(new WheelShow.Ответ("не_ходи", "Можешь не ходить за мной", !заперта && ждёшь.isEmpty(), заперта ? "Сначала выйдите из шахты" : ждёшь));
          }
-      } else if (!Появление.первыеДни(боря.method_37908())) {
-         boolean спит = боря.method_6113();
+      } else if (!Появление.первыеДни(боря.level())) {
+         boolean спит = боря.isSleeping();
          boolean обморок = боря.вОбмороке();
          boolean отказал = Tiredness.отдыхает(боря) && боря.усталость().отказалЗаМной() && Sleep.естьГдеЛечь(боря);
          boolean злой = боря.злится() && боря.злойОтказал();
@@ -138,13 +139,13 @@ public final class Wheel {
 
       if (Кирка.умеет() && боря.шахта().заперта()) {
          boolean есть = !боря.кирка().своя(боря).isEmpty();
-         boolean спит = боря.method_6113();
+         boolean спит = боря.isSleeping();
          boolean обморок = боря.вОбмороке();
          ответы.add(new WheelShow.Ответ("отдай_руду", "Отдай мне руду", есть && !спит && !обморок && ждёшь.isEmpty(), обморок ? "Боря в обмороке" : (спит ? "Боря спит" : (!есть ? "У Бори нет руды" : ждёшь))));
       }
 
-      if (боря.method_6113()) {
-         String нельзя = (double)игрок.method_5739(боря) > (double)4.0F ? "Подойди к нему" : ждёшь;
+      if (боря.isSleeping()) {
+         String нельзя = (double)игрок.distanceTo(боря) > (double)4.0F ? "Подойди к нему" : ждёшь;
          ответы.add(new WheelShow.Ответ("разбудить", "Разбудить Борю", нельзя.isEmpty(), нельзя));
       }
 
@@ -173,7 +174,7 @@ public final class Wheel {
       if (боря.проводить() == BoryaEntity.Проводить.ПРОСИТ) {
          ответы.add(new WheelShow.Ответ("провожу", пойти, true, ""));
          ответы.add(new WheelShow.Ответ("не_провожу", "Нет", true, ""));
-      } else if (Foe.вНоре(боря) && игрок.method_37908().method_23886() && (double)игрок.method_5739(боря) <= (double)6.0F) {
+      } else if (Foe.вНоре(боря) && игрок.level().isNight() && (double)игрок.distanceTo(боря) <= (double)6.0F) {
          ответы.add(new WheelShow.Ответ("провожу", пойти, ждёшь.isEmpty(), ждёшь));
       }
 
@@ -230,7 +231,7 @@ public final class Wheel {
 
          String отказ = боря.дроваОтказ();
          String проводы = проводы(боря);
-         String нельзя = !рано(боря, 0).isEmpty() ? рано(боря, 0) : (!проводы.isEmpty() ? проводы : (боря.шахта().глубоко(боря) ? "Мы глубоко в шахте" : (боря.шахта().заперта() ? "Сначала выйдите из шахты" : (боря.замуровал() != null ? "Боря замурован" : (боря.вОбмороке() ? "Боря в обмороке" : (боря.method_6113() ? "Боря спит" : (боря.злится() && боря.злойОтказал() ? "Боря злится" : ("дождь".equals(отказ) ? "Идёт дождь" : ("устал".equals(отказ) ? "Боря устал" : ждёшь)))))))));
+         String нельзя = !рано(боря, 0).isEmpty() ? рано(боря, 0) : (!проводы.isEmpty() ? проводы : (боря.шахта().глубоко(боря) ? "Мы глубоко в шахте" : (боря.шахта().заперта() ? "Сначала выйдите из шахты" : (боря.замуровал() != null ? "Боря замурован" : (боря.вОбмороке() ? "Боря в обмороке" : (боря.isSleeping() ? "Боря спит" : (боря.злится() && боря.злойОтказал() ? "Боря злится" : ("дождь".equals(отказ) ? "Идёт дождь" : ("устал".equals(отказ) ? "Боря устал" : ждёшь)))))))));
          int ступень = Axes.ступеньУ(боря);
          if (нельзя.isEmpty() && ступень >= 4) {
             for(int сколько : ступень >= 5 ? new int[]{16, 32, 64, 128} : new int[]{16, 32, 64}) {
@@ -260,18 +261,18 @@ public final class Wheel {
 
    public static String вШахтуНельзя(BoryaEntity боря) {
       String проводы = проводы(боря);
-      return !проводы.isEmpty() ? проводы : (боря.шахта().заперта() ? "Сначала выйдите из шахты" : (боря.замуровал() != null ? "Боря замурован" : (боря.вОбмороке() ? "Боря в обмороке" : (боря.method_6113() ? "Боря спит" : (боря.злится() ? "Боря злится" : (боря.свояШахта().вПоходе() ? "Боря и так уже это делает" : (!боря.естьКирка() ? "У Бори нет кирки" : (Tiredness.устал(боря) ? "Боря устал" : (боря.method_6032() <= боря.method_6063() / 2.0F ? "Боря ранен" : "")))))))));
+      return !проводы.isEmpty() ? проводы : (боря.шахта().заперта() ? "Сначала выйдите из шахты" : (боря.замуровал() != null ? "Боря замурован" : (боря.вОбмороке() ? "Боря в обмороке" : (боря.isSleeping() ? "Боря спит" : (боря.злится() ? "Боря злится" : (боря.свояШахта().вПоходе() ? "Боря и так уже это делает" : (!боря.естьКирка() ? "У Бори нет кирки" : (Tiredness.устал(боря) ? "Боря устал" : (боря.getHealth() <= боря.getMaxHealth() / 2.0F ? "Боря ранен" : "")))))))));
    }
 
-   private static boolean вШахтуНачать(class_3222 игрок, BoryaEntity боря) {
-      class_3218 мир = игрок.method_51469();
+   private static boolean вШахтуНачать(ServerPlayer игрок, BoryaEntity боря) {
+      ServerLevel мир = игрок.serverLevel();
       if (Wood.дождь(мир, боря)) {
-         боря.свояШахта().послеДождя(игрок.method_5667(), мир.method_8510());
+         боря.свояШахта().послеДождя(игрок.getUUID(), мир.getGameTime());
          боря.ответить(Lines.САМ_В_ШАХТУ_ПОСЛЕ_ДОЖДЯ, игрок);
          McFriend.LOGGER.info("Боря: колесо — «Сходи в шахту» в дождь: подожду и пойду сам, когда кончится");
          return true;
       } else {
-         вШахтуПойти(боря, игрок.method_5667(), мир.method_8510());
+         вШахтуПойти(боря, игрок.getUUID(), мир.getGameTime());
          боря.ответить(Lines.САМ_В_ШАХТУ_ИДУ, игрок);
          return true;
       }
@@ -285,9 +286,9 @@ public final class Wheel {
 
       СвояШахта ш = боря.свояШахта();
       if (ш.есть()) {
-         double до = Math.hypot((double)ш.вход().method_10263() + (double)0.5F - боря.method_23317(), (double)ш.вход().method_10260() + (double)0.5F - боря.method_23321());
+         double до = Math.hypot((double)ш.вход().getX() + (double)0.5F - боря.getX(), (double)ш.вход().getZ() + (double)0.5F - боря.getZ());
          if (до > (double)200.0F) {
-            McFriend.LOGGER.info("Боря: своя шахта осталась далеко ({} бл, вход {}): выкопаю новую", (int)до, ш.вход().method_23854());
+            McFriend.LOGGER.info("Боря: своя шахта осталась далеко ({} бл, вход {}): выкопаю новую", (int)до, ш.вход().toShortString());
             ш.забыть();
          }
       }
@@ -298,7 +299,7 @@ public final class Wheel {
    }
 
    private static WheelShow.Ответ еды(BoryaEntity боря, String проводы, String ждёшь) {
-      String нельзя = !рано(боря, 1).isEmpty() ? рано(боря, 1) : (!проводы.isEmpty() ? проводы : (боря.шахта().глубоко(боря) ? "Мы глубоко в шахте" : (боря.шахта().заперта() ? "Сначала выйдите из шахты" : (боря.замуровал() != null ? "Боря замурован" : (боря.вОбмороке() ? "Боря в обмороке" : (боря.method_6113() ? "Боря спит" : (боря.злится() && боря.злойОтказал() ? "Боря злится" : ("дождь".equals(боря.едаОтказ()) ? "Идёт дождь" : ("устал".equals(боря.едаОтказ()) ? "Боря устал" : (боря.найдиЕды() != null ? "Боря и так уже это делает" : ждёшь))))))))));
+      String нельзя = !рано(боря, 1).isEmpty() ? рано(боря, 1) : (!проводы.isEmpty() ? проводы : (боря.шахта().глубоко(боря) ? "Мы глубоко в шахте" : (боря.шахта().заперта() ? "Сначала выйдите из шахты" : (боря.замуровал() != null ? "Боря замурован" : (боря.вОбмороке() ? "Боря в обмороке" : (боря.isSleeping() ? "Боря спит" : (боря.злится() && боря.злойОтказал() ? "Боря злится" : ("дождь".equals(боря.едаОтказ()) ? "Идёт дождь" : ("устал".equals(боря.едаОтказ()) ? "Боря устал" : (боря.найдиЕды() != null ? "Боря и так уже это делает" : ждёшь))))))))));
       return new WheelShow.Ответ("еды", "Найди еды", нельзя.isEmpty(), нельзя, "Попросить…");
    }
 
@@ -308,11 +309,11 @@ public final class Wheel {
 
    static String рано(BoryaEntity боря, int какая) {
       if (!НА_СТЕНДЕ || первыеМинутыНаСтенде) {
-         class_1937 var3 = боря.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
-            if (мир.method_8510() < 3600L) {
-               return подпись(мир.method_8412(), какая);
+         Level var3 = боря.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
+            if (мир.getGameTime() < 3600L) {
+               return подпись(мир.getSeed(), какая);
             }
          }
       }
@@ -324,7 +325,7 @@ public final class Wheel {
       return ПРОСЬБЫ_РАНО[Math.floorMod(Long.hashCode(зерно) + какая, ПРОСЬБЫ_РАНО.length)];
    }
 
-   private static boolean дроваНачать(class_3222 игрок, BoryaEntity боря, int выбрано) {
+   private static boolean дроваНачать(ServerPlayer игрок, BoryaEntity боря, int выбрано) {
       if (боря.замуровал() != null) {
          return true;
       } else {
@@ -348,7 +349,7 @@ public final class Wheel {
             McFriend.LOGGER.info("Боря: колесо — «Добудь дерева», а сил нет: пока не отдохнёт, кнопка серая");
             return true;
          } else {
-            class_3218 мир = игрок.method_51469();
+            ServerLevel мир = игрок.serverLevel();
             if (Wood.дождь(мир, боря)) {
                боря.ответить(Lines.ДРОВА_ДОЖДЬ, игрок);
                боря.дроваОтказ("дождь");
@@ -361,7 +362,7 @@ public final class Wheel {
                   новая = р;
                   Wood.себеВТвою(боря, р, игрок, выбрано);
                } else {
-                  новая = new Request(игрок.method_5667(), игрок.method_24515());
+                  новая = new Request(игрок.getUUID(), игрок.blockPosition());
                   новая.выбрано = выбрано;
                }
 
@@ -373,7 +374,7 @@ public final class Wheel {
                боря.дрова(новая);
                if (старыеВСундуке) {
                   боря.ответить(Lines.ДРОВА_ЕЩЁ_А_В_СУНДУКЕ, игрок);
-               } else if (!Wood.будетПроситьТопор(боря) && (мир.method_8530() || !боря.ответить(Lines.ДРОВА_НОЧЬЮ, игрок))) {
+               } else if (!Wood.будетПроситьТопор(боря) && (мир.isDay() || !боря.ответить(Lines.ДРОВА_НОЧЬЮ, игрок))) {
                   боря.ответить(Lines.ДРОВА_ИДУ, игрок);
                }
 
@@ -384,7 +385,7 @@ public final class Wheel {
       }
    }
 
-   private static boolean едыНачать(class_3222 игрок, BoryaEntity боря) {
+   private static boolean едыНачать(ServerPlayer игрок, BoryaEntity боря) {
       if (боря.замуровал() != null) {
          return true;
       } else if (боря.злится()) {
@@ -393,7 +394,7 @@ public final class Wheel {
          McFriend.LOGGER.info("Боря: колесо — «Найди еды», а он злится: не пойду");
          return true;
       } else {
-         class_3218 мир = игрок.method_51469();
+         ServerLevel мир = игрок.serverLevel();
          if (Wood.дождь(мир, боря)) {
             боря.ответить(Lines.НАЙДИ_ДОЖДЬ, игрок, Set.of("охота"));
             боря.едаОтказ("дождь");
@@ -410,7 +411,7 @@ public final class Wheel {
                боря.flip("ходить за мной", false);
             }
 
-            боря.найдиЕды(игрок.method_5667(), мир.method_8510(), заМной);
+            боря.найдиЕды(игрок.getUUID(), мир.getGameTime(), заМной);
             боря.ответить(Lines.НАЙДИ_ИДУ, игрок, Set.of("охота"));
             McFriend.LOGGER.info("Боря: колесо — «Найди еды»");
             return true;
@@ -418,22 +419,22 @@ public final class Wheel {
       }
    }
 
-   public static void открыть(class_3222 игрок, WheelAsk просьба) {
+   public static void открыть(ServerPlayer игрок, WheelAsk просьба) {
       BoryaEntity боря = ближний(игрок);
       if (боря == null) {
-         игрок.method_7353(class_2561.method_43470("Бори рядом нет"), true);
+         игрок.displayClientMessage(Component.literal("Бори рядом нет"), true);
       } else {
-         class_2338 кровать = кровать(игрок, просьба.смотрю());
-         ServerPlayNetworking.send(игрок, new WheelShow(боря.method_5477().getString(), ответы(игрок, боря, кровать), кровать == null ? Long.MIN_VALUE : кровать.method_10063()));
+         BlockPos кровать = кровать(игрок, просьба.смотрю());
+         ServerPlayNetworking.send(игрок, new WheelShow(боря.getName().getString(), ответы(игрок, боря, кровать), кровать == null ? Long.MIN_VALUE : кровать.asLong()));
       }
    }
 
-   public static boolean выбрал(class_3222 игрок, WheelPick выбор) {
+   public static boolean выбрал(ServerPlayer игрок, WheelPick выбор) {
       BoryaEntity боря = ближний(игрок);
       if (боря == null) {
          return false;
       } else {
-         class_2338 кровать = выбор.кровать() == Long.MIN_VALUE ? null : кровать(игрок, выбор.кровать());
+         BlockPos кровать = выбор.кровать() == Long.MIN_VALUE ? null : кровать(игрок, выбор.кровать());
          WheelShow.Ответ ответ = (WheelShow.Ответ)ответы(игрок, боря, кровать).stream().filter((о) -> о.id().equals(выбор.id())).findFirst().orElse((Object)null);
          if (ответ != null && ответ.можно()) {
             switch (ответ.id()) {
@@ -447,7 +448,7 @@ public final class Wheel {
 
                   if (боря.злится()) {
                      боря.злойОтказал(боря.обиделсяДо());
-                     class_2960 злюсь = боря.злитсяЗаСтену() ? Lines.ЗАМУРОВАН_ЗЛЮСЬ : (боря.злитсяЗаДобычу() ? Lines.ДОБЫЧА_ЗЛЮСЬ : (боря.злитсяЗаПечку() ? Lines.ПЕЧКА_ЗЛЮСЬ : (боря.злитсяЗаВоду() ? Lines.ВОДА_ЗЛЮСЬ : Lines.ЗЛЮСЬ)));
+                     ResourceLocation злюсь = боря.злитсяЗаСтену() ? Lines.ЗАМУРОВАН_ЗЛЮСЬ : (боря.злитсяЗаДобычу() ? Lines.ДОБЫЧА_ЗЛЮСЬ : (боря.злитсяЗаПечку() ? Lines.ПЕЧКА_ЗЛЮСЬ : (боря.злитсяЗаВоду() ? Lines.ВОДА_ЗЛЮСЬ : Lines.ЗЛЮСЬ)));
                      боря.said().забыть(злюсь);
                      боря.ворчать(злюсь, Set.of(), игрок);
                      McFriend.LOGGER.info("Боря: колесо — «Иди за мной», а он злится: не пойду");
@@ -559,7 +560,7 @@ public final class Wheel {
                   break;
                case "дрова_не_надо":
                   боря.дрова().бросил = "не надо";
-                  боря.помощьНеНадо(Chops.серия(игрок.method_5667()));
+                  боря.помощьНеНадо(Chops.серия(игрок.getUUID()));
                   break;
                case "снаряжение_пока":
                   боря.снаряжение().покаТак(боря, игрок);

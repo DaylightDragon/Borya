@@ -1,5 +1,31 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.Items;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -12,33 +38,6 @@ import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.item.КиркаХозяйки;
 import net.donila.friend.skills.OpenSkills;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1829;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_2586;
-import net.minecraft.class_2595;
-import net.minecraft.class_2680;
-import net.minecraft.class_2818;
-import net.minecraft.class_2826;
-import net.minecraft.class_3218;
-import net.minecraft.class_3419;
-import net.minecraft.class_3489;
-import net.minecraft.class_3955;
-import net.minecraft.class_3956;
-import net.minecraft.class_4076;
-import net.minecraft.class_5712;
-import net.minecraft.class_9694;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_5712.class_7397;
-
 public final class ДеревянныеВещи {
    public static final int ВЕРСТАК_ДАЛЬ = 32;
    public static final int ПОЧТИ = 10;
@@ -70,7 +69,7 @@ public final class ДеревянныеВещи {
 
    public static boolean умеет(Вещь в, Ступень с) {
       if ((с != Ступень.КАМЕНЬ || каменьКакВИгре()) && (с != Ступень.ЖЕЛЕЗО || железоКакВИгре())) {
-         class_1799 s = new class_1799(в.предмет(с));
+         ItemStack s = new ItemStack(в.предмет(с));
          return в == Вещь.МЕЧ ? Снаряжение.умеетМечом(s) : МешокБори.поСилам(s);
       } else {
          return false;
@@ -93,7 +92,7 @@ public final class ДеревянныеВещи {
       }
    }
 
-   public static boolean годна(Вещь в, class_1799 s) {
+   public static boolean годна(Вещь в, ItemStack s) {
       if (в.этоОна(s) && !КиркаХозяйки.спрятана(s)) {
          return в == Вещь.МЕЧ ? Снаряжение.умеетМечом(s) : МешокБори.поСилам(s);
       } else {
@@ -101,19 +100,19 @@ public final class ДеревянныеВещи {
       }
    }
 
-   public static List<class_1799> мои(BoryaEntity who, Вещь в) {
-      List<class_1799> мои = new ArrayList();
+   public static List<ItemStack> мои(BoryaEntity who, Вещь в) {
+      List<ItemStack> мои = new ArrayList();
 
-      for(class_1799 s : new class_1799[]{who.method_6047(), who.method_6079()}) {
+      for(ItemStack s : new ItemStack[]{who.getMainHandItem(), who.getOffhandItem()}) {
          if (годна(в, s)) {
             мои.add(s);
          }
       }
 
-      class_1263 мешок = who.bag();
+      Container мешок = who.bag();
 
-      for(int i = 0; i < мешок.method_5439(); ++i) {
-         class_1799 s = мешок.method_5438(i);
+      for(int i = 0; i < мешок.getContainerSize(); ++i) {
+         ItemStack s = мешок.getItem(i);
          if (годна(в, s)) {
             мои.add(s);
          }
@@ -122,16 +121,16 @@ public final class ДеревянныеВещи {
       return мои;
    }
 
-   static int вес(Вещь в, class_1799 s) {
+   static int вес(Вещь в, ItemStack s) {
       return в == Вещь.МЕЧ ? Снаряжение.ступеньМеча(s) : МешокБори.весИнструмента(s);
    }
 
-   public static boolean хужеДеревянной(Вещь в, List<class_1799> мои) {
+   public static boolean хужеДеревянной(Вещь в, List<ItemStack> мои) {
       return хуже(в, мои, Ступень.ДЕРЕВО);
    }
 
-   public static boolean хуже(Вещь в, List<class_1799> мои, Ступень с) {
-      class_1799 новая = new class_1799(в.предмет(с));
+   public static boolean хуже(Вещь в, List<ItemStack> мои, Ступень с) {
+      ItemStack новая = new ItemStack(в.предмет(с));
       if (в == Вещь.МЕЧ) {
          int лучший = мои.stream().mapToInt(Снаряжение::ступеньМеча).max().orElse(Integer.MIN_VALUE);
          return лучший < Снаряжение.ступеньМеча(новая);
@@ -141,8 +140,8 @@ public final class ДеревянныеВещи {
       }
    }
 
-   public static boolean почтиСломана(class_1799 s) {
-      return s.method_7963() && s.method_7936() - s.method_7919() < 10;
+   public static boolean почтиСломана(ItemStack s) {
+      return s.isDamageableItem() && s.getMaxDamage() - s.getDamageValue() < 10;
    }
 
    public static boolean нужна(BoryaEntity who, Вещь в) {
@@ -156,7 +155,7 @@ public final class ДеревянныеВещи {
       } else if (лучшая == null) {
          return null;
       } else {
-         List<class_1799> мои = мои(who, в);
+         List<ItemStack> мои = мои(who, в);
          if (мои.isEmpty()) {
             return лучшая;
          } else {
@@ -182,20 +181,20 @@ public final class ДеревянныеВещи {
       return список;
    }
 
-   public static boolean камень(class_1799 s) {
-      return s.method_31573(class_3489.field_23802);
+   public static boolean камень(ItemStack s) {
+      return s.is(ItemTags.STONE_TOOL_MATERIALS);
    }
 
    public static int камняУНего(BoryaEntity who) {
-      class_1799 рука = who.method_6047();
-      return Box.count(who.bag(), ДеревянныеВещи::камень) + (камень(рука) ? рука.method_7947() : 0);
+      ItemStack рука = who.getMainHandItem();
+      return Box.count(who.bag(), ДеревянныеВещи::камень) + (камень(рука) ? рука.getCount() : 0);
    }
 
-   public static int камняВСундуках(BoryaEntity who, class_3218 мир) {
+   public static int камняВСундуках(BoryaEntity who, ServerLevel мир) {
       int всего = 0;
 
-      for(class_2338 p : сундукиДома(who, мир)) {
-         class_1263 ящик = Box.at(мир, p);
+      for(BlockPos p : сундукиДома(who, мир)) {
+         Container ящик = Box.at(мир, p);
          if (ящик != null) {
             всего += Box.count(ящик, ДеревянныеВещи::камень);
          }
@@ -212,11 +211,11 @@ public final class ДеревянныеВещи {
       return заказы.stream().filter((з) -> з.ступень() == Ступень.КАМЕНЬ).toList();
    }
 
-   public static boolean добудетСам(BoryaEntity who, class_3218 мир, Ступень с) {
+   public static boolean добудетСам(BoryaEntity who, ServerLevel мир, Ступень с) {
       return с != Ступень.КАМЕНЬ || Кирка.ступеньКирки() >= 1 && !who.запасДерева().камняНет(мир);
    }
 
-   public static Заказ сейчас(BoryaEntity who, class_3218 мир, Заказ цель, int камняЕсть) {
+   public static Заказ сейчас(BoryaEntity who, ServerLevel мир, Заказ цель, int камняЕсть) {
       if (цель.ступень() == Ступень.ЖЕЛЕЗО) {
          return ЖелезныеВещи.сейчас(who, мир, цель.вещь()) ? цель : null;
       } else if (цель.ступень() != Ступень.ДЕРЕВО && камняЕсть < цель.камня()) {
@@ -231,7 +230,7 @@ public final class ДеревянныеВещи {
       }
    }
 
-   public static List<Заказ> сделаетИз(BoryaEntity who, class_3218 мир, List<Заказ> нужны, int камняЕсть) {
+   public static List<Заказ> сделаетИз(BoryaEntity who, ServerLevel мир, List<Заказ> нужны, int камняЕсть) {
       List<Заказ> сделает = new ArrayList();
       int камня = камняЕсть;
 
@@ -246,7 +245,7 @@ public final class ДеревянныеВещи {
       return сделает;
    }
 
-   public static Заказ топорСейчас(BoryaEntity who, class_3218 мир) {
+   public static Заказ топорСейчас(BoryaEntity who, ServerLevel мир) {
       Ступень с = лучшая(Вещь.ТОПОР);
       return с == null ? null : сейчас(who, мир, new Заказ(Вещь.ТОПОР, с), камняУНего(who));
    }
@@ -268,7 +267,7 @@ public final class ДеревянныеВещи {
       return ждут;
    }
 
-   public static List<Заказ> наДерево(BoryaEntity who, class_3218 мир) {
+   public static List<Заказ> наДерево(BoryaEntity who, ServerLevel мир) {
       List<Заказ> нужны = нужны(who);
       if (каменные(нужны).isEmpty()) {
          return нужны;
@@ -290,25 +289,25 @@ public final class ДеревянныеВещи {
       if (камняУНего(who) < сколько) {
          return false;
       } else {
-         class_1263 мешок = who.bag();
+         Container мешок = who.bag();
          int осталось = сколько;
 
-         for(int i = 0; i < мешок.method_5439() && осталось > 0; ++i) {
-            class_1799 s = мешок.method_5438(i);
+         for(int i = 0; i < мешок.getContainerSize() && осталось > 0; ++i) {
+            ItemStack s = мешок.getItem(i);
             if (камень(s)) {
-               int взял = Math.min(осталось, s.method_7947());
-               s.method_7934(взял);
+               int взял = Math.min(осталось, s.getCount());
+               s.shrink(взял);
                осталось -= взял;
-               if (s.method_7960()) {
-                  мешок.method_5447(i, class_1799.field_8037);
+               if (s.isEmpty()) {
+                  мешок.setItem(i, ItemStack.EMPTY);
                }
             }
          }
 
-         мешок.method_5431();
-         class_1799 рука = who.method_6047();
+         мешок.setChanged();
+         ItemStack рука = who.getMainHandItem();
          if (осталось > 0 && камень(рука)) {
-            рука.method_7934(Math.min(осталось, рука.method_7947()));
+            рука.shrink(Math.min(осталось, рука.getCount()));
          }
 
          return true;
@@ -344,7 +343,7 @@ public final class ДеревянныеВещи {
       }
    }
 
-   public static boolean собратьНабор(BoryaEntity who, class_3218 мир) {
+   public static boolean собратьНабор(BoryaEntity who, ServerLevel мир) {
       if (!наборНужен()) {
          return true;
       } else if (!верстакВМешке(who) && !сделатьВерстак(who, мир)) {
@@ -360,27 +359,27 @@ public final class ДеревянныеВещи {
       }
    }
 
-   public static boolean бревно(class_1799 s) {
-      return s.method_31573(class_3489.field_15539);
+   public static boolean бревно(ItemStack s) {
+      return s.is(ItemTags.LOGS);
    }
 
-   public static boolean доска(class_1799 s) {
-      return s.method_31573(class_3489.field_15537);
+   public static boolean доска(ItemStack s) {
+      return s.is(ItemTags.PLANKS);
    }
 
-   public static boolean палка(class_1799 s) {
-      return s.method_31574(class_1802.field_8600);
+   public static boolean палка(ItemStack s) {
+      return s.is(Items.STICK);
    }
 
-   public static boolean дерево(class_1799 s) {
+   public static boolean дерево(ItemStack s) {
       return бревно(s) || доска(s) || палка(s);
    }
 
-   public static boolean своёДерево(class_1799 s) {
-      return дерево(s) || s.method_31574(class_1802.field_8465);
+   public static boolean своёДерево(ItemStack s) {
+      return дерево(s) || s.is(Items.CRAFTING_TABLE);
    }
 
-   public static Дерево вЯщике(class_1263 ящик) {
+   public static Дерево вЯщике(Container ящик) {
       return new Дерево(Box.count(ящик, ДеревянныеВещи::бревно), Box.count(ящик, ДеревянныеВещи::доска), Box.count(ящик, ДеревянныеВещи::палка));
    }
 
@@ -411,57 +410,57 @@ public final class ДеревянныеВещи {
       return нет <= 0 ? 0 : (нет + 4 - 1) / 4;
    }
 
-   public static Дерево своё(BoryaEntity who, class_3218 мир, int неЕго) {
+   public static Дерево своё(BoryaEntity who, ServerLevel мир, int неЕго) {
       Дерево мешок = вМешке(who);
       Дерево есть = new Дерево(Math.max(0, мешок.брёвен() - неЕго), мешок.досок(), мешок.палок());
       return who.дом().дом() == null ? есть : есть.плюс(вСундуках(who, мир));
    }
 
-   public static boolean верстакЕсть(BoryaEntity who, class_3218 мир) {
+   public static boolean верстакЕсть(BoryaEntity who, ServerLevel мир) {
       HomeMemory.Дом дом = who.дом().дом();
-      class_2338 где = дом == null ? who.method_24515() : class_2338.method_49637(дом.x(), (double)дом.низ(), дом.z());
+      BlockPos где = дом == null ? who.blockPosition() : BlockPos.containing(дом.x(), (double)дом.низ(), дом.z());
       return верстакРядом(мир, где) != null || верстакВМешке(who);
    }
 
-   public static int брёвенСебе(BoryaEntity who, class_3218 мир, List<Заказ> нужны, int неЕго) {
+   public static int брёвенСебе(BoryaEntity who, ServerLevel мир, List<Заказ> нужны, int неЕго) {
       Дерево есть = своё(who, мир, неЕго);
       int нет = досокНа(нужны, !верстакЕсть(who, мир), есть.палок()) + досокНаНабор(who) + 32 - есть.вДосках();
       return нет <= 0 ? 0 : (нет + 4 - 1) / 4;
    }
 
-   public static List<class_2338> сундукиДома(BoryaEntity who, class_3218 мир) {
+   public static List<BlockPos> сундукиДома(BoryaEntity who, ServerLevel мир) {
       HomeMemory.Дом дом = who.дом().дом();
-      List<class_2338> сундуки = new ArrayList();
+      List<BlockPos> сундуки = new ArrayList();
       if (дом == null) {
          return сундуки;
       } else {
          int cx = (int)Math.floor(дом.x());
          int cz = (int)Math.floor(дом.z());
 
-         for(int кx = class_4076.method_18675(cx - 24); кx <= class_4076.method_18675(cx + 24); ++кx) {
-            for(int кz = class_4076.method_18675(cz - 24); кz <= class_4076.method_18675(cz + 24); ++кz) {
-               class_2818 кусок = мир.method_14178().method_21730(кx, кz);
+         for(int кx = SectionPos.blockToSectionCoord(cx - 24); кx <= SectionPos.blockToSectionCoord(cx + 24); ++кx) {
+            for(int кz = SectionPos.blockToSectionCoord(cz - 24); кz <= SectionPos.blockToSectionCoord(cz + 24); ++кz) {
+               LevelChunk кусок = мир.getChunkSource().getChunkNow(кx, кz);
                if (кусок != null) {
-                  for(class_2586 be : кусок.method_12214().values()) {
-                     class_2338 p = be.method_11016();
-                     if (be instanceof class_2595 && Math.abs(p.method_10263() - cx) <= 24 && Math.abs(p.method_10260() - cz) <= 24 && p.method_10264() >= дом.низ() - 1 && p.method_10264() <= дом.верх() + 1 && BoryaBed.вДоме(дом, p) && !Box.trapped(мир, p)) {
-                        сундуки.add(p.method_10062());
+                  for(BlockEntity be : кусок.getBlockEntities().values()) {
+                     BlockPos p = be.getBlockPos();
+                     if (be instanceof ChestBlockEntity && Math.abs(p.getX() - cx) <= 24 && Math.abs(p.getZ() - cz) <= 24 && p.getY() >= дом.низ() - 1 && p.getY() <= дом.верх() + 1 && BoryaBed.вДоме(дом, p) && !Box.trapped(мир, p)) {
+                        сундуки.add(p.immutable());
                      }
                   }
                }
             }
          }
 
-         сундуки.sort(Comparator.comparingDouble((px) -> px.method_19770(who.method_19538())));
+         сундуки.sort(Comparator.comparingDouble((px) -> px.distToCenterSqr(who.position())));
          return сундуки;
       }
    }
 
-   public static Дерево вСундуках(BoryaEntity who, class_3218 мир) {
+   public static Дерево вСундуках(BoryaEntity who, ServerLevel мир) {
       Дерево всего = new Дерево(0, 0, 0);
 
-      for(class_2338 p : сундукиДома(who, мир)) {
-         class_1263 ящик = Box.at(мир, p);
+      for(BlockPos p : сундукиДома(who, мир)) {
+         Container ящик = Box.at(мир, p);
          if (ящик != null) {
             всего = всего.плюс(вЯщике(ящик));
          }
@@ -470,9 +469,9 @@ public final class ДеревянныеВещи {
       return всего;
    }
 
-   public static class_2338 сундукС(BoryaEntity who, class_3218 мир, Predicate<class_1799> что) {
-      for(class_2338 p : сундукиДома(who, мир)) {
-         class_1263 ящик = Box.at(мир, p);
+   public static BlockPos сундукС(BoryaEntity who, ServerLevel мир, Predicate<ItemStack> что) {
+      for(BlockPos p : сундукиДома(who, мир)) {
+         Container ящик = Box.at(мир, p);
          if (ящик != null && Box.has(ящик, что)) {
             return p;
          }
@@ -481,14 +480,14 @@ public final class ДеревянныеВещи {
       return null;
    }
 
-   public static class_2338 сундукКуда(BoryaEntity who, class_3218 мир, Predicate<class_1799> что) {
-      class_1263 мешок = who.bag();
+   public static BlockPos сундукКуда(BoryaEntity who, ServerLevel мир, Predicate<ItemStack> что) {
+      Container мешок = who.bag();
 
-      for(class_2338 p : сундукиДома(who, мир)) {
-         class_1263 ящик = Box.at(мир, p);
+      for(BlockPos p : сундукиДома(who, мир)) {
+         Container ящик = Box.at(мир, p);
          if (ящик != null) {
-            for(int i = 0; i < мешок.method_5439(); ++i) {
-               class_1799 s = мешок.method_5438(i);
+            for(int i = 0; i < мешок.getContainerSize(); ++i) {
+               ItemStack s = мешок.getItem(i);
                if (что.test(s) && влезет(ящик, s)) {
                   return p;
                }
@@ -499,10 +498,10 @@ public final class ДеревянныеВещи {
       return null;
    }
 
-   private static boolean влезет(class_1263 ящик, class_1799 s) {
-      for(int i = 0; i < ящик.method_5439(); ++i) {
-         class_1799 там = ящик.method_5438(i);
-         if (там.method_7960() && ящик.method_5437(i, s) || class_1799.method_31577(там, s) && там.method_7947() < там.method_7914()) {
+   private static boolean влезет(Container ящик, ItemStack s) {
+      for(int i = 0; i < ящик.getContainerSize(); ++i) {
+         ItemStack там = ящик.getItem(i);
+         if (там.isEmpty() && ящик.canPlaceItem(i, s) || ItemStack.isSameItemSameComponents(там, s) && там.getCount() < там.getMaxStackSize()) {
             return true;
          }
       }
@@ -510,22 +509,22 @@ public final class ДеревянныеВещи {
       return false;
    }
 
-   public static class_1799 готоваяВ(class_1263 ящик, Вещь в, List<class_1799> мои, Ступень нужна) {
-      class_1799 лучшая = готоваяВ(ящик, в, мои);
-      if (нужна != null && !лучшая.method_7960()) {
-         return хуже(в, List.of(лучшая), нужна) ? class_1799.field_8037 : лучшая;
+   public static ItemStack готоваяВ(Container ящик, Вещь в, List<ItemStack> мои, Ступень нужна) {
+      ItemStack лучшая = готоваяВ(ящик, в, мои);
+      if (нужна != null && !лучшая.isEmpty()) {
+         return хуже(в, List.of(лучшая), нужна) ? ItemStack.EMPTY : лучшая;
       } else {
          return лучшая;
       }
    }
 
-   public static class_1799 готоваяВ(class_1263 ящик, Вещь в, List<class_1799> мои) {
+   public static ItemStack готоваяВ(Container ящик, Вещь в, List<ItemStack> мои) {
       int лучшаяМоя = мои.stream().filter((sx) -> !почтиСломана(sx)).mapToInt((sx) -> вес(в, sx)).max().orElse(Integer.MIN_VALUE);
-      class_1799 лучшая = class_1799.field_8037;
+      ItemStack лучшая = ItemStack.EMPTY;
 
-      for(int i = 0; i < ящик.method_5439(); ++i) {
-         class_1799 s = ящик.method_5438(i);
-         if (годна(в, s) && !почтиСломана(s) && вес(в, s) > лучшаяМоя && (лучшая.method_7960() || вес(в, s) > вес(в, лучшая))) {
+      for(int i = 0; i < ящик.getContainerSize(); ++i) {
+         ItemStack s = ящик.getItem(i);
+         if (годна(в, s) && !почтиСломана(s) && вес(в, s) > лучшаяМоя && (лучшая.isEmpty() || вес(в, s) > вес(в, лучшая))) {
             лучшая = s;
          }
       }
@@ -533,27 +532,27 @@ public final class ДеревянныеВещи {
       return лучшая;
    }
 
-   public static class_2338 верстакРядом(class_3218 мир, class_2338 где) {
-      class_2338 лучший = null;
+   public static BlockPos верстакРядом(ServerLevel мир, BlockPos где) {
+      BlockPos лучший = null;
       double ближе = (double)1024.0F;
       int даль = 32;
 
-      for(int кx = class_4076.method_18675(где.method_10263() - даль); кx <= class_4076.method_18675(где.method_10263() + даль); ++кx) {
-         for(int кz = class_4076.method_18675(где.method_10260() - даль); кz <= class_4076.method_18675(где.method_10260() + даль); ++кz) {
-            class_2818 кусок = мир.method_14178().method_21730(кx, кz);
+      for(int кx = SectionPos.blockToSectionCoord(где.getX() - даль); кx <= SectionPos.blockToSectionCoord(где.getX() + даль); ++кx) {
+         for(int кz = SectionPos.blockToSectionCoord(где.getZ() - даль); кz <= SectionPos.blockToSectionCoord(где.getZ() + даль); ++кz) {
+            LevelChunk кусок = мир.getChunkSource().getChunkNow(кx, кz);
             if (кусок != null) {
-               class_2826[] части = кусок.method_12006();
+               LevelChunkSection[] части = кусок.getSections();
 
                for(int ч = 0; ч < части.length; ++ч) {
-                  class_2826 часть = части[ч];
-                  int низЧасти = class_4076.method_18688(кусок.method_32891() + ч);
-                  if (часть != null && !часть.method_38292() && Math.abs(низЧасти + 8 - где.method_10264()) <= 24 && часть.method_19523((s) -> s.method_27852(class_2246.field_9980))) {
+                  LevelChunkSection часть = части[ч];
+                  int низЧасти = SectionPos.sectionToBlockCoord(кусок.getMinSection() + ч);
+                  if (часть != null && !часть.hasOnlyAir() && Math.abs(низЧасти + 8 - где.getY()) <= 24 && часть.maybeHas((s) -> s.is(Blocks.CRAFTING_TABLE))) {
                      for(int x = 0; x < 16; ++x) {
                         for(int y = 0; y < 16; ++y) {
                            for(int z = 0; z < 16; ++z) {
-                              if (часть.method_12254(x, y, z).method_27852(class_2246.field_9980)) {
-                                 class_2338 p = new class_2338(class_4076.method_18688(кx) + x, низЧасти + y, class_4076.method_18688(кz) + z);
-                                 double д = p.method_10262(где);
+                              if (часть.getBlockState(x, y, z).is(Blocks.CRAFTING_TABLE)) {
+                                 BlockPos p = new BlockPos(SectionPos.sectionToBlockCoord(кx) + x, низЧасти + y, SectionPos.sectionToBlockCoord(кz) + z);
+                                 double д = p.distSqr(где);
                                  if (д <= ближе) {
                                     ближе = д;
                                     лучший = p;
@@ -572,21 +571,21 @@ public final class ДеревянныеВещи {
    }
 
    public static boolean верстакВМешке(BoryaEntity who) {
-      return Box.has(who.bag(), (s) -> s.method_31574(class_1802.field_8465));
+      return Box.has(who.bag(), (s) -> s.is(Items.CRAFTING_TABLE));
    }
 
-   public static class_2338 гдеПоставить(class_3218 мир, BoryaEntity who, class_2338 около) {
-      class_2338 лучшее = null;
+   public static BlockPos гдеПоставить(ServerLevel мир, BoryaEntity who, BlockPos около) {
+      BlockPos лучшее = null;
       double лучше = Double.MAX_VALUE;
 
       for(int dy = -1; dy <= 1; ++dy) {
          for(int dx = -2; dx <= 2; ++dx) {
             for(int dz = -2; dz <= 2; ++dz) {
-               class_2338 p = около.method_10069(dx, dy, dz);
+               BlockPos p = около.offset(dx, dy, dz);
                double д = Math.abs(Math.hypot((double)dx, (double)dz) - (double)1.5F) + (double)Math.abs(dy) * 0.7;
                if (!(д >= лучше) && можноПоставить(мир, who, p)) {
                   лучше = д;
-                  лучшее = p.method_10062();
+                  лучшее = p.immutable();
                }
             }
          }
@@ -595,15 +594,15 @@ public final class ДеревянныеВещи {
       return лучшее;
    }
 
-   public static boolean можноПоставить(class_3218 мир, BoryaEntity who, class_2338 p) {
-      class_2680 там = мир.method_8320(p);
-      if (там.method_45474() && там.method_26227().method_15769() && мир.method_8320(p.method_10074()).method_26206(мир, p.method_10074(), class_2350.field_11036)) {
-         class_238 клетка = new class_238(p);
-         if (who.method_5829().method_994(клетка)) {
+   public static boolean можноПоставить(ServerLevel мир, BoryaEntity who, BlockPos p) {
+      BlockState там = мир.getBlockState(p);
+      if (там.canBeReplaced() && там.getFluidState().isEmpty() && мир.getBlockState(p.below()).isFaceSturdy(мир, p.below(), Direction.UP)) {
+         AABB клетка = new AABB(p);
+         if (who.getBoundingBox().intersects(клетка)) {
             return false;
          } else {
-            for(class_1657 игрок : мир.method_18456()) {
-               if (игрок.method_5829().method_994(клетка)) {
+            for(Player игрок : мир.players()) {
+               if (игрок.getBoundingBox().intersects(клетка)) {
                   return false;
                }
             }
@@ -615,18 +614,18 @@ public final class ДеревянныеВещи {
       }
    }
 
-   public static class_2338 гдеВстать(class_3218 мир, BoryaEntity who, class_2338 верстак) {
-      class_2338 лучшее = null;
+   public static BlockPos гдеВстать(ServerLevel мир, BoryaEntity who, BlockPos верстак) {
+      BlockPos лучшее = null;
       double лучше = Double.MAX_VALUE;
 
-      for(class_2350 сторона : class_2353.field_11062) {
+      for(Direction сторона : Direction.Plane.HORIZONTAL) {
          for(int dy = -1; dy <= 1; ++dy) {
-            class_2338 p = верстак.method_10093(сторона).method_10086(dy);
-            if (мир.method_8320(p).method_26220(мир, p).method_1110() && мир.method_8320(p.method_10084()).method_26220(мир, p.method_10084()).method_1110() && мир.method_8320(p).method_26227().method_15769() && мир.method_8320(p.method_10074()).method_26206(мир, p.method_10074(), class_2350.field_11036)) {
-               double д = p.method_19770(who.method_19538());
+            BlockPos p = верстак.relative(сторона).above(dy);
+            if (мир.getBlockState(p).getCollisionShape(мир, p).isEmpty() && мир.getBlockState(p.above()).getCollisionShape(мир, p.above()).isEmpty() && мир.getBlockState(p).getFluidState().isEmpty() && мир.getBlockState(p.below()).isFaceSturdy(мир, p.below(), Direction.UP)) {
+               double д = p.distToCenterSqr(who.position());
                if (д < лучше) {
                   лучше = д;
-                  лучшее = p.method_10062();
+                  лучшее = p.immutable();
                }
             }
          }
@@ -635,30 +634,30 @@ public final class ДеревянныеВещи {
       return лучшее != null ? лучшее : верстак;
    }
 
-   public static boolean поставитьВерстак(BoryaEntity who, class_3218 мир, class_2338 где) {
-      if (можноПоставить(мир, who, где) && !Toss.take(who.bag(), new class_1799(class_1802.field_8465), 1).method_7960()) {
-         if (!мир.method_8320(где).method_26215()) {
-            мир.method_8651(где, false, who);
+   public static boolean поставитьВерстак(BoryaEntity who, ServerLevel мир, BlockPos где) {
+      if (можноПоставить(мир, who, где) && !Toss.take(who.bag(), new ItemStack(Items.CRAFTING_TABLE), 1).isEmpty()) {
+         if (!мир.getBlockState(где).isAir()) {
+            мир.destroyBlock(где, false, who);
          }
 
-         class_2680 s = class_2246.field_9980.method_9564();
-         мир.method_8652(где, s, 3);
-         мир.method_8396((class_1657)null, где, s.method_26231().method_10598(), class_3419.field_15245, 1.0F, 0.8F);
-         мир.method_43276(class_5712.field_28164, где, class_7397.method_43286(who, s));
-         who.method_6104(class_1268.field_5808);
+         BlockState s = Blocks.CRAFTING_TABLE.defaultBlockState();
+         мир.setBlock(где, s, 3);
+         мир.playSound((Player)null, где, s.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+         мир.gameEvent(GameEvent.BLOCK_PLACE, где, GameEvent.Context.of(who, s));
+         who.swing(InteractionHand.MAIN_HAND);
          return true;
       } else {
          return false;
       }
    }
 
-   public static boolean забратьВерстак(BoryaEntity who, class_3218 мир, class_2338 где) {
-      if (где != null && мир.method_8320(где).method_27852(class_2246.field_9980)) {
-         who.method_6104(class_1268.field_5808);
-         мир.method_8651(где, false, who);
-         class_1799 остаток = who.stow(new class_1799(class_1802.field_8465));
-         if (!остаток.method_7960()) {
-            who.method_5775(остаток);
+   public static boolean забратьВерстак(BoryaEntity who, ServerLevel мир, BlockPos где) {
+      if (где != null && мир.getBlockState(где).is(Blocks.CRAFTING_TABLE)) {
+         who.swing(InteractionHand.MAIN_HAND);
+         мир.destroyBlock(где, false, who);
+         ItemStack остаток = who.stow(new ItemStack(Items.CRAFTING_TABLE));
+         if (!остаток.isEmpty()) {
+            who.spawnAtLocation(остаток);
          }
 
          return true;
@@ -667,31 +666,31 @@ public final class ДеревянныеВещи {
       }
    }
 
-   static class_1799 доскиИз(class_3218 мир, class_1799 бревно) {
-      class_9694 вход = class_9694.method_59986(1, 1, List.of(бревно.method_46651(1)));
-      return (class_1799)мир.method_8433().method_8132(class_3956.field_17545, вход, мир).map((р) -> ((class_3955)р.comp_1933()).method_8116(вход, мир.method_30349())).filter(ДеревянныеВещи::доска).orElse(class_1799.field_8037);
+   static ItemStack доскиИз(ServerLevel мир, ItemStack бревно) {
+      CraftingInput вход = CraftingInput.of(1, 1, List.of(бревно.copyWithCount(1)));
+      return (ItemStack)мир.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, вход, мир).map((р) -> ((CraftingRecipe)р.value()).assemble(вход, мир.registryAccess())).filter(ДеревянныеВещи::доска).orElse(ItemStack.EMPTY);
    }
 
-   static int вДоски(BoryaEntity who, class_3218 мир, int надо) {
-      class_1263 мешок = who.bag();
+   static int вДоски(BoryaEntity who, ServerLevel мир, int надо) {
+      Container мешок = who.bag();
       int ушло = 0;
 
-      for(int i = 0; i < мешок.method_5439() && Box.count(мешок, ДеревянныеВещи::доска) < надо; ++i) {
-         for(class_1799 s = мешок.method_5438(i); бревно(s) && Box.count(мешок, ДеревянныеВещи::доска) < надо; ++ушло) {
-            class_1799 доски = доскиИз(мир, s);
-            if (доски.method_7960()) {
+      for(int i = 0; i < мешок.getContainerSize() && Box.count(мешок, ДеревянныеВещи::доска) < надо; ++i) {
+         for(ItemStack s = мешок.getItem(i); бревно(s) && Box.count(мешок, ДеревянныеВещи::доска) < надо; ++ушло) {
+            ItemStack доски = доскиИз(мир, s);
+            if (доски.isEmpty()) {
                break;
             }
 
-            s.method_7934(1);
-            if (s.method_7960()) {
-               мешок.method_5447(i, class_1799.field_8037);
+            s.shrink(1);
+            if (s.isEmpty()) {
+               мешок.setItem(i, ItemStack.EMPTY);
             }
 
-            мешок.method_5431();
-            class_1799 остаток = who.stow(доски);
-            if (!остаток.method_7960()) {
-               who.method_5775(остаток);
+            мешок.setChanged();
+            ItemStack остаток = who.stow(доски);
+            if (!остаток.isEmpty()) {
+               who.spawnAtLocation(остаток);
             }
          }
       }
@@ -699,95 +698,95 @@ public final class ДеревянныеВещи {
       return ушло;
    }
 
-   static boolean вынуть(BoryaEntity who, Predicate<class_1799> что, int сколько) {
-      class_1263 мешок = who.bag();
+   static boolean вынуть(BoryaEntity who, Predicate<ItemStack> что, int сколько) {
+      Container мешок = who.bag();
       if (Box.count(мешок, что) < сколько) {
          return false;
       } else {
          int осталось = сколько;
 
-         for(int i = 0; i < мешок.method_5439() && осталось > 0; ++i) {
-            class_1799 s = мешок.method_5438(i);
+         for(int i = 0; i < мешок.getContainerSize() && осталось > 0; ++i) {
+            ItemStack s = мешок.getItem(i);
             if (что.test(s)) {
-               int взял = Math.min(осталось, s.method_7947());
-               s.method_7934(взял);
+               int взял = Math.min(осталось, s.getCount());
+               s.shrink(взял);
                осталось -= взял;
-               if (s.method_7960()) {
-                  мешок.method_5447(i, class_1799.field_8037);
+               if (s.isEmpty()) {
+                  мешок.setItem(i, ItemStack.EMPTY);
                }
             }
          }
 
-         мешок.method_5431();
+         мешок.setChanged();
          return true;
       }
    }
 
-   static boolean вПалки(BoryaEntity who, class_3218 мир, int надо, int досокОставить) {
+   static boolean вПалки(BoryaEntity who, ServerLevel мир, int надо, int досокОставить) {
       while(Box.count(who.bag(), ДеревянныеВещи::палка) < надо) {
          вДоски(who, мир, досокОставить + 2);
          if (!вынуть(who, ДеревянныеВещи::доска, 2)) {
             return false;
          }
 
-         class_1799 остаток = who.stow(new class_1799(class_1802.field_8600, 4));
-         if (!остаток.method_7960()) {
-            who.method_5775(остаток);
+         ItemStack остаток = who.stow(new ItemStack(Items.STICK, 4));
+         if (!остаток.isEmpty()) {
+            who.spawnAtLocation(остаток);
          }
       }
 
       return true;
    }
 
-   public static class_1799 сделать(BoryaEntity who, class_3218 мир, Заказ з) {
+   public static ItemStack сделать(BoryaEntity who, ServerLevel мир, Заказ з) {
       Вещь в = з.вещь();
       if (хватит(вМешке(who), List.of(з), false) && камняУНего(who) >= з.камня()) {
          if (!вПалки(who, мир, з.палок(), з.досок())) {
-            return class_1799.field_8037;
+            return ItemStack.EMPTY;
          } else if (з.ступень() == Ступень.ЖЕЛЕЗО) {
             if (ЖелезныеВещи.слитковУНего(who) >= з.железа() && вынуть(who, ДеревянныеВещи::палка, з.палок())) {
                if (!ЖелезныеВещи.вынутьСлитки(who, з.железа())) {
-                  who.stow(new class_1799(class_1802.field_8600, з.палок()));
-                  return class_1799.field_8037;
+                  who.stow(new ItemStack(Items.STICK, з.палок()));
+                  return ItemStack.EMPTY;
                } else {
-                  return new class_1799(в.железная);
+                  return new ItemStack(в.железная);
                }
             } else {
-               return class_1799.field_8037;
+               return ItemStack.EMPTY;
             }
          } else if (з.ступень() == Ступень.КАМЕНЬ) {
             if (!вынуть(who, ДеревянныеВещи::палка, з.палок())) {
-               return class_1799.field_8037;
+               return ItemStack.EMPTY;
             } else if (!вынутьКамень(who, з.камня())) {
-               who.stow(new class_1799(class_1802.field_8600, з.палок()));
-               return class_1799.field_8037;
+               who.stow(new ItemStack(Items.STICK, з.палок()));
+               return ItemStack.EMPTY;
             } else {
-               return new class_1799(в.каменная);
+               return new ItemStack(в.каменная);
             }
          } else {
             вДоски(who, мир, в.досок);
             if (!вынуть(who, ДеревянныеВещи::палка, в.палок)) {
-               return class_1799.field_8037;
+               return ItemStack.EMPTY;
             } else if (!вынуть(who, ДеревянныеВещи::доска, в.досок)) {
-               who.stow(new class_1799(class_1802.field_8600, в.палок));
-               return class_1799.field_8037;
+               who.stow(new ItemStack(Items.STICK, в.палок));
+               return ItemStack.EMPTY;
             } else {
-               return new class_1799(в.деревянная);
+               return new ItemStack(в.деревянная);
             }
          }
       } else {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
-   public static boolean сделатьВерстак(BoryaEntity who, class_3218 мир) {
+   public static boolean сделатьВерстак(BoryaEntity who, ServerLevel мир) {
       вДоски(who, мир, 4);
       if (!вынуть(who, ДеревянныеВещи::доска, 4)) {
          return false;
       } else {
-         class_1799 остаток = who.stow(new class_1799(class_1802.field_8465));
-         if (!остаток.method_7960()) {
-            who.method_5775(остаток);
+         ItemStack остаток = who.stow(new ItemStack(Items.CRAFTING_TABLE));
+         if (!остаток.isEmpty()) {
+            who.spawnAtLocation(остаток);
          }
 
          return true;
@@ -798,21 +797,21 @@ public final class ДеревянныеВещи {
       return Box.count(who.bag(), ДеревянныеВещи::бревно);
    }
 
-   public static class_1657 тыРядом(BoryaEntity who) {
-      class_1657 ты = who.method_37908().method_18460(who, (double)16.0F);
-      return ты != null && !ты.method_7325() && ты.method_5805() ? ты : null;
+   public static Player тыРядом(BoryaEntity who) {
+      Player ты = who.level().getNearestPlayer(who, (double)16.0F);
+      return ты != null && !ты.isSpectator() && ты.isAlive() ? ты : null;
    }
 
    public static enum Вещь {
-      МЕЧ(class_1802.field_8091, class_1802.field_8528, class_1802.field_8371, 31, 2, 1, "деревянный меч", "каменный меч", "железный меч", "делает меч"),
-      КИРКА(class_1802.field_8647, class_1802.field_8387, class_1802.field_8403, 27, 3, 2, "деревянная кирка", "каменная кирка", "железная кирка", "делает кирку"),
-      ТОПОР(class_1802.field_8406, class_1802.field_8062, class_1802.field_8475, 28, 3, 2, "деревянный топор", "каменный топор", "железный топор", "делает топор"),
-      ЛОПАТА(class_1802.field_8876, class_1802.field_8776, class_1802.field_8699, 29, 1, 2, "деревянная лопата", "каменная лопата", "железная лопата", "делает лопату"),
-      МОТЫГА(class_1802.field_8167, class_1802.field_8431, class_1802.field_8609, 30, 2, 2, "деревянная мотыга", "каменная мотыга", "железная мотыга", "делает мотыгу");
+      МЕЧ(Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, 31, 2, 1, "деревянный меч", "каменный меч", "железный меч", "делает меч"),
+      КИРКА(Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, 27, 3, 2, "деревянная кирка", "каменная кирка", "железная кирка", "делает кирку"),
+      ТОПОР(Items.WOODEN_AXE, Items.STONE_AXE, Items.IRON_AXE, 28, 3, 2, "деревянный топор", "каменный топор", "железный топор", "делает топор"),
+      ЛОПАТА(Items.WOODEN_SHOVEL, Items.STONE_SHOVEL, Items.IRON_SHOVEL, 29, 1, 2, "деревянная лопата", "каменная лопата", "железная лопата", "делает лопату"),
+      МОТЫГА(Items.WOODEN_HOE, Items.STONE_HOE, Items.IRON_HOE, 30, 2, 2, "деревянная мотыга", "каменная мотыга", "железная мотыга", "делает мотыгу");
 
-      public final class_1792 деревянная;
-      public final class_1792 каменная;
-      public final class_1792 железная;
+      public final Item деревянная;
+      public final Item каменная;
+      public final Item железная;
       public final int ячейка;
       public final int досок;
       public final int палок;
@@ -821,7 +820,7 @@ public final class ДеревянныеВещи {
       public final String имяЖелезной;
       public final String дело;
 
-      private Вещь(class_1792 деревянная, class_1792 каменная, class_1792 железная, int ячейка, int досок, int палок, String имя, String имяКаменной, String имяЖелезной, String дело) {
+      private Вещь(Item деревянная, Item каменная, Item железная, int ячейка, int досок, int палок, String имя, String имяКаменной, String имяЖелезной, String дело) {
          this.деревянная = деревянная;
          this.каменная = каменная;
          this.железная = железная;
@@ -834,7 +833,7 @@ public final class ДеревянныеВещи {
          this.дело = дело;
       }
 
-      public class_1792 предмет(Ступень с) {
+      public Item предмет(Ступень с) {
          return с == Ступень.ЖЕЛЕЗО ? this.железная : (с == Ступень.КАМЕНЬ ? this.каменная : this.деревянная);
       }
 
@@ -846,17 +845,17 @@ public final class ДеревянныеВещи {
          return this.досок;
       }
 
-      public boolean этоОна(class_1799 s) {
-         if (s.method_7960()) {
+      public boolean этоОна(ItemStack s) {
+         if (s.isEmpty()) {
             return false;
          } else {
             boolean var10000;
             switch (this.ordinal()) {
-               case 0 -> var10000 = s.method_7909() instanceof class_1829;
-               case 1 -> var10000 = s.method_31573(class_3489.field_42614);
-               case 2 -> var10000 = s.method_31573(class_3489.field_42612);
-               case 3 -> var10000 = s.method_31573(class_3489.field_42615);
-               case 4 -> var10000 = s.method_31573(class_3489.field_42613);
+               case 0 -> var10000 = s.getItem() instanceof SwordItem;
+               case 1 -> var10000 = s.is(ItemTags.PICKAXES);
+               case 2 -> var10000 = s.is(ItemTags.AXES);
+               case 3 -> var10000 = s.is(ItemTags.SHOVELS);
+               case 4 -> var10000 = s.is(ItemTags.HOES);
                default -> throw new MatchException((String)null, (Throwable)null);
             }
 
@@ -868,9 +867,9 @@ public final class ДеревянныеВещи {
          return 1 << this.ordinal();
       }
 
-      public static Вещь из(class_1799 s) {
+      public static Вещь из(ItemStack s) {
          for(Вещь в : values()) {
-            if (s.method_31574(в.деревянная) || s.method_31574(в.каменная)) {
+            if (s.is(в.деревянная) || s.is(в.каменная)) {
                return в;
             }
          }
@@ -906,7 +905,7 @@ public final class ДеревянныеВещи {
          return new Заказ(в, Ступень.ДЕРЕВО);
       }
 
-      public class_1792 предмет() {
+      public Item предмет() {
          return this.вещь.предмет(this.ступень);
       }
 
@@ -958,7 +957,7 @@ public final class ДеревянныеВещи {
    }
 
    public interface Изделие {
-      class_1792 предмет();
+      Item предмет();
 
       String имя();
 

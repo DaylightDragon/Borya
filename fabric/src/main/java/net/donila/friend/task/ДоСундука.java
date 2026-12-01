@@ -1,73 +1,74 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.Container;
+
+
 import java.util.function.Consumer;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_2281;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-
 final class ДоСундука {
    static final int ДОЙТИ = 1200;
    static final int ПАУЗА = 10;
-   private class_2338 сундук;
+   private BlockPos сундук;
    private int шаг;
    private int пауза;
    private int начал;
    private final Посылка посылка = new Посылка();
 
-   void начать(BoryaEntity who, class_2338 сундук) {
+   void начать(BoryaEntity who, BlockPos сундук) {
       this.сундук = сундук;
       this.шаг = 0;
       this.пауза = 0;
-      this.начал = who.field_6012;
+      this.начал = who.tickCount;
       this.посылка.сброс();
    }
 
-   class_2338 сундук() {
+   BlockPos сундук() {
       return this.сундук;
    }
 
-   Итог тик(class_3218 мир, BoryaEntity who, Consumer<class_1263> дело) {
+   Итог тик(ServerLevel мир, BoryaEntity who, Consumer<Container> дело) {
       if (this.сундук == null) {
          return Итог.НЕ_ДОШЁЛ;
       } else if (this.шаг == 0) {
-         double dx = who.method_23317() - ((double)this.сундук.method_10263() + (double)0.5F);
-         double dz = who.method_23321() - ((double)this.сундук.method_10260() + (double)0.5F);
-         if (Math.hypot(dx, dz) <= 1.8 && Math.abs(who.method_23318() - (double)this.сундук.method_10264()) < (double)2.5F) {
+         double dx = who.getX() - ((double)this.сундук.getX() + (double)0.5F);
+         double dz = who.getZ() - ((double)this.сундук.getZ() + (double)0.5F);
+         if (Math.hypot(dx, dz) <= 1.8 && Math.abs(who.getY() - (double)this.сундук.getY()) < (double)2.5F) {
             this.стоп(who);
-            if (мир.method_8320(this.сундук).method_26204() instanceof class_2281 && Box.at(мир, this.сундук) != null) {
+            if (мир.getBlockState(this.сундук).getBlock() instanceof ChestBlock && Box.at(мир, this.сундук) != null) {
                Box.open(мир, this.сундук);
-               Gaze.глазами(who, class_243.method_24953(this.сундук));
+               Gaze.глазами(who, Vec3.atCenterOf(this.сундук));
                this.шаг = 1;
                this.пауза = 10;
                return Итог.ИДЁТ;
             } else {
                return Итог.НЕ_ДОШЁЛ;
             }
-         } else if (who.field_6012 - this.начал > 1200) {
+         } else if (who.tickCount - this.начал > 1200) {
             return Итог.НЕ_ДОШЁЛ;
          } else {
-            this.посылка.к(who, this.сундук, class_243.method_24953(this.сундук), (double)1.5F);
+            this.посылка.к(who, this.сундук, Vec3.atCenterOf(this.сундук), (double)1.5F);
             return Итог.ИДЁТ;
          }
       } else {
-         Gaze.глазами(who, class_243.method_24953(this.сундук));
+         Gaze.глазами(who, Vec3.atCenterOf(this.сундук));
          if (this.пауза > 0) {
             --this.пауза;
             return Итог.ИДЁТ;
          } else if (this.шаг == 1) {
-            class_1263 ящик = Box.at(мир, this.сундук);
+            Container ящик = Box.at(мир, this.сундук);
             if (ящик != null) {
                дело.accept(ящик);
-               ящик.method_5431();
-               who.bag().method_5431();
+               ящик.setChanged();
+               who.bag().setChanged();
             }
 
-            who.method_6104(class_1268.field_5808);
+            who.swing(InteractionHand.MAIN_HAND);
             this.шаг = 2;
             this.пауза = 10;
             return Итог.ИДЁТ;
@@ -79,7 +80,7 @@ final class ДоСундука {
       }
    }
 
-   void закрыть(class_3218 мир) {
+   void закрыть(ServerLevel мир) {
       if (this.сундук != null && (this.шаг == 1 || this.шаг == 2)) {
          Box.close(мир, this.сундук);
       }

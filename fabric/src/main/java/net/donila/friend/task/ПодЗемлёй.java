@@ -1,5 +1,44 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.Items;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -23,46 +62,6 @@ import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.minecraft.class_1269;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1301;
-import net.minecraft.class_1308;
-import net.minecraft.class_1542;
-import net.minecraft.class_1569;
-import net.minecraft.class_1657;
-import net.minecraft.class_1747;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1935;
-import net.minecraft.class_1937;
-import net.minecraft.class_1944;
-import net.minecraft.class_1959;
-import net.minecraft.class_1972;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_2487;
-import net.minecraft.class_2499;
-import net.minecraft.class_2520;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3481;
-import net.minecraft.class_3486;
-import net.minecraft.class_3532;
-import net.minecraft.class_3610;
-import net.minecraft.class_3959;
-import net.minecraft.class_3965;
-import net.minecraft.class_6880;
-import net.minecraft.class_7923;
-import net.minecraft.class_239.class_240;
-import net.minecraft.class_3959.class_242;
-import net.minecraft.class_3959.class_3960;
-
 public final class ПодЗемлёй {
    public static volatile boolean намёкСейчас;
    static final double ДАЛЬ = (double)16.0F;
@@ -76,8 +75,8 @@ public final class ПодЗемлёй {
    static final int ТЕМНО = 3;
    private final Map<Руда, Long> назвалВ = new EnumMap(Руда.class);
    private final Set<Руда> называл = EnumSet.noneOf(Руда.class);
-   private final Set<class_2338> названные = new HashSet();
-   private final Set<class_2338> тыЛомал = new HashSet();
+   private final Set<BlockPos> названные = new HashSet();
+   private final Set<BlockPos> тыЛомал = new HashSet();
    static final int ЖИЛА_ДАЛЬ = 8;
    static final int ЖИЛА_БЛОКОВ = 64;
    static final long ЛАВА_РАЗ_В = 1200L;
@@ -89,9 +88,9 @@ public final class ПодЗемлёй {
    static final long ПОМНИТ_ВЫКОПАЛ = 6000L;
    static final long НАВЕРХУ = 40L;
    private final List<Выкопал> выкопал = new ArrayList();
-   private class_1542 обронил;
+   private ItemEntity обронил;
    private final Set<UUID> недостал = new HashSet();
-   private final Map<class_1792, Integer> твоя = new LinkedHashMap();
+   private final Map<Item, Integer> твоя = new LinkedHashMap();
    private long тыНаверхуС = -1L;
    static final double ОТДАТЬ_ИЩЕТ = (double)64.0F;
    private final Map<UUID, Long> слушал = new HashMap();
@@ -99,54 +98,54 @@ public final class ПодЗемлёй {
    private long слушалВ = -400L;
    static final double ЗА_СТЕНОЙ = (double)8.0F;
    static final int МНОГО_ЗЛЫХ = 3;
-   private class_1308 слышен;
+   private Mob слышен;
    static final double НАЗВАТЬ = 0.6666666666666666;
    static final long ТЕМНОТА_РАЗ_В = 1800L;
    static final double ТЕМНОТА_БЛИЖЕ = (double)16.0F;
    static final long ТЕМНОТА_ПОМНИТ = 6000L;
    private final Map<String, Long> темнотаВид = new HashMap();
    private final Map<UUID, Long> темнотаПро = new HashMap();
-   private class_243 тыГде;
-   private class_243 тыШёл;
+   private Vec3 тыГде;
+   private Vec3 тыШёл;
    static final double ИДЁШЬ = 0.4;
    static final double ЗВЕРЬ_ДАЛЬ = (double)12.0F;
    static final long СПОКОЙНО = 100L;
    private Встреча встреча;
-   private final Map<class_2960, String> вспомнить;
+   private final Map<ResourceLocation, String> вспомнить;
    private long злойЖдёмВ;
    static final long ПРИМЕТА_РАЗ_В = 2400L;
    static final long ГРАВИЙ_РАЗ_В = 1200L;
    static final int КАПЛИ_ДАЛЬ = 8;
    static final int ЛАВА_СЛЫШНО = 8;
    private final Map<String, Long> приметаВ;
-   private final Set<class_2338> капалоГде;
+   private final Set<BlockPos> капалоГде;
    static final double НАВЕРХУ_С = (double)3.0F;
    static final double ВНИЗУ_ДО = (double)-2.0F;
    static final double ПОД_НОГАМИ = (double)4.0F;
 
    public ПодЗемлёй() {
-      this.тыШёл = class_243.field_1353;
+      this.тыШёл = Vec3.ZERO;
       this.вспомнить = new LinkedHashMap();
       this.злойЖдёмВ = -4611686018427387904L;
       this.приметаВ = new HashMap();
       this.капалоГде = new HashSet();
    }
 
-   public static Руда руда(class_2680 state) {
-      if (state.method_26164(class_3481.field_29193)) {
+   public static Руда руда(BlockState state) {
+      if (state.is(BlockTags.COAL_ORES)) {
          return Руда.УГОЛЬ;
-      } else if (state.method_26164(class_3481.field_28988)) {
+      } else if (state.is(BlockTags.IRON_ORES)) {
          return Руда.ЖЕЛЕЗО;
-      } else if (state.method_26164(class_3481.field_28990)) {
+      } else if (state.is(BlockTags.REDSTONE_ORES)) {
          return Руда.КРАСНАЯ;
-      } else if (state.method_26164(class_3481.field_28991)) {
+      } else if (state.is(BlockTags.LAPIS_ORES)) {
          return Руда.ЛАЗУРИТ;
-      } else if (state.method_26164(class_3481.field_23062)) {
+      } else if (state.is(BlockTags.GOLD_ORES)) {
          return Руда.ЗОЛОТО;
-      } else if (state.method_26164(class_3481.field_29194)) {
+      } else if (state.is(BlockTags.EMERALD_ORES)) {
          return Руда.ИЗУМРУД;
       } else {
-         return state.method_26164(class_3481.field_28989) ? Руда.АЛМАЗ : null;
+         return state.is(BlockTags.DIAMOND_ORES) ? Руда.АЛМАЗ : null;
       }
    }
 
@@ -166,12 +165,12 @@ public final class ПодЗемлёй {
          return false;
       } else {
          boolean много = п.нужно().contains("много");
-         if (!много && руда(who.method_37908().method_8320(п.где())) == null) {
-            McFriend.LOGGER.info("Боря: под землёй — руды {} уже нет, молчу про неё", п.где().method_23854());
+         if (!много && руда(who.level().getBlockState(п.где())) == null) {
+            McFriend.LOGGER.info("Боря: под землёй — руды {} уже нет, молчу про неё", п.где().toShortString());
             this.ждёт = null;
             return false;
-         } else if (п.откуда() != null && who.method_19538().method_1022(п.откуда()) > отМеста) {
-            McFriend.LOGGER.info("Боря: под землёй — ушёл от места, где заметил руду {}, дальше {} бл, молчу про неё", п.где().method_23854(), (int)отМеста);
+         } else if (п.откуда() != null && who.position().distanceTo(п.откуда()) > отМеста) {
+            McFriend.LOGGER.info("Боря: под землёй — ушёл от места, где заметил руду {}, дальше {} бл, молчу про неё", п.где().toShortString(), (int)отМеста);
             this.ждёт = null;
             return false;
          } else {
@@ -183,39 +182,39 @@ public final class ПодЗемлёй {
    public Показ взятьСейчас(BoryaEntity who) {
       Показ п = this.взять();
       if (п != null && !п.нужно().contains("много")) {
-         class_1937 мир = who.method_37908();
-         class_2338 блок = ближнийВЖиле(мир, who, п.где());
+         Level мир = who.level();
+         BlockPos блок = ближнийВЖиле(мир, who, п.где());
          Map<String, String> слова = new HashMap(п.слова());
          if (слова.containsKey("где")) {
             слова.put("где", где(who, блок));
          }
 
-         return new Показ(блок, class_243.method_24953(блок), п.вид(), п.нужно(), Map.copyOf(слова), п.когда(), п.взгляд(), п.голос(), п.откуда());
+         return new Показ(блок, Vec3.atCenterOf(блок), п.вид(), п.нужно(), Map.copyOf(слова), п.когда(), п.взгляд(), п.голос(), п.откуда());
       } else {
          return п;
       }
    }
 
-   static class_2338 ближнийВЖиле(class_1937 мир, BoryaEntity who, class_2338 где) {
-      Руда какая = руда(мир.method_8320(где));
+   static BlockPos ближнийВЖиле(Level мир, BoryaEntity who, BlockPos где) {
+      Руда какая = руда(мир.getBlockState(где));
       if (какая == null) {
          return где;
       } else {
-         class_243 глаза = who.method_33571();
-         class_2338 лучшая = где;
-         double ближе = class_243.method_24953(где).method_1025(глаза);
+         Vec3 глаза = who.getEyePosition();
+         BlockPos лучшая = где;
+         double ближе = Vec3.atCenterOf(где).distanceToSqr(глаза);
          int r = (int)Math.ceil((double)3.0F);
-         class_2338.class_2339 к = new class_2338.class_2339();
+         BlockPos.MutableBlockPos к = new BlockPos.MutableBlockPos();
 
          for(int dx = -r; dx <= r; ++dx) {
             for(int dy = -r; dy <= r; ++dy) {
                for(int dz = -r; dz <= r; ++dz) {
-                  к.method_10103(где.method_10263() + dx, где.method_10264() + dy, где.method_10260() + dz);
-                  if (!(к.method_10262(где) > (double)9.0F) && руда(мир.method_8320(к)) == какая) {
-                     double д = class_243.method_24953(к).method_1025(глаза);
+                  к.set(где.getX() + dx, где.getY() + dy, где.getZ() + dz);
+                  if (!(к.distSqr(где) > (double)9.0F) && руда(мир.getBlockState(к)) == какая) {
+                     double д = Vec3.atCenterOf(к).distanceToSqr(глаза);
                      if (д < ближе && видит(мир, who, к)) {
                         ближе = д;
-                        лучшая = к.method_10062();
+                        лучшая = к.immutable();
                      }
                   }
                }
@@ -228,31 +227,31 @@ public final class ПодЗемлёй {
 
    public static void подключить() {
       AttackBlockCallback.EVENT.register((AttackBlockCallback)(ты, мир, рука, где, сторона) -> {
-         if (мир instanceof class_3218 сервер) {
-            if (!ты.method_7325()) {
-               if (мир.method_8320(где.method_10084()).method_27852(class_2246.field_10255)) {
-                  for(BoryaEntity боря : сервер.method_18467(BoryaEntity.class, ты.method_5829().method_1014((double)16.0F))) {
-                     боря.подЗемлёй().гравийНад(боря, где.method_10084());
+         if (мир instanceof ServerLevel сервер) {
+            if (!ты.isSpectator()) {
+               if (мир.getBlockState(где.above()).is(Blocks.GRAVEL)) {
+                  for(BoryaEntity боря : сервер.getEntitiesOfClass(BoryaEntity.class, ты.getBoundingBox().inflate((double)16.0F))) {
+                     боря.подЗемлёй().гравийНад(боря, где.above());
                   }
                }
 
-               Руда какая = руда(мир.method_8320(где));
+               Руда какая = руда(мир.getBlockState(где));
                if (какая != null) {
-                  Set<class_2338> жила = жила(мир, где, какая);
+                  Set<BlockPos> жила = жила(мир, где, какая);
 
-                  for(BoryaEntity боря : сервер.method_18467(BoryaEntity.class, (new class_238(где)).method_1014((double)18.0F))) {
+                  for(BoryaEntity боря : сервер.getEntitiesOfClass(BoryaEntity.class, (new AABB(где)).inflate((double)18.0F))) {
                      боря.подЗемлёй().тыЛомаешь(боря, где, жила);
                   }
                }
             }
          }
 
-         return class_1269.field_5811;
+         return InteractionResult.PASS;
       });
       PlayerBlockBreakEvents.AFTER.register((PlayerBlockBreakEvents.After)(мир, ты, где, что, блок) -> {
-         if (мир instanceof class_3218 сервер) {
-            if (!ты.method_7325()) {
-               for(BoryaEntity боря : сервер.method_18467(BoryaEntity.class, ты.method_5829().method_1014((double)16.0F))) {
+         if (мир instanceof ServerLevel сервер) {
+            if (!ты.isSpectator()) {
+               for(BoryaEntity боря : сервер.getEntitiesOfClass(BoryaEntity.class, ты.getBoundingBox().inflate((double)16.0F))) {
                   боря.подЗемлёй().тыСломал(боря, ты, где);
                   боря.подЗемлёй().тыВыкопал(сервер, где, что);
                }
@@ -264,56 +263,56 @@ public final class ПодЗемлёй {
       });
    }
 
-   void тыЛомаешь(BoryaEntity who, class_2338 где, Set<class_2338> жила) {
+   void тыЛомаешь(BoryaEntity who, BlockPos где, Set<BlockPos> жила) {
       this.тыЛомал.addAll(жила);
       Показ п = this.ждёт;
-      if (п != null && !п.нужно().contains("много") && жила.stream().anyMatch((б) -> б.method_10262(п.где()) <= (double)9.0F)) {
+      if (п != null && !п.нужно().contains("много") && жила.stream().anyMatch((б) -> б.distSqr(п.где()) <= (double)9.0F)) {
          this.ждёт = null;
-         McFriend.LOGGER.info("Боря: под землёй — ты начал ломать руду {}, молчу про неё", где.method_23854());
+         McFriend.LOGGER.info("Боря: под землёй — ты начал ломать руду {}, молчу про неё", где.toShortString());
       }
 
    }
 
-   boolean лаваПоказ(class_3218 мир, BoryaEntity who, class_2338 где, Кирка.Решение какая) {
-      long сейчас = мир.method_8510();
-      Руда рл = руда(мир.method_8320(где));
-      if (рл != null && this.ждёт == null && сейчас - this.лаваВ >= 1200L && !this.названные.stream().anyMatch((н) -> н.method_10262(где) <= (double)9.0F) && ты(who) != null) {
-         this.ждёт = new Показ(где.method_10062(), class_243.method_24953(где), какая == Кирка.Решение.ЛАВА_У ? Lines.ШАХТА_ЛАВА_У : Lines.ШАХТА_ЛАВА_ЗА, лаваМетки(мир, какая, где), Map.of("где", где(who, где), "руда", рл.название), сейчас, (String)null, (String)null, who.method_19538());
+   boolean лаваПоказ(ServerLevel мир, BoryaEntity who, BlockPos где, Кирка.Решение какая) {
+      long сейчас = мир.getGameTime();
+      Руда рл = руда(мир.getBlockState(где));
+      if (рл != null && this.ждёт == null && сейчас - this.лаваВ >= 1200L && !this.названные.stream().anyMatch((н) -> н.distSqr(где) <= (double)9.0F) && ты(who) != null) {
+         this.ждёт = new Показ(где.immutable(), Vec3.atCenterOf(где), какая == Кирка.Решение.ЛАВА_У ? Lines.ШАХТА_ЛАВА_У : Lines.ШАХТА_ЛАВА_ЗА, лаваМетки(мир, какая, где), Map.of("где", где(who, где), "руда", рл.название), сейчас, (String)null, (String)null, who.position());
          this.назвал(сейчас, рл, где);
          this.лаваВ = сейчас;
-         McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю, говорю сразу", new Object[]{рл.метка, где.method_23854(), какая == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
+         McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю, говорю сразу", new Object[]{рл.метка, где.toShortString(), какая == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
          return true;
       } else {
          return false;
       }
    }
 
-   static Set<String> лаваМетки(class_3218 мир, Кирка.Решение какая, class_2338 где) {
+   static Set<String> лаваМетки(ServerLevel мир, Кирка.Решение какая, BlockPos где) {
       boolean под = какая == Кирка.Решение.ЛАВА_У && Кирка.жилаНадЛавой(мир, где);
       последняяЛаваПод = под;
-      McFriend.LOGGER.info("Боря: под землёй — лава у жилы {}: {}", где.method_23854(), под ? "под ней" : "сбоку");
+      McFriend.LOGGER.info("Боря: под землёй — лава у жилы {}: {}", где.toShortString(), под ? "под ней" : "сбоку");
       return под ? Set.of("под") : Set.of();
    }
 
-   boolean тыЛомалЖилу(class_2338 где) {
-      return this.тыЛомал.stream().anyMatch((н) -> н.method_10262(где) <= (double)9.0F);
+   boolean тыЛомалЖилу(BlockPos где) {
+      return this.тыЛомал.stream().anyMatch((н) -> н.distSqr(где) <= (double)9.0F);
    }
 
-   static Set<class_2338> жила(class_1937 мир, class_2338 где, Руда какая) {
-      Set<class_2338> жила = new HashSet();
-      ArrayDeque<class_2338> очередь = new ArrayDeque();
-      жила.add(где.method_10062());
-      очередь.add(где.method_10062());
+   static Set<BlockPos> жила(Level мир, BlockPos где, Руда какая) {
+      Set<BlockPos> жила = new HashSet();
+      ArrayDeque<BlockPos> очередь = new ArrayDeque();
+      жила.add(где.immutable());
+      очередь.add(где.immutable());
       int r = (int)Math.ceil((double)3.0F);
 
       while(!очередь.isEmpty() && жила.size() < 64) {
-         class_2338 б = (class_2338)очередь.poll();
+         BlockPos б = (BlockPos)очередь.poll();
 
          for(int dx = -r; dx <= r; ++dx) {
             for(int dy = -r; dy <= r; ++dy) {
                for(int dz = -r; dz <= r; ++dz) {
-                  class_2338 к = б.method_10069(dx, dy, dz);
-                  if (!(к.method_10262(б) > (double)9.0F) && !(к.method_10262(где) > (double)64.0F) && !жила.contains(к) && руда(мир.method_8320(к)) == какая) {
+                  BlockPos к = б.offset(dx, dy, dz);
+                  if (!(к.distSqr(б) > (double)9.0F) && !(к.distSqr(где) > (double)64.0F) && !жила.contains(к) && руда(мир.getBlockState(к)) == какая) {
                      жила.add(к);
                      очередь.add(к);
                   }
@@ -325,30 +324,30 @@ public final class ПодЗемлёй {
       return жила;
    }
 
-   void тыСломал(BoryaEntity who, class_1657 ты, class_2338 где) {
-      if (свободен(who) && Теснота.подЗемлёй(who.method_37908(), who.method_24515())) {
-         class_1937 мир = who.method_37908();
-         class_243 глаза = who.method_33571();
-         class_2338 лучшая = null;
+   void тыСломал(BoryaEntity who, Player ты, BlockPos где) {
+      if (свободен(who) && Теснота.подЗемлёй(who.level(), who.blockPosition())) {
+         Level мир = who.level();
+         Vec3 глаза = who.getEyePosition();
+         BlockPos лучшая = null;
          Руда какая = null;
 
-         for(class_2350 d : class_2350.values()) {
-            class_2338 к = где.method_10093(d);
-            Руда р = руда(мир.method_8320(к));
-            if (р != null && (какая == null || какая.цена < р.цена) && !(class_243.method_24953(к).method_1022(глаза) > (double)16.0F) && видит(мир, who, к)) {
+         for(Direction d : Direction.values()) {
+            BlockPos к = где.relative(d);
+            Руда р = руда(мир.getBlockState(к));
+            if (р != null && (какая == null || какая.цена < р.цена) && !(Vec3.atCenterOf(к).distanceTo(глаза) > (double)16.0F) && видит(мир, who, к)) {
                лучшая = к;
                какая = р;
             }
          }
 
-         if (лучшая != null && !who.кирка().мояЖила(лучшая) && this.можноНазвать(мир.method_8510(), какая, лучшая)) {
+         if (лучшая != null && !who.кирка().мояЖила(лучшая) && this.можноНазвать(мир.getGameTime(), какая, лучшая)) {
             Set<String> нужно = Set.of(какая.метка);
             Set<String> есть = this.называл.contains(какая) ? Set.of(какая.метка, "снова") : Set.of(какая.метка);
-            who.смотретьПокаГоворит(class_243.method_24953(лучшая), this);
+            who.смотретьПокаГоворит(Vec3.atCenterOf(лучшая), this);
             if (Remark.сказать(who, Lines.ШАХТА_ВСКРЫЛ, this, есть, нужно)) {
-               this.назвал(мир.method_8510(), какая, лучшая);
+               this.назвал(мир.getGameTime(), какая, лучшая);
                who.кирка().показал(who, лучшая, какая);
-               McFriend.LOGGER.info("Боря: под землёй — ты вскрыл руду: {} в {}", какая.метка, лучшая.method_23854());
+               McFriend.LOGGER.info("Боря: под землёй — ты вскрыл руду: {} в {}", какая.метка, лучшая.toShortString());
             }
 
          }
@@ -356,32 +355,32 @@ public final class ПодЗемлёй {
    }
 
    public void tick(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
-         if (who.field_6012 % 10 == 0) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
+         if (who.tickCount % 10 == 0) {
             this.искатьОброненное(мир, who);
             this.следитьНаверху(мир, who);
          }
 
-         if (who.field_6012 % 10 == 0) {
+         if (who.tickCount % 10 == 0) {
             this.следитьЗаТобой(who);
          }
 
-         if (who.field_6012 % 20 == 0) {
+         if (who.tickCount % 20 == 0) {
             this.живое(мир, who);
             this.темнотаБлиже(who);
          }
 
-         if (who.field_6012 % 40 == 0) {
+         if (who.tickCount % 40 == 0) {
             this.приметы(мир, who);
-            if (this.ждёт != null && мир.method_8510() - this.ждёт.когда() > 600L) {
+            if (this.ждёт != null && мир.getGameTime() - this.ждёт.когда() > 600L) {
                this.ждёт = null;
             }
 
-            this.названные.removeIf((к) -> к.method_10262(who.method_24515()) > (double)4096.0F);
-            this.тыЛомал.removeIf((к) -> к.method_10262(who.method_24515()) > (double)4096.0F);
-            if (this.ждёт == null && this.встреча == null && !who.постройки().естьВстреча() && свободен(who) && Теснота.подЗемлёй(мир, who.method_24515())) {
-               class_1657 ты = мир.method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)16.0F, (кто) -> class_1301.field_6155.test(кто) && кто.method_5805());
+            this.названные.removeIf((к) -> к.distSqr(who.blockPosition()) > (double)4096.0F);
+            this.тыЛомал.removeIf((к) -> к.distSqr(who.blockPosition()) > (double)4096.0F);
+            if (this.ждёт == null && this.встреча == null && !who.постройки().естьВстреча() && свободен(who) && Теснота.подЗемлёй(мир, who.blockPosition())) {
+               Player ты = мир.getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)16.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
                if (ты != null) {
                   this.осмотреть(мир, who);
                }
@@ -390,20 +389,20 @@ public final class ПодЗемлёй {
       }
    }
 
-   private void осмотреть(class_3218 мир, BoryaEntity who) {
-      class_243 глаза = who.method_33571();
-      class_2338 центр = class_2338.method_49638(глаза);
+   private void осмотреть(ServerLevel мир, BoryaEntity who) {
+      Vec3 глаза = who.getEyePosition();
+      BlockPos центр = BlockPos.containing(глаза);
       int r = 16;
-      List<class_2338> видно = new ArrayList();
-      class_2338.class_2339 к = new class_2338.class_2339();
+      List<BlockPos> видно = new ArrayList();
+      BlockPos.MutableBlockPos к = new BlockPos.MutableBlockPos();
 
       for(int dx = -r; dx <= r; ++dx) {
          for(int dy = -r; dy <= r; ++dy) {
             for(int dz = -r; dz <= r; ++dz) {
                if (dx * dx + dy * dy + dz * dz <= r * r) {
-                  к.method_10103(центр.method_10263() + dx, центр.method_10264() + dy, центр.method_10260() + dz);
-                  if (руда(мир.method_8320(к)) != null && видит(мир, who, к)) {
-                     видно.add(к.method_10062());
+                  к.set(центр.getX() + dx, центр.getY() + dy, центр.getZ() + dz);
+                  if (руда(мир.getBlockState(к)) != null && видит(мир, who, к)) {
+                     видно.add(к.immutable());
                   }
                }
             }
@@ -411,19 +410,19 @@ public final class ПодЗемлёй {
       }
 
       if (!видно.isEmpty()) {
-         видно.sort(Comparator.comparingDouble((рx) -> class_243.method_24953(рx).method_1025(глаза)));
-         List<class_2338> жилы = new ArrayList();
+         видно.sort(Comparator.comparingDouble((рx) -> Vec3.atCenterOf(рx).distanceToSqr(глаза)));
+         List<BlockPos> жилы = new ArrayList();
 
-         for(class_2338 р : видно) {
-            if (жилы.stream().noneMatch((жx) -> жx.method_10262(р) <= (double)9.0F)) {
+         for(BlockPos р : видно) {
+            if (жилы.stream().noneMatch((жx) -> жx.distSqr(р) <= (double)9.0F)) {
                жилы.add(р);
             }
          }
 
-         жилы.removeIf((жx) -> this.названные.stream().anyMatch((н) -> н.method_10262(жx) <= (double)9.0F));
-         жилы.removeIf((жx) -> this.тыЛомал.stream().anyMatch((н) -> н.method_10262(жx) <= (double)9.0F));
-         class_1657 тыВШахте = Кирка.ты(мир, who, (double)64.0F);
-         Map<class_2338, Кирка.Решение> решено = new HashMap();
+         жилы.removeIf((жx) -> this.названные.stream().anyMatch((н) -> н.distSqr(жx) <= (double)9.0F));
+         жилы.removeIf((жx) -> this.тыЛомал.stream().anyMatch((н) -> н.distSqr(жx) <= (double)9.0F));
+         Player тыВШахте = Кирка.ты(мир, who, (double)64.0F);
+         Map<BlockPos, Кирка.Решение> решено = new HashMap();
          жилы.removeIf((жx) -> {
             Кирка.Решение р = Кирка.вместоПоказа(мир, who, тыВШахте, жx);
             if (р != null) {
@@ -433,70 +432,70 @@ public final class ПодЗемлёй {
             return р == Кирка.Решение.ДОБУДЕТ || р == Кирка.Решение.МОЛЧА;
          });
          if (!жилы.isEmpty()) {
-            long сейчас = мир.method_8510();
+            long сейчас = мир.getGameTime();
             if (сейчас - this.лаваВ >= 1200L) {
-               class_2338 уЛавы = null;
+               BlockPos уЛавы = null;
                Кирка.Решение какая = null;
 
-               for(class_2338 ж : жилы) {
+               for(BlockPos ж : жилы) {
                   Кирка.Решение р = (Кирка.Решение)решено.get(ж);
-                  if ((р == Кирка.Решение.ЛАВА_У || р == Кирка.Решение.ЛАВА_ЗА) && (уЛавы == null || class_243.method_24953(ж).method_1025(глаза) < class_243.method_24953(уЛавы).method_1025(глаза))) {
+                  if ((р == Кирка.Решение.ЛАВА_У || р == Кирка.Решение.ЛАВА_ЗА) && (уЛавы == null || Vec3.atCenterOf(ж).distanceToSqr(глаза) < Vec3.atCenterOf(уЛавы).distanceToSqr(глаза))) {
                      уЛавы = ж;
                      какая = р;
                   }
                }
 
-               Руда рл = уЛавы == null ? null : руда(мир.method_8320(уЛавы));
+               Руда рл = уЛавы == null ? null : руда(мир.getBlockState(уЛавы));
                if (рл != null) {
-                  this.ждёт = new Показ(уЛавы, class_243.method_24953(уЛавы), какая == Кирка.Решение.ЛАВА_У ? Lines.ШАХТА_ЛАВА_У : Lines.ШАХТА_ЛАВА_ЗА, лаваМетки(мир, какая, уЛавы), Map.of("где", где(who, уЛавы), "руда", рл.название), сейчас, (String)null, (String)null, who.method_19538());
+                  this.ждёт = new Показ(уЛавы, Vec3.atCenterOf(уЛавы), какая == Кирка.Решение.ЛАВА_У ? Lines.ШАХТА_ЛАВА_У : Lines.ШАХТА_ЛАВА_ЗА, лаваМетки(мир, какая, уЛавы), Map.of("где", где(who, уЛавы), "руда", рл.название), сейчас, (String)null, (String)null, who.position());
                   this.назвал(сейчас, рл, уЛавы);
                   this.лаваВ = сейчас;
-                  McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю", new Object[]{рл.метка, уЛавы.method_23854(), какая == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
+                  McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю", new Object[]{рл.метка, уЛавы.toShortString(), какая == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
                   return;
                }
             }
 
             if (жилы.size() >= 3 && сейчас - this.многоВ >= 2400L) {
-               class_2338 ближняя = ближняя(жилы, глаза);
-               this.ждёт = new Показ(ближняя, class_243.method_24953(ближняя), Lines.ШАХТА_ЗАМЕТИЛ, Set.of("много"), Map.of(), сейчас, (String)null, (String)null, who.method_19538());
+               BlockPos ближняя = ближняя(жилы, глаза);
+               this.ждёт = new Показ(ближняя, Vec3.atCenterOf(ближняя), Lines.ШАХТА_ЗАМЕТИЛ, Set.of("много"), Map.of(), сейчас, (String)null, (String)null, who.position());
                this.многоВ = сейчас;
                this.названные.addAll(жилы);
             } else {
-               class_2338 лучшая = null;
+               BlockPos лучшая = null;
                Руда какая = null;
 
-               for(class_2338 ж : жилы) {
-                  Руда р = руда(мир.method_8320(ж));
+               for(BlockPos ж : жилы) {
+                  Руда р = руда(мир.getBlockState(ж));
                   if (р != null && (какая == null || какая.цена < р.цена)) {
                      лучшая = ж;
                      какая = р;
                   }
                }
 
-               boolean другаяРядом = видно.stream().anyMatch((рx) -> руда(мир.method_8320(рx)) != Руда.УГОЛЬ);
+               boolean другаяРядом = видно.stream().anyMatch((рx) -> руда(мир.getBlockState(рx)) != Руда.УГОЛЬ);
                if (какая != null && (какая != Руда.УГОЛЬ || жилы.size() <= 1 && !другаяРядом) && !who.кирка().мояЖила(лучшая) && this.можноНазвать(сейчас, какая, лучшая)) {
                   Кирка.Решение решение = (Кирка.Решение)решено.get(лучшая);
                   if (решение != Кирка.Решение.ЛАВА_У && решение != Кирка.Решение.ЛАВА_ЗА) {
-                     class_2680 какЕсть = мир.method_8320(лучшая);
-                     if (!Кирка.былаБы(who, какЕсть) || !намёкСейчас && who.method_59922().method_43048(5) != 0) {
+                     BlockState какЕсть = мир.getBlockState(лучшая);
+                     if (!Кирка.былаБы(who, какЕсть) || !намёкСейчас && who.getRandom().nextInt(5) != 0) {
                         if (темно(мир, лучшая)) {
-                           this.ждёт = new Показ(лучшая, class_243.method_24953(лучшая), Lines.ШАХТА_ЗАМЕТИЛ, Set.of("в темноте"), Map.of("где", где(who, лучшая), "руда", какая.название), сейчас, какая.взгляд, какая.голос, who.method_19538());
+                           this.ждёт = new Показ(лучшая, Vec3.atCenterOf(лучшая), Lines.ШАХТА_ЗАМЕТИЛ, Set.of("в темноте"), Map.of("где", где(who, лучшая), "руда", какая.название), сейчас, какая.взгляд, какая.голос, who.position());
                         } else {
-                           this.ждёт = new Показ(лучшая, class_243.method_24953(лучшая), Lines.ШАХТА_ЗАМЕТИЛ, Set.of(какая.метка), Map.of("где", где(who, лучшая)), сейчас, (String)null, (String)null, who.method_19538());
+                           this.ждёт = new Показ(лучшая, Vec3.atCenterOf(лучшая), Lines.ШАХТА_ЗАМЕТИЛ, Set.of(какая.метка), Map.of("где", где(who, лучшая)), сейчас, (String)null, (String)null, who.position());
                         }
 
                         this.назвал(сейчас, какая, лучшая);
-                        McFriend.LOGGER.info("Боря: под землёй — заметил руду: {} в {}, жил {}", new Object[]{какая.метка, лучшая.method_23854(), жилы.size()});
+                        McFriend.LOGGER.info("Боря: под землёй — заметил руду: {} в {}, жил {}", new Object[]{какая.метка, лучшая.toShortString(), жилы.size()});
                      } else {
                         намёкСейчас = false;
-                        this.ждёт = new Показ(лучшая, class_243.method_24953(лучшая), Lines.ШАХТА_НЕ_ВЗЯТЬ, Set.of(), Map.of("где", где(who, лучшая), "руда", какая.название, "кирка", Кирка.какаяНужна(какЕсть)), сейчас, (String)null, (String)null, who.method_19538());
+                        this.ждёт = new Показ(лучшая, Vec3.atCenterOf(лучшая), Lines.ШАХТА_НЕ_ВЗЯТЬ, Set.of(), Map.of("где", где(who, лучшая), "руда", какая.название, "кирка", Кирка.какаяНужна(какЕсть)), сейчас, (String)null, (String)null, who.position());
                         this.назвал(сейчас, какая, лучшая);
-                        McFriend.LOGGER.info("Боря: под землёй — {} в {}: была бы у меня {}", new Object[]{какая.метка, лучшая.method_23854(), Кирка.какаяНужна(какЕсть)});
+                        McFriend.LOGGER.info("Боря: под землёй — {} в {}: была бы у меня {}", new Object[]{какая.метка, лучшая.toShortString(), Кирка.какаяНужна(какЕсть)});
                      }
                   } else {
-                     this.ждёт = new Показ(лучшая, class_243.method_24953(лучшая), решение == Кирка.Решение.ЛАВА_У ? Lines.ШАХТА_ЛАВА_У : Lines.ШАХТА_ЛАВА_ЗА, лаваМетки(мир, решение, лучшая), Map.of("где", где(who, лучшая), "руда", какая.название), сейчас, (String)null, (String)null, who.method_19538());
+                     this.ждёт = new Показ(лучшая, Vec3.atCenterOf(лучшая), решение == Кирка.Решение.ЛАВА_У ? Lines.ШАХТА_ЛАВА_У : Lines.ШАХТА_ЛАВА_ЗА, лаваМетки(мир, решение, лучшая), Map.of("где", где(who, лучшая), "руда", какая.название), сейчас, (String)null, (String)null, who.position());
                      this.назвал(сейчас, какая, лучшая);
-                     McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю", new Object[]{какая.метка, лучшая.method_23854(), решение == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
+                     McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю", new Object[]{какая.метка, лучшая.toShortString(), решение == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
                   }
                }
             }
@@ -504,8 +503,8 @@ public final class ПодЗемлёй {
       }
    }
 
-   private boolean можноНазвать(long сейчас, Руда какая, class_2338 где) {
-      if (this.названные.stream().anyMatch((н) -> н.method_10262(где) <= (double)9.0F)) {
+   private boolean можноНазвать(long сейчас, Руда какая, BlockPos где) {
+      if (this.названные.stream().anyMatch((н) -> н.distSqr(где) <= (double)9.0F)) {
          return false;
       } else if (какая.всегда()) {
          return true;
@@ -515,27 +514,27 @@ public final class ПодЗемлёй {
       }
    }
 
-   private void назвал(long сейчас, Руда какая, class_2338 где) {
+   private void назвал(long сейчас, Руда какая, BlockPos где) {
       this.назвалВ.put(какая, сейчас);
       this.называл.add(какая);
       this.названные.add(где);
    }
 
-   void недостал(class_1542 e) {
+   void недостал(ItemEntity e) {
       if (this.недостал.size() > 64) {
          this.недостал.clear();
       }
 
-      this.недостал.add(e.method_5667());
+      this.недостал.add(e.getUUID());
    }
 
-   static boolean рудное(class_1799 s) {
-      if (!s.method_31574(class_1802.field_8713) && !s.method_31574(class_1802.field_33400) && !s.method_31574(class_1802.field_33402) && !s.method_31574(class_1802.field_8725) && !s.method_31574(class_1802.field_8759) && !s.method_31574(class_1802.field_8687) && !s.method_31574(class_1802.field_8477)) {
-         class_1792 var2 = s.method_7909();
+   static boolean рудное(ItemStack s) {
+      if (!s.is(Items.COAL) && !s.is(Items.RAW_IRON) && !s.is(Items.RAW_GOLD) && !s.is(Items.REDSTONE) && !s.is(Items.LAPIS_LAZULI) && !s.is(Items.EMERALD) && !s.is(Items.DIAMOND)) {
+         Item var2 = s.getItem();
          boolean var10000;
-         if (var2 instanceof class_1747) {
-            class_1747 блок = (class_1747)var2;
-            if (руда(блок.method_7711().method_9564()) != null) {
+         if (var2 instanceof BlockItem) {
+            BlockItem блок = (BlockItem)var2;
+            if (руда(блок.getBlock().defaultBlockState()) != null) {
                var10000 = true;
                return var10000;
             }
@@ -548,9 +547,9 @@ public final class ПодЗемлёй {
       }
    }
 
-   void тыВыкопал(class_3218 мир, class_2338 где, class_2680 что) {
+   void тыВыкопал(ServerLevel мир, BlockPos где, BlockState что) {
       if (руда(что) != null) {
-         this.выкопал.add(new Выкопал(где.method_10062(), мир.method_8510()));
+         this.выкопал.add(new Выкопал(где.immutable(), мир.getGameTime()));
 
          while(this.выкопал.size() > 64) {
             this.выкопал.remove(0);
@@ -559,15 +558,15 @@ public final class ПодЗемлёй {
       }
    }
 
-   public class_1542 обронил() {
-      return this.обронил != null && this.обронил.method_5805() ? this.обронил : null;
+   public ItemEntity обронил() {
+      return this.обронил != null && this.обронил.isAlive() ? this.обронил : null;
    }
 
-   private boolean изВыкопанного(class_1542 e) {
+   private boolean изВыкопанного(ItemEntity e) {
       for(Выкопал в : this.выкопал) {
-         double dx = e.method_23317() - ((double)в.где().method_10263() + (double)0.5F);
-         double dz = e.method_23321() - ((double)в.где().method_10260() + (double)0.5F);
-         double dy = e.method_23318() - (double)в.где().method_10264();
+         double dx = e.getX() - ((double)в.где().getX() + (double)0.5F);
+         double dz = e.getZ() - ((double)в.где().getZ() + (double)0.5F);
+         double dy = e.getY() - (double)в.где().getY();
          if (dx * dx + dz * dz <= (double)6.25F && dy >= (double)-3.0F && dy <= (double)1.5F) {
             return true;
          }
@@ -576,17 +575,17 @@ public final class ПодЗемлёй {
       return false;
    }
 
-   private void искатьОброненное(class_3218 мир, BoryaEntity who) {
-      long сейчас = мир.method_8510();
+   private void искатьОброненное(ServerLevel мир, BoryaEntity who) {
+      long сейчас = мир.getGameTime();
       this.выкопал.removeIf((в) -> сейчас - в.когда() > 6000L);
       this.обронил = null;
-      if (!this.выкопал.isEmpty() && свободен(who) && Теснота.подЗемлёй(мир, who.method_24515())) {
-         class_1657 ты = мир.method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)16.0F, (кто) -> class_1301.field_6155.test(кто) && кто.method_5805());
+      if (!this.выкопал.isEmpty() && свободен(who) && Теснота.подЗемлёй(мир, who.blockPosition())) {
+         Player ты = мир.getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)16.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
          if (ты != null) {
-            class_1542 лучшая = null;
+            ItemEntity лучшая = null;
 
-            for(class_1542 e : мир.method_8390(class_1542.class, who.method_5829().method_1014((double)16.0F), (ex) -> ex.method_5805() && ex.method_24921() == null && рудное(ex.method_6983()))) {
-               if (!((double)e.method_5739(ты) < (double)10.0F) && !this.недостал.contains(e.method_5667()) && Pickup.лежит(e) && this.изВыкопанного(e) && видитВещь(мир, who, e) && (лучшая == null || e.method_5858(who) < лучшая.method_5858(who))) {
+            for(ItemEntity e : мир.getEntitiesOfClass(ItemEntity.class, who.getBoundingBox().inflate((double)16.0F), (ex) -> ex.isAlive() && ex.getOwner() == null && рудное(ex.getItem()))) {
+               if (!((double)e.distanceTo(ты) < (double)10.0F) && !this.недостал.contains(e.getUUID()) && Pickup.лежит(e) && this.изВыкопанного(e) && видитВещь(мир, who, e) && (лучшая == null || e.distanceToSqr(who) < лучшая.distanceToSqr(who))) {
                   лучшая = e;
                }
             }
@@ -596,19 +595,19 @@ public final class ПодЗемлёй {
       }
    }
 
-   private static boolean видитВещь(class_1937 мир, BoryaEntity who, class_1542 e) {
-      class_243 вещь = e.method_19538().method_1031((double)0.0F, 0.2, (double)0.0F);
-      return мир.method_17742(new class_3959(who.method_33571(), вещь, class_3960.field_17558, class_242.field_1348, who)).method_17783() == class_240.field_1333;
+   private static boolean видитВещь(Level мир, BoryaEntity who, ItemEntity e) {
+      Vec3 вещь = e.position().add((double)0.0F, 0.2, (double)0.0F);
+      return мир.clip(new ClipContext(who.getEyePosition(), вещь, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who)).getType() == HitResult.Type.MISS;
    }
 
    public void подобрал(BoryaEntity who, Drops.Taken взял) {
       if (взял.from() == null && рудное(взял.what()) && who.tasks().current() instanceof ПодбираетРуду) {
-         this.твоя.merge(взял.what().method_7909(), взял.what().method_7947(), Integer::sum);
-         McFriend.LOGGER.info("Боря: под землёй — подобрал твою руду: {} ×{}, отдам на выходе", взял.what().method_7964().getString(), взял.what().method_7947());
+         this.твоя.merge(взял.what().getItem(), взял.what().getCount(), Integer::sum);
+         McFriend.LOGGER.info("Боря: под землёй — подобрал твою руду: {} ×{}, отдам на выходе", взял.what().getHoverName().getString(), взял.what().getCount());
       }
    }
 
-   public int твоей(class_1792 что) {
+   public int твоей(Item что) {
       return (Integer)this.твоя.getOrDefault(что, 0);
    }
 
@@ -616,15 +615,15 @@ public final class ПодЗемлёй {
       return !this.твоя.isEmpty();
    }
 
-   static class_1657 тыДляРуды(BoryaEntity who) {
-      return who.method_37908().method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)64.0F, (кто) -> class_1301.field_6155.test(кто) && кто.method_5805());
+   static Player тыДляРуды(BoryaEntity who) {
+      return who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)64.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
    }
 
-   private void следитьНаверху(class_3218 мир, BoryaEntity who) {
-      class_1657 ты = this.твоя.isEmpty() ? null : тыДляРуды(who);
-      if (ты != null && !Теснота.подЗемлёй(мир, ты.method_24515()) && !Where.вШахте(мир, ты.method_24515())) {
+   private void следитьНаверху(ServerLevel мир, BoryaEntity who) {
+      Player ты = this.твоя.isEmpty() ? null : тыДляРуды(who);
+      if (ты != null && !Теснота.подЗемлёй(мир, ты.blockPosition()) && !Where.вШахте(мир, ты.blockPosition())) {
          if (this.тыНаверхуС < 0L) {
-            this.тыНаверхуС = мир.method_8510();
+            this.тыНаверхуС = мир.getGameTime();
          }
 
       } else {
@@ -633,24 +632,24 @@ public final class ПодЗемлёй {
    }
 
    public boolean пораОтдать(BoryaEntity who) {
-      return !this.твоя.isEmpty() && this.тыНаверхуС >= 0L && who.method_37908().method_8510() - this.тыНаверхуС >= 40L && тыДляРуды(who) != null;
+      return !this.твоя.isEmpty() && this.тыНаверхуС >= 0L && who.level().getGameTime() - this.тыНаверхуС >= 40L && тыДляРуды(who) != null;
    }
 
-   int отдать(BoryaEntity who, class_1657 ты) {
+   int отдать(BoryaEntity who, Player ты) {
       int бросил = 0;
 
-      for(Map.Entry<class_1792, Integer> е : this.твоя.entrySet()) {
+      for(Map.Entry<Item, Integer> е : this.твоя.entrySet()) {
          int осталось = (Integer)е.getValue();
 
          while(осталось > 0) {
-            class_1799 взял = Toss.take(who.bag(), new class_1799((class_1935)е.getKey()), Math.min(осталось, ((class_1792)е.getKey()).method_7882()));
-            if (взял.method_7960()) {
+            ItemStack взял = Toss.take(who.bag(), new ItemStack((ItemLike)е.getKey()), Math.min(осталось, ((Item)е.getKey()).getDefaultMaxStackSize()));
+            if (взял.isEmpty()) {
                break;
             }
 
-            осталось -= взял.method_7947();
-            бросил += взял.method_7947();
-            Toss.toss(who, взял, ты.method_19538());
+            осталось -= взял.getCount();
+            бросил += взял.getCount();
+            Toss.toss(who, взял, ты.position());
          }
       }
 
@@ -664,79 +663,79 @@ public final class ПодЗемлёй {
       return бросил;
    }
 
-   public void save(class_2487 tag) {
-      class_2499 список = new class_2499();
+   public void save(CompoundTag tag) {
+      ListTag список = new ListTag();
 
-      for(Map.Entry<class_1792, Integer> е : this.твоя.entrySet()) {
-         class_2487 т = new class_2487();
-         т.method_10582("id", class_7923.field_41178.method_10221((class_1792)е.getKey()).toString());
-         т.method_10569("n", (Integer)е.getValue());
+      for(Map.Entry<Item, Integer> е : this.твоя.entrySet()) {
+         CompoundTag т = new CompoundTag();
+         т.putString("id", BuiltInRegistries.ITEM.getKey((Item)е.getKey()).toString());
+         т.putInt("n", (Integer)е.getValue());
          список.add(т);
       }
 
-      tag.method_10566("ШахтаТвояРуда", список);
-      class_2487 вспомнить = new class_2487();
+      tag.put("ШахтаТвояРуда", список);
+      CompoundTag вспомнить = new CompoundTag();
 
-      for(Map.Entry<class_2960, String> е : this.вспомнить.entrySet()) {
-         вспомнить.method_10582(((class_2960)е.getKey()).toString(), (String)е.getValue());
+      for(Map.Entry<ResourceLocation, String> е : this.вспомнить.entrySet()) {
+         вспомнить.putString(((ResourceLocation)е.getKey()).toString(), (String)е.getValue());
       }
 
-      tag.method_10566("ШахтаВспомнить", вспомнить);
-      class_2487 темнота = new class_2487();
+      tag.put("ШахтаВспомнить", вспомнить);
+      CompoundTag темнота = new CompoundTag();
 
       for(Map.Entry<String, Long> е : this.темнотаВид.entrySet()) {
-         темнота.method_10544((String)е.getKey(), (Long)е.getValue());
+         темнота.putLong((String)е.getKey(), (Long)е.getValue());
       }
 
-      tag.method_10566("ШахтаТемнота", темнота);
+      tag.put("ШахтаТемнота", темнота);
    }
 
-   public void load(class_2487 tag) {
+   public void load(CompoundTag tag) {
       this.темнотаВид.clear();
-      class_2487 темнота = tag.method_10562("ШахтаТемнота");
+      CompoundTag темнота = tag.getCompound("ШахтаТемнота");
 
-      for(String вид : темнота.method_10541()) {
-         this.темнотаВид.put(вид, темнота.method_10537(вид));
+      for(String вид : темнота.getAllKeys()) {
+         this.темнотаВид.put(вид, темнота.getLong(вид));
       }
 
       this.вспомнить.clear();
-      class_2487 вспомнить = tag.method_10562("ШахтаВспомнить");
+      CompoundTag вспомнить = tag.getCompound("ШахтаВспомнить");
 
-      for(String ключ : вспомнить.method_10541()) {
-         class_2960 вид = class_2960.method_12829(ключ);
+      for(String ключ : вспомнить.getAllKeys()) {
+         ResourceLocation вид = ResourceLocation.tryParse(ключ);
          if (вид != null) {
-            this.вспомнить.put(вид, вспомнить.method_10558(ключ));
+            this.вспомнить.put(вид, вспомнить.getString(ключ));
          }
       }
 
       this.твоя.clear();
 
-      for(class_2520 т : tag.method_10554("ШахтаТвояРуда", 10)) {
-         class_2487 к = (class_2487)т;
-         class_2960 id = class_2960.method_12829(к.method_10558("id"));
-         if (id != null && class_7923.field_41178.method_10250(id) && к.method_10550("n") > 0) {
-            this.твоя.merge((class_1792)class_7923.field_41178.method_10223(id), к.method_10550("n"), Integer::sum);
+      for(Tag т : tag.getList("ШахтаТвояРуда", 10)) {
+         CompoundTag к = (CompoundTag)т;
+         ResourceLocation id = ResourceLocation.tryParse(к.getString("id"));
+         if (id != null && BuiltInRegistries.ITEM.containsKey(id) && к.getInt("n") > 0) {
+            this.твоя.merge((Item)BuiltInRegistries.ITEM.get(id), к.getInt("n"), Integer::sum);
          }
       }
 
    }
 
-   static class_1657 ты(BoryaEntity who) {
-      return who.method_37908().method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)16.0F, (кто) -> class_1301.field_6155.test(кто) && кто.method_5805());
+   static Player ты(BoryaEntity who) {
+      return who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)16.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
    }
 
    public static boolean слушаетСам(BoryaEntity who) {
-      return Теснота.подЗемлёй(who.method_37908(), who.method_24515()) && ты(who) != null;
+      return Теснота.подЗемлёй(who.level(), who.blockPosition()) && ты(who) != null;
    }
 
-   public class_1308 услышал(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
-         if (мир.method_8510() - this.слушалВ >= 400L && свободен(who) && слушаетСам(who) && !who.bubble().говорит()) {
-            long сейчас = мир.method_8510();
+   public Mob услышал(BoryaEntity who) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
+         if (мир.getGameTime() - this.слушалВ >= 400L && свободен(who) && слушаетСам(who) && !who.bubble().говорит()) {
+            long сейчас = мир.getGameTime();
             this.слушал.values().removeIf((когда) -> сейчас - когда > 600L);
             this.темнотаПро.values().removeIf((когда) -> сейчас - когда > 6000L);
-            this.слышен = who.враги().слышуНевидного(who, (м) -> !this.слушал.containsKey(м.method_5667()) && !this.темнотаПро.containsKey(м.method_5667()));
+            this.слышен = who.враги().слышуНевидного(who, (м) -> !this.слушал.containsKey(м.getUUID()) && !this.темнотаПро.containsKey(м.getUUID()));
             return this.слышен;
          }
       }
@@ -744,24 +743,24 @@ public final class ПодЗемлёй {
       return null;
    }
 
-   class_1308 взятьУслышанного() {
-      class_1308 м = this.слышен;
+   Mob взятьУслышанного() {
+      Mob м = this.слышен;
       this.слышен = null;
-      return м != null && м.method_5805() ? м : null;
+      return м != null && м.isAlive() ? м : null;
    }
 
-   void слушает(BoryaEntity who, class_1308 м) {
-      long сейчас = who.method_37908().method_8510();
-      this.слушал.put(м.method_5667(), сейчас);
+   void слушает(BoryaEntity who, Mob м) {
+      long сейчас = who.level().getGameTime();
+      this.слушал.put(м.getUUID(), сейчас);
       this.слушалВ = сейчас;
    }
 
-   static boolean небоится(BoryaEntity who, class_1308 м) {
-      boolean дерётся = (Fight.всегда || OpenSkills.бой()) && !who.method_5752().contains("mcfriend.без_драки");
+   static boolean небоится(BoryaEntity who, Mob м) {
+      boolean дерётся = (Fight.всегда || OpenSkills.бой()) && !who.getTags().contains("mcfriend.без_драки");
       return дерётся && Уверенность.осилит(who, м);
    }
 
-   static String ктоЭто(class_1308 м) {
+   static String ктоЭто(Mob м) {
       Set<String> про = Enemies.про(м);
       if (про.contains("утопленник")) {
          return "утопленник";
@@ -776,8 +775,8 @@ public final class ПодЗемлёй {
       }
    }
 
-   static boolean сказатьПроЗлого(BoryaEntity who, class_1308 м, Object чья, boolean вТемноте, boolean небоится) {
-      if (м.method_5864() == class_1299.field_38095) {
+   static boolean сказатьПроЗлого(BoryaEntity who, Mob м, Object чья, boolean вТемноте, boolean небоится) {
+      if (м.getType() == EntityType.WARDEN) {
          return false;
       } else {
          Set<String> есть = new HashSet();
@@ -796,13 +795,13 @@ public final class ПодЗемлёй {
                нужно.add("много");
             }
 
-            if ((double)м.method_5739(who) <= (double)8.0F) {
+            if ((double)м.distanceTo(who) <= (double)8.0F) {
                есть.add("за стеной");
             }
          }
 
-         class_2960 вид = небоится ? Lines.ШАХТА_СЛЫШУ_НЕ_БОЮСЬ : Lines.ШАХТА_СЛЫШУ_БОЮСЬ;
-         if (кто != null && who.method_59922().method_43058() < 0.6666666666666666) {
+         ResourceLocation вид = небоится ? Lines.ШАХТА_СЛЫШУ_НЕ_БОЮСЬ : Lines.ШАХТА_СЛЫШУ_БОЮСЬ;
+         if (кто != null && who.getRandom().nextDouble() < 0.6666666666666666) {
             Set<String> сНим = new HashSet(нужно);
             сНим.add(кто);
             if (Lines.сМетками(вид, сНим)) {
@@ -811,27 +810,27 @@ public final class ПодЗемлёй {
             }
          }
 
-         who.смотретьПокаГоворит(м.method_33571(), чья);
+         who.смотретьПокаГоворит(м.getEyePosition(), чья);
          return Remark.сказать(who, вид, чья, есть, нужно);
       }
    }
 
-   static boolean вТемноте(BoryaEntity who, class_1308 м) {
-      return м != null && слушаетСам(who) && темноВ(who.method_37908(), class_2338.method_49638(м.method_33571()));
+   static boolean вТемноте(BoryaEntity who, Mob м) {
+      return м != null && слушаетСам(who) && темноВ(who.level(), BlockPos.containing(м.getEyePosition()));
    }
 
-   static boolean вТемнотеСказал(BoryaEntity who, class_1308 м, Object чья) {
+   static boolean вТемнотеСказал(BoryaEntity who, Mob м, Object чья) {
       return вТемноте(who, м) && who.подЗемлёй().предупредить(who, м, чья);
    }
 
-   public void сказалПро(class_1308 м) {
-      this.темнотаПро.put(м.method_5667(), м.method_37908().method_8510());
+   public void сказалПро(Mob м) {
+      this.темнотаПро.put(м.getUUID(), м.level().getGameTime());
    }
 
-   boolean предупредить(BoryaEntity who, class_1308 м, Object чья) {
-      long сейчас = who.method_37908().method_8510();
+   boolean предупредить(BoryaEntity who, Mob м, Object чья) {
+      long сейчас = who.level().getGameTime();
       this.темнотаПро.values().removeIf((когда) -> сейчас - когда > 6000L);
-      if (this.темнотаПро.containsKey(м.method_5667())) {
+      if (this.темнотаПро.containsKey(м.getUUID())) {
          return false;
       } else {
          double даль = доВас(who, м);
@@ -842,7 +841,7 @@ public final class ПодЗемлёй {
          } else {
             Long было = (Long)this.темнотаВид.get(вид);
             if (было != null && сейчас - было < 1800L) {
-               this.темнотаПро.put(м.method_5667(), сейчас);
+               this.темнотаПро.put(м.getUUID(), сейчас);
                McFriend.LOGGER.info("Боря: под землёй вижу злого в темноте — {} в {} бл: про {} говорил {} с назад, молчу", new Object[]{вид, String.format(Locale.ROOT, "%.1f", даль), вид, (сейчас - было) / 20L});
                return false;
             } else {
@@ -850,7 +849,7 @@ public final class ПодЗемлёй {
                if (!сказатьПроЗлого(who, м, чья, true, небоится)) {
                   return false;
                } else {
-                  this.темнотаПро.put(м.method_5667(), сейчас);
+                  this.темнотаПро.put(м.getUUID(), сейчас);
                   this.темнотаВид.put(вид, сейчас);
                   McFriend.LOGGER.info("Боря: под землёй вижу злого в темноте, тебе не видно — {} в {} бл, {}", new Object[]{вид, String.format(Locale.ROOT, "%.1f", даль), небоится ? "не боюсь" : "тревожно"});
                   return true;
@@ -860,37 +859,37 @@ public final class ПодЗемлёй {
       }
    }
 
-   long проВидРано(BoryaEntity who, class_1308 м) {
+   long проВидРано(BoryaEntity who, Mob м) {
       Long было = (Long)this.темнотаВид.get(видЗлого(м));
-      long сейчас = who.method_37908().method_8510();
+      long сейчас = who.level().getGameTime();
       return было != null && сейчас - было < 1800L ? (сейчас - было) / 20L : -1L;
    }
 
-   void проВидСказал(BoryaEntity who, class_1308 м) {
-      this.темнотаВид.put(видЗлого(м), who.method_37908().method_8510());
+   void проВидСказал(BoryaEntity who, Mob м) {
+      this.темнотаВид.put(видЗлого(м), who.level().getGameTime());
    }
 
-   private static double доВас(BoryaEntity who, class_1308 м) {
-      class_1657 ты = ты(who);
-      return Math.min((double)м.method_5739(who), ты == null ? Double.MAX_VALUE : (double)м.method_5739(ты));
+   private static double доВас(BoryaEntity who, Mob м) {
+      Player ты = ты(who);
+      return Math.min((double)м.distanceTo(who), ты == null ? Double.MAX_VALUE : (double)м.distanceTo(ты));
    }
 
-   static String видЗлого(class_1308 м) {
+   static String видЗлого(Mob м) {
       String кто = ктоЭто(м);
       if (кто != null) {
          return кто;
       } else {
          String группа = Enemies.группа(м);
-         return группа != null ? группа : class_7923.field_41177.method_10221(м.method_5864()).method_12832();
+         return группа != null ? группа : BuiltInRegistries.ENTITY_TYPE.getKey(м.getType()).getPath();
       }
    }
 
    private void темнотаБлиже(BoryaEntity who) {
-      if (слушаетСам(who) && !who.bubble().говорит() && !who.method_6113() && !who.вОбмороке() && !who.погиб()) {
+      if (слушаетСам(who) && !who.bubble().говорит() && !who.isSleeping() && !who.вОбмороке() && !who.погиб()) {
          Enemies враги = who.враги();
 
-         for(class_1308 м : враги.злые()) {
-            if (м.method_5805() && враги.замечен(м) && враги.видит(м) && !this.темнотаПро.containsKey(м.method_5667()) && доВас(who, м) <= (double)16.0F && вТемноте(who, м) && this.предупредить(who, м, this)) {
+         for(Mob м : враги.злые()) {
+            if (м.isAlive() && враги.замечен(м) && враги.видит(м) && !this.темнотаПро.containsKey(м.getUUID()) && доВас(who, м) <= (double)16.0F && вТемноте(who, м) && this.предупредить(who, м, this)) {
                return;
             }
          }
@@ -899,28 +898,28 @@ public final class ПодЗемлёй {
    }
 
    private void следитьЗаТобой(BoryaEntity who) {
-      class_1657 ты = ты(who);
+      Player ты = ты(who);
       if (ты == null) {
          this.тыГде = null;
-         this.тыШёл = class_243.field_1353;
+         this.тыШёл = Vec3.ZERO;
       } else {
-         class_243 где = ты.method_19538();
-         this.тыШёл = this.тыГде == null ? class_243.field_1353 : new class_243(где.field_1352 - this.тыГде.field_1352, (double)0.0F, где.field_1350 - this.тыГде.field_1350);
+         Vec3 где = ты.position();
+         this.тыШёл = this.тыГде == null ? Vec3.ZERO : new Vec3(где.x - this.тыГде.x, (double)0.0F, где.z - this.тыГде.z);
          this.тыГде = где;
       }
    }
 
-   boolean тыИдёшьК(class_1308 м) {
-      if (this.тыГде != null && !(this.тыШёл.method_1033() < 0.4)) {
-         class_243 к = new class_243(м.method_23317() - this.тыГде.field_1352, (double)0.0F, м.method_23321() - this.тыГде.field_1350);
-         return к.method_1033() > 0.01 && this.тыШёл.method_1026(к) / (this.тыШёл.method_1033() * к.method_1033()) >= (double)0.5F;
+   boolean тыИдёшьК(Mob м) {
+      if (this.тыГде != null && !(this.тыШёл.length() < 0.4)) {
+         Vec3 к = new Vec3(м.getX() - this.тыГде.x, (double)0.0F, м.getZ() - this.тыГде.z);
+         return к.length() > 0.01 && this.тыШёл.dot(к) / (this.тыШёл.length() * к.length()) >= (double)0.5F;
       } else {
          return false;
       }
    }
 
-   public static boolean первуюОставить(BoryaEntity who, class_1297 зверь) {
-      return зверь != null && Теснота.подЗемлёй(who.method_37908(), who.method_24515()) && Lines.знаем(зверь) && who.met().встреч(Lines.имя(зверь)) == 0;
+   public static boolean первуюОставить(BoryaEntity who, Entity зверь) {
+      return зверь != null && Теснота.подЗемлёй(who.level(), who.blockPosition()) && Lines.знаем(зверь) && who.met().встреч(Lines.имя(зверь)) == 0;
    }
 
    public Встреча встреча() {
@@ -933,18 +932,18 @@ public final class ПодЗемлёй {
       return в;
    }
 
-   void прервана(class_2960 вид, String метка) {
+   void прервана(ResourceLocation вид, String метка) {
       this.вспомнить.put(вид, метка);
-      McFriend.LOGGER.info("Боря: под землёй — первую встречу ({}) перебили, вспомню, когда будет спокойно", вид.method_12832());
+      McFriend.LOGGER.info("Боря: под землёй — первую встречу ({}) перебили, вспомню, когда будет спокойно", вид.getPath());
    }
 
-   void состоялась(class_2960 вид) {
+   void состоялась(ResourceLocation вид) {
       this.вспомнить.remove(вид);
    }
 
-   static String меткаВспомнить(class_2960 вид) {
+   static String меткаВспомнить(ResourceLocation вид) {
       String var10000;
-      switch (вид.method_12832()) {
+      switch (вид.getPath()) {
          case "bat" -> var10000 = "летучая мышь";
          case "glow_squid" -> var10000 = "спрут";
          case "axolotl" -> var10000 = "аксолотль";
@@ -954,23 +953,23 @@ public final class ПодЗемлёй {
       return var10000;
    }
 
-   static class_2960 пещера(class_1937 мир, class_2338 где) {
-      class_6880<class_1959> биом = мир.method_23753(где);
-      if (биом.method_40225(class_1972.field_29218)) {
+   static ResourceLocation пещера(Level мир, BlockPos где) {
+      Holder<Biome> биом = мир.getBiome(где);
+      if (биом.is(Biomes.LUSH_CAVES)) {
          return Lines.ШАХТА_ПЫШНАЯ;
       } else {
-         return биом.method_40225(class_1972.field_28107) ? Lines.ШАХТА_КАРСТОВАЯ : null;
+         return биом.is(Biomes.DRIPSTONE_CAVES) ? Lines.ШАХТА_КАРСТОВАЯ : null;
       }
    }
 
-   static class_1297 виденЗверь(class_3218 мир, BoryaEntity who) {
-      class_1297 ближний = null;
-      class_1297 ближнийНовый = null;
+   static Entity виденЗверь(ServerLevel мир, BoryaEntity who) {
+      Entity ближний = null;
+      Entity ближнийНовый = null;
       double ближе = Double.MAX_VALUE;
       double ближеНовый = Double.MAX_VALUE;
 
-      for(class_1308 м : мир.method_8390(class_1308.class, who.method_5829().method_1014((double)12.0F), (мx) -> мx.method_5805() && !(мx instanceof class_1569) && Lines.знаем((class_1297)мx))) {
-         double даль = м.method_5858(who);
+      for(Mob м : мир.getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate((double)12.0F), (мx) -> мx.isAlive() && !(мx instanceof Enemy) && Lines.знаем((Entity)мx))) {
+         double даль = м.distanceToSqr(who);
          if (!(даль > (double)144.0F) && (!(даль >= ближе) || !(даль >= ближеНовый)) && видноЕго(мир, who, м)) {
             if (who.met().встреч(Lines.имя(м)) == 0 && даль < ближеНовый) {
                ближеНовый = даль;
@@ -987,13 +986,13 @@ public final class ПодЗемлёй {
       return ближнийНовый != null ? ближнийНовый : ближний;
    }
 
-   static boolean видноЕго(class_1937 мир, BoryaEntity who, class_1297 кто) {
-      class_243 глаза = who.method_33571();
-      class_238 коробка = кто.method_5829();
-      class_243 середина = коробка.method_1005();
+   static boolean видноЕго(Level мир, BoryaEntity who, Entity кто) {
+      Vec3 глаза = who.getEyePosition();
+      AABB коробка = кто.getBoundingBox();
+      Vec3 середина = коробка.getCenter();
 
-      for(class_243 точка : List.of(середина, new class_243(середина.field_1352, коробка.field_1325 - 0.05, середина.field_1350), кто.method_33571())) {
-         if (мир.method_17742(new class_3959(глаза, точка, class_3960.field_17558, class_242.field_1348, who)).method_17783() == class_240.field_1333) {
+      for(Vec3 точка : List.of(середина, new Vec3(середина.x, коробка.maxY - 0.05, середина.z), кто.getEyePosition())) {
+         if (мир.clip(new ClipContext(глаза, точка, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who)).getType() == HitResult.Type.MISS) {
             return true;
          }
       }
@@ -1001,9 +1000,9 @@ public final class ПодЗемлёй {
       return false;
    }
 
-   private static boolean видноЕщё(class_3218 мир, BoryaEntity who, class_2960 вид) {
+   private static boolean видноЕщё(ServerLevel мир, BoryaEntity who, ResourceLocation вид) {
       if (!Lines.ШАХТА_ПЫШНАЯ.equals(вид) && !Lines.ШАХТА_КАРСТОВАЯ.equals(вид)) {
-         for(class_1308 м : мир.method_8390(class_1308.class, who.method_5829().method_1014((double)16.0F), (мx) -> мx.method_5805() && вид.equals(Lines.имя(мx)))) {
+         for(Mob м : мир.getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate((double)16.0F), (мx) -> мx.isAlive() && вид.equals(Lines.имя(мx)))) {
             if (видноЕго(мир, who, м)) {
                return true;
             }
@@ -1011,33 +1010,33 @@ public final class ПодЗемлёй {
 
          return false;
       } else {
-         return вид.equals(пещера(мир, who.method_24515()));
+         return вид.equals(пещера(мир, who.blockPosition()));
       }
    }
 
-   private void живое(class_3218 мир, BoryaEntity who) {
+   private void живое(ServerLevel мир, BoryaEntity who) {
       this.встреча = null;
-      if (свободен(who) && Теснота.подЗемлёй(мир, who.method_24515()) && ты(who) != null) {
-         class_1308 злой = who.враги().злойРядом(who, (double)16.0F);
+      if (свободен(who) && Теснота.подЗемлёй(мир, who.blockPosition()) && ты(who) != null) {
+         Mob злой = who.враги().злойРядом(who, (double)16.0F);
          if (злой != null) {
-            if (мир.method_8510() - this.злойЖдёмВ >= 100L) {
-               this.злойЖдёмВ = мир.method_8510();
-               McFriend.LOGGER.info("Боря: под землёй злой рядом — «впервые» подождёт ({} в {} бл)", злой.method_5864().method_5897().getString(), String.format(Locale.ROOT, "%.1f", злой.method_5739(who)));
+            if (мир.getGameTime() - this.злойЖдёмВ >= 100L) {
+               this.злойЖдёмВ = мир.getGameTime();
+               McFriend.LOGGER.info("Боря: под землёй злой рядом — «впервые» подождёт ({} в {} бл)", злой.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", злой.distanceTo(who)));
             }
 
          } else {
-            long сейчас = мир.method_8510();
-            class_2960 пещера = пещера(мир, who.method_24515());
+            long сейчас = мир.getGameTime();
+            ResourceLocation пещера = пещера(мир, who.blockPosition());
             if (пещера != null && who.met().встреч(пещера) == 0 && !Разглядывает.целиВПещере(who, пещера).isEmpty()) {
-               this.встреча = new Встреча(Как.ПЕРВАЯ, пещера, Lines.ШАХТА_ПЫШНАЯ.equals(пещера) ? "пышная" : "карстовая", (class_1297)null);
+               this.встреча = new Встреча(Как.ПЕРВАЯ, пещера, Lines.ШАХТА_ПЫШНАЯ.equals(пещера) ? "пышная" : "карстовая", (Entity)null);
             } else {
                Встреча место = who.постройки().встреча(мир, who);
                if (место != null) {
                   this.встреча = место;
                } else {
-                  class_1297 зверь = виденЗверь(мир, who);
+                  Entity зверь = виденЗверь(мир, who);
                   if (зверь != null) {
-                     class_2960 вид = Lines.имя(зверь);
+                     ResourceLocation вид = Lines.имя(зверь);
                      if (who.met().встреч(вид) == 0) {
                         this.встреча = new Встреча(Как.ПЕРВАЯ, вид, меткаВспомнить(вид), зверь);
                         return;
@@ -1057,9 +1056,9 @@ public final class ПодЗемлёй {
                   }
 
                   if (!this.вспомнить.isEmpty() && who.враги().тихо() >= 100L && !who.bubble().говорит()) {
-                     for(Map.Entry<class_2960, String> е : this.вспомнить.entrySet()) {
-                        if (!видноЕщё(мир, who, (class_2960)е.getKey())) {
-                           this.встреча = new Встреча(Как.ВСПОМИНАЕТ, (class_2960)е.getKey(), (String)е.getValue(), (class_1297)null);
+                     for(Map.Entry<ResourceLocation, String> е : this.вспомнить.entrySet()) {
+                        if (!видноЕщё(мир, who, (ResourceLocation)е.getKey())) {
+                           this.встреча = new Встреча(Как.ВСПОМИНАЕТ, (ResourceLocation)е.getKey(), (String)е.getValue(), (Entity)null);
                            return;
                         }
                      }
@@ -1071,71 +1070,71 @@ public final class ПодЗемлёй {
       }
    }
 
-   private void сказатьНаХоду(BoryaEntity who, class_1297 зверь, class_2960 вид) {
-      Lines.Фраза фраза = Lines.про(зверь, who.met(), who.method_59922());
+   private void сказатьНаХоду(BoryaEntity who, Entity зверь, ResourceLocation вид) {
+      Lines.Фраза фраза = Lines.про(зверь, who.met(), who.getRandom());
       if (!фраза.пусто()) {
-         long сейчас = who.method_37908().method_8510();
+         long сейчас = who.level().getGameTime();
          who.said().сказал(вид, сейчас);
          who.met().встретил(вид);
-         who.eyes().глянуть(зверь.method_33571());
-         who.bubble().сказатьСЛицом(фраза, who.tasks().current(), вид.method_12832());
-         McFriend.LOGGER.info("Боря: под землёй на ходу — {}: «{}»", вид.method_12832(), фраза.текст());
+         who.eyes().глянуть(зверь.getEyePosition());
+         who.bubble().сказатьСЛицом(фраза, who.tasks().current(), вид.getPath());
+         McFriend.LOGGER.info("Боря: под землёй на ходу — {}: «{}»", вид.getPath(), фраза.текст());
       }
    }
 
-   private void приметы(class_3218 мир, BoryaEntity who) {
-      if (свободен(who) && !who.bubble().говорит() && Теснота.подЗемлёй(мир, who.method_24515()) && ты(who) != null) {
-         long сейчас = мир.method_8510();
-         this.капалоГде.removeIf((к) -> к.method_10262(who.method_24515()) > (double)4096.0F);
+   private void приметы(ServerLevel мир, BoryaEntity who) {
+      if (свободен(who) && !who.bubble().говорит() && Теснота.подЗемлёй(мир, who.blockPosition()) && ты(who) != null) {
+         long сейчас = мир.getGameTime();
+         this.капалоГде.removeIf((к) -> к.distSqr(who.blockPosition()) > (double)4096.0F);
 
          for(boolean лава : new boolean[]{true, false}) {
             String метка = лава ? "лава сверху" : "вода сверху";
             if (сейчас - (Long)this.приметаВ.getOrDefault(метка, -2400L) >= 2400L && (!лава || !лаваТебеВидна(мир, who))) {
-               class_2338 потолок = this.капли(мир, who, лава);
+               BlockPos потолок = this.капли(мир, who, лава);
                if (потолок != null) {
                   this.капалоГде.add(потолок);
-                  this.сказатьПримету(who, метка, new class_243((double)потолок.method_10263() + (double)0.5F, (double)потолок.method_10264() - 0.05, (double)потолок.method_10260() + (double)0.5F));
+                  this.сказатьПримету(who, метка, new Vec3((double)потолок.getX() + (double)0.5F, (double)потолок.getY() - 0.05, (double)потолок.getZ() + (double)0.5F));
                   return;
                }
             }
          }
 
          if (сейчас - (Long)this.приметаВ.getOrDefault("лава звук", -2400L) >= 2400L && лаваЗаСтеной(мир, who) && !лаваТебеВидна(мир, who)) {
-            who.eyes().оглянуться(who.method_33571().method_1019(who.method_5720().method_1021((double)-4.0F)), 30);
-            this.сказатьПримету(who, "лава звук", (class_243)null);
+            who.eyes().оглянуться(who.getEyePosition().add(who.getLookAngle().scale((double)-4.0F)), 30);
+            this.сказатьПримету(who, "лава звук", (Vec3)null);
          }
 
       }
    }
 
-   private class_2338 капли(class_3218 мир, BoryaEntity who, boolean лава) {
-      class_2338 я = who.method_24515();
-      class_243 глаза = who.method_33571();
-      class_2338 лучший = null;
+   private BlockPos капли(ServerLevel мир, BoryaEntity who, boolean лава) {
+      BlockPos я = who.blockPosition();
+      Vec3 глаза = who.getEyePosition();
+      BlockPos лучший = null;
       double ближе = Double.MAX_VALUE;
 
       for(int dx = -8; dx <= 8; ++dx) {
          for(int dz = -8; dz <= 8; ++dz) {
             for(int dy = 1; dy <= 8; ++dy) {
-               class_2338 потолок = я.method_10069(dx, dy, dz);
+               BlockPos потолок = я.offset(dx, dy, dz);
                if (!this.капалоГде.contains(потолок)) {
-                  class_2680 что = мир.method_8320(потолок);
-                  if (!что.method_26215() && что.method_26227().method_15769() && !что.method_26164(class_3481.field_15490) && что.method_26234(мир, потолок)) {
-                     class_3610 жидкость = мир.method_8316(потолок.method_10084());
-                     if (!жидкость.method_15769()) {
+                  BlockState что = мир.getBlockState(потолок);
+                  if (!что.isAir() && что.getFluidState().isEmpty() && !что.is(BlockTags.IMPERMEABLE) && что.isCollisionShapeFullBlock(мир, потолок)) {
+                     FluidState жидкость = мир.getFluidState(потолок.above());
+                     if (!жидкость.isEmpty()) {
                         if (лава) {
-                           if (!жидкость.method_15767(class_3486.field_15518)) {
+                           if (!жидкость.is(FluidTags.LAVA)) {
                               continue;
                            }
-                        } else if (!жидкость.method_15767(class_3486.field_15517)) {
+                        } else if (!жидкость.is(FluidTags.WATER)) {
                            continue;
                         }
 
-                        class_2680 под = мир.method_8320(потолок.method_10074());
-                        if (под.method_26227().method_15769() && !под.method_26234(мир, потолок.method_10074())) {
-                           class_243 капля = new class_243((double)потолок.method_10263() + (double)0.5F, (double)потолок.method_10264() - 0.05, (double)потолок.method_10260() + (double)0.5F);
-                           double даль = капля.method_1025(глаза);
-                           if (!(даль >= ближе) && мир.method_17742(new class_3959(глаза, капля, class_3960.field_17558, class_242.field_1348, who)).method_17783() == class_240.field_1333) {
+                        BlockState под = мир.getBlockState(потолок.below());
+                        if (под.getFluidState().isEmpty() && !под.isCollisionShapeFullBlock(мир, потолок.below())) {
+                           Vec3 капля = new Vec3((double)потолок.getX() + (double)0.5F, (double)потолок.getY() - 0.05, (double)потолок.getZ() + (double)0.5F);
+                           double даль = капля.distanceToSqr(глаза);
+                           if (!(даль >= ближе) && мир.clip(new ClipContext(глаза, капля, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who)).getType() == HitResult.Type.MISS) {
                               ближе = даль;
                               лучший = потолок;
                            }
@@ -1150,14 +1149,14 @@ public final class ПодЗемлёй {
       return лучший;
    }
 
-   private static boolean лаваЗаСтеной(class_3218 мир, BoryaEntity who) {
-      class_2338 я = who.method_24515();
-      class_243 глаза = who.method_33571();
+   private static boolean лаваЗаСтеной(ServerLevel мир, BoryaEntity who) {
+      BlockPos я = who.blockPosition();
+      Vec3 глаза = who.getEyePosition();
 
-      for(class_2338 к : class_2338.method_10097(я.method_10069(-8, -8, -8), я.method_10069(8, 8, 8))) {
-         if (мир.method_8316(к).method_15767(class_3486.field_15518) && мир.method_8320(к.method_10084()).method_26215() && !(class_243.method_24953(к).method_1022(глаза) > (double)8.0F)) {
-            class_243 над = class_243.method_24953(к.method_10084());
-            if (мир.method_17742(new class_3959(глаза, над, class_3960.field_17558, class_242.field_1348, who)).method_17783() != class_240.field_1333) {
+      for(BlockPos к : BlockPos.betweenClosed(я.offset(-8, -8, -8), я.offset(8, 8, 8))) {
+         if (мир.getFluidState(к).is(FluidTags.LAVA) && мир.getBlockState(к.above()).isAir() && !(Vec3.atCenterOf(к).distanceTo(глаза) > (double)8.0F)) {
+            Vec3 над = Vec3.atCenterOf(к.above());
+            if (мир.clip(new ClipContext(глаза, над, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who)).getType() != HitResult.Type.MISS) {
                return true;
             }
          }
@@ -1166,17 +1165,17 @@ public final class ПодЗемлёй {
       return false;
    }
 
-   private static boolean лаваТебеВидна(class_3218 мир, BoryaEntity who) {
-      class_1657 ты = ты(who);
-      if (ты != null && ты.method_37908() == мир) {
-         class_2338 я = who.method_24515();
-         class_243 егоГлаза = who.method_33571();
-         class_243 твоиГлаза = ты.method_33571();
+   private static boolean лаваТебеВидна(ServerLevel мир, BoryaEntity who) {
+      Player ты = ты(who);
+      if (ты != null && ты.level() == мир) {
+         BlockPos я = who.blockPosition();
+         Vec3 егоГлаза = who.getEyePosition();
+         Vec3 твоиГлаза = ты.getEyePosition();
 
-         for(class_2338 к : class_2338.method_10097(я.method_10069(-8, -8, -8), я.method_10069(8, 8, 8))) {
-            if (мир.method_8316(к).method_15767(class_3486.field_15518) && мир.method_8320(к.method_10084()).method_26215() && !(class_243.method_24953(к).method_1022(егоГлаза) > (double)8.0F)) {
-               class_243 верх = new class_243((double)к.method_10263() + (double)0.5F, (double)к.method_10264() + 0.95, (double)к.method_10260() + (double)0.5F);
-               if (мир.method_17742(new class_3959(твоиГлаза, верх, class_3960.field_17558, class_242.field_1348, ты)).method_17783() == class_240.field_1333) {
+         for(BlockPos к : BlockPos.betweenClosed(я.offset(-8, -8, -8), я.offset(8, 8, 8))) {
+            if (мир.getFluidState(к).is(FluidTags.LAVA) && мир.getBlockState(к.above()).isAir() && !(Vec3.atCenterOf(к).distanceTo(егоГлаза) > (double)8.0F)) {
+               Vec3 верх = new Vec3((double)к.getX() + (double)0.5F, (double)к.getY() + 0.95, (double)к.getZ() + (double)0.5F);
+               if (мир.clip(new ClipContext(твоиГлаза, верх, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ты)).getType() == HitResult.Type.MISS) {
                   return true;
                }
             }
@@ -1188,39 +1187,39 @@ public final class ПодЗемлёй {
       }
    }
 
-   void гравийНад(BoryaEntity who, class_2338 гравий) {
-      long сейчас = who.method_37908().method_8510();
-      if (сейчас - (Long)this.приметаВ.getOrDefault("гравий", -1200L) >= 1200L && свободен(who) && !who.bubble().говорит() && Теснота.подЗемлёй(who.method_37908(), who.method_24515()) && ты(who) != null) {
-         this.сказатьПримету(who, "гравий", class_243.method_24953(гравий));
+   void гравийНад(BoryaEntity who, BlockPos гравий) {
+      long сейчас = who.level().getGameTime();
+      if (сейчас - (Long)this.приметаВ.getOrDefault("гравий", -1200L) >= 1200L && свободен(who) && !who.bubble().говорит() && Теснота.подЗемлёй(who.level(), who.blockPosition()) && ты(who) != null) {
+         this.сказатьПримету(who, "гравий", Vec3.atCenterOf(гравий));
       }
    }
 
-   private void сказатьПримету(BoryaEntity who, String метка, class_243 куда) {
+   private void сказатьПримету(BoryaEntity who, String метка, Vec3 куда) {
       if (куда != null) {
          who.смотретьПокаГоворит(куда, this);
       }
 
       if (Remark.сказать(who, Lines.ШАХТА_ПРИМЕТА, this, Set.of(метка), Set.of(метка))) {
-         this.приметаВ.put(метка, who.method_37908().method_8510());
+         this.приметаВ.put(метка, who.level().getGameTime());
          McFriend.LOGGER.info("Боря: под землёй примета — {}", метка);
       }
 
    }
 
-   public static boolean камень(class_1799 s) {
-      return s.method_31574(class_1802.field_20412) || s.method_31574(class_1802.field_20391) || s.method_31574(class_1802.field_20401) || s.method_31574(class_1802.field_20407) || s.method_31574(class_1802.field_20394) || s.method_31574(class_1802.field_27021) || s.method_31574(class_1802.field_29025) || s.method_31574(class_1802.field_28866) || s.method_31574(class_1802.field_8110) || s.method_31574(class_1802.field_8831);
+   public static boolean камень(ItemStack s) {
+      return s.is(Items.COBBLESTONE) || s.is(Items.STONE) || s.is(Items.DIORITE) || s.is(Items.ANDESITE) || s.is(Items.GRANITE) || s.is(Items.TUFF) || s.is(Items.COBBLED_DEEPSLATE) || s.is(Items.activePlayers) || s.is(Items.GRAVEL) || s.is(Items.DIRT);
    }
 
-   public static boolean судитьКамень(class_1542 e) {
-      return камень(e.method_6983()) && Теснота.подЗемлёй(e.method_37908(), e.method_24515());
+   public static boolean судитьКамень(ItemEntity e) {
+      return камень(e.getItem()) && Теснота.подЗемлёй(e.level(), e.blockPosition());
    }
 
-   public static boolean лишнийКамень(BoryaEntity who, class_1542 e) {
+   public static boolean лишнийКамень(BoryaEntity who, ItemEntity e) {
       return судитьКамень(e) && ЗапасБлоков.всего(who) >= 128;
    }
 
    static boolean свободен(BoryaEntity who) {
-      if (!who.method_6113() && !who.вОбмороке() && !who.ordered() && !who.неДоРазговоров()) {
+      if (!who.isSleeping() && !who.вОбмороке() && !who.ordered() && !who.неДоРазговоров()) {
          Task дело = who.tasks().current();
          return дело == null || дело instanceof NothingToDo || дело instanceof Follow || дело instanceof Блоки;
       } else {
@@ -1228,19 +1227,19 @@ public final class ПодЗемлёй {
       }
    }
 
-   static boolean видит(class_1937 мир, BoryaEntity who, class_2338 руда) {
-      class_243 глаза = who.method_33571();
+   static boolean видит(Level мир, BoryaEntity who, BlockPos руда) {
+      Vec3 глаза = who.getEyePosition();
 
-      for(class_2350 d : class_2350.values()) {
-         class_2338 перед = руда.method_10093(d);
-         class_2680 что = мир.method_8320(перед);
-         if (что.method_26215() || что.method_26227().method_15767(class_3486.field_15517)) {
-            class_243 грань = class_243.method_24953(руда).method_1031((double)d.method_10148() * (double)0.5F, (double)d.method_10164() * (double)0.5F, (double)d.method_10165() * (double)0.5F);
-            class_243 кГлазам = глаза.method_1020(грань);
-            if (!(кГлазам.method_1026(new class_243((double)d.method_10148(), (double)d.method_10164(), (double)d.method_10165())) <= (double)0.0F) && !(кГлазам.method_1033() > (double)16.0F)) {
-               class_243 чутьДо = грань.method_1019((new class_243((double)d.method_10148(), (double)d.method_10164(), (double)d.method_10165())).method_1021(0.05));
-               class_3965 удар = мир.method_17742(new class_3959(глаза, чутьДо, class_3960.field_17558, class_242.field_1348, who));
-               if (удар.method_17783() == class_240.field_1333 && !лаваНаЛуче(мир, глаза, чутьДо)) {
+      for(Direction d : Direction.values()) {
+         BlockPos перед = руда.relative(d);
+         BlockState что = мир.getBlockState(перед);
+         if (что.isAir() || что.getFluidState().is(FluidTags.WATER)) {
+            Vec3 грань = Vec3.atCenterOf(руда).add((double)d.getStepX() * (double)0.5F, (double)d.getStepY() * (double)0.5F, (double)d.getStepZ() * (double)0.5F);
+            Vec3 кГлазам = глаза.subtract(грань);
+            if (!(кГлазам.dot(new Vec3((double)d.getStepX(), (double)d.getStepY(), (double)d.getStepZ())) <= (double)0.0F) && !(кГлазам.length() > (double)16.0F)) {
+               Vec3 чутьДо = грань.add((new Vec3((double)d.getStepX(), (double)d.getStepY(), (double)d.getStepZ())).scale(0.05));
+               BlockHitResult удар = мир.clip(new ClipContext(глаза, чутьДо, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who));
+               if (удар.getType() == HitResult.Type.MISS && !лаваНаЛуче(мир, глаза, чутьДо)) {
                   return true;
                }
             }
@@ -1250,15 +1249,15 @@ public final class ПодЗемлёй {
       return false;
    }
 
-   static boolean лаваНаЛуче(class_1937 мир, class_243 от, class_243 до) {
-      double длина = от.method_1022(до);
+   static boolean лаваНаЛуче(Level мир, Vec3 от, Vec3 до) {
+      double длина = от.distanceTo(до);
       int шагов = Math.max(1, (int)Math.ceil(длина / 0.2));
-      class_2338.class_2339 к = new class_2338.class_2339();
+      BlockPos.MutableBlockPos к = new BlockPos.MutableBlockPos();
 
       for(int i = 1; i <= шагов; ++i) {
-         class_243 т = от.method_35590(до, (double)i / (double)шагов);
-         к.method_10103(class_3532.method_15357(т.field_1352), class_3532.method_15357(т.field_1351), class_3532.method_15357(т.field_1350));
-         if (мир.method_8316(к).method_15767(class_3486.field_15518)) {
+         Vec3 т = от.lerp(до, (double)i / (double)шагов);
+         к.set(Mth.floor(т.x), Mth.floor(т.y), Mth.floor(т.z));
+         if (мир.getFluidState(к).is(FluidTags.LAVA)) {
             return true;
          }
       }
@@ -1266,47 +1265,47 @@ public final class ПодЗемлёй {
       return false;
    }
 
-   static boolean темноВ(class_1937 мир, class_2338 где) {
-      return Math.max(мир.method_8314(class_1944.field_9282, где), мир.method_8314(class_1944.field_9284, где)) <= 3;
+   static boolean темноВ(Level мир, BlockPos где) {
+      return Math.max(мир.getBrightness(LightLayer.BLOCK, где), мир.getBrightness(LightLayer.SKY, где)) <= 3;
    }
 
-   static boolean темно(class_1937 мир, class_2338 руда) {
+   static boolean темно(Level мир, BlockPos руда) {
       int свет = 0;
 
-      for(class_2350 d : class_2350.values()) {
-         class_2338 перед = руда.method_10093(d);
-         if (мир.method_8320(перед).method_26215()) {
-            свет = Math.max(свет, Math.max(мир.method_8314(class_1944.field_9282, перед), мир.method_8314(class_1944.field_9284, перед)));
+      for(Direction d : Direction.values()) {
+         BlockPos перед = руда.relative(d);
+         if (мир.getBlockState(перед).isAir()) {
+            свет = Math.max(свет, Math.max(мир.getBrightness(LightLayer.BLOCK, перед), мир.getBrightness(LightLayer.SKY, перед)));
          }
       }
 
       return свет <= 3;
    }
 
-   static String где(BoryaEntity who, class_2338 руда) {
-      double выше = (double)руда.method_10264() + (double)0.5F - who.method_23318();
-      double вбок = Math.hypot((double)руда.method_10263() + (double)0.5F - who.method_23317(), (double)руда.method_10260() + (double)0.5F - who.method_23321());
+   static String где(BoryaEntity who, BlockPos руда) {
+      double выше = (double)руда.getY() + (double)0.5F - who.getY();
+      double вбок = Math.hypot((double)руда.getX() + (double)0.5F - who.getX(), (double)руда.getZ() + (double)0.5F - who.getZ());
       if (выше >= (double)3.0F) {
          return "наверху";
       } else if (выше <= (double)-2.0F) {
          return "внизу";
-      } else if (выше <= (double)-0.5F && верхОткрыт(who.method_37908(), руда)) {
+      } else if (выше <= (double)-0.5F && верхОткрыт(who.level(), руда)) {
          return вбок <= (double)4.0F ? "под ногами" : "на полу";
       } else {
          return "на стене";
       }
    }
 
-   static boolean верхОткрыт(class_1937 мир, class_2338 руда) {
-      class_2338 над = руда.method_10084();
-      return мир.method_8320(над).method_26220(мир, над).method_1110();
+   static boolean верхОткрыт(Level мир, BlockPos руда) {
+      BlockPos над = руда.above();
+      return мир.getBlockState(над).getCollisionShape(мир, над).isEmpty();
    }
 
-   private static class_2338 ближняя(List<class_2338> что, class_243 к) {
-      class_2338 лучшая = (class_2338)что.get(0);
+   private static BlockPos ближняя(List<BlockPos> что, Vec3 к) {
+      BlockPos лучшая = (BlockPos)что.get(0);
 
-      for(class_2338 р : что) {
-         if (class_243.method_24953(р).method_1025(к) < class_243.method_24953(лучшая).method_1025(к)) {
+      for(BlockPos р : что) {
+         if (Vec3.atCenterOf(р).distanceToSqr(к) < Vec3.atCenterOf(лучшая).distanceToSqr(к)) {
             лучшая = р;
          }
       }
@@ -1347,10 +1346,10 @@ public final class ПодЗемлёй {
       }
    }
 
-   public static record Показ(class_2338 где, class_243 точка, class_2960 вид, Set<String> нужно, Map<String, String> слова, long когда, String взгляд, String голос, class_243 откуда) {
+   public static record Показ(BlockPos где, Vec3 точка, ResourceLocation вид, Set<String> нужно, Map<String, String> слова, long когда, String взгляд, String голос, Vec3 откуда) {
    }
 
-   private static record Выкопал(class_2338 где, long когда) {
+   private static record Выкопал(BlockPos где, long когда) {
    }
 
    public static enum Как {
@@ -1364,8 +1363,8 @@ public final class ПодЗемлёй {
       }
    }
 
-   public static record Встреча(Как как, class_2960 вид, String метка, class_1297 моб, Set<String> есть, Set<String> нужно) {
-      public Встреча(Как как, class_2960 вид, String метка, class_1297 моб) {
+   public static record Встреча(Как как, ResourceLocation вид, String метка, Entity моб, Set<String> есть, Set<String> нужно) {
+      public Встреча(Как как, ResourceLocation вид, String метка, Entity моб) {
          this(как, вид, метка, моб, Set.of(), Set.of());
       }
    }

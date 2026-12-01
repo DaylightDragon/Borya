@@ -1,5 +1,11 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -10,11 +16,6 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1542;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_3218;
-
 public final class ЗаСаженцами implements Task {
    static final int RANK = 1;
    public static final String ИМЯ = "собирает саженцы";
@@ -60,11 +61,11 @@ public final class ЗаСаженцами implements Task {
       if (who.tasks().current() == this) {
          return !this.кончил;
       } else {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             if (Роща.свободен(who)) {
-               long сейчас = мир.method_8510();
+               long сейчас = мир.getGameTime();
                if (сейчас - this.смотрелВ < 40L) {
                   return !this.решено.isEmpty();
                }
@@ -95,19 +96,19 @@ public final class ЗаСаженцами implements Task {
       this.решено = List.of();
       this.кончил = this.цель.isEmpty();
       this.шаг = Шаг.СОБИРАТЬ;
-      this.начал = who.field_6012;
+      this.начал = who.tickCount;
       this.собирать = Math.min(3600, 1200 + Math.max(0, this.цель.size() - 1) * 600);
       this.посылка.сброс();
       this.сажалка.сброс();
       if (!this.кончил) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             who.роща().отпустить();
             List var5 = this.цель.stream().map(Роща.Срубленное::рамка).toList();
-            who.хочу("собирает саженцы", (e) -> var5.stream().anyMatch((р) -> р.method_1006(e.method_19538())) && Wood.упавшееСДерева(e.method_6983()) && !(e.method_24921() instanceof class_1657), мир.method_8510() + (long)this.собирать + 200L);
+            who.хочу("собирает саженцы", (e) -> var5.stream().anyMatch((р) -> р.contains(e.position())) && Wood.упавшееСДерева(e.getItem()) && !(e.getOwner() instanceof Player), мир.getGameTime() + (long)this.собирать + 200L);
             boolean ещёРаз = this.цель.stream().allMatch((с) -> с.заходов() > 0);
-            McFriend.LOGGER.info("Боря: роща — иду за саженцами к деревьям ({}): {}{}{}", new Object[]{this.цель.size(), this.цель.stream().map((с) -> с.низ().method_23854()).collect(Collectors.joining("; ")), ещёРаз ? ", ещё раз: нападало после" : "", this.цель.stream().anyMatch(Роща.Срубленное::вРоще) ? " (есть в роще)" : ""});
+            McFriend.LOGGER.info("Боря: роща — иду за саженцами к деревьям ({}): {}{}{}", new Object[]{this.цель.size(), this.цель.stream().map((с) -> с.низ().toShortString()).collect(Collectors.joining("; ")), ещёРаз ? ", ещё раз: нападало после" : "", this.цель.stream().anyMatch(Роща.Срубленное::вРоще) ? " (есть в роще)" : ""});
             if (!ещёРаз && Роща.тыРядом(who)) {
                Remark.сказать(who, Lines.САЖЕНЦЫ_ИДУ, this, who.роща().метки());
             }
@@ -120,9 +121,9 @@ public final class ЗаСаженцами implements Task {
 
    public void tick(BoryaEntity who) {
       if (!this.кончил) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             switch (this.шаг.ordinal()) {
                case 1:
                   if (this.сажалка.тик(мир, who, who.роща())) {
@@ -136,12 +137,12 @@ public final class ЗаСаженцами implements Task {
                   }
                   break;
                default:
-                  List<class_1542> лежит = this.цель.stream().flatMap((с) -> Роща.лежит(мир, с).stream()).distinct().toList();
-                  if (!лежит.isEmpty() && who.field_6012 - this.начал <= this.собирать) {
+                  List<ItemEntity> лежит = this.цель.stream().flatMap((с) -> Роща.лежит(мир, с).stream()).distinct().toList();
+                  if (!лежит.isEmpty() && who.tickCount - this.начал <= this.собирать) {
                      Stream var10000 = лежит.stream();
                      Objects.requireNonNull(who);
-                     class_1542 ближе = (class_1542)var10000.min(Comparator.comparingDouble(who::method_5858)).orElseThrow();
-                     this.посылка.к(who, ближе.method_24515(), ближе.method_19538(), (double)1.5F);
+                     ItemEntity ближе = (ItemEntity)var10000.min(Comparator.comparingDouble(who::distanceToSqr)).orElseThrow();
+                     this.посылка.к(who, ближе.blockPosition(), ближе.position(), (double)1.5F);
                      return;
                   }
 
@@ -169,9 +170,9 @@ public final class ЗаСаженцами implements Task {
 
    }
 
-   private void дальше(class_3218 мир, BoryaEntity who) {
+   private void дальше(ServerLevel мир, BoryaEntity who) {
       if (Роща.вМешке(who) > 0) {
-         who.роща().держать(мир.method_8510());
+         who.роща().держать(мир.getGameTime());
          this.кончил = true;
       } else if (this.шаг == Шаг.САЖАТЬ && !who.запасБлоков().уСвоегоДома(who)) {
          this.шаг = Шаг.ДОМОЙ;
@@ -183,14 +184,14 @@ public final class ЗаСаженцами implements Task {
 
    public boolean done(BoryaEntity who) {
       if (!this.кончил) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             if (this.шаг == Шаг.ДОМОЙ) {
                return false;
             }
 
-            return Роща.пораБросить(мир, who) || Роща.льёт(мир, who.method_24515());
+            return Роща.пораБросить(мир, who) || Роща.льёт(мир, who.blockPosition());
          }
       }
 
@@ -206,13 +207,13 @@ public final class ЗаСаженцами implements Task {
       this.сажалка.стоп(who);
       this.сажалка.сброс();
       this.домой.стоп(who);
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
-         if (!this.кончил && Роща.льёт(мир, who.method_24515())) {
-            who.роща().держать(мир.method_8510());
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
+         if (!this.кончил && Роща.льёт(мир, who.blockPosition())) {
+            who.роща().держать(мир.getGameTime());
          }
 
-         this.смотрелВ = мир.method_8510();
+         this.смотрелВ = мир.getGameTime();
       }
 
       this.цель = List.of();

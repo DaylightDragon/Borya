@@ -1,16 +1,16 @@
 package net.donila.friend.diary;
 
-import net.minecraft.class_1937;
-import net.minecraft.class_1959;
-import net.minecraft.class_2338;
-import net.minecraft.class_1959.class_1963;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.biome.Biome;
+
 
 public final class When {
    private When() {
    }
 
-   public static String словами(class_1937 мир, class_2338 где) {
-      String пора = пора(мир.method_8532());
+   public static String словами(Level мир, BlockPos где) {
+      String пора = пора(мир.getDayTime());
       String погода = погода(мир, где);
       return погода.isEmpty() ? пора : пора + ", " + погода;
    }
@@ -36,17 +36,17 @@ public final class When {
       }
    }
 
-   static String погода(class_1937 мир, class_2338 где) {
-      if (!мир.method_8401().method_156()) {
+   static String погода(Level мир, BlockPos где) {
+      if (!мир.getLevelData().isRaining()) {
          return "";
       } else {
-         class_1959.class_1963 осадки = ((class_1959)мир.method_23753(где).comp_349()).method_48162(где);
-         if (осадки == class_1963.field_9384) {
+         Biome.Precipitation осадки = ((Biome)мир.getBiome(где).value()).getPrecipitationAt(где);
+         if (осадки == Biome.Precipitation.NONE) {
             return "";
-         } else if (осадки == class_1963.field_9383) {
+         } else if (осадки == Biome.Precipitation.SNOW) {
             return "снег";
          } else {
-            return мир.method_8401().method_203() ? "гроза" : "дождь";
+            return мир.getLevelData().isThundering() ? "гроза" : "дождь";
          }
       }
    }

@@ -1,52 +1,53 @@
 package net.donila.friend.okno;
 
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+
+
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Meter;
-import net.minecraft.class_1799;
-import net.minecraft.class_8710;
-import net.minecraft.class_9129;
-import net.minecraft.class_9139;
-
-public record ОкноБориСостояние(int боря, int x, int y, int z, float здоровье, float здоровьеИз, float сытость, float сытостьИз, float силы, float силыИз, String дело, class_1799 значок, int значокОсобый, class_1799 вРуке, class_1799 вЛевой, float солнце, float дождь, float гроза, float блоки, int вещи) implements class_8710 {
-   public static final class_8710.class_9154<ОкноБориСостояние> TYPE = new class_8710.class_9154(McFriend.id("borya_window_state"));
-   public static final class_9139<class_9129, ОкноБориСостояние> CODEC = class_9139.method_56437(ОкноБориСостояние::записать, ОкноБориСостояние::прочитать);
+public record ОкноБориСостояние(int боря, int x, int y, int z, float здоровье, float здоровьеИз, float сытость, float сытостьИз, float силы, float силыИз, String дело, ItemStack значок, int значокОсобый, ItemStack вРуке, ItemStack вЛевой, float солнце, float дождь, float гроза, float блоки, int вещи) implements CustomPacketPayload {
+   public static final CustomPacketPayload.Type<ОкноБориСостояние> TYPE = new CustomPacketPayload.Type(McFriend.id("borya_window_state"));
+   public static final StreamCodec<RegistryFriendlyByteBuf, ОкноБориСостояние> CODEC = StreamCodec.of(ОкноБориСостояние::записать, ОкноБориСостояние::прочитать);
 
    public static ОкноБориСостояние из(BoryaEntity б) {
       Meter сыт = б.meters().get("сытость");
       Meter сил = б.meters().get("энергия");
       ДелоСтрокой.Дело дело = ДелоСтрокой.из(б);
-      return new ОкноБориСостояние(б.method_5628(), б.method_31477(), б.method_31478(), б.method_31479(), б.method_6032(), б.method_6063(), сыт == null ? 0.0F : (float)сыт.value(), сыт == null ? 0.0F : (float)сыт.max(), сил == null ? 0.0F : (float)сил.value(), сил == null ? 0.0F : (float)сил.max(), дело.строка(), дело.значок(), дело.особый(), б.method_6047().method_7972(), б.method_6079().method_7972(), б.method_37908().method_8597().method_28528(б.method_37908().method_8532()), б.method_37908().method_8430(1.0F), б.method_37908().method_8478(1.0F), б.запасБлоков().доляВОкне(б), б.запасДерева().вещиВОкне() | б.запасЖелеза().вОкне());
+      return new ОкноБориСостояние(б.getId(), б.getBlockX(), б.getBlockY(), б.getBlockZ(), б.getHealth(), б.getMaxHealth(), сыт == null ? 0.0F : (float)сыт.value(), сыт == null ? 0.0F : (float)сыт.max(), сил == null ? 0.0F : (float)сил.value(), сил == null ? 0.0F : (float)сил.max(), дело.строка(), дело.значок(), дело.особый(), б.getMainHandItem().copy(), б.getOffhandItem().copy(), б.level().dimensionType().timeOfDay(б.level().getDayTime()), б.level().getRainLevel(1.0F), б.level().getThunderLevel(1.0F), б.запасБлоков().доляВОкне(б), б.запасДерева().вещиВОкне() | б.запасЖелеза().вОкне());
    }
 
-   private static void записать(class_9129 buf, ОкноБориСостояние с) {
-      buf.method_10804(с.боря);
-      buf.method_10804(с.x);
-      buf.method_10804(с.y);
-      buf.method_10804(с.z);
-      buf.method_52941(с.здоровье);
-      buf.method_52941(с.здоровьеИз);
-      buf.method_52941(с.сытость);
-      buf.method_52941(с.сытостьИз);
-      buf.method_52941(с.силы);
-      buf.method_52941(с.силыИз);
-      buf.method_10814(с.дело);
-      class_1799.field_49268.encode(buf, с.значок);
-      buf.method_52997(с.значокОсобый);
-      class_1799.field_49268.encode(buf, с.вРуке);
-      class_1799.field_49268.encode(buf, с.вЛевой);
-      buf.method_52941(с.солнце);
-      buf.method_52941(с.дождь);
-      buf.method_52941(с.гроза);
-      buf.method_52941(с.блоки);
-      buf.method_10804(с.вещи);
+   private static void записать(RegistryFriendlyByteBuf buf, ОкноБориСостояние с) {
+      buf.writeVarInt(с.боря);
+      buf.writeVarInt(с.x);
+      buf.writeVarInt(с.y);
+      buf.writeVarInt(с.z);
+      buf.writeFloat(с.здоровье);
+      buf.writeFloat(с.здоровьеИз);
+      buf.writeFloat(с.сытость);
+      buf.writeFloat(с.сытостьИз);
+      buf.writeFloat(с.силы);
+      buf.writeFloat(с.силыИз);
+      buf.writeUtf(с.дело);
+      ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, с.значок);
+      buf.writeByte(с.значокОсобый);
+      ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, с.вРуке);
+      ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, с.вЛевой);
+      buf.writeFloat(с.солнце);
+      buf.writeFloat(с.дождь);
+      buf.writeFloat(с.гроза);
+      buf.writeFloat(с.блоки);
+      buf.writeVarInt(с.вещи);
    }
 
-   private static ОкноБориСостояние прочитать(class_9129 buf) {
-      return new ОкноБориСостояние(buf.method_10816(), buf.method_10816(), buf.method_10816(), buf.method_10816(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.method_19772(), (class_1799)class_1799.field_49268.decode(buf), buf.readByte(), (class_1799)class_1799.field_49268.decode(buf), (class_1799)class_1799.field_49268.decode(buf), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.method_10816());
+   private static ОкноБориСостояние прочитать(RegistryFriendlyByteBuf buf) {
+      return new ОкноБориСостояние(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readUtf(), (ItemStack)ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readByte(), (ItemStack)ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), (ItemStack)ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readVarInt());
    }
 
-   public class_8710.class_9154<? extends class_8710> method_56479() {
+   public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
       return TYPE;
    }
 }

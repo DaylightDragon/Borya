@@ -1,5 +1,20 @@
 package net.donila.friend.client.skills;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.platform.Window;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
+import com.mojang.math.Axis;
+import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
+
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,22 +26,8 @@ import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1041;
-import net.minecraft.class_1109;
-import net.minecraft.class_156;
-import net.minecraft.class_1799;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_332;
-import net.minecraft.class_3414;
-import net.minecraft.class_3417;
-import net.minecraft.class_437;
-import net.minecraft.class_4587;
-import net.minecraft.class_7833;
-import net.minecraft.class_8002;
-
 @Environment(EnvType.CLIENT)
-public class BranchScreen extends class_437 {
+public class BranchScreen extends Screen {
    private static final int ШИР = 370;
    private static final int ВЫС = 244;
    private static final int РАМКА = 9;
@@ -35,11 +36,11 @@ public class BranchScreen extends class_437 {
    private static final int ШАГ = 46;
    private static final int КАРТ_Ш = 374;
    private static final int КАРТ_В = 253;
-   private static final class_2960 КРИТ = class_2960.method_60656("textures/particle/critical_hit.png");
-   private static final class_2960 ВЗМАХ = class_2960.method_60656("textures/particle/sweep_3.png");
-   private static final class_2960 ОПЫТ_ФОН = class_2960.method_60656("hud/experience_bar_background");
-   private static final class_2960 ОПЫТ = class_2960.method_60656("hud/experience_bar_progress");
-   private final class_437 родитель;
+   private static final ResourceLocation КРИТ = ResourceLocation.withDefaultNamespace("textures/particle/critical_hit.png");
+   private static final ResourceLocation ВЗМАХ = ResourceLocation.withDefaultNamespace("textures/particle/sweep_3.png");
+   private static final ResourceLocation ОПЫТ_ФОН = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
+   private static final ResourceLocation ОПЫТ = ResourceLocation.withDefaultNamespace("hud/experience_bar_progress");
+   private final Screen родитель;
    private final Branches.Ветка ветка;
    private static final int ВЫЕЗД = 160;
    private static final int ВОЗВРАТ = 120;
@@ -49,17 +50,17 @@ public class BranchScreen extends class_437 {
    private Branches.Узел под;
    private long подсказкаС;
 
-   public BranchScreen(class_437 родитель, Branches.Ветка ветка) {
-      super(class_2561.method_43470(ветка.название()));
+   public BranchScreen(Screen родитель, Branches.Ветка ветка) {
+      super(Component.literal(ветка.название()));
       this.родитель = родитель;
       this.ветка = ветка;
    }
 
-   public void method_25419() {
-      this.field_22787.method_1507(this.родитель);
+   public void onClose() {
+      this.minecraft.setScreen(this.родитель);
    }
 
-   public boolean method_25421() {
+   public boolean isPauseScreen() {
       return false;
    }
 
@@ -71,19 +72,19 @@ public class BranchScreen extends class_437 {
       }
    }
 
-   public boolean method_25402(double mouseX, double mouseY, int кнопка) {
+   public boolean mouseClicked(double mouseX, double mouseY, int кнопка) {
       if (кнопка == 0 && this.под != null && this.вид(this.под) == Branches.Вид.МОЖНО) {
          if (BoryaProgress.взять(this.под.id())) {
-            this.field_22787.method_1483().method_4873(class_1109.method_47978(class_3417.field_15015, 1.0F));
-            SkillSounds.звук(class_3417.field_14627, 0.22, 1.1);
-            SkillSounds.звук(class_3417.field_26980, (double)0.5F, (double)1.0F);
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            SkillSounds.звук(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22, 1.1);
+            SkillSounds.звук(SoundEvents.AMETHYST_BLOCK_CHIME, (double)0.5F, (double)1.0F);
          } else {
-            SkillSounds.звук((class_3414)class_3417.field_14624.comp_349(), 0.35, 0.7);
+            SkillSounds.звук((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);
          }
 
          return true;
       } else {
-         return super.method_25402(mouseX, mouseY, кнопка);
+         return super.mouseClicked(mouseX, mouseY, кнопка);
       }
    }
 
@@ -96,8 +97,8 @@ public class BranchScreen extends class_437 {
    }
 
    private float масштаб() {
-      class_1041 окно = this.field_22787.method_22683();
-      return (float)((double)FightScreen.пикселейНаТочку(окно, 370, 244) / окно.method_4495());
+      Window окно = this.minecraft.getWindow();
+      return (float)((double)FightScreen.пикселейНаТочку(окно, 370, 244) / окно.getGuiScale());
    }
 
    private Ход ход(Branches.Узел n) {
@@ -157,32 +158,32 @@ public class BranchScreen extends class_437 {
       }
    }
 
-   public void method_25394(class_332 g, int mouseX, int mouseY, float partialTick) {
-      this.method_25420(g, mouseX, mouseY, partialTick);
-      long now = class_156.method_658();
+   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+      this.renderBackground(g, mouseX, mouseY, partialTick);
+      long now = Util.getMillis();
       float k = this.масштаб();
-      class_1041 окно = this.field_22787.method_22683();
-      double gs = окно.method_4495();
+      Window окно = this.minecraft.getWindow();
+      double gs = окно.getGuiScale();
       double p = (double)k * gs;
-      float x0 = (float)(Math.floor(((double)окно.method_4489() - (double)370.0F * p) / (double)2.0F) / gs);
-      float y0 = (float)(Math.floor(((double)окно.method_4506() - (double)244.0F * p) / (double)2.0F + (double)3.0F * p) / gs);
+      float x0 = (float)(Math.floor(((double)окно.getWidth() - (double)370.0F * p) / (double)2.0F) / gs);
+      float y0 = (float)(Math.floor(((double)окно.getHeight() - (double)244.0F * p) / (double)2.0F + (double)3.0F * p) / gs);
       Branches.Узел над = this.найти((double)(((float)mouseX - x0) / k), (double)(((float)mouseY - y0) / k));
       if (над != this.под) {
          this.под = над;
          this.навести(над, now);
          if (над != null) {
-            SkillSounds.звук((class_3414)class_3417.field_15204.comp_349(), 0.15, 1.6 * ((double)SkillSounds.разброс() * 0.05 + (double)1.0F));
+            SkillSounds.звук((SoundEvent)SoundEvents.NOTE_BLOCK_HAT.value(), 0.15, 1.6 * ((double)SkillSounds.разброс() * 0.05 + (double)1.0F));
             this.подсказкаС = now;
          }
       }
 
       this.шаг(now);
-      class_4587 pose = g.method_51448();
-      pose.method_22903();
-      pose.method_46416(x0, y0, 0.0F);
-      pose.method_22905(k, k, 1.0F);
+      PoseStack pose = g.pose();
+      pose.pushPose();
+      pose.translate(x0, y0, 0.0F);
+      pose.scale(k, k, 1.0F);
       RenderSystem.enableBlend();
-      g.method_25290(this.ветка.окно(), -2, -7, 0.0F, 0.0F, 374, 253, 374, 253);
+      g.blit(this.ветка.окно(), -2, -7, 0.0F, 0.0F, 374, 253, 374, 253);
       this.связи(g);
 
       for(Branches.Узел n : this.ветка.узлы()) {
@@ -198,13 +199,13 @@ public class BranchScreen extends class_437 {
 
       this.опыт(g);
       if (this.под != null) {
-         this.подсказка(g, this.под, now, ((float)this.field_22789 - x0) / k);
+         this.подсказка(g, this.под, now, ((float)this.width - x0) / k);
       }
 
-      pose.method_22909();
+      pose.popPose();
    }
 
-   private void связи(class_332 g) {
+   private void связи(GuiGraphics g) {
       for(int r = 0; r < 4; ++r) {
          if (!this.ветка.безСвязей().contains(r)) {
             Branches.Узел пред = null;
@@ -217,8 +218,8 @@ public class BranchScreen extends class_437 {
                      int x2 = цх(n);
                      int y = цу(n);
                      boolean вкл = this.вид(пред) == Branches.Вид.ЕСТЬ && this.вид(n) == Branches.Вид.ЕСТЬ;
-                     g.method_25294(x1 - 1, y - 1, x2 + 2, y + 2, -956301312);
-                     g.method_25294(x1, y, x2 + 1, y + 1, вкл ? -1 : -8224120);
+                     g.fill(x1 - 1, y - 1, x2 + 2, y + 2, -956301312);
+                     g.fill(x1, y, x2 + 1, y + 1, вкл ? -1 : -8224120);
                   }
 
                   пред = n;
@@ -239,24 +240,24 @@ public class BranchScreen extends class_437 {
       return null;
    }
 
-   private void кружок(class_332 g, Branches.Узел n, int рост) {
+   private void кружок(GuiGraphics g, Branches.Узел n, int рост) {
       int cx = цх(n);
       int cy = цу(n);
-      g.method_51452();
+      g.flush();
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
-      g.method_52706(McFriend.id("skills/branch_shadow"), cx - 26, cy - 24, 52, 52);
+      g.blitSprite(McFriend.id("skills/branch_shadow"), cx - 26, cy - 24, 52, 52);
       Branches.Вид в = this.вид(n);
       if (в == Branches.Вид.ЕСТЬ) {
-         g.method_52706(McFriend.id("skills/branch_gold_" + рост), cx - 24, cy - 24, 48, 48);
+         g.blitSprite(McFriend.id("skills/branch_gold_" + рост), cx - 24, cy - 24, 48, 48);
       }
 
-      g.method_52706(McFriend.id(в == Branches.Вид.ПУСТО ? "skills/branch_empty_" + рост : "skills/borya_3_" + рост), cx - 24, cy - 24, 48, 48);
+      g.blitSprite(McFriend.id(в == Branches.Вид.ПУСТО ? "skills/branch_empty_" + рост : "skills/borya_3_" + рост), cx - 24, cy - 24, 48, 48);
    }
 
-   private void значок(class_332 g, Branches.Узел n, double f) {
+   private void значок(GuiGraphics g, Branches.Узел n, double f) {
       if (n.вид() == Branches.Вид.ПУСТО) {
-         g.method_51433(this.field_22793, "?", цх(n) - 2, цу(n) - 4, 10132122, true);
+         g.drawString(this.font, "?", цх(n) - 2, цу(n) - 4, 10132122, true);
       } else {
          float cx = (float)цх(n) + n.sx();
          float cy = (float)цу(n) + n.sy() - (float)Math.max((double)0.0F, f);
@@ -291,61 +292,61 @@ public class BranchScreen extends class_437 {
       }
    }
 
-   private void предмет(class_332 g, class_1799 s, float x, float y, float мас, float угол, float px, float py, float z, float r, float gg, float b, float a) {
-      class_4587 pose = g.method_51448();
-      pose.method_22903();
-      pose.method_46416(x + px * мас, y + py * мас, z);
+   private void предмет(GuiGraphics g, ItemStack s, float x, float y, float мас, float угол, float px, float py, float z, float r, float gg, float b, float a) {
+      PoseStack pose = g.pose();
+      pose.pushPose();
+      pose.translate(x + px * мас, y + py * мас, z);
       if (угол != 0.0F) {
-         pose.method_22907(class_7833.field_40718.rotationDegrees(угол));
+         pose.mulPose(Axis.ZP.rotationDegrees(угол));
       }
 
-      pose.method_46416(-16.0F * мас - px * мас, -16.0F * мас - py * мас, 0.0F);
-      pose.method_22905(2.0F * мас, 2.0F * мас, 1.0F);
+      pose.translate(-16.0F * мас - px * мас, -16.0F * мас - py * мас, 0.0F);
+      pose.scale(2.0F * мас, 2.0F * мас, 1.0F);
       RenderSystem.setShaderColor(r, gg, b, a);
-      g.method_51427(s, 0, 0);
-      g.method_51452();
+      g.renderItem(s, 0, 0);
+      g.flush();
       RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-      pose.method_22909();
+      pose.popPose();
    }
 
-   private void поверх(class_332 g, class_2960 tex, float x, float y, float мас, int u, int v, int размер, int текстура, float z, float a) {
-      class_4587 pose = g.method_51448();
-      pose.method_22903();
-      pose.method_46416(x - 16.0F * мас, y - 16.0F * мас, z);
-      pose.method_22905(2.0F * мас, 2.0F * мас, 1.0F);
+   private void поверх(GuiGraphics g, ResourceLocation tex, float x, float y, float мас, int u, int v, int размер, int текстура, float z, float a) {
+      PoseStack pose = g.pose();
+      pose.pushPose();
+      pose.translate(x - 16.0F * мас, y - 16.0F * мас, z);
+      pose.scale(2.0F * мас, 2.0F * мас, 1.0F);
       RenderSystem.enableBlend();
       RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, a);
-      g.method_25293(tex, u, v, размер, размер, 0.0F, 0.0F, текстура, текстура, текстура, текстура);
+      g.blit(tex, u, v, размер, размер, 0.0F, 0.0F, текстура, текстура, текстура, текстура);
       RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-      pose.method_22909();
+      pose.popPose();
    }
 
-   private void опыт(class_332 g) {
+   private void опыт(GuiGraphics g) {
       int ox = 185;
       int oy = 40;
-      g.method_51452();
+      g.flush();
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
-      g.method_52706(ОПЫТ_ФОН, ox - 91, oy, 182, 5);
+      g.blitSprite(ОПЫТ_ФОН, ox - 91, oy, 182, 5);
       int пw = (int)Math.floor((double)(182.0F * BoryaProgress.доля()));
       if (пw > 0) {
-         g.method_52708(ОПЫТ, 182, 5, 0, 0, ox - 91, oy, пw, 5);
+         g.blitSprite(ОПЫТ, 182, 5, 0, 0, ox - 91, oy, пw, 5);
       }
 
       int очки = BoryaProgress.очки();
       if (очки > 0) {
          String тк = "Очки: " + очки;
-         g.method_51433(this.field_22793, тк, 353 - this.field_22793.method_1727(тк), oy - 2, 8453920, true);
+         g.drawString(this.font, тк, 353 - this.font.width(тк), oy - 2, 8453920, true);
       }
 
       String ур = String.valueOf(BoryaProgress.заработано());
-      int ux = ox - this.field_22793.method_1727(ур) / 2 + 1;
+      int ux = ox - this.font.width(ур) / 2 + 1;
       int uy = oy - 9;
-      g.method_51433(this.field_22793, ур, ux + 1, uy, 0, false);
-      g.method_51433(this.field_22793, ур, ux - 1, uy, 0, false);
-      g.method_51433(this.field_22793, ур, ux, uy + 1, 0, false);
-      g.method_51433(this.field_22793, ур, ux, uy - 1, 0, false);
-      g.method_51433(this.field_22793, ур, ux, uy, 8453920, false);
+      g.drawString(this.font, ур, ux + 1, uy, 0, false);
+      g.drawString(this.font, ур, ux - 1, uy, 0, false);
+      g.drawString(this.font, ур, ux, uy + 1, 0, false);
+      g.drawString(this.font, ур, ux, uy - 1, 0, false);
+      g.drawString(this.font, ур, ux, uy, 8453920, false);
    }
 
    private String предыдущий(Branches.Узел n) {
@@ -382,7 +383,7 @@ public class BranchScreen extends class_437 {
       }
    }
 
-   private void подсказка(class_332 g, Branches.Узел n, long now, float справа) {
+   private void подсказка(GuiGraphics g, Branches.Узел n, long now, float справа) {
       List<FightScreen.Строка> строки = this.строки(n);
       double τ = (double)(now - this.подсказкаС) - (double)6000.0F;
 
@@ -413,53 +414,53 @@ public class BranchScreen extends class_437 {
       double p = Math.min((double)1.0F, (double)(now - this.подсказкаС) / (double)160.0F);
       double м = Math.max((double)0.0F, сПерелётом(p));
       if (!(м < 0.01)) {
-         class_4587 pose = g.method_51448();
-         pose.method_22903();
-         pose.method_46416((float)ox, (float)ay, 400.0F);
-         pose.method_22905((float)м, (float)м, 1.0F);
-         pose.method_46416((float)(-ox), (float)(-ay), 0.0F);
-         class_8002.method_47946(g, x, y, w, h, 0);
+         PoseStack pose = g.pose();
+         pose.pushPose();
+         pose.translate((float)ox, (float)ay, 400.0F);
+         pose.scale((float)м, (float)м, 1.0F);
+         pose.translate((float)(-ox), (float)(-ay), 0.0F);
+         TooltipRenderUtil.renderTooltipBackground(g, x, y, w, h, 0);
          int yy = y;
 
          for(int i = 0; i < строки.size(); ++i) {
             FightScreen.Строка s = (FightScreen.Строка)строки.get(i);
             int c = -16777216 | s.c;
-            g.method_51433(this.field_22793, s.t, x, yy, c, true);
+            g.drawString(this.font, s.t, x, yy, c, true);
             if (s.хвост != null) {
-               this.текст(g, s.хвост, x + this.field_22793.method_1727(s.t) + 4, yy, FightScreen.сАльфой(c, s.хвостА));
+               this.текст(g, s.хвост, x + this.font.width(s.t) + 4, yy, FightScreen.сАльфой(c, s.хвостА));
             }
 
             if (s.хвост2 != null && s.хвост2А > (double)0.0F) {
-               int x2 = x + this.field_22793.method_1727(s.t) + 4 + this.field_22793.method_1727(s.хвост);
+               int x2 = x + this.font.width(s.t) + 4 + this.font.width(s.хвост);
                this.текст(g, s.хвост2, x2, yy, FightScreen.сАльфой(c, s.хвост2А));
                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)s.хвост2А);
-               FightScreen.картинка(g, FightScreen.ТРОЛЛЬ, (double)(x2 + this.field_22793.method_1727(s.хвост2) + 4), (double)(yy + 4) - (double)6.0F, (double)FightScreen.КАРТИНКА_Ш, (double)12.0F, 0, 0, 68, 64, 68, 64);
+               FightScreen.картинка(g, FightScreen.ТРОЛЛЬ, (double)(x2 + this.font.width(s.хвост2) + 4), (double)(yy + 4) - (double)6.0F, (double)FightScreen.КАРТИНКА_Ш, (double)12.0F, 0, 0, 68, 64, 68, 64);
                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             }
 
             yy += 10 + (i == 0 ? 2 : 0);
          }
 
-         pose.method_22909();
+         pose.popPose();
       }
    }
 
    private int ширина(FightScreen.Строка s) {
-      int w = this.field_22793.method_1727(s.t);
+      int w = this.font.width(s.t);
       if (s.хвост != null && s.шире > (double)0.0F) {
-         w += (int)Math.round((double)(4 + this.field_22793.method_1727(s.хвост)) * s.шире);
+         w += (int)Math.round((double)(4 + this.font.width(s.хвост)) * s.шире);
       }
 
       if (s.хвост2 != null && s.шире2 > (double)0.0F) {
-         w += (int)Math.round((double)(this.field_22793.method_1727(s.хвост2) + 4 + FightScreen.КАРТИНКА_Ш) * s.шире2);
+         w += (int)Math.round((double)(this.font.width(s.хвост2) + 4 + FightScreen.КАРТИНКА_Ш) * s.шире2);
       }
 
       return w;
    }
 
-   private void текст(class_332 g, String s, int x, int y, int argb) {
+   private void текст(GuiGraphics g, String s, int x, int y, int argb) {
       if (argb >>> 24 >= 4) {
-         g.method_51433(this.field_22793, s, x, y, argb, true);
+         g.drawString(this.font, s, x, y, argb, true);
       }
 
    }

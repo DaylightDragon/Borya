@@ -1,5 +1,14 @@
 package net.donila.friend.item;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -13,75 +22,67 @@ import net.donila.friend.move.Route;
 import net.donila.friend.move.Router;
 import net.donila.friend.move.Terrain;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_1269;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1838;
-import net.minecraft.class_2338;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
-
-public class Marker extends class_1792 {
+public class Marker extends Item {
    private static final int MAX_POINTS = 16;
    public static final int CHANNEL = 2;
-   private static final Map<UUID, List<class_2338>> POINTS = new HashMap();
+   private static final Map<UUID, List<BlockPos>> POINTS = new HashMap();
 
-   public Marker(class_1792.class_1793 properties) {
+   public Marker(Item.Properties properties) {
       super(properties);
    }
 
-   public class_1269 method_7884(class_1838 context) {
-      if (context.method_8045().field_9236) {
-         return class_1269.field_5812;
+   public InteractionResult useOn(UseOnContext context) {
+      if (context.getLevel().isClientSide) {
+         return InteractionResult.SUCCESS;
       } else {
-         class_1657 player = context.method_8036();
+         Player player = context.getPlayer();
          if (player == null) {
-            return class_1269.field_5811;
+            return InteractionResult.PASS;
          } else {
-            class_2338 spot = Terrain.footing(context.method_8045(), context.method_8037().method_10093(context.method_8038()), 1.8);
-            return player.method_5715() ? this.finish(player) : this.add(player, spot);
+            BlockPos spot = Terrain.footing(context.getLevel(), context.getClickedPos().relative(context.getClickedFace()), 1.8);
+            return player.isShiftKeyDown() ? this.finish(player) : this.add(player, spot);
          }
       }
    }
 
-   private class_1269 add(class_1657 player, class_2338 spot) {
-      List<class_2338> points = (List)POINTS.computeIfAbsent(player.method_5667(), (id) -> new ArrayList());
+   private InteractionResult add(Player player, BlockPos spot) {
+      List<BlockPos> points = (List)POINTS.computeIfAbsent(player.getUUID(), (id) -> new ArrayList());
       if (points.size() >= 16) {
          say(player, "Точек уже 16. Заверши шифтом");
-         return class_1269.field_5814;
+         return InteractionResult.FAIL;
       } else {
          points.add(spot);
          draw(player, points);
          int var10001 = points.size();
-         say(player, "Точка " + var10001 + ": " + spot.method_23854() + " (шифт — закончить)");
-         return class_1269.field_21466;
+         say(player, "Точка " + var10001 + ": " + spot.toShortString() + " (шифт — закончить)");
+         return InteractionResult.CONSUME;
       }
    }
 
-   private class_1269 finish(class_1657 player) {
-      List<class_2338> points = (List)POINTS.remove(player.method_5667());
+   private InteractionResult finish(Player player) {
+      List<BlockPos> points = (List)POINTS.remove(player.getUUID());
       if (points != null && !points.isEmpty()) {
          if (points.size() < 2) {
             say(player, "Нужно хотя бы две точки");
             draw(player, List.of());
-            return class_1269.field_5814;
+            return InteractionResult.FAIL;
          } else {
             report(player, points);
             say(player, "Разметка из " + points.size() + " точек — разбор в логе");
-            return class_1269.field_21466;
+            return InteractionResult.CONSUME;
          }
       } else {
          say(player, "Разметка пуста");
-         return class_1269.field_5814;
+         return InteractionResult.FAIL;
       }
    }
 
-   private static void report(class_1657 player, List<class_2338> points) {
+   private static void report(Player player, List<BlockPos> points) {
       Moves.Body body = WalkerEntity.defaultBody().jumping();
       McFriend.LOGGER.info("=== РАЗМЕТКА ЧЕЛОВЕКА: {} точек ===", points.size());
 
       for(int i = 0; i < points.size(); ++i) {
-         McFriend.LOGGER.info("точка {}: {}", i + 1, ((class_2338)points.get(i)).method_23854());
+         McFriend.LOGGER.info("точка {}: {}", i + 1, ((BlockPos)points.get(i)).toShortString());
       }
 
       McFriend.LOGGER.info("--- проверка по отрезкам ---");
@@ -89,15 +90,15 @@ public class Marker extends class_1792 {
       double total = (double)0.0F;
 
       for(int i = 0; i + 1 < points.size(); ++i) {
-         class_2338 from = (class_2338)points.get(i);
-         class_2338 to = (class_2338)points.get(i + 1);
-         Route leg = Router.find(player.method_37908(), from, to, body);
+         BlockPos from = (BlockPos)points.get(i);
+         BlockPos to = (BlockPos)points.get(i + 1);
+         Route leg = Router.find(player.level(), from, to, body);
          if (leg.reached()) {
             ++passed;
             total += leg.cost();
          }
 
-         McFriend.LOGGER.info("отрезок {} ({} -> {}): {} | {} ходов, цена {}, клеток {}", new Object[]{i + 1, from.method_23854(), to.method_23854(), leg.why(), leg.size(), String.format("%.1f", leg.cost()), leg.visited()});
+         McFriend.LOGGER.info("отрезок {} ({} -> {}): {} | {} ходов, цена {}, клеток {}", new Object[]{i + 1, from.toShortString(), to.toShortString(), leg.why(), leg.size(), String.format("%.1f", leg.cost()), leg.visited()});
       }
 
       int legs = points.size() - 1;
@@ -110,13 +111,13 @@ public class Marker extends class_1792 {
 
    }
 
-   private static void draw(class_1657 player, List<class_2338> points) {
-      if (player instanceof class_3222 server) {
-         ServerPlayNetworking.send(server, new RouteReport(player.method_5628(), List.copyOf(points), List.of(), -1, (class_2338)null, 2));
+   private static void draw(Player player, List<BlockPos> points) {
+      if (player instanceof ServerPlayer server) {
+         ServerPlayNetworking.send(server, new RouteReport(player.getId(), List.copyOf(points), List.of(), -1, (BlockPos)null, 2));
       }
    }
 
-   private static void say(class_1657 player, String text) {
-      player.method_7353(class_2561.method_43470("[разметка] " + text), true);
+   private static void say(Player player, String text) {
+      player.displayClientMessage(Component.literal("[разметка] " + text), true);
    }
 }

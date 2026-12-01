@@ -1,30 +1,31 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.vehicle.Minecart;
+
+
 import java.lang.reflect.Field;
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.OwnLoading;
 import net.donila.friend.mind.Settings;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1303;
-import net.minecraft.class_1542;
-import net.minecraft.class_1667;
-import net.minecraft.class_1688;
-import net.minecraft.class_1690;
-import net.minecraft.class_1695;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1923;
-import net.minecraft.class_1937;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-import net.minecraft.class_2902.class_2903;
-
 public final class ПроверкаДвенадцатое {
    static final int ПОЛЕ_X = 4780;
    static final int ПОЛЕ_Z = -3100;
@@ -36,11 +37,11 @@ public final class ПроверкаДвенадцатое {
    static final int У_МОРЯ_Z = -626;
    static final int ОЗЕРО_X = 4600;
    static final int ОЗЕРО_Z = -3150;
-   static final class_2338 ДЕРЕВО = new class_2338(1803, 70, -835);
-   public static final List<Проверка.Пункт> ПУНКТЫ = List.of(new Проверка.Пункт("Проверка: еда от тебя, пока ищет зверя", "Боря голоден и ищет зверя, зверей вокруг нет. У тебя 4 жареные курицы. Подойди к Боре, пока он ищет, и кинь ему одну (Q), глядя на него, хоть на бегу.", "Бросает искать, идёт к курице и сразу берёт её, благодарит и ест. Пока ты не кинул, ходит по округе, ищет зверя.", (с) -> ПроверкаГолод.голодный(с, (double)4.0F, (б) -> тебе(с, new class_1799(class_1802.field_8544, 4)))), new Проверка.Пункт("Проверка: долго шёл к тебе", "Боря в 70 блоках к западу от тебя и будто уже 10 минут идёт к тебе. «Иди за мной» включена. Стой на месте и жди, пока он дойдёт.", "Идёт к тебе (может незаметно появиться поближе). Подойдя, радостно говорит, что долго шёл, например «Наконец-то мы вместе! Я так скучал.». Один раз.", (с) -> с.поле(4780, -3100, 70).заТобой().через(5, (б) -> б.разлука().врозь(12040L))), new Проверка.Пункт("Проверка: под деревом после дождя", "Боря под тем самым деревом из игры, на острове. Ты на берегу в 210 блоках к югу. Идёт дождь, «Иди за мной» включена. Через 15 секунд дождь кончится. Открой окно на H и смотри.", "Кончился дождь, и Боря сразу выходит из-под дерева и идёт к тебе, дальше плывёт: в окне «Где он: в N блоках от тебя», и N становится меньше. На месте не стоит.", ПроверкаДвенадцатое::подДеревом), new Проверка.Пункт("Проверка: окно H, Боря издалека", "Боря в 240 блоках к западу и идёт к тебе, «Иди за мной» включена. Открой окно на H и смотри минуту.", "Боря в окне идёт ровно, без рывков. Голова смотрит туда, куда он идёт, а не в твою сторону. В рамке «Где он: в N блоках от тебя», N становится меньше.", (с) -> далеко(с).заТобой().через(3, ПроверкаДвенадцатое::неБылРядом)), new Проверка.Пункт("Проверка: окно H, Боря под водой", "Боря нырнул в озеро прямо у тебя. Сразу открой окно на H. Пока он глубоко, камера окна под водой; у поверхности опусти её мышью.", "Камера окна под водой: всё в синей дымке цвета воды, как в игре, видно ближе, неба нет. Сперва темнее и гуще, через несколько секунд светлее, как у тебя, когда ныряешь. Борю видно. Камера над водой: Борю видно сквозь воду, круглой дыры в воде нет.", (с) -> с.уОзера(4600, -3150).через(10, (б) -> {
+   static final BlockPos ДЕРЕВО = new BlockPos(1803, 70, -835);
+   public static final List<Проверка.Пункт> ПУНКТЫ = List.of(new Проверка.Пункт("Проверка: еда от тебя, пока ищет зверя", "Боря голоден и ищет зверя, зверей вокруг нет. У тебя 4 жареные курицы. Подойди к Боре, пока он ищет, и кинь ему одну (Q), глядя на него, хоть на бегу.", "Бросает искать, идёт к курице и сразу берёт её, благодарит и ест. Пока ты не кинул, ходит по округе, ищет зверя.", (с) -> ПроверкаГолод.голодный(с, (double)4.0F, (б) -> тебе(с, new ItemStack(Items.COOKED_CHICKEN, 4)))), new Проверка.Пункт("Проверка: долго шёл к тебе", "Боря в 70 блоках к западу от тебя и будто уже 10 минут идёт к тебе. «Иди за мной» включена. Стой на месте и жди, пока он дойдёт.", "Идёт к тебе (может незаметно появиться поближе). Подойдя, радостно говорит, что долго шёл, например «Наконец-то мы вместе! Я так скучал.». Один раз.", (с) -> с.поле(4780, -3100, 70).заТобой().через(5, (б) -> б.разлука().врозь(12040L))), new Проверка.Пункт("Проверка: под деревом после дождя", "Боря под тем самым деревом из игры, на острове. Ты на берегу в 210 блоках к югу. Идёт дождь, «Иди за мной» включена. Через 15 секунд дождь кончится. Открой окно на H и смотри.", "Кончился дождь, и Боря сразу выходит из-под дерева и идёт к тебе, дальше плывёт: в окне «Где он: в N блоках от тебя», и N становится меньше. На месте не стоит.", ПроверкаДвенадцатое::подДеревом), new Проверка.Пункт("Проверка: окно H, Боря издалека", "Боря в 240 блоках к западу и идёт к тебе, «Иди за мной» включена. Открой окно на H и смотри минуту.", "Боря в окне идёт ровно, без рывков. Голова смотрит туда, куда он идёт, а не в твою сторону. В рамке «Где он: в N блоках от тебя», N становится меньше.", (с) -> далеко(с).заТобой().через(3, ПроверкаДвенадцатое::неБылРядом)), new Проверка.Пункт("Проверка: окно H, Боря под водой", "Боря нырнул в озеро прямо у тебя. Сразу открой окно на H. Пока он глубоко, камера окна под водой; у поверхности опусти её мышью.", "Камера окна под водой: всё в синей дымке цвета воды, как в игре, видно ближе, неба нет. Сперва темнее и гуще, через несколько секунд светлее, как у тебя, когда ныряешь. Борю видно. Камера над водой: Борю видно сквозь воду, круглой дыры в воде нет.", (с) -> с.уОзера(4600, -3150).через(10, (б) -> {
          int y = рельеф(с.мир, 4600, -3150);
-         б.method_5859((double)4600.5F, (double)(y - 4), (double)-3155.5F);
-      })), new Проверка.Пункт("Проверка: окно H, вещи рядом с Борей", "Боря рядом и ждёт. Вокруг него вещи на земле, стрела, лодка, вагонетка и шарики опыта. Открой окно на H, покрути камеру мышью.", "В окне видно и вещи на земле (крутятся), и стрелу, и лодку, и вагонетку, и шарики опыта. Мир в окне виден дальше, чем раньше: до 30 блоков от Бори, потом дымка.", (с) -> рядом(с, 6).подождиМеня().через(20, ПроверкаДвенадцатое::вещиВокруг)), new Проверка.Пункт("Проверка: окно H, вещи у Бори издалека", "Боря в 240 блоках к западу, ждёт на месте, вокруг него вещи на земле, стрела, лодка, вагонетка и шарики опыта. Открой окно на H.", "Всё то же видно и издалека: вещи на земле, стрела, лодка, вагонетка, шарики опыта; Боря стоит ровно, без рывков.", (с) -> далеко(с).подождиМеня().через(40, ПроверкаДвенадцатое::вещиВокруг)), new Проверка.Пункт("Проверка: окно H, частицы рядом", "Боря рядом и ждёт, в двух шагах от него горит костёр. В руке у тебя лопата. Открой окно на H, посмотри на дым, потом закрой окно, вскопай пару блоков земли рядом с Борей и снова открой окно.", "В окне виден дым костра. Когда копаешь рядом с Борей, в окне видно, как летят крошки земли (открой окно сразу после удара).", (с) -> рядом(с, 4).подождиМеня().вРуку(class_1802.field_8699).через(20, ПроверкаДвенадцатое::костёр)), new Проверка.Пункт("Проверка: окно H, частицы у Бори издалека", "Боря в 240 блоках к западу, ты будто отпустил его там кнопкой «Можешь не ходить за мной». У него мало земли, дома нет: он копает себе землю тут же. Открой окно на H и смотри, пока копает.", "Видно, как от его лопаты летят крошки земли, и они не чёрные. Пузыри и брызги в воде издалека пока не видны: их игра делает у себя, сервер про них не знает.", (с) -> рядом(с, 6).потом((б) -> {
+         б.teleportTo((double)4600.5F, (double)(y - 4), (double)-3155.5F);
+      })), new Проверка.Пункт("Проверка: окно H, вещи рядом с Борей", "Боря рядом и ждёт. Вокруг него вещи на земле, стрела, лодка, вагонетка и шарики опыта. Открой окно на H, покрути камеру мышью.", "В окне видно и вещи на земле (крутятся), и стрелу, и лодку, и вагонетку, и шарики опыта. Мир в окне виден дальше, чем раньше: до 30 блоков от Бори, потом дымка.", (с) -> рядом(с, 6).подождиМеня().через(20, ПроверкаДвенадцатое::вещиВокруг)), new Проверка.Пункт("Проверка: окно H, вещи у Бори издалека", "Боря в 240 блоках к западу, ждёт на месте, вокруг него вещи на земле, стрела, лодка, вагонетка и шарики опыта. Открой окно на H.", "Всё то же видно и издалека: вещи на земле, стрела, лодка, вагонетка, шарики опыта; Боря стоит ровно, без рывков.", (с) -> далеко(с).подождиМеня().через(40, ПроверкаДвенадцатое::вещиВокруг)), new Проверка.Пункт("Проверка: окно H, частицы рядом", "Боря рядом и ждёт, в двух шагах от него горит костёр. В руке у тебя лопата. Открой окно на H, посмотри на дым, потом закрой окно, вскопай пару блоков земли рядом с Борей и снова открой окно.", "В окне виден дым костра. Когда копаешь рядом с Борей, в окне видно, как летят крошки земли (открой окно сразу после удара).", (с) -> рядом(с, 4).подождиМеня().вРуку(Items.IRON_SHOVEL).через(20, ПроверкаДвенадцатое::костёр)), new Проверка.Пункт("Проверка: окно H, частицы у Бори издалека", "Боря в 240 блоках к западу, ты будто отпустил его там кнопкой «Можешь не ходить за мной». У него мало земли, дома нет: он копает себе землю тут же. Открой окно на H и смотри, пока копает.", "Видно, как от его лопаты летят крошки земли, и они не чёрные. Пузыри и брызги в воде издалека пока не видны: их игра делает у себя, сервер про них не знает.", (с) -> рядом(с, 6).потом((б) -> {
          вдаль(с.мир, б, 4366, -2888);
          ПроверкаВторой.блоки(б, 5);
          б.запасБлоков().отпустил();
@@ -52,10 +53,10 @@ public final class ПроверкаДвенадцатое {
    }
 
    static void костёр(BoryaEntity б) {
-      class_1937 var2 = б.method_37908();
-      if (var2 instanceof class_3218 мир) {
-         class_2338 var3 = class_2338.method_49637(б.method_23317() + (double)2.0F, б.method_23318(), б.method_23321());
-         мир.method_8652(var3, class_2246.field_17350.method_9564(), 3);
+      Level var2 = б.level();
+      if (var2 instanceof ServerLevel мир) {
+         BlockPos var3 = BlockPos.containing(б.getX() + (double)2.0F, б.getY(), б.getZ());
+         мир.setBlock(var3, Blocks.CAMPFIRE.defaultBlockState(), 3);
       }
    }
 
@@ -69,101 +70,101 @@ public final class ПроверкаДвенадцатое {
       return с.поле(4604, -2876, даль);
    }
 
-   static void прибрать(class_3218 мир, int x, int z) {
-      мир.method_8497(x >> 4, z >> 4);
-      class_238 вокруг = new class_238((double)(x - 12), (double)мир.method_31607(), (double)(z - 12), (double)(x + 12), (double)мир.method_31600(), (double)(z + 12));
+   static void прибрать(ServerLevel мир, int x, int z) {
+      мир.getChunk(x >> 4, z >> 4);
+      AABB вокруг = new AABB((double)(x - 12), (double)мир.getMinBuildHeight(), (double)(z - 12), (double)(x + 12), (double)мир.getMaxBuildHeight(), (double)(z + 12));
 
-      for(class_1297 е : мир.method_8390(class_1297.class, вокруг, (еx) -> еx instanceof class_1542 || еx instanceof class_1667 || еx instanceof class_1690 || еx instanceof class_1688 || еx instanceof class_1303)) {
-         е.method_31472();
+      for(Entity е : мир.getEntitiesOfClass(Entity.class, вокруг, (еx) -> еx instanceof ItemEntity || еx instanceof Arrow || еx instanceof Boat || еx instanceof AbstractMinecart || еx instanceof ExperienceOrb)) {
+         е.discard();
       }
 
       for(int dx = -10; dx <= 10; ++dx) {
          for(int dz = -8; dz <= 8; ++dz) {
             int cx = x + dx;
             int cz = z + dz;
-            int было = мир.method_14178().method_12129().method_16397(cx, cz, class_2903.field_13195, мир, мир.method_14178().method_41248());
+            int было = мир.getChunkSource().getGenerator().getBaseHeight(cx, cz, Heightmap.Types.OCEAN_FLOOR_WG, мир, мир.getChunkSource().randomState());
             int стало = рельеф(мир, cx, cz);
 
             for(int y = стало - 1; y <= стало + 1; ++y) {
-               class_2338 p = new class_2338(cx, y, cz);
-               if (мир.method_8320(p).method_27852(class_2246.field_17350)) {
-                  мир.method_8652(p, class_2246.field_10124.method_9564(), 3);
+               BlockPos p = new BlockPos(cx, y, cz);
+               if (мир.getBlockState(p).is(Blocks.CAMPFIRE)) {
+                  мир.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                }
             }
 
             for(int y = рельеф(мир, cx, cz); y < было; ++y) {
-               мир.method_8652(new class_2338(cx, y, cz), y == было - 1 ? class_2246.field_10219.method_9564() : class_2246.field_10566.method_9564(), 3);
+               мир.setBlock(new BlockPos(cx, y, cz), y == было - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState(), 3);
             }
          }
       }
 
    }
 
-   static void вдаль(class_3218 мир, BoryaEntity б, int x, int z) {
-      мир.method_8497(x >> 4, z >> 4);
-      б.method_5859((double)x + (double)0.5F, (double)рельеф(мир, x, z), (double)z + (double)0.5F);
-      б.method_18799(class_243.field_1353);
+   static void вдаль(ServerLevel мир, BoryaEntity б, int x, int z) {
+      мир.getChunk(x >> 4, z >> 4);
+      б.teleportTo((double)x + (double)0.5F, (double)рельеф(мир, x, z), (double)z + (double)0.5F);
+      б.setDeltaMovement(Vec3.ZERO);
       разбудить(мир, б);
    }
 
-   static void разбудить(class_3218 мир, BoryaEntity б) {
-      class_1923 кусок = б.method_31476();
+   static void разбудить(ServerLevel мир, BoryaEntity б) {
+      ChunkPos кусок = б.chunkPosition();
 
       for(int dx = -2; dx <= 2; ++dx) {
          for(int dz = -2; dz <= 2; ++dz) {
-            мир.method_8497(кусок.field_9181 + dx, кусок.field_9180 + dz);
+            мир.getChunk(кусок.x + dx, кусок.z + dz);
          }
       }
 
-      мир.method_14178().method_17297(OwnLoading.БУДИЛЬНИК, кусок, Settings.get().ownLoading(), кусок);
+      мир.getChunkSource().addRegionTicket(OwnLoading.БУДИЛЬНИК, кусок, Settings.get().ownLoading(), кусок);
    }
 
    private static void подДеревом(Проверка.Сцена с) {
-      class_3218 мир = с.мир;
-      мир.method_8497(ДЕРЕВО.method_10263() >> 4, ДЕРЕВО.method_10260() >> 4);
-      мир.method_8497(111, -40);
-      с.наМесте(new class_2338(1785, рельеф(мир, 1785, -626), -626), 180.0F);
-      мир.method_27910(0, 300, true, false);
+      ServerLevel мир = с.мир;
+      мир.getChunk(ДЕРЕВО.getX() >> 4, ДЕРЕВО.getZ() >> 4);
+      мир.getChunk(111, -40);
+      с.наМесте(new BlockPos(1785, рельеф(мир, 1785, -626), -626), 180.0F);
+      мир.setWeatherParameters(0, 300, true, false);
       с.заТобой().потом((б) -> {
-         б.method_5859((double)ДЕРЕВО.method_10263() + (double)0.5F, (double)ДЕРЕВО.method_10264(), (double)ДЕРЕВО.method_10260() + (double)0.5F);
+         б.teleportTo((double)ДЕРЕВО.getX() + (double)0.5F, (double)ДЕРЕВО.getY(), (double)ДЕРЕВО.getZ() + (double)0.5F);
          неБылРядом(б);
          разбудить(мир, б);
       });
    }
 
    static void вещиВокруг(BoryaEntity б) {
-      class_1937 var2 = б.method_37908();
-      if (var2 instanceof class_3218 мир) {
-         double var12 = б.method_23317();
-         double z = б.method_23321();
+      Level var2 = б.level();
+      if (var2 instanceof ServerLevel мир) {
+         double var12 = б.getX();
+         double z = б.getZ();
          int y = рельеф(мир, (int)Math.floor(var12), (int)Math.floor(z));
-         class_1799[] вещи = new class_1799[]{new class_1799(class_1802.field_8176, 3), new class_1799(class_1802.field_8620, 2), new class_1799(class_1802.field_8511), new class_1799(class_1802.field_8606, 2)};
+         ItemStack[] вещи = new ItemStack[]{new ItemStack(Items.COOKED_BEEF, 3), new ItemStack(Items.IRON_INGOT, 2), new ItemStack(Items.ROTTEN_FLESH), new ItemStack(Items.BONE, 2)};
 
          for(int i = 0; i < вещи.length; ++i) {
             double угол = (double)i * Math.PI / (double)2.0F;
-            class_1542 вещь = new class_1542(мир, var12 + (double)3.0F * Math.cos(угол), (double)y + (double)0.5F, z + (double)3.0F * Math.sin(угол), вещи[i], (double)0.0F, 0.1, (double)0.0F);
-            вещь.method_6982(12000);
-            мир.method_8649(вещь);
+            ItemEntity вещь = new ItemEntity(мир, var12 + (double)3.0F * Math.cos(угол), (double)y + (double)0.5F, z + (double)3.0F * Math.sin(угол), вещи[i], (double)0.0F, 0.1, (double)0.0F);
+            вещь.setPickUpDelay(12000);
+            мир.addFreshEntity(вещь);
          }
 
-         class_1667 стрела = new class_1667(class_1299.field_6122, мир);
-         стрела.method_5814(var12 - (double)4.0F, (double)y + (double)3.0F, z + (double)1.0F);
-         стрела.method_18800((double)0.0F, (double)-1.0F, (double)0.0F);
-         мир.method_8649(стрела);
-         class_1690 лодка = (class_1690)class_1299.field_6121.method_5883(мир);
+         Arrow стрела = new Arrow(EntityType.ARROW, мир);
+         стрела.setPos(var12 - (double)4.0F, (double)y + (double)3.0F, z + (double)1.0F);
+         стрела.setDeltaMovement((double)0.0F, (double)-1.0F, (double)0.0F);
+         мир.addFreshEntity(стрела);
+         Boat лодка = (Boat)EntityType.BOAT.create(мир);
          if (лодка != null) {
-            лодка.method_5808(var12 + (double)5.0F, (double)y, z - (double)3.0F, 30.0F, 0.0F);
-            мир.method_8649(лодка);
+            лодка.moveTo(var12 + (double)5.0F, (double)y, z - (double)3.0F, 30.0F, 0.0F);
+            мир.addFreshEntity(лодка);
          }
 
-         class_1695 вагонетка = (class_1695)class_1299.field_6096.method_5883(мир);
+         Minecart вагонетка = (Minecart)EntityType.MINECART.create(мир);
          if (вагонетка != null) {
-            вагонетка.method_5808(var12 - (double)5.0F, (double)y, z - (double)3.0F, 0.0F, 0.0F);
-            мир.method_8649(вагонетка);
+            вагонетка.moveTo(var12 - (double)5.0F, (double)y, z - (double)3.0F, 0.0F, 0.0F);
+            мир.addFreshEntity(вагонетка);
          }
 
          for(int i = 0; i < 4; ++i) {
-            мир.method_8649(new class_1303(мир, var12 + (double)1.5F - (double)i, (double)y + 0.3, z + (double)4.0F, 3 + i * 5));
+            мир.addFreshEntity(new ExperienceOrb(мир, var12 + (double)1.5F - (double)i, (double)y + 0.3, z + (double)4.0F, 3 + i * 5));
          }
 
       }
@@ -180,11 +181,11 @@ public final class ПроверкаДвенадцатое {
 
    }
 
-   private static void тебе(Проверка.Сцена с, class_1799 что) {
-      с.ты.method_31548().method_7394(что);
+   private static void тебе(Проверка.Сцена с, ItemStack что) {
+      с.ты.getInventory().add(что);
    }
 
-   private static int рельеф(class_3218 мир, int x, int z) {
-      return мир.method_8624(class_2903.field_13203, x, z);
+   private static int рельеф(ServerLevel мир, int x, int z) {
+      return мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
    }
 }

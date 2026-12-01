@@ -1,5 +1,38 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.item.Items;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.Container;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.entity.SpawnGroupData;
+
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,119 +55,86 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.ПодЗемлёй;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1277;
-import net.minecraft.class_1299;
-import net.minecraft.class_1304;
-import net.minecraft.class_1315;
-import net.minecraft.class_1542;
-import net.minecraft.class_1613;
-import net.minecraft.class_1642;
-import net.minecraft.class_1667;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1937;
-import net.minecraft.class_2244;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2323;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_2742;
-import net.minecraft.class_3218;
-import net.minecraft.class_3481;
-import net.minecraft.class_3486;
-import net.minecraft.class_3730;
-import net.minecraft.class_9300;
-import net.minecraft.class_9334;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_2902.class_2903;
-
 public final class ПроверкаКирки {
-   static final List<class_2338> СТЕНА = List.of(б(4414, 44, -3097), б(4415, 44, -3097), б(4416, 44, -3097), б(4417, 44, -3097), б(4418, 44, -3097), б(4416, 44, -3098), б(4417, 44, -3098), б(4418, 44, -3098), б(4414, 45, -3097), б(4415, 45, -3097), б(4416, 45, -3097), б(4415, 43, -3097), б(4416, 43, -3097), б(4417, 43, -3097), б(4418, 43, -3097), б(4415, 43, -3098), б(4416, 43, -3098), б(4417, 43, -3098), б(4418, 43, -3098));
-   static final List<class_2338> ВЫСОКО = List.of(б(4390, 34, -3117), б(4388, 34, -3116), б(4390, 34, -3116), б(4389, 35, -3118), б(4388, 35, -3117), б(4389, 35, -3117), б(4390, 35, -3117), б(4389, 35, -3116), б(4390, 35, -3116));
-   static final class_2338 ЛАВА_УГОЛЬ = б(4275, 16, -3167);
-   static final class_2338 ЗА_КАМНЕМ_УГОЛЬ = б(4392, 25, -3064);
-   static final class_2338 ВОДА_УГОЛЬ = б(4172, 29, -3150);
-   static final class_2338 ГЛУБОКО = б(4401, 29, -3103);
-   static final List<class_2338> ЖЕЛЕЗО = List.of(б(4397, 26, -3097), б(4397, 26, -3096), б(4397, 27, -3097), б(4397, 27, -3096));
-   static final List<class_2338> ЛАЗУРИТ = List.of(б(4364, 28, -3137), б(4365, 28, -3137));
-   static final class_2338 ЛАЗУРИТ_ТЫ = б(4366, 24, -3135);
-   static final class_2338 ЛАЗУРИТ_БОРЯ = б(4365, 26, -3141);
-   static final List<class_2338> ЗОЛОТО = List.of(б(4404, 8, -3092), б(4403, 8, -3092), б(4403, 8, -3091), б(4404, 8, -3091), б(4404, 9, -3091));
-   static final class_2338 КРАСНАЯ_ГЛУБИННАЯ = б(4401, 7, -3093);
-   static final class_2338 КРАСНАЯ = б(4402, 7, -3093);
-   static final class_2338 ЗОЛОТО_ТЫ = б(4404, 7, -3097);
-   static final class_2338 ЗОЛОТО_БОРЯ = б(4405, 8, -3094);
-   static final class_2338 КРАСНАЯ_БОРЯ = б(4400, 7, -3095);
-   static final List<class_2338> АЛМАЗЫ = List.of(б(4440, -14, -3079), б(4440, -14, -3078), б(4439, -14, -3078));
-   static final class_2338 АЛМАЗЫ_ТЫ = б(4442, -12, -3082);
-   static final class_2338 АЛМАЗЫ_БОРЯ = б(4439, -12, -3080);
-   static final class_2338 ИЗУМРУД = б(4249, 0, -3089);
-   static final class_2338 ИЗУМРУД_ТЫ = б(4249, -2, -3084);
-   static final class_2338 ИЗУМРУД_БОРЯ = б(4249, -3, -3086);
-   static final class_2338 ВЫСОКО_ТЫ = б(4386, 27, -3117);
-   static final class_2338 ЛАВА_ТЫ = б(4280, 16, -3167);
-   static final class_2338 ДОМИК = б(4423, 0, -3103);
-   static final List<class_2338> УГОЛ_НИША = List.of(б(4418, 44, -3097), б(4418, 43, -3097));
-   static final class_2338 НИША_ТЫ = б(4412, 43, -3101);
-   static final class_2338 НИША_БОРЯ = б(4414, 43, -3099);
+   static final List<BlockPos> СТЕНА = List.of(б(4414, 44, -3097), б(4415, 44, -3097), б(4416, 44, -3097), б(4417, 44, -3097), б(4418, 44, -3097), б(4416, 44, -3098), б(4417, 44, -3098), б(4418, 44, -3098), б(4414, 45, -3097), б(4415, 45, -3097), б(4416, 45, -3097), б(4415, 43, -3097), б(4416, 43, -3097), б(4417, 43, -3097), б(4418, 43, -3097), б(4415, 43, -3098), б(4416, 43, -3098), б(4417, 43, -3098), б(4418, 43, -3098));
+   static final List<BlockPos> ВЫСОКО = List.of(б(4390, 34, -3117), б(4388, 34, -3116), б(4390, 34, -3116), б(4389, 35, -3118), б(4388, 35, -3117), б(4389, 35, -3117), б(4390, 35, -3117), б(4389, 35, -3116), б(4390, 35, -3116));
+   static final BlockPos ЛАВА_УГОЛЬ = б(4275, 16, -3167);
+   static final BlockPos ЗА_КАМНЕМ_УГОЛЬ = б(4392, 25, -3064);
+   static final BlockPos ВОДА_УГОЛЬ = б(4172, 29, -3150);
+   static final BlockPos ГЛУБОКО = б(4401, 29, -3103);
+   static final List<BlockPos> ЖЕЛЕЗО = List.of(б(4397, 26, -3097), б(4397, 26, -3096), б(4397, 27, -3097), б(4397, 27, -3096));
+   static final List<BlockPos> ЛАЗУРИТ = List.of(б(4364, 28, -3137), б(4365, 28, -3137));
+   static final BlockPos ЛАЗУРИТ_ТЫ = б(4366, 24, -3135);
+   static final BlockPos ЛАЗУРИТ_БОРЯ = б(4365, 26, -3141);
+   static final List<BlockPos> ЗОЛОТО = List.of(б(4404, 8, -3092), б(4403, 8, -3092), б(4403, 8, -3091), б(4404, 8, -3091), б(4404, 9, -3091));
+   static final BlockPos КРАСНАЯ_ГЛУБИННАЯ = б(4401, 7, -3093);
+   static final BlockPos КРАСНАЯ = б(4402, 7, -3093);
+   static final BlockPos ЗОЛОТО_ТЫ = б(4404, 7, -3097);
+   static final BlockPos ЗОЛОТО_БОРЯ = б(4405, 8, -3094);
+   static final BlockPos КРАСНАЯ_БОРЯ = б(4400, 7, -3095);
+   static final List<BlockPos> АЛМАЗЫ = List.of(б(4440, -14, -3079), б(4440, -14, -3078), б(4439, -14, -3078));
+   static final BlockPos АЛМАЗЫ_ТЫ = б(4442, -12, -3082);
+   static final BlockPos АЛМАЗЫ_БОРЯ = б(4439, -12, -3080);
+   static final BlockPos ИЗУМРУД = б(4249, 0, -3089);
+   static final BlockPos ИЗУМРУД_ТЫ = б(4249, -2, -3084);
+   static final BlockPos ИЗУМРУД_БОРЯ = б(4249, -3, -3086);
+   static final BlockPos ВЫСОКО_ТЫ = б(4386, 27, -3117);
+   static final BlockPos ЛАВА_ТЫ = б(4280, 16, -3167);
+   static final BlockPos ДОМИК = б(4423, 0, -3103);
+   static final List<BlockPos> УГОЛ_НИША = List.of(б(4418, 44, -3097), б(4418, 43, -3097));
+   static final BlockPos НИША_ТЫ = б(4412, 43, -3101);
+   static final BlockPos НИША_БОРЯ = б(4414, 43, -3099);
    private static final String[] НИША = new String[]{"#######", "#######", "##.####", "#######", "#######", "..#####", "...##.#", "##.##C.", "#######", "#######", "....###", "......#", "...##C#", "#..####", "#######", "....###", "...####", ".....##", "#.#####", "#######", "....###", "..###?#", "#######", "#######", "#######"};
-   static final class_2338 КОМНАТА = б(4401, 40, -3145);
-   static final class_2338 КОМНАТА_ТЫ;
-   static final class_2338 КОМНАТА_БОРЯ;
-   static final class_2338 КОМНАТА_СТЕНКА;
+   static final BlockPos КОМНАТА = б(4401, 40, -3145);
+   static final BlockPos КОМНАТА_ТЫ;
+   static final BlockPos КОМНАТА_БОРЯ;
+   static final BlockPos КОМНАТА_СТЕНКА;
    private static final String[] КОМНАТА_ПЛАН;
-   static final class_2338 КОМНАТА_РУДА;
-   static final class_2338 КОМНАТА_ТЫ_У_РУДЫ;
-   static final class_2338 КОМНАТА_БОРЯ_У_РУДЫ;
-   static final List<class_2338> НАД_СТЕНОЙ_УГОЛЬ;
-   static final class_2338 НАД_СТЕНОЙ_ТЫ;
-   static final class_2338 НАД_СТЕНОЙ_БОРЯ;
+   static final BlockPos КОМНАТА_РУДА;
+   static final BlockPos КОМНАТА_ТЫ_У_РУДЫ;
+   static final BlockPos КОМНАТА_БОРЯ_У_РУДЫ;
+   static final List<BlockPos> НАД_СТЕНОЙ_УГОЛЬ;
+   static final BlockPos НАД_СТЕНОЙ_ТЫ;
+   static final BlockPos НАД_СТЕНОЙ_БОРЯ;
    private static final String[] НАД_СТЕНОЙ;
-   static final class_2338 ДОЖДЬ_ДЕРЕВО;
+   static final BlockPos ДОЖДЬ_ДЕРЕВО;
    static final int СТРЕЛА_X = 4650;
    static final int СТРЕЛА_Z = -3082;
-   private static class_1613 стрелок;
+   private static Skeleton стрелок;
    static final int БЕГ_X = 4712;
    static final int БЕГ_Z = -3169;
-   static final class_2338 БЕГ_ДОМ;
-   static final class_2338 БЕГ_КРОВАТЬ;
-   static final class_2338 СВОД_РУДА;
-   static final class_2338 СВОД_КАРМАН;
+   static final BlockPos БЕГ_ДОМ;
+   static final BlockPos БЕГ_КРОВАТЬ;
+   static final BlockPos СВОД_РУДА;
+   static final BlockPos СВОД_КАРМАН;
    static final int УСТУП_X = 4653;
    static final int УСТУП_Z = -3094;
-   static final List<class_2338> ЛАВА_ЖИЛА;
-   static final class_2338 ЛАВА_ЯМКА;
-   static final class_2338 КАПЛИ_ЛАВА;
+   static final List<BlockPos> ЛАВА_ЖИЛА;
+   static final BlockPos ЛАВА_ЯМКА;
+   static final BlockPos КАПЛИ_ЛАВА;
    public static final List<Проверка.Пункт> ПУНКТЫ;
 
    private ПроверкаКирки() {
    }
 
-   static class_2338 б(int x, int y, int z) {
-      return new class_2338(x, y, z);
+   static BlockPos б(int x, int y, int z) {
+      return new BlockPos(x, y, z);
    }
 
-   static void уголь(class_3218 мир, List<class_2338> жила) {
+   static void уголь(ServerLevel мир, List<BlockPos> жила) {
       int поставил = 0;
 
-      for(class_2338 к : жила) {
-         for(class_2338 л : class_2338.method_10097(к.method_10069(-2, -2, -2), к.method_10069(2, 2, 2))) {
-            if (мир.method_8316(л).method_15767(class_3486.field_15518)) {
-               мир.method_8652(л, class_2246.field_10340.method_9564(), 2);
+      for(BlockPos к : жила) {
+         for(BlockPos л : BlockPos.betweenClosed(к.offset(-2, -2, -2), к.offset(2, 2, 2))) {
+            if (мир.getFluidState(л).is(FluidTags.LAVA)) {
+               мир.setBlock(л, Blocks.STONE.defaultBlockState(), 2);
             }
          }
       }
 
-      for(class_2338 к : жила) {
-         if (!мир.method_8320(к).method_27852(class_2246.field_10418)) {
-            мир.method_8652(к, class_2246.field_10418.method_9564(), 2);
+      for(BlockPos к : жила) {
+         if (!мир.getBlockState(к).is(Blocks.COAL_ORE)) {
+            мир.setBlock(к, Blocks.COAL_ORE.defaultBlockState(), 2);
             ++поставил;
          }
       }
@@ -143,28 +143,28 @@ public final class ПроверкаКирки {
       McFriend.LOGGER.info("ПРОВЕРКА | кирки: жила {} блоков, вернул углём {}, снял «твоё» {}", new Object[]{жила.size(), поставил, снял});
    }
 
-   static int неТвоё(class_3218 мир, List<class_2338> откуда) {
+   static int неТвоё(ServerLevel мир, List<BlockPos> откуда) {
       Placed отметки = Placed.of(мир);
-      ArrayDeque<class_2338> очередь = new ArrayDeque();
-      Set<class_2338> были = new HashSet();
+      ArrayDeque<BlockPos> очередь = new ArrayDeque();
+      Set<BlockPos> были = new HashSet();
       int снял = 0;
 
-      for(class_2338 к : откуда) {
-         if (были.add(к.method_10062())) {
-            очередь.add(к.method_10062());
+      for(BlockPos к : откуда) {
+         if (были.add(к.immutable())) {
+            очередь.add(к.immutable());
          }
       }
 
       while(!очередь.isEmpty()) {
-         class_2338 к = (class_2338)очередь.poll();
+         BlockPos к = (BlockPos)очередь.poll();
          if (отметки.есть(к)) {
             отметки.снять(к);
             ++снял;
          }
 
-         for(class_2350 d : class_2350.values()) {
-            class_2338 н = к.method_10093(d);
-            if (были.size() < 64 && мир.method_8320(н).method_26164(class_3481.field_29193) && были.add(н)) {
+         for(Direction d : Direction.values()) {
+            BlockPos н = к.relative(d);
+            if (были.size() < 64 && мир.getBlockState(н).is(BlockTags.COAL_ORES) && были.add(н)) {
                очередь.add(н);
             }
          }
@@ -173,19 +173,19 @@ public final class ПроверкаКирки {
       return снял;
    }
 
-   static Проверка.Сцена уРудыТут(Проверка.Сцена с, class_2338 руда, class_2338 тыТут, class_2338 боряТут, Consumer<BoryaEntity> ещё) {
+   static Проверка.Сцена уРудыТут(Проверка.Сцена с, BlockPos руда, BlockPos тыТут, BlockPos боряТут, Consumer<BoryaEntity> ещё) {
       ПроверкаШахта.прогрузить(с.мир, руда);
       безКроватей(с.мир, руда);
-      float лицом = (float)(Math.atan2((double)(руда.method_10260() - тыТут.method_10260()), (double)(руда.method_10263() - тыТут.method_10263())) * (double)180.0F / Math.PI) - 90.0F;
+      float лицом = (float)(Math.atan2((double)(руда.getZ() - тыТут.getZ()), (double)(руда.getX() - тыТут.getX())) * (double)180.0F / Math.PI) - 90.0F;
       return ПроверкаШахта.встать(с, тыТут, лицом).заТобой().потом((б) -> {
-         ПроверкаШахта.боря(б, боряТут, с.ты.method_36454());
+         ПроверкаШахта.боря(б, боряТут, с.ты.getYRot());
          б.flip("ходить за мной", true);
          б.шахта().позвал(б);
          ещё.accept(б);
       });
    }
 
-   static void ниша(class_3218 мир) {
+   static void ниша(ServerLevel мир) {
       Placed отметки = Placed.of(мир);
       int i = 0;
 
@@ -194,18 +194,18 @@ public final class ПроверкаКирки {
             String ряд = НИША[i++];
 
             for(int dx = 0; dx < ряд.length(); ++dx) {
-               class_2338 к = new class_2338(4413 + dx, y, z);
-               class_2680 var10000;
+               BlockPos к = new BlockPos(4413 + dx, y, z);
+               BlockState var10000;
                switch (ряд.charAt(dx)) {
-                  case '#' -> var10000 = class_2246.field_10340.method_9564();
-                  case '.' -> var10000 = class_2246.field_10124.method_9564();
-                  case 'C' -> var10000 = class_2246.field_10418.method_9564();
+                  case '#' -> var10000 = Blocks.STONE.defaultBlockState();
+                  case '.' -> var10000 = Blocks.AIR.defaultBlockState();
+                  case 'C' -> var10000 = Blocks.COAL_ORE.defaultBlockState();
                   default -> var10000 = null;
                }
 
-               class_2680 что = var10000;
-               if (что != null && !мир.method_8320(к).equals(что)) {
-                  мир.method_8652(к, что, 2);
+               BlockState что = var10000;
+               if (что != null && !мир.getBlockState(к).equals(что)) {
+                  мир.setBlock(к, что, 2);
                }
 
                отметки.снять(к);
@@ -216,39 +216,39 @@ public final class ПроверкаКирки {
       McFriend.LOGGER.info("ПРОВЕРКА | кирки: стена у ниши");
    }
 
-   static void комната(class_3218 мир, Стенка стенка) {
+   static void комната(ServerLevel мир, Стенка стенка) {
       Placed отметки = Placed.of(мир);
-      int x0 = КОМНАТА.method_10263();
-      int пол = КОМНАТА.method_10264();
-      int z0 = КОМНАТА.method_10260();
+      int x0 = КОМНАТА.getX();
+      int пол = КОМНАТА.getY();
+      int z0 = КОМНАТА.getZ();
 
       for(int ряд = 0; ряд < КОМНАТА_ПЛАН.length; ++ряд) {
          for(int dx = 0; dx < КОМНАТА_ПЛАН[ряд].length(); ++dx) {
             char что = КОМНАТА_ПЛАН[ряд].charAt(dx);
 
             for(int dy = 0; dy <= 4; ++dy) {
-               class_2338 к = new class_2338(x0 + dx, пол + dy, z0 + ряд);
-               class_2680 s = class_2246.field_10340.method_9564();
+               BlockPos к = new BlockPos(x0 + dx, пол + dy, z0 + ряд);
+               BlockState s = Blocks.STONE.defaultBlockState();
                if (dy >= 1 && dy <= 3 && что == '.') {
-                  s = class_2246.field_10124.method_9564();
+                  s = Blocks.AIR.defaultBlockState();
                } else if (dy >= 1 && dy <= 3 && что == 'W') {
-                  class_2680 var10000;
+                  BlockState var10000;
                   switch (стенка.ordinal()) {
-                     case 0 -> var10000 = class_2246.field_10340.method_9564();
-                     case 1 -> var10000 = ряд == 1 ? class_2246.field_10124.method_9564() : class_2246.field_10340.method_9564();
-                     case 2 -> var10000 = class_2246.field_10445.method_9564();
-                     case 3 -> var10000 = class_2246.field_10566.method_9564();
-                     case 4 -> var10000 = class_2246.field_10124.method_9564();
+                     case 0 -> var10000 = Blocks.STONE.defaultBlockState();
+                     case 1 -> var10000 = ряд == 1 ? Blocks.AIR.defaultBlockState() : Blocks.STONE.defaultBlockState();
+                     case 2 -> var10000 = Blocks.COBBLESTONE.defaultBlockState();
+                     case 3 -> var10000 = Blocks.DIRT.defaultBlockState();
+                     case 4 -> var10000 = Blocks.AIR.defaultBlockState();
                      default -> throw new MatchException((String)null, (Throwable)null);
                   }
 
                   s = var10000;
                } else if (dy == 4 && что == '.' && (dx + ряд) % 4 == 0) {
-                  s = class_2246.field_10171.method_9564();
+                  s = Blocks.GLOWSTONE.defaultBlockState();
                }
 
-               if (!мир.method_8320(к).equals(s)) {
-                  мир.method_8652(к, s, 2);
+               if (!мир.getBlockState(к).equals(s)) {
+                  мир.setBlock(к, s, 2);
                }
 
                отметки.снять(к);
@@ -259,15 +259,15 @@ public final class ПроверкаКирки {
       if (стенка == Стенка.ТВОЯ) {
          for(int ряд = 0; ряд <= 6; ++ряд) {
             for(int dy = 0; dy <= 4; ++dy) {
-               class_2338 к = new class_2338(x0 + 10, пол + dy, z0 + ряд);
-               мир.method_8652(к, class_2246.field_10445.method_9564(), 2);
+               BlockPos к = new BlockPos(x0 + 10, пол + dy, z0 + ряд);
+               мир.setBlock(к, Blocks.COBBLESTONE.defaultBlockState(), 2);
                отметки.отметить(к);
             }
          }
       }
 
-      for(class_1542 в : мир.method_18467(class_1542.class, new class_238((double)x0, (double)пол, (double)z0, (double)(x0 + 24), (double)(пол + 5), (double)(z0 + 13)))) {
-         в.method_31472();
+      for(ItemEntity в : мир.getEntitiesOfClass(ItemEntity.class, new AABB((double)x0, (double)пол, (double)z0, (double)(x0 + 24), (double)(пол + 5), (double)(z0 + 13)))) {
+         в.discard();
       }
 
       McFriend.LOGGER.info("ПРОВЕРКА | кирки: комната для копания, стенка {}", стенка);
@@ -279,10 +279,10 @@ public final class ПроверкаКирки {
       return уРудыТут(с, КОМНАТА_СТЕНКА, КОМНАТА_ТЫ, КОМНАТА_БОРЯ, ещё);
    }
 
-   static Проверка.Сцена вКомнатеРуда(Проверка.Сцена с, Map<class_2338, class_2248> руда, Consumer<BoryaEntity> ещё) {
+   static Проверка.Сцена вКомнатеРуда(Проверка.Сцена с, Map<BlockPos, Block> руда, Consumer<BoryaEntity> ещё) {
       ПроверкаШахта.прогрузить(с.мир, КОМНАТА_РУДА);
       комната(с.мир, Стенка.НЕТ);
-      руда.forEach((где, что) -> с.мир.method_8652(где, что.method_9564(), 2));
+      руда.forEach((где, что) -> с.мир.setBlock(где, что.defaultBlockState(), 2));
       return уРудыТут(с, КОМНАТА_РУДА, КОМНАТА_ТЫ_У_РУДЫ, КОМНАТА_БОРЯ_У_РУДЫ, ещё);
    }
 
@@ -314,12 +314,12 @@ public final class ПроверкаКирки {
       MineProgress.первыеБыли(List.of(первыеБыли));
    }
 
-   static void красная(class_3218 мир) {
-      жила(мир, List.of(КРАСНАЯ_ГЛУБИННАЯ), class_2246.field_29030);
-      жила(мир, List.of(КРАСНАЯ), class_2246.field_10080);
+   static void красная(ServerLevel мир) {
+      жила(мир, List.of(КРАСНАЯ_ГЛУБИННАЯ), Blocks.DEEPSLATE_REDSTONE_ORE);
+      жила(мир, List.of(КРАСНАЯ), Blocks.REDSTONE_ORE);
    }
 
-   static void надСтеной(class_3218 мир) {
+   static void надСтеной(ServerLevel мир) {
       Placed отметки = Placed.of(мир);
       int i = 0;
       int сменил = 0;
@@ -329,21 +329,21 @@ public final class ПроверкаКирки {
             String ряд = НАД_СТЕНОЙ[i++];
 
             for(int dx = 0; dx < ряд.length(); ++dx) {
-               class_2338 к = new class_2338(4412 + dx, y, z);
-               class_2248 var10000;
+               BlockPos к = new BlockPos(4412 + dx, y, z);
+               Block var10000;
                switch (ряд.charAt(dx)) {
-                  case '#' -> var10000 = class_2246.field_10340;
-                  case 'C' -> var10000 = class_2246.field_10418;
-                  case 'M' -> var10000 = class_2246.field_27120;
-                  case 'a' -> var10000 = class_2246.field_10115;
-                  case 'd' -> var10000 = class_2246.field_10566;
-                  case 'i' -> var10000 = class_2246.field_10508;
-                  default -> var10000 = class_2246.field_10124;
+                  case '#' -> var10000 = Blocks.STONE;
+                  case 'C' -> var10000 = Blocks.COAL_ORE;
+                  case 'M' -> var10000 = Blocks.COPPER_ORE;
+                  case 'a' -> var10000 = Blocks.ANDESITE;
+                  case 'd' -> var10000 = Blocks.DIRT;
+                  case 'i' -> var10000 = Blocks.DIORITE;
+                  default -> var10000 = Blocks.AIR;
                }
 
-               class_2248 что = var10000;
-               if (!мир.method_8320(к).method_27852(что)) {
-                  мир.method_8652(к, что.method_9564(), 2);
+               Block что = var10000;
+               if (!мир.getBlockState(к).is(что)) {
+                  мир.setBlock(к, что.defaultBlockState(), 2);
                   ++сменил;
                }
 
@@ -352,53 +352,53 @@ public final class ПроверкаКирки {
          }
       }
 
-      for(class_2338 к : СТЕНА) {
-         if (мир.method_8320(к).method_27852(class_2246.field_10418)) {
-            мир.method_8652(к, class_2246.field_10124.method_9564(), 2);
+      for(BlockPos к : СТЕНА) {
+         if (мир.getBlockState(к).is(Blocks.COAL_ORE)) {
+            мир.setBlock(к, Blocks.AIR.defaultBlockState(), 2);
          }
       }
 
-      for(class_1542 в : мир.method_18467(class_1542.class, new class_238((double)4410.0F, (double)41.0F, (double)-3108.0F, (double)4422.0F, (double)55.0F, (double)-3096.0F))) {
-         в.method_31472();
+      for(ItemEntity в : мир.getEntitiesOfClass(ItemEntity.class, new AABB((double)4410.0F, (double)41.0F, (double)-3108.0F, (double)4422.0F, (double)55.0F, (double)-3096.0F))) {
+         в.discard();
       }
 
       McFriend.LOGGER.info("ПРОВЕРКА | кирки: место над стеной с углём, сменил блоков {}", сменил);
    }
 
-   static void надСтенойБезУгля(class_3218 мир) {
+   static void надСтенойБезУгля(ServerLevel мир) {
       надСтеной(мир);
 
-      for(class_2338 к : НАД_СТЕНОЙ_УГОЛЬ) {
-         мир.method_8652(к, class_2246.field_10340.method_9564(), 2);
+      for(BlockPos к : НАД_СТЕНОЙ_УГОЛЬ) {
+         мир.setBlock(к, Blocks.STONE.defaultBlockState(), 2);
       }
 
    }
 
    static void дождь(Проверка.Сцена с) {
-      с.мир.method_8503().method_30002().method_27910(0, 6000, true, false);
-      Проверка.погодаТебе(с.мир.method_8503(), true);
+      с.мир.getServer().overworld().setWeatherParameters(0, 6000, true, false);
+      Проверка.погодаТебе(с.мир.getServer(), true);
    }
 
-   static int земля(class_3218 мир, int x, int z) {
-      return мир.method_8624(class_2903.field_13203, x, z);
+   static int земля(ServerLevel мир, int x, int z) {
+      return мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
    }
 
-   static void безКоробок(class_3218 мир) {
+   static void безКоробок(ServerLevel мир) {
       for(int x = 4610; x <= 4652; ++x) {
          for(int z = -3085; z <= -3079; ++z) {
-            int y = мир.method_14178().method_12129().method_16397(x, z, class_2903.field_13195, мир, мир.method_14178().method_41248());
+            int y = мир.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, мир, мир.getChunkSource().randomState());
 
             for(int выше = 0; выше <= 4; ++выше) {
-               class_2338 где = new class_2338(x, y + выше, z);
-               if (мир.method_8320(где).method_27852(class_2246.field_10566)) {
-                  мир.method_8652(где, class_2246.field_10124.method_9564(), 3);
+               BlockPos где = new BlockPos(x, y + выше, z);
+               if (мир.getBlockState(где).is(Blocks.DIRT)) {
+                  мир.setBlock(где, Blocks.AIR.defaultBlockState(), 3);
                }
             }
 
             for(int ниже = 1; ниже <= 5; ++ниже) {
-               class_2338 где = new class_2338(x, y - ниже, z);
-               if (мир.method_8320(где).method_26215()) {
-                  мир.method_8652(где, (ниже == 1 ? class_2246.field_10219 : class_2246.field_10566).method_9564(), 3);
+               BlockPos где = new BlockPos(x, y - ниже, z);
+               if (мир.getBlockState(где).isAir()) {
+                  мир.setBlock(где, (ниже == 1 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), 3);
                }
             }
          }
@@ -416,39 +416,39 @@ public final class ПроверкаКирки {
 
    static void подСтрелы(BoryaEntity б) {
       if (стрелок != null) {
-         стрелок.method_31472();
+         стрелок.discard();
       }
 
-      class_3218 мир = (class_3218)б.method_37908();
-      int x = б.method_31477() - 12;
-      int z = б.method_31479();
-      class_1613 скелет = (class_1613)class_1299.field_6137.method_5883(мир);
-      скелет.method_5808((double)x + (double)0.5F, (double)земля(мир, x, z), (double)z + (double)0.5F, -90.0F, 0.0F);
-      скелет.method_5943(мир, мир.method_8404(скелет.method_24515()), class_3730.field_16462, (class_1315)null);
-      скелет.method_5673(class_1304.field_6173, new class_1799(class_1802.field_8102));
-      class_1799 каска = new class_1799(class_1802.field_8267);
-      каска.method_57379(class_9334.field_49630, new class_9300(false));
-      скелет.method_5673(class_1304.field_6169, каска);
-      скелет.method_5946(class_1304.field_6169, 0.0F);
-      скелет.method_5971();
-      скелет.method_5977(true);
-      скелет.method_5980(б);
-      мир.method_8649(скелет);
+      ServerLevel мир = (ServerLevel)б.level();
+      int x = б.getBlockX() - 12;
+      int z = б.getBlockZ();
+      Skeleton скелет = (Skeleton)EntityType.SKELETON.create(мир);
+      скелет.moveTo((double)x + (double)0.5F, (double)земля(мир, x, z), (double)z + (double)0.5F, -90.0F, 0.0F);
+      скелет.finalizeSpawn(мир, мир.getCurrentDifficultyAt(скелет.blockPosition()), MobSpawnType.COMMAND, (SpawnGroupData)null);
+      скелет.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+      ItemStack каска = new ItemStack(Items.LEATHER_HELMET);
+      каска.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
+      скелет.setItemSlot(EquipmentSlot.HEAD, каска);
+      скелет.setDropChance(EquipmentSlot.HEAD, 0.0F);
+      скелет.setPersistenceRequired();
+      скелет.setNoAi(true);
+      скелет.setTarget(б);
+      мир.addFreshEntity(скелет);
       стрелок = скелет;
-      McFriend.LOGGER.info("ПРОВЕРКА | стрела: Боря в {}, скелет в {}", б.method_24515().method_23854(), скелет.method_24515().method_23854());
+      McFriend.LOGGER.info("ПРОВЕРКА | стрела: Боря в {}, скелет в {}", б.blockPosition().toShortString(), скелет.blockPosition().toShortString());
    }
 
    static void стрела(BoryaEntity б) {
-      if (стрелок != null && стрелок.method_5805()) {
-         class_1937 var2 = б.method_37908();
-         if (var2 instanceof class_3218) {
-            class_3218 мир = (class_3218)var2;
-            class_243 var4 = б.method_19538().method_1020(стрелок.method_19538()).method_18805((double)1.0F, (double)0.0F, (double)1.0F).method_1029();
-            class_1667 стрела = new class_1667(мир, стрелок, new class_1799(class_1802.field_8107), new class_1799(class_1802.field_8102));
-            стрела.method_5814(б.method_23317() - var4.field_1352 * (double)2.0F, б.method_23318() + (double)б.method_17682() * 0.6, б.method_23321() - var4.field_1350 * (double)2.0F);
-            стрела.method_7485(var4.field_1352, (double)0.0F, var4.field_1350, 2.0F, 0.0F);
-            мир.method_8649(стрела);
-            McFriend.LOGGER.info("ПРОВЕРКА | стрела: пущена в Борю на бегу, он в {}", б.method_24515().method_23854());
+      if (стрелок != null && стрелок.isAlive()) {
+         Level var2 = б.level();
+         if (var2 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var2;
+            Vec3 var4 = б.position().subtract(стрелок.position()).multiply((double)1.0F, (double)0.0F, (double)1.0F).normalize();
+            Arrow стрела = new Arrow(мир, стрелок, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+            стрела.setPos(б.getX() - var4.x * (double)2.0F, б.getY() + (double)б.getBbHeight() * 0.6, б.getZ() - var4.z * (double)2.0F);
+            стрела.shoot(var4.x, (double)0.0F, var4.z, 2.0F, 0.0F);
+            мир.addFreshEntity(стрела);
+            McFriend.LOGGER.info("ПРОВЕРКА | стрела: пущена в Борю на бегу, он в {}", б.blockPosition().toShortString());
             return;
          }
       }
@@ -460,30 +460,30 @@ public final class ПроверкаКирки {
       McFriend.LOGGER.info("ПРОВЕРКА | долгий бег: в счёт {} с бега, подряд не в счёт {} с, {}", new Object[]{секундБега, секундНеВСчёт, второй ? "первая фраза уже была" : "первой фразы ещё не было"});
    }
 
-   static void безСледовНаПолосе(class_3218 мир) {
-      мир.method_8497(БЕГ_КРОВАТЬ.method_10263() >> 4, БЕГ_КРОВАТЬ.method_10260() >> 4);
+   static void безСледовНаПолосе(ServerLevel мир) {
+      мир.getChunk(БЕГ_КРОВАТЬ.getX() >> 4, БЕГ_КРОВАТЬ.getZ() >> 4);
 
       for(int y = 55; y <= 75; ++y) {
          for(int dz = 0; dz >= -1; --dz) {
-            class_2338 p = new class_2338(БЕГ_КРОВАТЬ.method_10263(), y, БЕГ_КРОВАТЬ.method_10260() + dz);
-            if (мир.method_8320(p).method_26204() instanceof class_2244) {
-               мир.method_8652(p, class_2246.field_10124.method_9564(), 18);
+            BlockPos p = new BlockPos(БЕГ_КРОВАТЬ.getX(), y, БЕГ_КРОВАТЬ.getZ() + dz);
+            if (мир.getBlockState(p).getBlock() instanceof BedBlock) {
+               мир.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
             }
          }
       }
 
-      int x = БЕГ_ДОМ.method_10263();
-      int z = БЕГ_ДОМ.method_10260();
-      мир.method_8497(x >> 4, z >> 4);
-      int y = мир.method_14178().method_12129().method_16397(x, z, class_2903.field_13195, мир, мир.method_14178().method_41248());
-      if (мир.method_8320(new class_2338(x - 2, y, z - 2)).method_27852(class_2246.field_10161)) {
+      int x = БЕГ_ДОМ.getX();
+      int z = БЕГ_ДОМ.getZ();
+      мир.getChunk(x >> 4, z >> 4);
+      int y = мир.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, мир, мир.getChunkSource().randomState());
+      if (мир.getBlockState(new BlockPos(x - 2, y, z - 2)).is(Blocks.OAK_PLANKS)) {
          for(int dx = -3; dx <= 3; ++dx) {
             for(int dz = -3; dz <= 4; ++dz) {
                for(int h = 0; h <= 10; ++h) {
-                  мир.method_8652(new class_2338(x + dx, y + h, z + dz), class_2246.field_10124.method_9564(), 2);
+                  мир.setBlock(new BlockPos(x + dx, y + h, z + dz), Blocks.AIR.defaultBlockState(), 2);
                }
 
-               мир.method_8652(new class_2338(x + dx, y - 1, z + dz), class_2246.field_10219.method_9564(), 2);
+               мир.setBlock(new BlockPos(x + dx, y - 1, z + dz), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
             }
          }
 
@@ -491,24 +491,24 @@ public final class ПроверкаКирки {
       }
    }
 
-   static void бегКровать(class_3218 мир) {
-      int x = БЕГ_КРОВАТЬ.method_10263();
-      int z = БЕГ_КРОВАТЬ.method_10260();
+   static void бегКровать(ServerLevel мир) {
+      int x = БЕГ_КРОВАТЬ.getX();
+      int z = БЕГ_КРОВАТЬ.getZ();
       int y = земля(мир, x, z);
-      class_2680 кровать = (class_2680)class_2246.field_10069.method_9564().method_11657(class_2244.field_11177, class_2350.field_11043);
-      мир.method_8652(new class_2338(x, y, z), (class_2680)кровать.method_11657(class_2244.field_9967, class_2742.field_12557), 2);
-      мир.method_8652(new class_2338(x, y, z - 1), (class_2680)кровать.method_11657(class_2244.field_9967, class_2742.field_12560), 2);
+      BlockState кровать = (BlockState)Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+      мир.setBlock(new BlockPos(x, y, z), (BlockState)кровать.setValue(BedBlock.PART, BedPart.FOOT), 2);
+      мир.setBlock(new BlockPos(x, y, z - 1), (BlockState)кровать.setValue(BedBlock.PART, BedPart.HEAD), 2);
    }
 
    static void долгийБег(Проверка.Сцена с, int вперёд, double позади, int секундБега, int секундНеВСчёт, boolean второй, boolean уДома) {
       int x = 4712 + вперёд;
       int z = -3169;
-      с.мир.method_8497(x >> 4, z >> 4);
+      с.мир.getChunk(x >> 4, z >> 4);
       безСледовНаПолосе(с.мир);
       с.домик(уДома ? БЕГ_ДОМ : ПроверкаДомИд.ДОМИК);
-      с.наМесте(new class_2338(x, земля(с.мир, x, z), z), -90.0F).заТобой().потом((б) -> {
+      с.наМесте(new BlockPos(x, земля(с.мир, x, z), z), -90.0F).заТобой().потом((б) -> {
          int бx = (int)Math.floor((double)x + (double)0.5F - позади);
-         б.method_5859((double)x + (double)0.5F - позади, (double)земля(с.мир, бx, z), (double)z + (double)0.5F);
+         б.teleportTo((double)x + (double)0.5F - позади, (double)земля(с.мир, бx, z), (double)z + (double)0.5F);
          MineProgress.сброс();
          мешок(б, 0, (double)10.0F);
          бегСчёт(б, секундБега, секундНеВСчёт, второй);
@@ -530,12 +530,12 @@ public final class ПроверкаКирки {
 
          умеетЖелезной("золото", "красная", "алмаз", "изумруд");
          мешок(б, 0, (double)10.0F);
-         б.bag().method_5447(27, new class_1799(class_1802.field_8403));
+         б.bag().setItem(27, new ItemStack(Items.IRON_PICKAXE));
          ещё.accept(б);
       });
    }
 
-   static void уступ(class_3218 мир) {
+   static void уступ(ServerLevel мир) {
       Placed отметки = Placed.of(мир);
       int сменил = 0;
 
@@ -544,10 +544,10 @@ public final class ПроверкаКирки {
             int верх = x <= 4653 ? 61 : 63;
 
             for(int y = 57; y <= 70; ++y) {
-               class_2338 к = new class_2338(x, y, z);
-               class_2680 что = (y < верх ? class_2246.field_10566 : (y == верх ? class_2246.field_10219 : class_2246.field_10124)).method_9564();
-               if (!мир.method_8320(к).equals(что)) {
-                  мир.method_8652(к, что, 2);
+               BlockPos к = new BlockPos(x, y, z);
+               BlockState что = (y < верх ? Blocks.DIRT : (y == верх ? Blocks.GRASS_BLOCK : Blocks.AIR)).defaultBlockState();
+               if (!мир.getBlockState(к).equals(что)) {
+                  мир.setBlock(к, что, 2);
                   ++сменил;
                }
 
@@ -556,24 +556,24 @@ public final class ПроверкаКирки {
          }
       }
 
-      for(class_1542 в : мир.method_18467(class_1542.class, new class_238((double)4643.0F, (double)55.0F, (double)-3106.0F, (double)4663.0F, (double)72.0F, (double)-3082.0F))) {
-         в.method_31472();
+      for(ItemEntity в : мир.getEntitiesOfClass(ItemEntity.class, new AABB((double)4643.0F, (double)55.0F, (double)-3106.0F, (double)4663.0F, (double)72.0F, (double)-3082.0F))) {
+         в.discard();
       }
 
       McFriend.LOGGER.info("ПРОВЕРКА | уступ в 2 блока у {}, {}: сменил блоков {}", new Object[]{4653, -3094, сменил});
    }
 
    static void ступенька(Проверка.Сцена с, int земли) {
-      с.мир.method_8497(290, -194);
+      с.мир.getChunk(290, -194);
       уступ(с.мир);
-      с.мир.method_8503().method_30002().method_29199(121500L);
-      BoryaProgress.часыСдвинули(с.мир.method_8503().method_30002());
+      с.мир.getServer().overworld().setDayTime(121500L);
+      BoryaProgress.часыСдвинули(с.мир.getServer().overworld());
       с.домик(ПроверкаДомИд.ДОМИК);
-      с.наМесте(new class_2338(4658, 64, -3094), 90.0F).заТобой().потом((б) -> {
-         б.method_5859((double)4650.5F, (double)62.0F, (double)-3093.5F);
+      с.наМесте(new BlockPos(4658, 64, -3094), 90.0F).заТобой().потом((б) -> {
+         б.teleportTo((double)4650.5F, (double)62.0F, (double)-3093.5F);
          MineProgress.сброс();
          мешок(б, 0, (double)10.0F);
-         б.bag().method_5447(35, new class_1799(class_1802.field_8831, земли));
+         б.bag().setItem(35, new ItemStack(Items.DIRT, земли));
       });
    }
 
@@ -597,9 +597,9 @@ public final class ПроверкаКирки {
          OpenSkills.открыть("fight", навык);
       }
 
-      class_3218 верх = с.мир.method_8503().method_30002();
-      long сейчас = верх.method_8532();
-      верх.method_29199(сейчас - Math.floorMod(сейчас, 24000L) + 12400L);
+      ServerLevel верх = с.мир.getServer().overworld();
+      long сейчас = верх.getDayTime();
+      верх.setDayTime(сейчас - Math.floorMod(сейчас, 24000L) + 12400L);
       BoryaProgress.часыСдвинули(верх);
       return с.домик(ПроверкаДомИд.ДОМИК).кровати().через(1, (б) -> {
          MineProgress.сброс();
@@ -607,49 +607,49 @@ public final class ПроверкаКирки {
          б.шахта().сам().жребийНочи(б, true);
          ещё.accept(б);
       }).через(142, (б) -> {
-         long час = верх.method_8532();
-         верх.method_29199(час - Math.floorMod(час, 24000L) + 12600L);
+         long час = верх.getDayTime();
+         верх.setDayTime(час - Math.floorMod(час, 24000L) + 12600L);
          BoryaProgress.часыСдвинули(верх);
       });
    }
 
    static void зомбиУДвери(Проверка.Сцена с) {
-      int x = ПроверкаДомИд.ДОМИК.method_10263();
-      int z = ПроверкаДомИд.ДОМИК.method_10260() + 11;
-      class_1642 зомби = (class_1642)class_1299.field_6051.method_5883(с.мир);
-      зомби.method_5808((double)x + (double)0.5F, (double)земля(с.мир, x, z), (double)z + (double)0.5F, 180.0F, 0.0F);
-      зомби.method_5971();
-      зомби.method_6033(6.0F);
-      зомби.method_5980(с.ты);
-      с.мир.method_8649(зомби);
-      McFriend.LOGGER.info("ПРОВЕРКА | ночная просьба: зомби у двери, {}", зомби.method_24515().method_23854());
+      int x = ПроверкаДомИд.ДОМИК.getX();
+      int z = ПроверкаДомИд.ДОМИК.getZ() + 11;
+      Zombie зомби = (Zombie)EntityType.ZOMBIE.create(с.мир);
+      зомби.moveTo((double)x + (double)0.5F, (double)земля(с.мир, x, z), (double)z + (double)0.5F, 180.0F, 0.0F);
+      зомби.setPersistenceRequired();
+      зомби.setHealth(6.0F);
+      зомби.setTarget(с.ты);
+      с.мир.addFreshEntity(зомби);
+      McFriend.LOGGER.info("ПРОВЕРКА | ночная просьба: зомби у двери, {}", зомби.blockPosition().toShortString());
    }
 
    static void голоден(BoryaEntity б) {
-      б.method_5780("голод_без_жребия");
+      б.addTag("голод_без_жребия");
       ПроверкаГолод.сытость(б, (double)4.0F);
    }
 
    static void сТопором(BoryaEntity б) {
-      б.bag().method_5447(0, new class_1799(class_1802.field_8406));
+      б.bag().setItem(0, new ItemStack(Items.WOODEN_AXE));
    }
 
    static Проверка.Сцена подКрышей(Проверка.Сцена с, boolean земляная, Consumer<BoryaEntity> ещё) {
-      class_2338 где = ПроверкаДомИд.ДОМИК;
-      int x = где.method_10263();
-      int z = где.method_10260();
+      BlockPos где = ПроверкаДомИд.ДОМИК;
+      int x = где.getX();
+      int z = где.getZ();
       с.домик(где).кровати().деревоНаЗемле(x, z + 14);
       if (земляная) {
-         int y = с.мир.method_14178().method_12129().method_16397(x, z, class_2903.field_13195, с.мир, с.мир.method_14178().method_41248());
+         int y = с.мир.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, с.мир, с.мир.getChunkSource().randomState());
 
          for(int dx = -2; dx <= 2; ++dx) {
             for(int dz = -2; dz <= 2; ++dz) {
-               с.мир.method_8652(new class_2338(x + dx, y + 4, z + dz), class_2246.field_10566.method_9564(), 2);
+               с.мир.setBlock(new BlockPos(x + dx, y + 4, z + dz), Blocks.DIRT.defaultBlockState(), 2);
 
                for(int h = 0; h < 4 && (Math.abs(dx) == 2 || Math.abs(dz) == 2); ++h) {
-                  class_2338 стена = new class_2338(x + dx, y + h, z + dz);
-                  if (!(с.мир.method_8320(стена).method_26204() instanceof class_2323)) {
-                     с.мир.method_8652(стена, class_2246.field_10566.method_9564(), 2);
+                  BlockPos стена = new BlockPos(x + dx, y + h, z + dz);
+                  if (!(с.мир.getBlockState(стена).getBlock() instanceof DoorBlock)) {
+                     с.мир.setBlock(стена, Blocks.DIRT.defaultBlockState(), 2);
                   }
                }
             }
@@ -673,86 +673,86 @@ public final class ПроверкаКирки {
          int верх = земля(с.мир, x, z);
 
          for(int y = верх - 4; y < верх + 3; ++y) {
-            с.мир.method_8652(new class_2338(x, y, z), class_2246.field_10124.method_9564(), 3);
+            с.мир.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
          }
 
-         б.method_5859((double)x + (double)0.5F, (double)(верх - 4), (double)z + (double)0.5F);
+         б.teleportTo((double)x + (double)0.5F, (double)(верх - 4), (double)z + (double)0.5F);
          McFriend.LOGGER.info("ПРОВЕРКА | колодец: дно {} {} {}, земля наверху на {}", new Object[]{x, верх - 4, z, верх});
          ещё.accept(б);
       });
    }
 
-   static void уСтеныСКирками(class_3218 мир, BoryaEntity б, String[] ещёВзяты, class_1792... кирки) {
+   static void уСтеныСКирками(ServerLevel мир, BoryaEntity б, String[] ещёВзяты, Item... кирки) {
       уголь(мир, СТЕНА);
       умеетЖелезной("золото", "красная", "алмаз", "изумруд");
       взяты(ещёВзяты);
       мешок(б, 0, (double)10.0F);
 
-      for(class_1792 кирка : кирки) {
-         ((class_1277)б.bag()).method_5491(new class_1799(кирка));
+      for(Item кирка : кирки) {
+         ((SimpleContainer)б.bag()).addItem(new ItemStack(кирка));
       }
 
    }
 
-   static void угольКак(class_3218 мир, List<class_2338> жила) {
-      for(class_2338 к : жила) {
-         if (!мир.method_8320(к).method_27852(class_2246.field_10418)) {
-            мир.method_8652(к, class_2246.field_10418.method_9564(), 2);
+   static void угольКак(ServerLevel мир, List<BlockPos> жила) {
+      for(BlockPos к : жила) {
+         if (!мир.getBlockState(к).is(Blocks.COAL_ORE)) {
+            мир.setBlock(к, Blocks.COAL_ORE.defaultBlockState(), 2);
          }
       }
 
    }
 
-   static void ямкаЛавы(class_3218 мир, class_2338 к) {
-      for(class_2350 d : new class_2350[]{class_2350.field_11033, class_2350.field_11043, class_2350.field_11035, class_2350.field_11034, class_2350.field_11039}) {
-         class_2338 р = к.method_10093(d);
-         if (!мир.method_8320(р).method_26234(мир, р)) {
-            мир.method_8652(р, class_2246.field_10340.method_9564(), 2);
+   static void ямкаЛавы(ServerLevel мир, BlockPos к) {
+      for(Direction d : new Direction[]{Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST}) {
+         BlockPos р = к.relative(d);
+         if (!мир.getBlockState(р).isCollisionShapeFullBlock(мир, р)) {
+            мир.setBlock(р, Blocks.STONE.defaultBlockState(), 2);
          }
       }
 
-      мир.method_8652(к, class_2246.field_10164.method_9564(), 2);
-      McFriend.LOGGER.info("ПРОВЕРКА | кирки: ямка лавы в {}", к.method_23854());
+      мир.setBlock(к, Blocks.LAVA.defaultBlockState(), 2);
+      McFriend.LOGGER.info("ПРОВЕРКА | кирки: ямка лавы в {}", к.toShortString());
    }
 
-   static class_2338 лаваВплотную(class_3218 мир, class_2338 руда, class_2338 ты) {
-      List<class_2350> стороны = new ArrayList(List.of(class_2350.values()));
-      double дx = (double)(руда.method_10263() - ты.method_10263());
-      double дz = (double)(руда.method_10260() - ты.method_10260());
-      стороны.sort(Comparator.comparingDouble((dx) -> dx.method_10166().method_10178() ? (double)10.0F : -((double)dx.method_10148() * дx + (double)dx.method_10165() * дz)));
+   static BlockPos лаваВплотную(ServerLevel мир, BlockPos руда, BlockPos ты) {
+      List<Direction> стороны = new ArrayList(List.of(Direction.values()));
+      double дx = (double)(руда.getX() - ты.getX());
+      double дz = (double)(руда.getZ() - ты.getZ());
+      стороны.sort(Comparator.comparingDouble((dx) -> dx.getAxis().isVertical() ? (double)10.0F : -((double)dx.getStepX() * дx + (double)dx.getStepZ() * дz)));
 
-      for(class_2350 d : стороны) {
-         class_2338 к = руда.method_10093(d);
-         if (мир.method_8320(к).method_26164(class_3481.field_25806)) {
+      for(Direction d : стороны) {
+         BlockPos к = руда.relative(d);
+         if (мир.getBlockState(к).is(BlockTags.BASE_STONE_OVERWORLD)) {
             boolean закрыта = true;
 
-            for(class_2350 е : class_2350.values()) {
-               class_2338 р = к.method_10093(е);
-               if (!р.equals(руда) && !мир.method_8320(р).method_26234(мир, р)) {
+            for(Direction е : Direction.values()) {
+               BlockPos р = к.relative(е);
+               if (!р.equals(руда) && !мир.getBlockState(р).isCollisionShapeFullBlock(мир, р)) {
                   закрыта = false;
                   break;
                }
             }
 
             if (закрыта) {
-               мир.method_8652(к, class_2246.field_10164.method_9564(), 2);
-               McFriend.LOGGER.info("ПРОВЕРКА | кирки: лава вплотную за углём {} — в {}", руда.method_23854(), к.method_23854());
-               return к.method_10062();
+               мир.setBlock(к, Blocks.LAVA.defaultBlockState(), 2);
+               McFriend.LOGGER.info("ПРОВЕРКА | кирки: лава вплотную за углём {} — в {}", руда.toShortString(), к.toShortString());
+               return к.immutable();
             }
          }
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | кирки: за углём {} места для лавы нет", руда.method_23854());
+      McFriend.LOGGER.info("ПРОВЕРКА | кирки: за углём {} места для лавы нет", руда.toShortString());
       return null;
    }
 
-   static class_2338 ямкаУГлубокой(class_3218 мир) {
+   static BlockPos ямкаУГлубокой(ServerLevel мир) {
       for(int r = 3; r <= 4; ++r) {
          for(int dx = -r; dx <= r; ++dx) {
             for(int dz = -r; dz <= r; ++dz) {
                if (Math.max(Math.abs(dx), Math.abs(dz)) == r) {
-                  class_2338 пол = ГЛУБОКО.method_10069(dx, -1, dz);
-                  if (мир.method_8320(пол).method_26234(мир, пол) && мир.method_8320(пол.method_10084()).method_26215() && мир.method_8320(пол.method_10086(2)).method_26215()) {
+                  BlockPos пол = ГЛУБОКО.offset(dx, -1, dz);
+                  if (мир.getBlockState(пол).isCollisionShapeFullBlock(мир, пол) && мир.getBlockState(пол.above()).isAir() && мир.getBlockState(пол.above(2)).isAir()) {
                      ямкаЛавы(мир, пол);
                      return пол;
                   }
@@ -764,19 +764,19 @@ public final class ПроверкаКирки {
       return null;
    }
 
-   static class_2338 угольУЯмки(class_3218 мир) {
+   static BlockPos угольУЯмки(ServerLevel мир) {
       for(int r = 3; r <= 4; ++r) {
          for(int dx = -r; dx <= r; ++dx) {
             for(int dz = -r; dz <= r; ++dz) {
                if (Math.max(Math.abs(dx), Math.abs(dz)) == r) {
-                  class_2338 пол = ГЛУБОКО.method_10069(dx, -1, dz);
+                  BlockPos пол = ГЛУБОКО.offset(dx, -1, dz);
                   if (открытыйПол(мир, пол)) {
-                     for(class_2350 d : class_2353.field_11062) {
-                        class_2338 ям = пол.method_10093(d);
-                        if (открытыйПол(мир, ям) && Math.max(Math.abs(ям.method_10263() - ГЛУБОКО.method_10263()), Math.abs(ям.method_10260() - ГЛУБОКО.method_10260())) >= 3) {
-                           мир.method_8652(пол, class_2246.field_10418.method_9564(), 2);
+                     for(Direction d : Direction.Plane.HORIZONTAL) {
+                        BlockPos ям = пол.relative(d);
+                        if (открытыйПол(мир, ям) && Math.max(Math.abs(ям.getX() - ГЛУБОКО.getX()), Math.abs(ям.getZ() - ГЛУБОКО.getZ())) >= 3) {
+                           мир.setBlock(пол, Blocks.COAL_ORE.defaultBlockState(), 2);
                            ямкаЛавы(мир, ям);
-                           McFriend.LOGGER.info("ПРОВЕРКА | кирки: уголь в полу {}, ямка лавы вплотную {}", пол.method_23854(), ям.method_23854());
+                           McFriend.LOGGER.info("ПРОВЕРКА | кирки: уголь в полу {}, ямка лавы вплотную {}", пол.toShortString(), ям.toShortString());
                            return пол;
                         }
                      }
@@ -789,18 +789,18 @@ public final class ПроверкаКирки {
       return null;
    }
 
-   static boolean открытыйПол(class_3218 мир, class_2338 пол) {
-      return мир.method_8320(пол).method_26234(мир, пол) && мир.method_8320(пол.method_10084()).method_26215() && мир.method_8320(пол.method_10086(2)).method_26215();
+   static boolean открытыйПол(ServerLevel мир, BlockPos пол) {
+      return мир.getBlockState(пол).isCollisionShapeFullBlock(мир, пол) && мир.getBlockState(пол.above()).isAir() && мир.getBlockState(пол.above(2)).isAir();
    }
 
-   static void безЛавыУГлубокой(class_3218 мир) {
-      if (мир.method_8316(КАПЛИ_ЛАВА).method_15767(class_3486.field_15518)) {
-         мир.method_8652(КАПЛИ_ЛАВА, class_2246.field_10340.method_9564(), 2);
+   static void безЛавыУГлубокой(ServerLevel мир) {
+      if (мир.getFluidState(КАПЛИ_ЛАВА).is(FluidTags.LAVA)) {
+         мир.setBlock(КАПЛИ_ЛАВА, Blocks.STONE.defaultBlockState(), 2);
       }
 
-      for(class_2338 к : class_2338.method_10097(ГЛУБОКО.method_10069(-5, -1, -5), ГЛУБОКО.method_10069(5, -1, 5))) {
-         if (мир.method_8316(к).method_15767(class_3486.field_15518) || мир.method_8320(к).method_27852(class_2246.field_10418)) {
-            мир.method_8652(к, class_2246.field_10340.method_9564(), 2);
+      for(BlockPos к : BlockPos.betweenClosed(ГЛУБОКО.offset(-5, -1, -5), ГЛУБОКО.offset(5, -1, 5))) {
+         if (мир.getFluidState(к).is(FluidTags.LAVA) || мир.getBlockState(к).is(Blocks.COAL_ORE)) {
+            мир.setBlock(к, Blocks.STONE.defaultBlockState(), 2);
          }
       }
 
@@ -813,27 +813,27 @@ public final class ПроверкаКирки {
 
    }
 
-   static Проверка.Сцена подарокКирки(Проверка.Сцена с, class_1792 что, Consumer<BoryaEntity> ещё) {
-      return с.поле(ДОМИК.method_10263() + 1, ДОМИК.method_10260() + 4, 2).через(1, (б) -> {
+   static Проверка.Сцена подарокКирки(Проверка.Сцена с, Item что, Consumer<BoryaEntity> ещё) {
+      return с.поле(ДОМИК.getX() + 1, ДОМИК.getZ() + 4, 2).через(1, (б) -> {
          мешок(б, 40, (double)10.0F);
          ещё.accept(б);
-         с.ты.method_31548().method_7394(new class_1799(что));
+         с.ты.getInventory().add(new ItemStack(что));
       });
    }
 
-   static Проверка.Сцена уРуды(Проверка.Сцена с, class_2338 руда, double от, double до, Consumer<BoryaEntity> ещё) {
+   static Проверка.Сцена уРуды(Проверка.Сцена с, BlockPos руда, double от, double до, Consumer<BoryaEntity> ещё) {
       ПроверкаШахта.прогрузить(с.мир, руда);
       безКроватей(с.мир, руда);
-      class_2338 ты = ПроверкаПостройки.рядом(с.мир, руда, от, до);
+      BlockPos ты = ПроверкаПостройки.рядом(с.мир, руда, от, до);
       if (ты == null) {
-         McFriend.LOGGER.warn("ПРОВЕРКА | кирки: у руды {} негде встать", руда.method_23854());
+         McFriend.LOGGER.warn("ПРОВЕРКА | кирки: у руды {} негде встать", руда.toShortString());
          return с;
       } else {
-         float лицом = (float)(Math.atan2((double)(руда.method_10260() - ты.method_10260()), (double)(руда.method_10263() - ты.method_10263())) * (double)180.0F / Math.PI) - 90.0F;
+         float лицом = (float)(Math.atan2((double)(руда.getZ() - ты.getZ()), (double)(руда.getX() - ты.getX())) * (double)180.0F / Math.PI) - 90.0F;
          return ПроверкаШахта.встать(с, ты, лицом).заТобой().потом((б) -> {
-            class_2338 к = ПроверкаПостройки.рядом(с.мир, с.ты.method_24515(), (double)1.0F, (double)3.0F);
+            BlockPos к = ПроверкаПостройки.рядом(с.мир, с.ты.blockPosition(), (double)1.0F, (double)3.0F);
             if (к != null) {
-               ПроверкаШахта.боря(б, к, с.ты.method_36454());
+               ПроверкаШахта.боря(б, к, с.ты.getYRot());
             }
 
             б.flip("ходить за мной", true);
@@ -843,12 +843,12 @@ public final class ПроверкаКирки {
       }
    }
 
-   static void безКроватей(class_3218 мир, class_2338 центр) {
+   static void безКроватей(ServerLevel мир, BlockPos центр) {
       int убрал = 0;
 
-      for(class_2338 к : class_2338.method_10097(центр.method_10069(-16, -6, -16), центр.method_10069(16, 6, 16))) {
-         if (мир.method_8320(к).method_26204() instanceof class_2244) {
-            мир.method_8652(к, class_2246.field_10124.method_9564(), 18);
+      for(BlockPos к : BlockPos.betweenClosed(центр.offset(-16, -6, -16), центр.offset(16, 6, 16))) {
+         if (мир.getBlockState(к).getBlock() instanceof BedBlock) {
+            мир.setBlock(к, Blocks.AIR.defaultBlockState(), 18);
             ++убрал;
          }
       }
@@ -859,15 +859,15 @@ public final class ПроверкаКирки {
 
    }
 
-   static Проверка.Сцена тут(Проверка.Сцена с, class_2338 ты, class_2338 руда, Consumer<BoryaEntity> ещё) {
+   static Проверка.Сцена тут(Проверка.Сцена с, BlockPos ты, BlockPos руда, Consumer<BoryaEntity> ещё) {
       ПроверкаШахта.прогрузить(с.мир, ты);
       шахтаУБори(true);
       безКроватей(с.мир, ты);
-      float лицом = (float)(Math.atan2((double)(руда.method_10260() - ты.method_10260()), (double)(руда.method_10263() - ты.method_10263())) * (double)180.0F / Math.PI) - 90.0F;
+      float лицом = (float)(Math.atan2((double)(руда.getZ() - ты.getZ()), (double)(руда.getX() - ты.getX())) * (double)180.0F / Math.PI) - 90.0F;
       return ПроверкаШахта.встать(с, ты, лицом).заТобой().потом((б) -> {
-         class_2338 к = ПроверкаПостройки.рядом(с.мир, с.ты.method_24515(), (double)1.0F, (double)3.0F);
+         BlockPos к = ПроверкаПостройки.рядом(с.мир, с.ты.blockPosition(), (double)1.0F, (double)3.0F);
          if (к != null) {
-            ПроверкаШахта.боря(б, к, с.ты.method_36454());
+            ПроверкаШахта.боря(б, к, с.ты.getYRot());
          }
 
          б.flip("ходить за мной", true);
@@ -878,23 +878,23 @@ public final class ПроверкаКирки {
 
    static Проверка.Сцена вГлубокой(Проверка.Сцена с, Consumer<BoryaEntity> ещё) {
       безЛавыУГлубокой(с.мир);
-      return тут(с, ГЛУБОКО, (class_2338)ЖЕЛЕЗО.get(0), ещё);
+      return тут(с, ГЛУБОКО, (BlockPos)ЖЕЛЕЗО.get(0), ещё);
    }
 
-   static void жила(class_3218 мир, List<class_2338> где, class_2248 руда) {
+   static void жила(ServerLevel мир, List<BlockPos> где, Block руда) {
       Placed отметки = Placed.of(мир);
       int поставил = 0;
 
-      for(class_2338 к : где) {
-         if (!мир.method_8320(к).method_27852(руда)) {
-            мир.method_8652(к, руда.method_9564(), 2);
+      for(BlockPos к : где) {
+         if (!мир.getBlockState(к).is(руда)) {
+            мир.setBlock(к, руда.defaultBlockState(), 2);
             ++поставил;
          }
 
          отметки.снять(к);
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | кирки: жила {} блоков ({}), вернул {}", new Object[]{где.size(), руда.method_9518().getString(), поставил});
+      McFriend.LOGGER.info("ПРОВЕРКА | кирки: жила {} блоков ({}), вернул {}", new Object[]{где.size(), руда.getName().getString(), поставил});
    }
 
    static void толькоНуВот(BoryaEntity б) {
@@ -908,10 +908,10 @@ public final class ПроверкаКирки {
 
    }
 
-   static void железо(class_3218 мир) {
-      for(class_2338 к : ЖЕЛЕЗО) {
-         if (!мир.method_8320(к).method_27852(class_2246.field_10212)) {
-            мир.method_8652(к, class_2246.field_10212.method_9564(), 2);
+   static void железо(ServerLevel мир) {
+      for(BlockPos к : ЖЕЛЕЗО) {
+         if (!мир.getBlockState(к).is(Blocks.IRON_ORE)) {
+            мир.setBlock(к, Blocks.IRON_ORE.defaultBlockState(), 2);
          }
       }
 
@@ -934,33 +934,33 @@ public final class ПроверкаКирки {
    }
 
    static void мешок(BoryaEntity б, int блоковВКирке, double сил) {
-      for(int i = 0; i < б.bag().method_5439(); ++i) {
-         б.bag().method_5447(i, class_1799.field_8037);
+      for(int i = 0; i < б.bag().getContainerSize(); ++i) {
+         б.bag().setItem(i, ItemStack.EMPTY);
       }
 
-      б.method_6122(class_1268.field_5808, class_1799.field_8037);
+      б.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
       if (блоковВКирке > 0) {
-         class_1799 кирка = КиркаХозяйки.новая();
-         кирка.method_7974(Math.max(0, кирка.method_7936() - блоковВКирке));
-         б.bag().method_5447(27, кирка);
+         ItemStack кирка = КиркаХозяйки.новая();
+         кирка.setDamageValue(Math.max(0, кирка.getMaxDamage() - блоковВКирке));
+         б.bag().setItem(27, кирка);
       }
 
-      б.bag().method_5447(35, new class_1799(class_1802.field_8831, 64));
+      б.bag().setItem(35, new ItemStack(Items.DIRT, 64));
       б.meters().set("энергия", сил);
       ПроверкаГолод.сытость(б, (double)10.0F);
    }
 
-   static void кровать(class_3218 мир, class_2338 ноги, class_2350 куда) {
-      class_2680 к = (class_2680)class_2246.field_10069.method_9564().method_11657(class_2244.field_11177, куда);
-      мир.method_8652(ноги, (class_2680)к.method_11657(class_2244.field_9967, class_2742.field_12557), 3);
-      мир.method_8652(ноги.method_10093(куда), (class_2680)к.method_11657(class_2244.field_9967, class_2742.field_12560), 3);
+   static void кровать(ServerLevel мир, BlockPos ноги, Direction куда) {
+      BlockState к = (BlockState)Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, куда);
+      мир.setBlock(ноги, (BlockState)к.setValue(BedBlock.PART, BedPart.FOOT), 3);
+      мир.setBlock(ноги.relative(куда), (BlockState)к.setValue(BedBlock.PART, BedPart.HEAD), 3);
    }
 
-   static class_2338 подКровать(class_3218 мир, class_2338 ты, class_2350 куда) {
+   static BlockPos подКровать(ServerLevel мир, BlockPos ты, Direction куда) {
       for(int r = 3; r <= 7; ++r) {
-         for(class_2338 к : class_2338.method_10097(ты.method_10069(-r, -2, -r), ты.method_10069(r, 2, r))) {
-            if (к.method_19455(ты) >= 3 && Terrain.standable(мир, к, (double)2.0F) && Terrain.standable(мир, к.method_10093(куда), (double)2.0F) && к.method_10093(куда).method_10264() == к.method_10264()) {
-               return к.method_10062();
+         for(BlockPos к : BlockPos.betweenClosed(ты.offset(-r, -2, -r), ты.offset(r, 2, r))) {
+            if (к.distManhattan(ты) >= 3 && Terrain.standable(мир, к, (double)2.0F) && Terrain.standable(мир, к.relative(куда), (double)2.0F) && к.relative(куда).getY() == к.getY()) {
+               return к.immutable();
             }
          }
       }
@@ -968,46 +968,46 @@ public final class ПроверкаКирки {
       return null;
    }
 
-   static class_2338 лаваЗаКамнем(class_3218 мир, class_2338 руда) {
-      for(class_2338 к : class_2338.method_10097(руда.method_10069(-2, -2, -2), руда.method_10069(2, 2, 2))) {
-         if (!к.equals(руда) && (мир.method_8320(к).method_26164(class_3481.field_25806) || мир.method_8316(к).method_15767(class_3486.field_15518))) {
+   static BlockPos лаваЗаКамнем(ServerLevel мир, BlockPos руда) {
+      for(BlockPos к : BlockPos.betweenClosed(руда.offset(-2, -2, -2), руда.offset(2, 2, 2))) {
+         if (!к.equals(руда) && (мир.getBlockState(к).is(BlockTags.BASE_STONE_OVERWORLD) || мир.getFluidState(к).is(FluidTags.LAVA))) {
             boolean закрыта = true;
 
-            for(class_2350 d : class_2350.values()) {
-               class_2680 рядом = мир.method_8320(к.method_10093(d));
-               if (!рядом.method_26164(class_3481.field_25806) || к.method_10093(d).equals(руда)) {
+            for(Direction d : Direction.values()) {
+               BlockState рядом = мир.getBlockState(к.relative(d));
+               if (!рядом.is(BlockTags.BASE_STONE_OVERWORLD) || к.relative(d).equals(руда)) {
                   закрыта = false;
                   break;
                }
             }
 
             if (закрыта) {
-               мир.method_8652(к, class_2246.field_10164.method_9564(), 2);
-               McFriend.LOGGER.info("ПРОВЕРКА | кирки: лава за камнем у угля {} — в {}", руда.method_23854(), к.method_23854());
-               return к.method_10062();
+               мир.setBlock(к, Blocks.LAVA.defaultBlockState(), 2);
+               McFriend.LOGGER.info("ПРОВЕРКА | кирки: лава за камнем у угля {} — в {}", руда.toShortString(), к.toShortString());
+               return к.immutable();
             }
          }
       }
 
-      McFriend.LOGGER.warn("ПРОВЕРКА | кирки: за углём {} не нашлось камня под лаву", руда.method_23854());
+      McFriend.LOGGER.warn("ПРОВЕРКА | кирки: за углём {} не нашлось камня под лаву", руда.toShortString());
       return null;
    }
 
    static void день(Проверка.Сцена с) {
-      class_3218 верх = с.мир.method_8503().method_30002();
-      long сейчас = верх.method_8532();
-      верх.method_29199(сейчас - Math.floorMod(сейчас, 24000L) + 1000L);
+      ServerLevel верх = с.мир.getServer().overworld();
+      long сейчас = верх.getDayTime();
+      верх.setDayTime(сейчас - Math.floorMod(сейчас, 24000L) + 1000L);
    }
 
    static void ночь(Проверка.Сцена с) {
-      class_3218 верх = с.мир.method_8503().method_30002();
-      long сейчас = верх.method_8532();
-      верх.method_29199(сейчас - Math.floorMod(сейчас, 24000L) + 14000L);
+      ServerLevel верх = с.мир.getServer().overworld();
+      long сейчас = верх.getDayTime();
+      верх.setDayTime(сейчас - Math.floorMod(сейчас, 24000L) + 14000L);
    }
 
    static void досилы(Проверка.Сцена с, BoryaEntity б, double сил) {
-      Проверка.ждать((кто) -> кто.method_6113(), (кто) -> Проверка.через(400, (б2) -> {
-            if (б2.method_6113()) {
+      Проверка.ждать((кто) -> кто.isSleeping(), (кто) -> Проверка.через(400, (б2) -> {
+            if (б2.isSleeping()) {
                б2.meters().set("энергия", сил);
                McFriend.LOGGER.info("ПРОВЕРКА | кирки: спит 20 с — сил {}", сил);
             }
@@ -1016,51 +1016,51 @@ public final class ПроверкаКирки {
    }
 
    static void унести(Проверка.Сцена с, BoryaEntity б) {
-      Проверка.ждать((кто) -> кто.method_6113(), (кто) -> Проверка.через(200, (б2) -> {
-            int x = с.ты.method_31477() - 80;
-            int z = с.ты.method_31479();
-            ПроверкаШахта.прогрузить(с.мир, new class_2338(x, 0, z));
-            int y = с.мир.method_8624(class_2903.field_13203, x, z);
-            с.ты.method_14251(с.мир, (double)x + (double)0.5F, (double)y, (double)z + (double)0.5F, 0.0F, 0.0F);
+      Проверка.ждать((кто) -> кто.isSleeping(), (кто) -> Проверка.через(200, (б2) -> {
+            int x = с.ты.getBlockX() - 80;
+            int z = с.ты.getBlockZ();
+            ПроверкаШахта.прогрузить(с.мир, new BlockPos(x, 0, z));
+            int y = с.мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            с.ты.teleportTo(с.мир, (double)x + (double)0.5F, (double)y, (double)z + (double)0.5F, 0.0F, 0.0F);
             McFriend.LOGGER.info("ПРОВЕРКА | кирки: ты унесён наверх, {} {} {}", new Object[]{x, y, z});
          }));
    }
 
    static void сундукиДома(BoryaEntity б) {
-      class_3218 мир = (class_3218)б.method_37908();
+      ServerLevel мир = (ServerLevel)б.level();
       HomeMemory.Дом дом = б.дом().дом();
       if (дом != null) {
-         class_2338 дальний = new class_2338(ДОМИК.method_10263() + 1, дом.низ(), ДОМИК.method_10260() - 1);
-         class_2338 уДвери = new class_2338(ДОМИК.method_10263() - 1, дом.низ(), ДОМИК.method_10260() + 1);
-         мир.method_8652(дальний, class_2246.field_10034.method_9564(), 3);
-         мир.method_8652(уДвери, class_2246.field_10034.method_9564(), 3);
-         class_1263 а = Box.at(мир, дальний);
-         class_1263 в = Box.at(мир, уДвери);
+         BlockPos дальний = new BlockPos(ДОМИК.getX() + 1, дом.низ(), ДОМИК.getZ() - 1);
+         BlockPos уДвери = new BlockPos(ДОМИК.getX() - 1, дом.низ(), ДОМИК.getZ() + 1);
+         мир.setBlock(дальний, Blocks.CHEST.defaultBlockState(), 3);
+         мир.setBlock(уДвери, Blocks.CHEST.defaultBlockState(), 3);
+         Container а = Box.at(мир, дальний);
+         Container в = Box.at(мир, уДвери);
          if (а != null) {
-            а.method_5448();
-            а.method_5447(0, new class_1799(class_1802.field_8713, 3));
+            а.clearContent();
+            а.setItem(0, new ItemStack(Items.COAL, 3));
          }
 
          if (в != null) {
-            в.method_5448();
+            в.clearContent();
          }
 
       }
    }
 
    static {
-      КОМНАТА_ТЫ = КОМНАТА.method_10069(21, 1, 2);
-      КОМНАТА_БОРЯ = КОМНАТА.method_10069(7, 1, 2);
-      КОМНАТА_СТЕНКА = КОМНАТА.method_10069(10, 2, 2);
+      КОМНАТА_ТЫ = КОМНАТА.offset(21, 1, 2);
+      КОМНАТА_БОРЯ = КОМНАТА.offset(7, 1, 2);
+      КОМНАТА_СТЕНКА = КОМНАТА.offset(10, 2, 2);
       КОМНАТА_ПЛАН = new String[]{"########################", "#.........W............#", "#.........W............#", "#.........W............#", "#.###########.##########", "#.###########.##########", "#.###########.##########", "#.###########.##########", "#.###########.##########", "#.###########.##########", "#.###########.##########", "#.............##########", "########################"};
-      КОМНАТА_РУДА = КОМНАТА.method_10069(13, 2, 0);
-      КОМНАТА_ТЫ_У_РУДЫ = КОМНАТА.method_10069(19, 1, 2);
-      КОМНАТА_БОРЯ_У_РУДЫ = КОМНАТА.method_10069(13, 1, 2);
+      КОМНАТА_РУДА = КОМНАТА.offset(13, 2, 0);
+      КОМНАТА_ТЫ_У_РУДЫ = КОМНАТА.offset(19, 1, 2);
+      КОМНАТА_БОРЯ_У_РУДЫ = КОМНАТА.offset(13, 1, 2);
       НАД_СТЕНОЙ_УГОЛЬ = List.of(б(4415, 52, -3100), б(4414, 51, -3101), б(4415, 51, -3100));
       НАД_СТЕНОЙ_ТЫ = б(4424, 45, -3109);
       НАД_СТЕНОЙ_БОРЯ = б(4421, 44, -3109);
       НАД_СТЕНОЙ = new String[]{".........", ".........", ".........", ".........", ".........", "........#", ".......##", "...######", "....CC.##", ".........", ".........", ".........", ".........", ".........", ".........", "........#", ".....####", ".......##", ".........", ".........", ".........", ".........", ".........", ".........", "........#", ".....####", "....#####", ".........", ".........", ".........", ".........", ".........", ".........", "........#", ".....####", "...###M##", ".........", ".........", ".........", ".........", ".........", ".........", "#.......#", ".########", "ii###MMM#", ".........", ".........", ".........", ".........", ".........", "........#", "ii.....##", "ii#######", "iii###MM#", "........#", ".........", ".........", ".........", "........d", ".......#d", "iii#####d", "iii######", "iii######", ".......#a", ".......#a", ".......##", ".......##", "......##d", "..i#####d", "iii#####d", "iii######", "iii######", "......aaa", "......aaa", "......aaa", ".....aa##", "..#..####", "iiC..####", "ii#C#####", "iii###aaa", "iii###aaa", "...aaaaaa", "...aaaaaa", "...aaaaaa", "..aa.aaaa", "##a..aaa#", "i##..####", "i##C#aaaa", "ii###aaaa", "ii###aaaa", ".ddaaaaaa", ".ddaaaaaa", "dd.aaaaaa", "ddaaaaaaa", "daaaaaaa#", "d#aaaaaaa", "#####aaaa", "d###aaaaa", "i###aaaaa"};
-      ДОЖДЬ_ДЕРЕВО = new class_2338(4590, 66, -3095);
+      ДОЖДЬ_ДЕРЕВО = new BlockPos(4590, 66, -3095);
       БЕГ_ДОМ = б(4718, 0, -3162);
       БЕГ_КРОВАТЬ = б(4712, 0, -3166);
       СВОД_РУДА = б(4414, 51, -3101);
@@ -1068,41 +1068,41 @@ public final class ПроверкаКирки {
       ЛАВА_ЖИЛА = List.of(б(4275, 16, -3167), б(4274, 17, -3166), б(4275, 17, -3166), б(4275, 17, -3165), б(4275, 18, -3167), б(4274, 18, -3166), б(4275, 18, -3166), б(4274, 18, -3165), б(4275, 18, -3165), б(4275, 18, -3164));
       ЛАВА_ЯМКА = б(4276, 16, -3167);
       КАПЛИ_ЛАВА = б(4402, 34, -3103);
-      ПУНКТЫ = List.of(new Проверка.Пункт("Кирки: кирка хозяйки в мешке", "Ты у домика, Боря рядом, у него мешок, как у нового Бори. Нажми Shift и правую кнопку по Боре: откроется его мешок. Наведи на кирку в ячейке кирки.", "Там деревянная кирка «Кирка прежней хозяйки», под названием серым: «Досталась Боре от прежней хозяйки. Совсем старая.». Полоска прочности на двух третях.", (с) -> с.поле(ДОМИК.method_10263() + 1, ДОМИК.method_10260() + 4, 2).через(1, (б) -> {
+      ПУНКТЫ = List.of(new Проверка.Пункт("Кирки: кирка хозяйки в мешке", "Ты у домика, Боря рядом, у него мешок, как у нового Бори. Нажми Shift и правую кнопку по Боре: откроется его мешок. Наведи на кирку в ячейке кирки.", "Там деревянная кирка «Кирка прежней хозяйки», под названием серым: «Досталась Боре от прежней хозяйки. Совсем старая.». Полоска прочности на двух третях.", (с) -> с.поле(ДОМИК.getX() + 1, ДОМИК.getZ() + 4, 2).через(1, (б) -> {
             неУмеет();
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: учёба, миг", "Ты и Боря в глубокой пещере, «Иди за мной» включена. Боря ещё не умеет копать, но почти научился: осталось 10 секунд вместе. Стой рядом и смотри на него.", "Боря останавливается, рукой перед собой держит старую кирку и глядит на неё, говорит про кирку (например «Кажется, я понял, как это делается!»). Вокруг него зелёные искры и звук, как при новом уровне, над панелью «Боря: уровень шахты 1», в чате зелёным «У Бори открылся навык владения киркой». Договорил: у тебя само открывается окно шахты, «Деревянная кирка» вспыхивает и берётся сама, за ней на глазах открывается цепь. Пока окно открыто, Боря не копает. Закрой окно: тогда он идёт к углю на стене, встаёт к нему близко и копает.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+         })), new Проверка.Пункт("Кирки: учёба, миг", "Ты и Боря в глубокой пещере, «Иди за мной» включена. Боря ещё не умеет копать, но почти научился: осталось 10 секунд вместе. Стой рядом и смотри на него.", "Боря останавливается, рукой перед собой держит старую кирку и глядит на неё, говорит про кирку (например «Кажется, я понял, как это делается!»). Вокруг него зелёные искры и звук, как при новом уровне, над панелью «Боря: уровень шахты 1», в чате зелёным «У Бори открылся навык владения киркой». Договорил: у тебя само открывается окно шахты, «Деревянная кирка» вспыхивает и берётся сама, за ней на глазах открывается цепь. Пока окно открыто, Боря не копает. Закрой окно: тогда он идёт к углю на стене, встаёт к нему близко и копает.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             неУмеет();
             MineProgress.вместеСтало(11800L);
             MineProgress.плюсРуда("уголь");
             MineProgress.плюсРуда("железо");
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: учёба, руда, что он показал", "Ты и Боря в глубокой пещере у стены с железом. Боря ещё не умеет копать; вместе в шахте вы уже 11 минут, одну руду (уголь) он тебе уже показывал, а ты добыл. У тебя каменная кирка. Стой и смотри: он покажет железо на стене перед тобой. Тогда сам добудь это железо.", "Боря говорит про железо на стене. Ты добыл железо, и тут же Боря учится: стоп, кирка хозяйки перед собой, фраза, в чате надпись, окно шахты само.", (с) -> уРуды(с, (class_2338)ЖЕЛЕЗО.get(0), (double)3.0F, (double)6.0F, (б) -> {
+         })), new Проверка.Пункт("Кирки: учёба, руда, что он показал", "Ты и Боря в глубокой пещере у стены с железом. Боря ещё не умеет копать; вместе в шахте вы уже 11 минут, одну руду (уголь) он тебе уже показывал, а ты добыл. У тебя каменная кирка. Стой и смотри: он покажет железо на стене перед тобой. Тогда сам добудь это железо.", "Боря говорит про железо на стене. Ты добыл железо, и тут же Боря учится: стоп, кирка хозяйки перед собой, фраза, в чате надпись, окно шахты само.", (с) -> уРуды(с, (BlockPos)ЖЕЛЕЗО.get(0), (double)3.0F, (double)6.0F, (б) -> {
             железо(с.мир);
             неУмеет();
             MineProgress.вместеСтало(13200L);
             MineProgress.плюсРуда("уголь");
             мешок(б, 40, (double)10.0F);
-            с.ты.method_31548().method_7394(new class_1799(class_1802.field_8387));
-         })), new Проверка.Пункт("Кирки: учёба, 30 минут", "Ты и Боря в глубокой пещере. Боря не умеет копать, руды ты при нём не добывал, но вместе в шахте вы уже почти 30 минут. Стой рядом 10 секунд.", "Боря учится сам, без руды: стоп, кирка хозяйки перед собой, фраза, в чате надпись, окно шахты.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+            с.ты.getInventory().add(new ItemStack(Items.STONE_PICKAXE));
+         })), new Проверка.Пункт("Кирки: учёба, 30 минут", "Ты и Боря в глубокой пещере. Боря не умеет копать, руды ты при нём не добывал, но вместе в шахте вы уже почти 30 минут. Стой рядом 10 секунд.", "Боря учится сам, без руды: стоп, кирка хозяйки перед собой, фраза, в чате надпись, окно шахты.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             неУмеет();
             MineProgress.вместеСтало(35800L);
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: окно шахты, «Скоро»", "Ты у домика. Боря умеет копать, у него второй уровень шахты и одно очко. Нажми K и открой «Шахту». Наведи на «Находки», потом нажми на них.", "В подсказке внизу серым: «Скоро». Нажал: глухой звук, навык не берётся, очко осталось. «Деревянная кирка» взята.", (с) -> с.поле(ДОМИК.method_10263() + 1, ДОМИК.method_10260() + 4, 2).через(1, (б) -> {
+         })), new Проверка.Пункт("Кирки: окно шахты, «Скоро»", "Ты у домика. Боря умеет копать, у него второй уровень шахты и одно очко. Нажми K и открой «Шахту». Наведи на «Находки», потом нажми на них.", "В подсказке внизу серым: «Скоро». Нажал: глухой звук, навык не берётся, очко осталось. «Деревянная кирка» взята.", (с) -> с.поле(ДОМИК.getX() + 1, ДОМИК.getZ() + 4, 2).через(1, (б) -> {
             умеет(true);
             MineProgress.плюсУровень();
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: первый уголь", "Ты и Боря в глубокой пещере, на стене перед вами уголь. Боря умеет копать, но угля сам ещё ни разу не добывал. Стой и смотри.", "Боря идёт к углю и бьёт его киркой хозяйки, как бил бы ты деревянной: замах, стук, крошка, трещины. Уголь пропал и сразу у Бори. После первого блока берёт уголь рукой перед собой, глядит на него и радуется («У меня получилось!» или похоже). Договорил: копает дальше. У угля встаёт близко, как встал бы ты.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+         })), new Проверка.Пункт("Кирки: первый уголь", "Ты и Боря в глубокой пещере, на стене перед вами уголь. Боря умеет копать, но угля сам ещё ни разу не добывал. Стой и смотри.", "Боря идёт к углю и бьёт его киркой хозяйки, как бил бы ты деревянной: замах, стук, крошка, трещины. Уголь пропал и сразу у Бори. После первого блока берёт уголь рукой перед собой, глядит на него и радуется («У меня получилось!» или похоже). Договорил: копает дальше. У угля встаёт близко, как встал бы ты.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(false);
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: жила до конца, ты ушёл", "Ты и Боря в глубокой пещере, на стене большая жила угля. Боря умеет копать. Когда он начнёт бить уголь, уйди от Бори дальше 25 блоков (по пещере или наверх) и жди там.", "Боря копает жилу, хотя ты ушёл; на тебя не оглядывается, молчит. С мига, как ты ушёл дальше 24 блоков, у него ещё 30 секунд. Жила кончилась или 30 секунд прошли: бросает её, что жила кончилась, не говорит. Дальше идёт к тебе; есть рядом с тобой другой уголь, может взять и его.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+         })), new Проверка.Пункт("Кирки: жила до конца, ты ушёл", "Ты и Боря в глубокой пещере, на стене большая жила угля. Боря умеет копать. Когда он начнёт бить уголь, уйди от Бори дальше 25 блоков (по пещере или наверх) и жди там.", "Боря копает жилу, хотя ты ушёл; на тебя не оглядывается, молчит. С мига, как ты ушёл дальше 24 блоков, у него ещё 30 секунд. Жила кончилась или 30 секунд прошли: бросает её, что жила кончилась, не говорит. Дальше идёт к тебе; есть рядом с тобой другой уголь, может взять и его.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(true);
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: уголь высоко", "Ты и Боря в глубокой пещере, уголь в потолке, высоко над полом. Боря умеет копать, у него земля. Стой и смотри.", "Боря сам строит к углю: ставит блоки мостиком и столбиком, как когда идёт за тобой, и бьёт уголь, как только достал. Берёт все девять блоков. Потом спускается к тебе. Отдельного столбика под углём он больше не ставит и не разбирает.", (с) -> тут(с, ВЫСОКО_ТЫ, (class_2338)ВЫСОКО.get(0), (б) -> {
+         })), new Проверка.Пункт("Кирки: уголь высоко", "Ты и Боря в глубокой пещере, уголь в потолке, высоко над полом. Боря умеет копать, у него земля. Стой и смотри.", "Боря сам строит к углю: ставит блоки мостиком и столбиком, как когда идёт за тобой, и бьёт уголь, как только достал. Берёт все девять блоков. Потом спускается к тебе. Отдельного столбика под углём он больше не ставит и не разбирает.", (с) -> тут(с, ВЫСОКО_ТЫ, (BlockPos)ВЫСОКО.get(0), (б) -> {
             уголь(с.мир, ВЫСОКО);
             умеет(true);
             мешок(б, 40, (double)10.0F);
@@ -1110,23 +1110,23 @@ public final class ПроверкаКирки {
             угольУЯмки(с.мир);
             умеет(true);
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: большая жила, ты рядом", "Ты и Боря в глубокой пещере у стены с большой жилой угля. Боря умеет копать. Стой рядом и смотри минуту.", "Боря выкапывает жилу целиком: пока ты рядом, через 30 секунд её не бросает.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+         })), new Проверка.Пункт("Кирки: большая жила, ты рядом", "Ты и Боря в глубокой пещере у стены с большой жилой угля. Боря умеет копать. Стой рядом и смотри минуту.", "Боря выкапывает жилу целиком: пока ты рядом, через 30 секунд её не бросает.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(true);
             мешок(б, 40, (double)10.0F);
          })), new Проверка.Пункт("Кирки: уголь за нишей", "Ты и Боря в глубокой пещере у стены. В углу стены два угля, а вплотную к ним только узкая ниша: вход в неё высотой в 1 блок. Боря умеет копать. Стой рядом и смотри.", "Верхний уголь Боря сразу выкапывает с того места, откуда достаёт, в нишу за ним не лезет. Нижний достать можно только из ниши: к нему Боря прокапывает ход и выкапывает. По 12 секунд на месте не стоит.", (с) -> {
-         ПроверкаШахта.прогрузить(с.мир, (class_2338)УГОЛ_НИША.get(0));
+         ПроверкаШахта.прогрузить(с.мир, (BlockPos)УГОЛ_НИША.get(0));
          надСтенойБезУгля(с.мир);
          ниша(с.мир);
-         уРудыТут(с, (class_2338)УГОЛ_НИША.get(0), НИША_ТЫ, НИША_БОРЯ, (б) -> {
+         уРудыТут(с, (BlockPos)УГОЛ_НИША.get(0), НИША_ТЫ, НИША_БОРЯ, (б) -> {
             умеет(true);
             мешок(б, 40, (double)10.0F);
          });
-      }), new Проверка.Пункт("Кирки: кирка хозяйки ломается посреди жилы", "Ты и Боря в глубокой пещере у стены с большой жилой угля. Боря умеет копать, в кирке хозяйки осталось 15 блоков, есть запасная деревянная. Стой рядом и смотри минуту.", "Посреди жилы кирка хозяйки ломается. Боря стоит не меньше 3 секунд и грустит, потом копает запасной и выкапывает жилу до конца. Новую кирку у тебя не просит.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+      }), new Проверка.Пункт("Кирки: кирка хозяйки ломается посреди жилы", "Ты и Боря в глубокой пещере у стены с большой жилой угля. Боря умеет копать, в кирке хозяйки осталось 15 блоков, есть запасная деревянная. Стой рядом и смотри минуту.", "Посреди жилы кирка хозяйки ломается. Боря стоит не меньше 3 секунд и грустит, потом копает запасной и выкапывает жилу до конца. Новую кирку у тебя не просит.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(true);
             мешок(б, 15, (double)10.0F);
-            б.bag().method_5447(37, new class_1799(class_1802.field_8647));
+            б.bag().setItem(37, new ItemStack(Items.WOODEN_PICKAXE));
          })), new Проверка.Пункт("Кирки: за тобой сквозь стенку", "Ты и Боря в каменной комнате под землёй, между вами каменная стенка в 1 блок. Обход есть, но длинный: коридор вокруг, 34 шага. У Бори кирка хозяйки, «Иди за мной» включена. Стой и смотри на стенку.", "Боря подходит к стенке, пробивает в ней проход киркой, проходит к тебе и встаёт блоках в шести. На всё секунд 5. В обход не бежит.", (с) -> вКомнате(с, Стенка.КАМЕНЬ, (б) -> {
             умеет(true);
             мешок(б, 40, (double)10.0F);
@@ -1142,35 +1142,35 @@ public final class ПроверкаКирки {
          })), new Проверка.Пункт("Кирки: без кирки, стенка из земли", "Та же комната, стенка из земли, а кирки у Бори нет. «Иди за мной» включена. Стой и смотри на стенку.", "Землю Боря прокапывает рукой, проходит сквозь стенку к тебе и встаёт блоках в шести. На всё секунд 5. В обход не бежит.", (с) -> вКомнате(с, Стенка.ЗЕМЛЯ, (б) -> {
             умеет(true);
             мешок(б, 0, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: каменная кирка в окне", "Ты у домика. Боря умеет копать, у него второй уровень шахты и одно очко. Нажми K и открой «Шахту». Нажми на «Каменная и золотая кирка».", "Навык берётся: загорается, очко потрачено.", (с) -> с.поле(ДОМИК.method_10263() + 1, ДОМИК.method_10260() + 4, 2).через(1, (б) -> {
+         })), new Проверка.Пункт("Кирки: каменная кирка в окне", "Ты у домика. Боря умеет копать, у него второй уровень шахты и одно очко. Нажми K и открой «Шахту». Нажми на «Каменная и золотая кирка».", "Навык берётся: загорается, очко потрачено.", (с) -> с.поле(ДОМИК.getX() + 1, ДОМИК.getZ() + 4, 2).через(1, (б) -> {
             умеет(true);
             MineProgress.плюсУровень();
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: уголь старой киркой, железо каменной", "Ты и Боря в каменной комнате. В стене перед Борей два угля и два железа. Навык «Каменная и золотая кирка» взят, у Бори кирка хозяйки и каменная кирка. Стой и смотри, какая кирка у него в руке.", "Уголь Боря бьёт старой киркой хозяйки, железо каменной: кирка в руке меняется. Выкапывает всё, 2 угля и 2 железа.", (с) -> вКомнатеРуда(с, Map.of(КОМНАТА.method_10069(11, 2, 0), class_2246.field_10418, КОМНАТА.method_10069(12, 2, 0), class_2246.field_10418, КОМНАТА.method_10069(14, 2, 0), class_2246.field_10212, КОМНАТА.method_10069(15, 2, 0), class_2246.field_10212), (б) -> {
+         })), new Проверка.Пункт("Кирки: уголь старой киркой, железо каменной", "Ты и Боря в каменной комнате. В стене перед Борей два угля и два железа. Навык «Каменная и золотая кирка» взят, у Бори кирка хозяйки и каменная кирка. Стой и смотри, какая кирка у него в руке.", "Уголь Боря бьёт старой киркой хозяйки, железо каменной: кирка в руке меняется. Выкапывает всё, 2 угля и 2 железа.", (с) -> вКомнатеРуда(с, Map.of(КОМНАТА.offset(11, 2, 0), Blocks.COAL_ORE, КОМНАТА.offset(12, 2, 0), Blocks.COAL_ORE, КОМНАТА.offset(14, 2, 0), Blocks.IRON_ORE, КОМНАТА.offset(15, 2, 0), Blocks.IRON_ORE), (б) -> {
             умеетКаменной(true, true);
             мешок(б, 40, (double)10.0F);
-            б.bag().method_5447(37, new class_1799(class_1802.field_8387));
-         })), new Проверка.Пункт("Кирки: первое железо", "Ты и Боря в глубокой пещере, на стене перед вами железо: настоящая жила. Боря умеет каменной киркой, она у него есть, но железа он сам ещё ни разу не добывал. Стой и смотри.", "Боря выкапывает первый блок железа, берёт кусок в левую руку, смотрит на него и говорит одну фразу, например «Железо! Настоящее!». Договорил: кусок из левой руки пропал, в правой снова кирка, и он докапывает жилу. В конце левая рука пустая, в правой кирка.", (с) -> уРуды(с, (class_2338)ЖЕЛЕЗО.get(0), (double)3.0F, (double)6.0F, (б) -> {
-            жила(с.мир, ЖЕЛЕЗО, class_2246.field_10212);
+            б.bag().setItem(37, new ItemStack(Items.STONE_PICKAXE));
+         })), new Проверка.Пункт("Кирки: первое железо", "Ты и Боря в глубокой пещере, на стене перед вами железо: настоящая жила. Боря умеет каменной киркой, она у него есть, но железа он сам ещё ни разу не добывал. Стой и смотри.", "Боря выкапывает первый блок железа, берёт кусок в левую руку, смотрит на него и говорит одну фразу, например «Железо! Настоящее!». Договорил: кусок из левой руки пропал, в правой снова кирка, и он докапывает жилу. В конце левая рука пустая, в правой кирка.", (с) -> уРуды(с, (BlockPos)ЖЕЛЕЗО.get(0), (double)3.0F, (double)6.0F, (б) -> {
+            жила(с.мир, ЖЕЛЕЗО, Blocks.IRON_ORE);
             умеетКаменной(false, true);
             мешок(б, 0, (double)10.0F);
-            б.bag().method_5447(27, new class_1799(class_1802.field_8387));
-         })), new Проверка.Пункт("Кирки: первый лазурит", "Ты и Боря в настоящей пещере: ты внизу, Боря выше, на уступе перед тобой. Лазурит наверху, в своде между вами: два блока, подними взгляд. Боря умеет каменной киркой, она у него есть, но лазурита он сам ещё ни разу не добывал. Стой и смотри.", "Боря подходит под лазурит, выкапывает первый блок, берёт лазурит в левую руку, смотрит на него и говорит одну фразу, например «Синий! Смотри, какой синий!». Договорил: лазурит из левой руки пропал, в правой снова кирка, и он докапывает второй блок. Левая рука пустая. Потом Боря может взять железо и уголь рядом: это уже не проверка.", (с) -> уРудыТут(с, (class_2338)ЛАЗУРИТ.get(0), ЛАЗУРИТ_ТЫ, ЛАЗУРИТ_БОРЯ, (б) -> {
-            жила(с.мир, ЛАЗУРИТ, class_2246.field_10090);
+            б.bag().setItem(27, new ItemStack(Items.STONE_PICKAXE));
+         })), new Проверка.Пункт("Кирки: первый лазурит", "Ты и Боря в настоящей пещере: ты внизу, Боря выше, на уступе перед тобой. Лазурит наверху, в своде между вами: два блока, подними взгляд. Боря умеет каменной киркой, она у него есть, но лазурита он сам ещё ни разу не добывал. Стой и смотри.", "Боря подходит под лазурит, выкапывает первый блок, берёт лазурит в левую руку, смотрит на него и говорит одну фразу, например «Синий! Смотри, какой синий!». Договорил: лазурит из левой руки пропал, в правой снова кирка, и он докапывает второй блок. Левая рука пустая. Потом Боря может взять железо и уголь рядом: это уже не проверка.", (с) -> уРудыТут(с, (BlockPos)ЛАЗУРИТ.get(0), ЛАЗУРИТ_ТЫ, ЛАЗУРИТ_БОРЯ, (б) -> {
+            жила(с.мир, ЛАЗУРИТ, Blocks.LAPIS_ORE);
             умеетКаменной(true, false);
             мешок(б, 0, (double)10.0F);
-            б.bag().method_5447(27, new class_1799(class_1802.field_8387));
-         })), new Проверка.Пункт("Кирки: золото каменной не взять", "Ты и Боря в каменной комнате, в стене перед Борей золото. Боря умеет каменной киркой, она у него есть. Стой и смотри полминуты.", "Золото Боря не копает: каменная кирка его не берёт. Смотрит на него и говорит тебе про золото.", (с) -> вКомнатеРуда(с, Map.of(КОМНАТА_РУДА, class_2246.field_10571), (б) -> {
+            б.bag().setItem(27, new ItemStack(Items.STONE_PICKAXE));
+         })), new Проверка.Пункт("Кирки: золото каменной не взять", "Ты и Боря в каменной комнате, в стене перед Борей золото. Боря умеет каменной киркой, она у него есть. Стой и смотри полминуты.", "Золото Боря не копает: каменная кирка его не берёт. Смотрит на него и говорит тебе про золото.", (с) -> вКомнатеРуда(с, Map.of(КОМНАТА_РУДА, Blocks.GOLD_ORE), (б) -> {
             умеетКаменной(true, true);
             мешок(б, 0, (double)10.0F);
-            б.bag().method_5447(27, new class_1799(class_1802.field_8387));
-         })), new Проверка.Пункт("Кирки: навык есть, каменной кирки нет", "Ты и Боря в глубокой пещере, на стене перед вами железо. Навык «Каменная и золотая кирка» взят, но у Бори только кирка хозяйки. Стой и смотри полминуты.", "Железо Боря не копает. Смотрит на него и говорит: «Ну вот, железо на стене. И где каменная кирка, когда она нужна?» В сцене звучит именно эта фраза, исправленная; в игре она одна из пятнадцати.", (с) -> уРуды(с, (class_2338)ЖЕЛЕЗО.get(0), (double)3.0F, (double)6.0F, (б) -> {
-            жила(с.мир, ЖЕЛЕЗО, class_2246.field_10212);
+            б.bag().setItem(27, new ItemStack(Items.STONE_PICKAXE));
+         })), new Проверка.Пункт("Кирки: навык есть, каменной кирки нет", "Ты и Боря в глубокой пещере, на стене перед вами железо. Навык «Каменная и золотая кирка» взят, но у Бори только кирка хозяйки. Стой и смотри полминуты.", "Железо Боря не копает. Смотрит на него и говорит: «Ну вот, железо на стене. И где каменная кирка, когда она нужна?» В сцене звучит именно эта фраза, исправленная; в игре она одна из пятнадцати.", (с) -> уРуды(с, (BlockPos)ЖЕЛЕЗО.get(0), (double)3.0F, (double)6.0F, (б) -> {
+            жила(с.мир, ЖЕЛЕЗО, Blocks.IRON_ORE);
             умеетКаменной(true, true);
             ПодЗемлёй.намёкСейчас = true;
             мешок(б, 40, (double)10.0F);
             толькоНуВот(б);
-         })), new Проверка.Пункт("Кирки: железная кирка и удача в окне", "Ты у домика. Боря умеет копать, «Каменная и золотая кирка» взята, у тебя 4 очка шахты. Нажми K и открой «Шахту». Возьми «Железную кирку», потом «Удачу I», потом «Алмазную кирку» и «Удачу II».", "«Железная кирка» и «Удача I» берутся. После них ломается замок стенки, и берутся «Алмазная кирка» и «Удача II». «Незеритовая кирка» и «Удача III» за следующей стенкой: «Откроется позже». На «Находках»: «Скоро».", (с) -> с.поле(ДОМИК.method_10263() + 1, ДОМИК.method_10260() + 4, 2).через(1, (б) -> {
+         })), new Проверка.Пункт("Кирки: железная кирка и удача в окне", "Ты у домика. Боря умеет копать, «Каменная и золотая кирка» взята, у тебя 4 очка шахты. Нажми K и открой «Шахту». Возьми «Железную кирку», потом «Удачу I», потом «Алмазную кирку» и «Удачу II».", "«Железная кирка» и «Удача I» берутся. После них ломается замок стенки, и берутся «Алмазная кирка» и «Удача II». «Незеритовая кирка» и «Удача III» за следующей стенкой: «Откроется позже». На «Находках»: «Скоро».", (с) -> с.поле(ДОМИК.getX() + 1, ДОМИК.getZ() + 4, 2).через(1, (б) -> {
             умеет(true);
             каменная(true);
 
@@ -1179,36 +1179,36 @@ public final class ПроверкаКирки {
             }
 
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: первое золото", "Ты и Боря в глубокой пещере, в стене перед вами золото: настоящая жила. Боря умеет железной киркой, она у него есть, но золота он сам ещё ни разу не добывал. Стой и смотри.", "Боря выкапывает первый блок золота, берёт кусок в левую руку, смотрит на него и говорит одну фразу, например «Золото! Настоящее золото!». Договорил: кусок из левой руки пропал, и он докапывает жилу. Потом может взять и красную руду рядом: это уже не проверка.", (с) -> уРудыТут(с, (class_2338)ЗОЛОТО.get(0), ЗОЛОТО_ТЫ, ЗОЛОТО_БОРЯ, (б) -> {
-            жила(с.мир, ЗОЛОТО, class_2246.field_10571);
+         })), new Проверка.Пункт("Кирки: первое золото", "Ты и Боря в глубокой пещере, в стене перед вами золото: настоящая жила. Боря умеет железной киркой, она у него есть, но золота он сам ещё ни разу не добывал. Стой и смотри.", "Боря выкапывает первый блок золота, берёт кусок в левую руку, смотрит на него и говорит одну фразу, например «Золото! Настоящее золото!». Договорил: кусок из левой руки пропал, и он докапывает жилу. Потом может взять и красную руду рядом: это уже не проверка.", (с) -> уРудыТут(с, (BlockPos)ЗОЛОТО.get(0), ЗОЛОТО_ТЫ, ЗОЛОТО_БОРЯ, (б) -> {
+            жила(с.мир, ЗОЛОТО, Blocks.GOLD_ORE);
             красная(с.мир);
             умеетЖелезной("красная", "алмаз", "изумруд");
             мешок(б, 0, (double)10.0F);
-            б.bag().method_5447(27, new class_1799(class_1802.field_8403));
+            б.bag().setItem(27, new ItemStack(Items.IRON_PICKAXE));
          })), new Проверка.Пункт("Кирки: первая красная пыль", "Ты и Боря в глубокой пещере, у пола перед Борей красная руда (редстоун): настоящая жила. Боря умеет железной киркой, она у него есть, но красную руду он сам ещё ни разу не добывал. Стой и смотри.", "Боря бьёт красную руду, и она загорается и сыплет красные искры, как под твоей киркой. Выкопал первый блок: берёт красную пыль в левую руку, смотрит на неё и говорит одну фразу, например «Руда светилась, пока я копал!». Договорил: пыль из руки пропала, и он докапывает второй блок. Потом может взять и золото рядом: это уже не проверка.", (с) -> уРудыТут(с, КРАСНАЯ, ЗОЛОТО_ТЫ, КРАСНАЯ_БОРЯ, (б) -> {
-            жила(с.мир, ЗОЛОТО, class_2246.field_10571);
+            жила(с.мир, ЗОЛОТО, Blocks.GOLD_ORE);
             красная(с.мир);
             умеетЖелезной("золото", "алмаз", "изумруд");
             мешок(б, 0, (double)10.0F);
-            б.bag().method_5447(27, new class_1799(class_1802.field_8403));
-         })), new Проверка.Пункт("Кирки: первый алмаз", "Ты и Боря в глубокой пещере. Алмазы в полу перед Борей: настоящая жила, сверху виден один блок. Боря умеет железной киркой, она у него есть, но алмазов он сам ещё ни разу не добывал. Стой и смотри.", "Боря выкапывает первый блок алмазной руды, берёт алмаз в левую руку, смотрит на него и говорит одну фразу, например «Алмаз! Настоящий алмаз!». Договорил: алмаз из руки пропал, и он докапывает жилу: ещё два блока. Потом может уйти к другой руде неподалёку: это уже не проверка.", (с) -> уРудыТут(с, (class_2338)АЛМАЗЫ.get(0), АЛМАЗЫ_ТЫ, АЛМАЗЫ_БОРЯ, (б) -> {
-            жила(с.мир, АЛМАЗЫ, class_2246.field_29029);
+            б.bag().setItem(27, new ItemStack(Items.IRON_PICKAXE));
+         })), new Проверка.Пункт("Кирки: первый алмаз", "Ты и Боря в глубокой пещере. Алмазы в полу перед Борей: настоящая жила, сверху виден один блок. Боря умеет железной киркой, она у него есть, но алмазов он сам ещё ни разу не добывал. Стой и смотри.", "Боря выкапывает первый блок алмазной руды, берёт алмаз в левую руку, смотрит на него и говорит одну фразу, например «Алмаз! Настоящий алмаз!». Договорил: алмаз из руки пропал, и он докапывает жилу: ещё два блока. Потом может уйти к другой руде неподалёку: это уже не проверка.", (с) -> уРудыТут(с, (BlockPos)АЛМАЗЫ.get(0), АЛМАЗЫ_ТЫ, АЛМАЗЫ_БОРЯ, (б) -> {
+            жила(с.мир, АЛМАЗЫ, Blocks.DEEPSLATE_DIAMOND_ORE);
             умеетЖелезной("золото", "красная", "изумруд");
             мешок(б, 0, (double)10.0F);
-            б.bag().method_5447(27, new class_1799(class_1802.field_8403));
+            б.bag().setItem(27, new ItemStack(Items.IRON_PICKAXE));
          })), new Проверка.Пункт("Кирки: первый изумруд", "Ты и Боря в глубокой пещере. В стене перед Борей, чуть выше головы, изумрудная руда: настоящая, один блок. Боря умеет железной киркой, она у него есть, но изумрудов он сам ещё ни разу не добывал. Стой и смотри.", "Боря выкапывает изумрудную руду, берёт изумруд в левую руку, смотрит на него и говорит одну фразу, например «Изумруд! Настоящий!». Договорил: изумруд из руки пропал. Потом может уйти к другой руде неподалёку: это уже не проверка.", (с) -> уРудыТут(с, ИЗУМРУД, ИЗУМРУД_ТЫ, ИЗУМРУД_БОРЯ, (б) -> {
-            жила(с.мир, List.of(ИЗУМРУД), class_2246.field_29220);
+            жила(с.мир, List.of(ИЗУМРУД), Blocks.DEEPSLATE_EMERALD_ORE);
             умеетЖелезной("золото", "красная", "алмаз");
             мешок(б, 0, (double)10.0F);
-            б.bag().method_5447(27, new class_1799(class_1802.field_8403));
-         })), new Проверка.Пункт("Кирки: алмазная кирка, навык взят", "Ты и Боря в глубокой пещере у стены с углём. Навык «Алмазная кирка» взят. У Бори в инвентаре железная и алмазная кирки. Стой и смотри.", "Боря копает уголь алмазной киркой: она быстрее железной. Алмазная у него в правой руке; у железной полоска прочности полная.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[]{"к4"}, class_1802.field_8403, class_1802.field_8377))), new Проверка.Пункт("Кирки: алмазная кирка, навыка нет", "Ты и Боря в глубокой пещере у стены с углём. Взята только «Железная кирка», «Алмазной» нет. У Бори в инвентаре железная и алмазная кирки. Стой и смотри.", "Боря копает уголь железной киркой. Алмазной не копает: навыка нет, у неё полоска прочности полная.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[0], class_1802.field_8403, class_1802.field_8377))), new Проверка.Пункт("Кирки: незеритовая кирка, навык взят", "Ты и Боря в глубокой пещере у стены с углём. Навыки «Алмазная кирка» и «Незеритовая кирка» взяты. У Бори в инвентаре железная, алмазная и незеритовая кирки. Стой и смотри.", "Боря копает уголь незеритовой киркой: она самая быстрая. Незеритовая у него в правой руке; у железной и алмазной полоски прочности полные.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[]{"к4", "к5"}, class_1802.field_8403, class_1802.field_8377, class_1802.field_22024))), new Проверка.Пункт("Кирки: удача I", "Ты и Боря в глубокой пещере у стены с большой жилой угля: 19 блоков. Боря умеет железной киркой, взята «Удача I». Стой рядом и смотри, пока он не выкопает жилу.", "Иногда над выбитым блоком вспыхивают зелёные искры: с этого блока выпала двойная добыча. При «Удаче I» так примерно с каждым четвёртым блоком. Звука нет. В конце открой его инвентарь: угля больше 19.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[]{"удача1"}, class_1802.field_8403))), new Проверка.Пункт("Кирки: удача II", "Ты и Боря в глубокой пещере у стены с большой жилой угля: 19 блоков. Боря умеет железной киркой, взята «Удача II». Стой рядом и смотри, пока он не выкопает жилу.", "Зелёные искры над выбитым блоком чаще: при «Удаче II» двойная добыча примерно с каждого третьего блока. Звука нет. В конце открой его инвентарь: угля больше 19.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[]{"удача1", "удача2"}, class_1802.field_8403))), new Проверка.Пункт("Кирки: удача III", "Ты и Боря в глубокой пещере у стены с большой жилой угля: 19 блоков. Боря умеет железной киркой, взята «Удача III». Стой рядом и смотри, пока он не выкопает жилу.", "Зелёные искры ещё чаще: при «Удаче III» двойная добыча примерно с каждого второго блока. Звука нет. В конце открой его инвентарь: угля намного больше 19.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[]{"удача1", "удача2", "удача3"}, class_1802.field_8403))), new Проверка.Пункт("Кирки: уголь над головой, столб", "Ты в большой пещере, Боря рядом с тобой, в трёх блоках. Впереди в своде, в 12 блоках от тебя и в 8 блоках над полом, три блока угля: достать можно только со столбика. У Бори алмазная кирка и навык к ней. Стой и смотри.", "Боря идёт под свод. Ставит под собой столбик из земли, блок за блоком, без остановок: шесть-семь блоков. Поднявшись, выкапывает все три блока угля. На месте не прыгает. Первый уголь выбит секунд через десять от начала сцены, все три секунд через двенадцать. Потом спускается и подходит к тебе. Столбик остаётся стоять.", (с) -> уРудыТут(с, (class_2338)НАД_СТЕНОЙ_УГОЛЬ.get(0), НАД_СТЕНОЙ_ТЫ, НАД_СТЕНОЙ_БОРЯ, (б) -> {
+            б.bag().setItem(27, new ItemStack(Items.IRON_PICKAXE));
+         })), new Проверка.Пункт("Кирки: алмазная кирка, навык взят", "Ты и Боря в глубокой пещере у стены с углём. Навык «Алмазная кирка» взят. У Бори в инвентаре железная и алмазная кирки. Стой и смотри.", "Боря копает уголь алмазной киркой: она быстрее железной. Алмазная у него в правой руке; у железной полоска прочности полная.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[]{"к4"}, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE))), new Проверка.Пункт("Кирки: алмазная кирка, навыка нет", "Ты и Боря в глубокой пещере у стены с углём. Взята только «Железная кирка», «Алмазной» нет. У Бори в инвентаре железная и алмазная кирки. Стой и смотри.", "Боря копает уголь железной киркой. Алмазной не копает: навыка нет, у неё полоска прочности полная.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[0], Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE))), new Проверка.Пункт("Кирки: незеритовая кирка, навык взят", "Ты и Боря в глубокой пещере у стены с углём. Навыки «Алмазная кирка» и «Незеритовая кирка» взяты. У Бори в инвентаре железная, алмазная и незеритовая кирки. Стой и смотри.", "Боря копает уголь незеритовой киркой: она самая быстрая. Незеритовая у него в правой руке; у железной и алмазной полоски прочности полные.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[]{"к4", "к5"}, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE, Items.NETHERITE_PICKAXE))), new Проверка.Пункт("Кирки: удача I", "Ты и Боря в глубокой пещере у стены с большой жилой угля: 19 блоков. Боря умеет железной киркой, взята «Удача I». Стой рядом и смотри, пока он не выкопает жилу.", "Иногда над выбитым блоком вспыхивают зелёные искры: с этого блока выпала двойная добыча. При «Удаче I» так примерно с каждым четвёртым блоком. Звука нет. В конце открой его инвентарь: угля больше 19.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[]{"удача1"}, Items.IRON_PICKAXE))), new Проверка.Пункт("Кирки: удача II", "Ты и Боря в глубокой пещере у стены с большой жилой угля: 19 блоков. Боря умеет железной киркой, взята «Удача II». Стой рядом и смотри, пока он не выкопает жилу.", "Зелёные искры над выбитым блоком чаще: при «Удаче II» двойная добыча примерно с каждого третьего блока. Звука нет. В конце открой его инвентарь: угля больше 19.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[]{"удача1", "удача2"}, Items.IRON_PICKAXE))), new Проверка.Пункт("Кирки: удача III", "Ты и Боря в глубокой пещере у стены с большой жилой угля: 19 блоков. Боря умеет железной киркой, взята «Удача III». Стой рядом и смотри, пока он не выкопает жилу.", "Зелёные искры ещё чаще: при «Удаче III» двойная добыча примерно с каждого второго блока. Звука нет. В конце открой его инвентарь: угля намного больше 19.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> уСтеныСКирками(с.мир, б, new String[]{"удача1", "удача2", "удача3"}, Items.IRON_PICKAXE))), new Проверка.Пункт("Кирки: уголь над головой, столб", "Ты в большой пещере, Боря рядом с тобой, в трёх блоках. Впереди в своде, в 12 блоках от тебя и в 8 блоках над полом, три блока угля: достать можно только со столбика. У Бори алмазная кирка и навык к ней. Стой и смотри.", "Боря идёт под свод. Ставит под собой столбик из земли, блок за блоком, без остановок: шесть-семь блоков. Поднявшись, выкапывает все три блока угля. На месте не прыгает. Первый уголь выбит секунд через десять от начала сцены, все три секунд через двенадцать. Потом спускается и подходит к тебе. Столбик остаётся стоять.", (с) -> уРудыТут(с, (BlockPos)НАД_СТЕНОЙ_УГОЛЬ.get(0), НАД_СТЕНОЙ_ТЫ, НАД_СТЕНОЙ_БОРЯ, (б) -> {
             надСтеной(с.мир);
             умеетЖелезной("золото", "красная", "алмаз", "изумруд");
             взяты("к4");
             мешок(б, 0, (double)10.0F);
-            б.bag().method_5447(27, new class_1799(class_1802.field_8377));
+            б.bag().setItem(27, new ItemStack(Items.DIAMOND_PICKAXE));
          })), new Проверка.Пункт("Дождь: ты в пещере, крадёшься прочь", "Ты в пещере, Боря рядом, «Иди за мной» включена. Наверху идёт дождь. Постой 6 секунд. Потом зажми Shift и уйди от Бори крадучись на 15 блоков вглубь пещеры.", "Боря идёт за тобой и не отстаёт дальше 8 блоков. На месте ждать дождь не остаётся.", (с) -> ПроверкаШахта.встать(с, НАД_СТЕНОЙ_ТЫ, 60.0F).заТобой().потом((б) -> {
-            ПроверкаШахта.боря(б, НАД_СТЕНОЙ_БОРЯ, с.ты.method_36454());
+            ПроверкаШахта.боря(б, НАД_СТЕНОЙ_БОРЯ, с.ты.getYRot());
             б.flip("ходить за мной", true);
             б.шахта().позвал(б);
             надСтенойБезУгля(с.мир);
@@ -1216,29 +1216,29 @@ public final class ПроверкаКирки {
             мешок(б, 0, (double)10.0F);
             дождь(с);
          })), new Проверка.Пункт("Дождь: Боря спрятался в пещере, ты идёшь вглубь", "Идёт дождь, «Иди за мной» включена. Ты у входа в пещеру снаружи, под дождём, Боря рядом. Постой 10 секунд: Боря уйдёт прятаться в пещеру. Потом зайди в пещеру мимо него и иди вглубь не спеша, блоков на 15.", "Пока ты стоишь под дождём, Боря ждёт в пещере у входа. Ты ушёл вглубь: он идёт за тобой и не отстаёт дальше 8 блоков. У входа ждать дождь не остаётся.", (с) -> ПроверкаШахта.встать(с, ПроверкаШахта.ВХОД, 90.0F).заТобой().потом((б) -> {
-            int x = ПроверкаШахта.ВХОД.method_10263() + 2;
-            int z = ПроверкаШахта.ВХОД.method_10260();
-            ПроверкаШахта.боря(б, new class_2338(x, земля(с.мир, x, z), z), 90.0F);
+            int x = ПроверкаШахта.ВХОД.getX() + 2;
+            int z = ПроверкаШахта.ВХОД.getZ();
+            ПроверкаШахта.боря(б, new BlockPos(x, земля(с.мир, x, z), z), 90.0F);
             б.flip("ходить за мной", true);
             б.шахта().позвал(б);
             MineProgress.сброс();
             мешок(б, 0, (double)10.0F);
             дождь(с);
          })), new Проверка.Пункт("Дождь: ты уходишь от укрытия крадучись", "Идёт дождь, «Иди за мной» включена. Ты и Боря в поле у одинокого дерева, дом далеко. Постой 10 секунд: Боря уйдёт под дерево. Потом повернись к дереву спиной, зажми Shift и уйди крадучись на 30 блоков прямо.", "Пока ты ближе 24 блоков к Боре, он стоит под листвой. Ты отошёл дальше 24 блоков: он выходит под дождь и идёт к тебе.", (с) -> {
-         int x = ДОЖДЬ_ДЕРЕВО.method_10263();
-         int z = ДОЖДЬ_ДЕРЕВО.method_10260() + 6;
+         int x = ДОЖДЬ_ДЕРЕВО.getX();
+         int z = ДОЖДЬ_ДЕРЕВО.getZ() + 6;
          с.домик(ПроверкаДомИд.ДОМИК).дерево(ДОЖДЬ_ДЕРЕВО);
-         с.наМесте(new class_2338(x, земля(с.мир, x, z), z), 180.0F).заТобой().потом((б) -> {
-            б.method_5859((double)x - (double)2.5F, (double)земля(с.мир, x - 3, z), (double)z + (double)0.5F);
+         с.наМесте(new BlockPos(x, земля(с.мир, x, z), z), 180.0F).заТобой().потом((б) -> {
+            б.teleportTo((double)x - (double)2.5F, (double)земля(с.мир, x - 3, z), (double)z + (double)0.5F);
             MineProgress.сброс();
             мешок(б, 0, (double)10.0F);
          }).через(1, (б) -> дождь(с));
       }), new Проверка.Пункт("Дождь: ты под деревом, Боря приходит под листву", "Идёт дождь, «Иди за мной» включена. Ты стоишь под одиноким деревом у ствола, Боря в 5 блоках от тебя под дождём. Стой.", "Секунд через 6–10 Боря уходит под листву рядом с тобой и стоит там. Под дождём в двух шагах от тебя не мокнет.", (с) -> {
-         int x = ДОЖДЬ_ДЕРЕВО.method_10263() + 1;
-         int z = ДОЖДЬ_ДЕРЕВО.method_10260();
+         int x = ДОЖДЬ_ДЕРЕВО.getX() + 1;
+         int z = ДОЖДЬ_ДЕРЕВО.getZ();
          с.домик(ПроверкаДомИд.ДОМИК).дерево(ДОЖДЬ_ДЕРЕВО);
-         с.наМесте(new class_2338(x, земля(с.мир, x, z), z), -90.0F).заТобой().потом((б) -> {
-            б.method_5859((double)x + (double)5.5F, (double)земля(с.мир, x + 5, z), (double)z + (double)0.5F);
+         с.наМесте(new BlockPos(x, земля(с.мир, x, z), z), -90.0F).заТобой().потом((б) -> {
+            б.teleportTo((double)x + (double)5.5F, (double)земля(с.мир, x + 5, z), (double)z + (double)0.5F);
             MineProgress.сброс();
             мешок(б, 0, (double)10.0F);
          }).через(1, (б) -> дождь(с));
@@ -1248,36 +1248,36 @@ public final class ПроверкаКирки {
             мешок(б, 0, (double)10.0F);
             безКоробок(с.мир);
             подСтрелы(б);
-         }).когда((б) -> Foe.бежитКТебе(б) && (double)б.method_5739(с.ты) < (double)21.0F && (double)б.method_5739(с.ты) > (double)12.0F, ПроверкаКирки::стрела)), new Проверка.Пункт("Бег: ты убегаешь, Боря держится позади", "Ровное поле, «Иди за мной» включена, Боря у тебя за спиной. Беги прямо вперёд с прыжками и не оглядывайся, секунд 20, до воды. Потом оглянись.", "Боря позади тебя, не дальше 30 блоков. Как он переносится, ты не видишь. Раньше за 20 секунд он отставал почти на 60 блоков.", (с) -> {
+         }).когда((б) -> Foe.бежитКТебе(б) && (double)б.distanceTo(с.ты) < (double)21.0F && (double)б.distanceTo(с.ты) > (double)12.0F, ПроверкаКирки::стрела)), new Проверка.Пункт("Бег: ты убегаешь, Боря держится позади", "Ровное поле, «Иди за мной» включена, Боря у тебя за спиной. Беги прямо вперёд с прыжками и не оглядывайся, секунд 20, до воды. Потом оглянись.", "Боря позади тебя, не дальше 30 блоков. Как он переносится, ты не видишь. Раньше за 20 секунд он отставал почти на 60 блоков.", (с) -> {
          int x = 4712;
          int z = -3169;
-         с.мир.method_8497(x >> 4, z >> 4);
+         с.мир.getChunk(x >> 4, z >> 4);
          безСледовНаПолосе(с.мир);
          с.домик(ПроверкаДомИд.ДОМИК);
-         с.наМесте(new class_2338(x, земля(с.мир, x, z), z), -90.0F).заТобой().потом((б) -> {
-            б.method_5859((double)x - (double)2.5F, (double)земля(с.мир, x - 3, z), (double)z + (double)0.5F);
+         с.наМесте(new BlockPos(x, земля(с.мир, x, z), z), -90.0F).заТобой().потом((б) -> {
+            б.teleportTo((double)x - (double)2.5F, (double)земля(с.мир, x - 3, z), (double)z + (double)0.5F);
             MineProgress.сброс();
             мешок(б, 0, (double)10.0F);
          });
       }), new Проверка.Пункт("Бег без кнопки: Боря держится позади", "Ровное поле, «Иди за мной» выключена, Боря у тебя за спиной и живёт сам. Беги прямо вперёд с прыжками и не оглядывайся, секунд 20, до воды. Потом оглянись.", "Боря позади тебя, не дальше 30 блоков. Как он переносится, ты не видишь. Раньше он отставал на 60 блоков.", (с) -> {
          int x = 4712;
          int z = -3169;
-         с.мир.method_8497(x >> 4, z >> 4);
+         с.мир.getChunk(x >> 4, z >> 4);
          безСледовНаПолосе(с.мир);
-         с.наМесте(new class_2338(x, земля(с.мир, x, z), z), -90.0F).потом((б) -> {
-            б.method_5859((double)x - (double)2.5F, (double)земля(с.мир, x - 3, z), (double)z + (double)0.5F);
+         с.наМесте(new BlockPos(x, земля(с.мир, x, z), z), -90.0F).потом((б) -> {
+            б.teleportTo((double)x - (double)2.5F, (double)земля(с.мир, x - 3, z), (double)z + (double)0.5F);
             б.flip("ходить за мной", false);
             MineProgress.сброс();
             мешок(б, 0, (double)10.0F);
          });
       }), new Проверка.Пункт("Долгий бег: две минуты бега вместе", "Ровное поле, «Иди за мной» включена, Боря у тебя за спиной, счёт с нуля. Бегай по полю туда и обратно 2,5 минуты.", "Около 2-й минуты бега Боря один раз спрашивает, куда вы так долго бежите. В этот миг он не дальше 10 блоков от тебя.", (с) -> долгийБег(с, 0, (double)3.0F, 0, 0, false, false)), new Проверка.Пункт("Долгий бег: спросит через 20 секунд бега", "Ровное поле, «Иди за мной» включена, Боря у тебя за спиной. Вы уже набежали 1 минуту 50 секунд. Беги прямо вперёд, на восток, и не оглядывайся, секунд 25.", "Секунд через 20 Боря спрашивает, куда вы так долго бежите. Голос слышно близко, сзади. Оглянись: он не дальше 10 блоков от тебя.", (с) -> долгийБег(с, 0, (double)3.0F, 110, 0, false, false)), new Проверка.Пункт("Долгий бег: бег на месте не в счёт", "Ровное поле, «Иди за мной» включена. Вы уже набежали 1 минуту 50 секунд. Побегай кругами рядом, шагов на 6 от места, секунд 30. Потом беги прямо на восток секунд 25.", "Пока бегаешь кругами, Боря молчит. Побежал прямо: секунд через 15 спрашивает, куда вы так долго бежите.", (с) -> долгийБег(с, 0, (double)3.0F, 110, 0, false, false)), new Проверка.Пункт("Долгий бег: шагом не в счёт", "Ровное поле, «Иди за мной» включена. Вы уже набежали 1 минуту 55 секунд. Иди прямо на восток шагом, без бега, секунд 20. Потом побеги дальше.", "Пока идёшь шагом, Боря молчит. Побежал: секунд через 5–10 спрашивает, куда вы так долго бежите.", (с) -> долгийБег(с, 0, (double)3.0F, 115, 0, false, false)), new Проверка.Пункт("Долгий бег: Боря отстал на 15 блоков", "Ровное поле, «Иди за мной» включена, Боря в 15 блоках позади. Вы уже набежали 1 минуту 58 секунд. Беги прямо на восток и не оглядывайся, секунд 20.", "Секунд через 12 Боря спрашивает, куда вы бежите, и голос слышно близко: перед фразой он незаметно перенёсся ближе 10 блоков. Оглянись: он рядом.", (с) -> долгийБег(с, 16, (double)15.0F, 118, 0, false, false)), new Проверка.Пункт("Долгий бег: снова через 3 минуты", "Ровное поле, «Иди за мной» включена. Боря уже спрашивал, и после этого вы набежали 2 минуты 45 секунд. Беги прямо на восток секунд 30.", "Боря спрашивает не сразу, а секунд через 25: второй раз он ждёт 3 минуты бега, а не 2.", (с) -> долгийБег(с, 0, (double)3.0F, 165, 0, true, false)), new Проверка.Пункт("Долгий бег: 3 минуты не бежали, счёт с нуля", "Ровное поле, «Иди за мной» включена. Вы набежали 1 минуту 50 секунд, но уже 2 минуты 50 секунд не бежите. Постой на месте секунд 15. Потом беги прямо на восток секунд 25.", "Боря не спрашивает: пока ты стоял, набралось 3 минуты без бега, и счёт начался заново.", (с) -> долгийБег(с, 0, (double)3.0F, 110, 170, false, false)), new Проверка.Пункт("Долгий бег: у дома счёт с нуля", "Ровное поле, рядом ваш с Борей домик. «Иди за мной» включена, вы уже набежали 1 минуту 50 секунд. Постой тут секунды 3, потом беги прямо на восток секунд 25.", "Боря не спрашивает: у дома счёт начался заново.", (с) -> долгийБег(с, 0, (double)3.0F, 110, 0, false, true)), new Проверка.Пункт("Долгий бег: ты лёг, счёт с нуля", "Вечер, ровное поле, рядом кровать. «Иди за мной» включена, вы уже набежали 1 минуту 50 секунд. Ляг в кровать и проспи ночь. Утром встань и беги прямо на восток секунд 25.", "Боря не спрашивает: ты поспал, и счёт начался заново.", (с) -> {
          долгийБег(с, 0, (double)3.0F, 110, 0, false, false);
-         с.мир.method_8503().method_30002().method_29199(108600L);
-         BoryaProgress.часыСдвинули(с.мир.method_8503().method_30002());
+         с.мир.getServer().overworld().setDayTime(108600L);
+         BoryaProgress.часыСдвинули(с.мир.getServer().overworld());
          бегКровать(с.мир);
       }), new Проверка.Пункт("Пересыл: «Отдай мне руду», ты у свода", "Ты наверху у свода, в кармане над пещерой, Боря внизу. У него пять угля, что он добыл сам. Открой колесо (R) и нажми «Отдай мне руду». Стой наверху.", "Боря ставит под сводом столбик, блок за блоком, без остановок, поднимается к тебе и отдаёт уголь секунд за десять.", (с) -> уСвода(с, false, (б) -> {
-            б.bag().method_5447(0, new class_1799(class_1802.field_8713, 5));
-            б.кирка().добыл(class_1802.field_8713, 5);
+            б.bag().setItem(0, new ItemStack(Items.COAL, 5));
+            б.кирка().добыл(Items.COAL, 5);
          })), new Проверка.Пункт("Блоки: ступенька, 40 земли", "Утро, равнина, «Иди за мной» включена. Ты наверху уступа в 2 блока, Боря внизу, у него 40 земли. Стой на месте.", "Боря ставит ступеньку, поднимается к тебе и стоит рядом. Землю не копает: блоков у него хватает.", (с) -> ступенька(с, 40)), new Проверка.Пункт("Блоки: ступенька, 10 земли", "То же, но у Бори 10 земли.", "Боря ставит ступеньку, поднимается к тебе и копает землю рядом с тобой: блоков у него мало.", (с) -> ступенька(с, 10)), new Проверка.Пункт("Просьба в шахту: подходит и просит", "День, ровное поле, вы наверху. У Бори навык «Шахта», сам ходить в шахту он ещё не умеет. Боря в 6 блоках перед тобой, без дела, «Иди за мной» выключена. Стой и смотри.", "Боря подходит к тебе на 4 блока и просится в шахту. Над предметами «нажми R», в колесе «Пошли» и «Нет».", (с) -> проситсяДнём(с, 6, (б) -> {
          })), new Проверка.Пункт("Просьба в шахту: «Пошли»", "День, ровное поле, вы наверху. У Бори навык «Шахта», сам ходить в шахту он ещё не умеет. Боря в 6 блоках перед тобой. Когда он попросится, открой колесо (R) и нажми «Пошли».", "Боря радуется вслух. «Иди за мной» включилась: он идёт за тобой.", (с) -> проситсяДнём(с, 6, (б) -> {
          })), new Проверка.Пункт("Просьба в шахту: «Нет»", "День, ровное поле, вы наверху. У Бори навык «Шахта», сам ходить в шахту он ещё не умеет. Боря в 6 блоках перед тобой. Когда он попросится, открой колесо (R) и нажми «Нет». Потом постой 20 секунд.", "Боря грустит вслух. «Пошли» и «Нет» из колеса пропали. Больше он сегодня не подходит и не просится.", (с) -> проситсяДнём(с, 6, (б) -> {
@@ -1285,39 +1285,39 @@ public final class ПроверкаКирки {
          })), new Проверка.Пункт("Просьба в шахту: ты ушёл", "День, ровное поле, вы наверху. У Бори навык «Шахта», сам ходить в шахту он ещё не умеет. Боря в 6 блоках перед тобой. Когда он попросится, не отвечай и уйди от него на 25 блоков.", "Пока ждёт, стоит на месте. Ты ушёл дальше 24 блоков: «Пошли» и «Нет» из колеса пропали, Боря молчит.", (с) -> проситсяДнём(с, 6, (б) -> {
          })), new Проверка.Пункт("Просьба в шахту: с кнопкой тоже", "День, ровное поле, вы наверху. У Бори навык «Шахта», сам ходить в шахту он ещё не умеет. «Иди за мной» включена, Боря стоит рядом с тобой. Стой и смотри.", "Через пару секунд Боря просится в шахту, как и без кнопки: над предметами «нажми R», в колесе «Пошли» и «Нет».", (с) -> проситсяДнём(с, 3, (б) -> {
          }).заТобой()), new Проверка.Пункт("Просьба в шахту: в дождь не просится", "День, ровное поле, вы наверху. У Бори навык «Шахта», сам ходить в шахту он ещё не умеет. Идёт дождь. Боря в 6 блоках перед тобой. Стой 15 секунд.", "Боря в шахту не просится: над предметами нет «нажми R».", (с) -> проситсяДнём(с, 6, (б) -> дождь(с))), new Проверка.Пункт("Просьба в шахту: голодный не просится", "День, ровное поле, вы наверху. У Бори навык «Шахта», сам ходить в шахту он ещё не умеет. Боря голоден. Он в 6 блоках перед тобой. Стой 15 секунд.", "Боря в шахту не просится: над предметами нет «нажми R» про шахту, в колесе нет «Пошли».", (с) -> проситсяДнём(с, 6, (б) -> {
-            б.method_5780("голод_без_жребия");
+            б.addTag("голод_без_жребия");
             ПроверкаГолод.сытость(б, (double)4.0F);
          })), new Проверка.Пункт("Просьба в шахту: уставший не просится", "День, ровное поле, вы наверху. У Бори навык «Шахта», сам ходить в шахту он ещё не умеет. Боря устал: сил 2 из 10. Он в 6 блоках перед тобой. Стой 15 секунд.", "Боря в шахту не просится: в колесе нет «Пошли».", (с) -> проситсяДнём(с, 6, (б) -> б.meters().set("энергия", (double)2.0F))), new Проверка.Пункт("Просьба в шахту: вчера ходили, не просится", "День, ровное поле, вы наверху. У Бори навык «Шахта», сам ходить в шахту он ещё не умеет. Вчера вы вместе были в шахте. Боря в 6 блоках перед тобой. Стой 15 секунд.", "Боря в шахту не просится: над предметами нет «нажми R».", (с) -> проситсяДнём(с, 6, (б) -> б.шахта().сам().вчераВШахте(б))), new Проверка.Пункт("Просьба в шахту: жребий не выпал", "День, ровное поле, вы наверху. У Бори навык «Шахта», сам ходить в шахту он ещё не умеет. Сегодня жребий не выпал (шанс 1 из 2). Боря в 6 блоках перед тобой. Стой 15 секунд.", "Боря в шахту не просится: над предметами нет «нажми R».", (с) -> проситсяДнём(с, 6, (б) -> б.шахта().сам().жребий(б, false))), new Проверка.Пункт("Просьба в шахту: без навыка не просится", "День, ровное поле, вы наверху. Навыка «Шахта» у Бори нет. Он в 6 блоках перед тобой. Стой 15 секунд.", "Боря в шахту не просится: над предметами нет «нажми R».", (с) -> проситсяДнём(с, 6, (б) -> шахтаУБори(false))), new Проверка.Пункт("Ночная просьба: зовёт драться", "Вечер, домик, две кровати: твоя слева, Борина справа. У Бори открыт навык боя, железным мечом он ещё не умеет. Через 7 секунд стемнеет. Стой и смотри 20 секунд.", "Стемнело: Боря подходит и зовёт тренироваться драться. Над предметами нет «нажми R», ответа он не ждёт. К кровати сам не идёт, стоит рядом.", (с) -> проситсяНочью(с, (б) -> {
          }, "м1")), new Проверка.Пункт("Ночная просьба: ты вышел, Боря рядом", "Вечер, домик, две кровати: твоя слева, Борина справа. У Бори открыт навык боя, железным мечом он ещё не умеет. Через 7 секунд стемнеет. Когда Боря позовёт драться, выйди из домика и отойди шагом на 20 блоков. «Иди за мной» не нажимай.", "Боря выходит за тобой сам, без кнопки, и держится не дальше 10 блоков. Спать не уходит.", (с) -> проситсяНочью(с, (б) -> {
          }, "м1")), new Проверка.Пункт("Ночная просьба: ты лёг, Боря у кровати", "Вечер, домик, две кровати: твоя слева, Борина справа. У Бори открыт навык боя, железным мечом он ещё не умеет. Через 7 секунд стемнеет. Когда Боря позовёт драться, ляг в свою кровать (левая).", "Боря подходит к своей кровати и говорит, что очень хотел научиться драться. Потом ложится.", (с) -> проситсяНочью(с, (б) -> {
          }, "м1")), new Проверка.Пункт("Ночная просьба: подрались, спокойной ночи", "Вечер, вы у двери домика снаружи, внутри две кровати: твоя слева. У Бори навык боя и деревянный меч. Через 7 секунд стемнеет, и Боря позовёт драться. Ещё через 3 секунды в 6 блоках перед тобой появится слабый зомби. Дай Боре побить его. Потом зайди в домик и ляг в свою кровать.", "Боря бьёт зомби. Ты лёг: у своей кровати он желает спокойной ночи, а про драку не вздыхает.", (с) -> проситсяНочью(с, (б) -> {
-            б.bag().method_5447(0, new class_1799(class_1802.field_8091));
-            int x = ПроверкаДомИд.ДОМИК.method_10263();
-            int z = ПроверкаДомИд.ДОМИК.method_10260();
-            double y = с.ты.method_23318();
-            с.ты.method_14251(с.мир, (double)x + (double)0.5F, y, (double)z + (double)4.5F, 0.0F, 0.0F);
-            б.method_5859((double)x + (double)1.5F, y, (double)z + (double)3.5F);
+            б.bag().setItem(0, new ItemStack(Items.WOODEN_SWORD));
+            int x = ПроверкаДомИд.ДОМИК.getX();
+            int z = ПроверкаДомИд.ДОМИК.getZ();
+            double y = с.ты.getY();
+            с.ты.teleportTo(с.мир, (double)x + (double)0.5F, y, (double)z + (double)4.5F, 0.0F, 0.0F);
+            б.teleportTo((double)x + (double)1.5F, y, (double)z + (double)3.5F);
          }, "м1").когда((б) -> б.шахта().сам().тренировочнаяНочь(б), (б) -> Проверка.через(60, (б2) -> зомбиУДвери(с)))), new Проверка.Пункт("Ночная просьба: сильно устал, ложится сам", "Вечер, домик, две кровати: твоя слева, Борина справа. У Бори открыт навык боя, железным мечом он ещё не умеет. Через 7 секунд стемнеет. Через 10 секунд после просьбы у Бори кончатся силы: останется 2 из 10. Стой и смотри, сам не ложись.", "Боря зовёт драться и стоит рядом. Силы упали: сам идёт к своей кровати и ложится.", (с) -> проситсяНочью(с, (б) -> {
          }, "м1").когда((б) -> б.шахта().сам().тренировочнаяНочь(б), (б) -> Проверка.через(200, (б2) -> б2.meters().set("энергия", (double)2.0F)))), new Проверка.Пункт("Ночная просьба: жребий не выпал", "Вечер, домик, две кровати: твоя слева, Борина справа. У Бори открыт навык боя, железным мечом он ещё не умеет. Через 7 секунд стемнеет. Этой ночью жребий не выпал (шанс 1 из 2). Стой и смотри 20 секунд.", "Стемнело: Боря драться не зовёт. Идёт к своей кровати и ложится, как обычно.", (с) -> проситсяНочью(с, (б) -> б.шахта().сам().жребийНочи(б, false), "м1")), new Проверка.Пункт("Ночная просьба: железный меч умеет, не просится", "Вечер, домик, две кровати. У Бори открыт навык боя, железным мечом он уже умеет. Через 7 секунд стемнеет. Стой и смотри 20 секунд.", "Стемнело: Боря драться не зовёт. Идёт к своей кровати и ложится, как обычно.", (с) -> проситсяНочью(с, (б) -> {
          }, "м1", "м2", "м3")), new Проверка.Пункт("Ночная просьба: без навыка боя не просится", "Вечер, домик, две кровати. Навыка боя у Бори нет. Через 7 секунд стемнеет. Стой и смотри 20 секунд.", "Стемнело: Боря драться не зовёт. Идёт к своей кровати и ложится, как обычно.", (с) -> проситсяНочью(с, (б) -> безБоя())), new Проверка.Пункт("Ночная просьба: прошлой ночью дрались, не просится", "Вечер, домик, две кровати: твоя слева, Борина справа. У Бори открыт навык боя, железным мечом он ещё не умеет. Через 7 секунд стемнеет. Прошлой ночью вы дрались вместе. Стой и смотри 20 секунд.", "Стемнело: Боря драться не зовёт. Идёт к своей кровати и ложится, как обычно.", (с) -> проситсяНочью(с, (б) -> б.шахта().сам().прошлойНочьюДрались(б), "м1")), new Проверка.Пункт("Ночная просьба: голодный не просится", "Вечер, домик, две кровати: твоя слева, Борина справа. У Бори открыт навык боя, железным мечом он ещё не умеет. Через 7 секунд стемнеет. Боря голоден. Стой и смотри 20 секунд.", "Стемнело: Боря драться не зовёт.", (с) -> проситсяНочью(с, (б) -> {
-            б.method_5780("голод_без_жребия");
+            б.addTag("голод_без_жребия");
             ПроверкаГолод.сытость(б, (double)4.0F);
          }, "м1")), new Проверка.Пункт("Ночная просьба: сильно устал, не просится", "Вечер, домик, две кровати: твоя слева, Борина справа. У Бори открыт навык боя, железным мечом он ещё не умеет. Через 7 секунд стемнеет. Боря сильно устал: сил 2 из 10. Стой и смотри 20 секунд.", "Боря драться не зовёт. Идёт к своей кровати и ложится.", (с) -> проситсяНочью(с, (б) -> б.meters().set("энергия", (double)2.0F), "м1")), new Проверка.Пункт("Крыша: голодный в домике", "Утро, домик из досок с крышей, ты у двери внутри, Боря посередине. Боря голоден, еды у него нет. Стой и смотри 20 секунд.", "Боря выходит в дверь и идёт искать еду по земле. На крышу не лезет, столбик у двери не ставит.", (с) -> подКрышей(с, false, ПроверкаКирки::голоден)), new Проверка.Пункт("Крыша: Добудь дерева в домике", "Утро, домик из досок с крышей, ты у двери внутри, Боря посередине. У Бори топор. За дверью, в 12 блоках на холме, дуб. Нажми R, «Попросить…», «Добудь дерева».", "Боря выходит в дверь и идёт к дубу. На крышу не лезет, столбик у двери не ставит.", (с) -> подКрышей(с, false, ПроверкаКирки::сТопором)), new Проверка.Пункт("Крыша: голодный в землянке", "Утро, землянка: домик со стенами и крышей из земли, ты у двери внутри, Боря посередине. Боря голоден, еды у него нет. Стой и смотри 20 секунд.", "Боря выходит в дверь и идёт искать еду по земле. На крышу не лезет, стены и крышу не копает.", (с) -> подКрышей(с, true, ПроверкаКирки::голоден)), new Проверка.Пункт("Крыша: Добудь дерева в землянке", "Утро, землянка: домик со стенами и крышей из земли, ты у двери внутри, Боря посередине. У Бори топор. За дверью, в 12 блоках на холме, дуб. Нажми R, «Попросить…», «Добудь дерева».", "Боря выходит в дверь и идёт к дубу. На крышу не лезет, стены и крышу не копает.", (с) -> подКрышей(с, true, ПроверкаКирки::сТопором)), new Проверка.Пункт("Крыша: дыра в крыше над головой", "Утро, домик из досок с крышей, ты у двери внутри, Боря посередине. Над Борей в крыше дыра в один блок. Боря голоден, еды у него нет. Стой и смотри 20 секунд.", "Боря выходит в дверь и идёт искать еду по земле. На крышу не лезет.", (с) -> подКрышей(с, false, ПроверкаКирки::голоден).через(1, (б) -> {
-            class_2338 над = б.method_24515().method_10086(4);
-            с.мир.method_8652(над, class_2246.field_10124.method_9564(), 3);
-            McFriend.LOGGER.info("ПРОВЕРКА | крыша: дыра над головой в {}", над.method_23854());
+            BlockPos над = б.blockPosition().above(4);
+            с.мир.setBlock(над, Blocks.AIR.defaultBlockState(), 3);
+            McFriend.LOGGER.info("ПРОВЕРКА | крыша: дыра над головой в {}", над.toShortString());
          })), new Проверка.Пункт("Колодец: голодный на дне", "Утро, поле. Боря в 6 блоках перед тобой на дне своего колодца в 4 блока глубиной, над ним небо. Он голоден, еды нет, в мешке земля. Стой и смотри.", "Боря сперва вылезает из колодца: ставит под себя блоки. Потом идёт искать еду.", (с) -> вКолодце(с, ПроверкаКирки::голоден)), new Проверка.Пункт("Колодец: Добудь дерева на дне", "Утро, поле. Боря в 6 блоках перед тобой на дне своего колодца в 4 блока глубиной, над ним небо. У него топор и земля. Рядом дуб. Нажми R, «Попросить…», «Добудь дерева».", "Боря сперва вылезает из колодца: ставит под себя блоки. Потом идёт к дубу.", (с) -> вКолодце(с, ПроверкаКирки::сТопором).деревоНаЗемле(4634, -3076)), new Проверка.Пункт("Пещера: дыра в небо над головой", "Ты и Боря в настоящей пещере в 12 блоках под землёй. Над головой Бори дыра в один блок до самого неба. Боря голоден, еды нет. Стой и смотри.", "Боря сперва выбирается наверх. В глубь пещеры за едой не уходит.", (с) -> {
          ПроверкаПостройки.пещера(с, ПроверкаПостройки.ПОД_ПОЛЕМ, false, false);
          с.через(1, (б) -> {
             б.flip("ходить за мной", false);
-            class_2338 ноги = б.method_24515();
-            int верх = земля(с.мир, ноги.method_10263(), ноги.method_10260());
+            BlockPos ноги = б.blockPosition();
+            int верх = земля(с.мир, ноги.getX(), ноги.getZ());
 
-            for(int y = ноги.method_10264() + 2; y < верх; ++y) {
-               с.мир.method_8652(new class_2338(ноги.method_10263(), y, ноги.method_10260()), class_2246.field_10124.method_9564(), 3);
+            for(int y = ноги.getY() + 2; y < верх; ++y) {
+               с.мир.setBlock(new BlockPos(ноги.getX(), y, ноги.getZ()), Blocks.AIR.defaultBlockState(), 3);
             }
 
-            McFriend.LOGGER.info("ПРОВЕРКА | пещера: дыра в небо над {} до {}", ноги.method_23854(), верх);
+            McFriend.LOGGER.info("ПРОВЕРКА | пещера: дыра в небо над {} до {}", ноги.toShortString(), верх);
             голоден(б);
          });
       }), new Проверка.Пункт("Взгляд: чего смотришь, когда идёт за тобой", "Ты и Боря в каменной комнате, «Иди за мной» включена. Боря подойдёт и встанет блоках в шести. Стой на месте и смотри ему в лицо, не отводя взгляд, секунд 10.", "Боря смотрит в ответ, а секунд через 6 говорит «Че?», «чего смотришь?» или похожее. Смотришь дальше: ближайшую минуту про взгляд молчит.", (с) -> вКомнате(с, Стенка.НЕТ, (б) -> {
@@ -1327,59 +1327,59 @@ public final class ПроверкаКирки {
             угольКак(с.мир, ЛАВА_ЖИЛА);
             умеет(true);
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: уголь, лава за камнем", "Ты и Боря в глубокой пещере, на стене уголь, а вплотную за ним в камне спрятана лава, тебе её не видно. Боря умеет копать. Стой и смотри.", "Уголь Боря не трогает. Говорит, что за камнем лава, он её чует. Хочешь убедиться: сломай издали уголь, на который он глядел, и отойди, лава прямо за ним и потечёт.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+         })), new Проверка.Пункт("Кирки: уголь, лава за камнем", "Ты и Боря в глубокой пещере, на стене уголь, а вплотную за ним в камне спрятана лава, тебе её не видно. Боря умеет копать. Стой и смотри.", "Уголь Боря не трогает. Говорит, что за камнем лава, он её чует. Хочешь убедиться: сломай издали уголь, на который он глядел, и отойди, лава прямо за ним и потечёт.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
-            лаваВплотную(с.мир, (class_2338)СТЕНА.get(4), с.ты.method_24515());
+            лаваВплотную(с.мир, (BlockPos)СТЕНА.get(4), с.ты.blockPosition());
             умеет(true);
             мешок(б, 40, (double)10.0F);
          })), new Проверка.Пункт("Кирки: уголь у воды", "Ты и Боря в пещере, в полу уголь, прямо у него вода. Боря умеет копать. Стой и смотри полминуты.", "Этот уголь Боря не трогает и про него молчит.", (с) -> уРуды(с, ВОДА_УГОЛЬ, (double)3.0F, (double)7.0F, (б) -> {
             умеет(true);
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: ты копаешь уголь", "Ты и Боря в глубокой пещере, на стене уголь. Боря умеет копать. У тебя каменная кирка: сразу подойди к углю и копай его.", "К этой жиле Боря не подходит и копать её не начинает, пока ты её копаешь.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+         })), new Проверка.Пункт("Кирки: ты копаешь уголь", "Ты и Боря в глубокой пещере, на стене уголь. Боря умеет копать. У тебя каменная кирка: сразу подойди к углю и копай его.", "К этой жиле Боря не подходит и копать её не начинает, пока ты её копаешь.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(true);
             мешок(б, 40, (double)10.0F);
-            с.ты.method_31548().method_7394(new class_1799(class_1802.field_8387));
-         })), new Проверка.Пункт("Кирки: кирка хозяйки трещит", "Ты и Боря в глубокой пещере, на стене уголь. Боря умеет копать, в кирке хозяйки осталось 6 блоков. Стой и смотри.", "Выкопал первый блок: в кирке осталось 5. Боря берёт кирку рукой перед собой, глядит на неё и говорит тебе, что кирка хозяйки вот-вот сломается. Кирка у него одна, в левой руке. Договорил: кирка снова в правой, копает дальше.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+            с.ты.getInventory().add(new ItemStack(Items.STONE_PICKAXE));
+         })), new Проверка.Пункт("Кирки: кирка хозяйки трещит", "Ты и Боря в глубокой пещере, на стене уголь. Боря умеет копать, в кирке хозяйки осталось 6 блоков. Стой и смотри.", "Выкопал первый блок: в кирке осталось 5. Боря берёт кирку рукой перед собой, глядит на неё и говорит тебе, что кирка хозяйки вот-вот сломается. Кирка у него одна, в левой руке. Договорил: кирка снова в правой, копает дальше.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(true);
             мешок(б, 6, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: кирка хозяйки сломалась", "Ты и Боря в глубокой пещере, на стене уголь. Боря умеет копать, в кирке хозяйки остался 1 блок. Смотри, потом постой рядом ещё минуту.", "Выкопал блок: кирка ломается (звук). Боря грустит, что сломалась кирка хозяйки. Копать дальше нечем: идёт к тебе. Через минуту один раз просит новую («Подойдёт деревянная кирка...» или похоже).", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+         })), new Проверка.Пункт("Кирки: кирка хозяйки сломалась", "Ты и Боря в глубокой пещере, на стене уголь. Боря умеет копать, в кирке хозяйки остался 1 блок. Смотри, потом постой рядом ещё минуту.", "Выкопал блок: кирка ломается (звук). Боря грустит, что сломалась кирка хозяйки. Копать дальше нечем: идёт к тебе. Через минуту один раз просит новую («Подойдёт деревянная кирка...» или похоже).", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(true);
             мешок(б, 1, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: другая кирка сломалась", "Ты и Боря в глубокой пещере, на стене уголь. Боря умеет копать, но кирки хозяйки у него нет: обычная деревянная, в ней 1 блок. Смотри.", "Выкопал блок: кирка ломается. Боря с досадой говорит, что кирка сломалась (не про хозяйку).", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+         })), new Проверка.Пункт("Кирки: другая кирка сломалась", "Ты и Боря в глубокой пещере, на стене уголь. Боря умеет копать, но кирки хозяйки у него нет: обычная деревянная, в ней 1 блок. Смотри.", "Выкопал блок: кирка ломается. Боря с досадой говорит, что кирка сломалась (не про хозяйку).", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(true);
             мешок(б, 0, (double)10.0F);
-            class_1799 кирка = new class_1799(class_1802.field_8647);
-            кирка.method_7974(кирка.method_7936() - 1);
-            б.bag().method_5447(27, кирка);
-         })), new Проверка.Пункт("Кирки: устал посреди жилы", "Ты и Боря в глубокой пещере, на стене большая жила угля. Боря умеет копать, но сил у него чуть больше 3. Смотри.", "Копает, силы падают ниже 3: Боря бросает жилу и говорит тебе, что устал. Новый уголь больше не берёт.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+            ItemStack кирка = new ItemStack(Items.WOODEN_PICKAXE);
+            кирка.setDamageValue(кирка.getMaxDamage() - 1);
+            б.bag().setItem(27, кирка);
+         })), new Проверка.Пункт("Кирки: устал посреди жилы", "Ты и Боря в глубокой пещере, на стене большая жила угля. Боря умеет копать, но сил у него чуть больше 3. Смотри.", "Копает, силы падают ниже 3: Боря бросает жилу и говорит тебе, что устал. Новый уголь больше не берёт.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(true);
             мешок(б, 40, 3.04);
          })), new Проверка.Пункт("Кирки: отдай мне руду", "Ты и Боря в глубокой пещере. Боря умеет копать, у него 5 угля, который он добыл сам. Нажми R. Сразу за первой кнопкой будет «Отдай мне руду»: нажми её.", "Боря подходит и кидает тебе под ноги 5 угля, говорит одно слово («Держи!» или похоже).", (с) -> вГлубокой(с, (б) -> {
             умеет(true);
             мешок(б, 40, (double)10.0F);
-            б.bag().method_5447(0, new class_1799(class_1802.field_8713, 5));
-            б.кирка().добыл(class_1802.field_8713, 5);
+            б.bag().setItem(0, new ItemStack(Items.COAL, 5));
+            б.кирка().добыл(Items.COAL, 5);
          })), new Проверка.Пункт("Кирки: отдай мне руду, руды нет", "Ты и Боря в глубокой пещере. Боря умеет копать, своей руды у него нет. Нажми R.", "Сразу за первой кнопкой «Отдай мне руду», она серая, подпись «У Бори нет руды».", (с) -> вГлубокой(с, (б) -> {
             умеет(true);
             мешок(б, 40, (double)10.0F);
-         })), new Проверка.Пункт("Кирки: руда дома в сундук", "Ты и Боря у домика. Боря умеет копать, у него 5 своего угля. В домике два сундука: у двери пустой, у дальней стены с углём. Стой и смотри.", "Боря идёт в домик и кладёт свой уголь в сундук у дальней стены, где уже лежит уголь, а не в пустой у двери.", (с) -> с.домик(ДОМИК).поле(ДОМИК.method_10263() + 1, ДОМИК.method_10260() + 4, 2).через(1, (б) -> {
+         })), new Проверка.Пункт("Кирки: руда дома в сундук", "Ты и Боря у домика. Боря умеет копать, у него 5 своего угля. В домике два сундука: у двери пустой, у дальней стены с углём. Стой и смотри.", "Боря идёт в домик и кладёт свой уголь в сундук у дальней стены, где уже лежит уголь, а не в пустой у двери.", (с) -> с.домик(ДОМИК).поле(ДОМИК.getX() + 1, ДОМИК.getZ() + 4, 2).через(1, (б) -> {
             умеет(true);
             мешок(б, 40, (double)10.0F);
-            б.bag().method_5447(0, new class_1799(class_1802.field_8713, 5));
-            б.кирка().добыл(class_1802.field_8713, 5);
+            б.bag().setItem(0, new ItemStack(Items.COAL, 5));
+            б.кирка().добыл(Items.COAL, 5);
             сундукиДома(б);
          })), new Проверка.Пункт("Кирки: без сил, кровать рядом", "Ты и Боря в глубокой пещере, день. Боря без сил (1). В нескольких блоках стоит свободная кровать. Стой рядом.", "Боря идёт к кровати и ложится сам, хоть и день. Через 20 секунд сцена добавит ему сил почти до 7: просыпается; ты рядом, поэтому кровать оставляет и говорит, что выспался.", (с) -> вГлубокой(с, (б) -> {
             день(с);
             умеет(true);
             мешок(б, 40, (double)1.0F);
-            class_2338 к = подКровать(с.мир, с.ты.method_24515(), class_2350.field_11043);
+            BlockPos к = подКровать(с.мир, с.ты.blockPosition(), Direction.NORTH);
             if (к != null) {
-               кровать(с.мир, к, class_2350.field_11043);
+               кровать(с.мир, к, Direction.NORTH);
             }
 
             досилы(с, б, 6.95);
@@ -1387,60 +1387,60 @@ public final class ПроверкаКирки {
             день(с);
             умеет(true);
             мешок(б, 40, (double)2.5F);
-            с.ты.method_31548().method_7394(new class_1799(class_1802.field_8789));
+            с.ты.getInventory().add(new ItemStack(Items.RED_BED));
             досилы(с, б, 6.95);
          })), new Проверка.Пункт("Кирки: проснулся, ты недалеко", "Ты и Боря в глубокой пещере, день. Боря устал. У тебя кровать: поставь её рядом с Борей. Когда он ляжет, отойди блоков на 10 по пещере и жди.", "Через 20 секунд после того, как он лёг, Боря просыпается: ломает кровать, идёт к тебе с ней, кидает её тебе под ноги и говорит, что выспался.", (с) -> вГлубокой(с, (б) -> {
             день(с);
             умеет(true);
             мешок(б, 40, (double)2.5F);
-            с.ты.method_31548().method_7394(new class_1799(class_1802.field_8789));
+            с.ты.getInventory().add(new ItemStack(Items.RED_BED));
             досилы(с, б, 6.95);
          })), new Проверка.Пункт("Кирки: проснулся, ты далеко", "Ты и Боря в глубокой пещере, день. Боря устал. У тебя кровать: поставь её рядом с Борей. Когда он ляжет, через 10 секунд сцена перенесёт тебя на 80 блоков, наверх.", "Боря просыпается: кровать пропала. Он незаметно появляется рядом с тобой, говорит «выспался, но меня одного в пещере не бросай» (лицо сперва довольное, потом недовольное) и кидает тебе кровать.", (с) -> вГлубокой(с, (б) -> {
             день(с);
             умеет(true);
             мешок(б, 40, (double)2.5F);
-            с.ты.method_31548().method_7394(new class_1799(class_1802.field_8789));
+            с.ты.getInventory().add(new ItemStack(Items.RED_BED));
             досилы(с, б, 6.95);
             унести(с, б);
          })), new Проверка.Пункт("Кирки: ты лёг, второй кровати нет", "Ты и Боря в глубокой пещере, ночь. У тебя одна кровать: поставь её и ляг.", "Боря говорит, что второй кровати нет, в чате предупреждение, что Боря не может найти кровать.", (с) -> вГлубокой(с, (б) -> {
             ночь(с);
             умеет(true);
             мешок(б, 40, (double)6.0F);
-            с.ты.method_31548().method_7394(new class_1799(class_1802.field_8789));
+            с.ты.getInventory().add(new ItemStack(Items.RED_BED));
          })), new Проверка.Пункт("Кирки: без сил, кровати нет", "Ты и Боря в глубокой пещере, день. Боря без сил (1), кроватей рядом нет. Стой рядом.", "Боря идёт за тобой шагом и просит выйти наверх, домой спать («Пойдём наверх, а? Мне бы поспать...» или похоже).", (с) -> вГлубокой(с, (б) -> {
             день(с);
             умеет(true);
             мешок(б, 40, (double)1.0F);
-         })), new Проверка.Пункт("Кирки: подарок, «Шахта» закрыта", "Ты у домика, Боря рядом. Он ещё не учился копать, навыка «Шахта» у него нет. У тебя деревянная кирка: в первую минуту кинь её Боре (Q, глядя на него).", "Боря поднимает кирку, держит её рукой перед собой и говорит, что пока не умеет (например «Даже деревянной пока не умею, представляешь? Держи.»). На «Держи» кидает её тебе. В чате серым: «Боря пока не умеет копать киркой. Нужен навык «Шахта» в окне Бори (K).» Через минуту сцена вернёт Боре «Шахту».", (с) -> подарокКирки(с, class_1802.field_8647, (б) -> {
+         })), new Проверка.Пункт("Кирки: подарок, «Шахта» закрыта", "Ты у домика, Боря рядом. Он ещё не учился копать, навыка «Шахта» у него нет. У тебя деревянная кирка: в первую минуту кинь её Боре (Q, глядя на него).", "Боря поднимает кирку, держит её рукой перед собой и говорит, что пока не умеет (например «Даже деревянной пока не умею, представляешь? Держи.»). На «Держи» кидает её тебе. В чате серым: «Боря пока не умеет копать киркой. Нужен навык «Шахта» в окне Бори (K).» Через минуту сцена вернёт Боре «Шахту».", (с) -> подарокКирки(с, Items.WOODEN_PICKAXE, (б) -> {
             неУмеет();
             шахтаУБори(false);
             Проверка.через(1200, (б2) -> шахтаУБори(true));
-         })), new Проверка.Пункт("Кирки: подарок, ещё не учился", "Ты у домика, Боря рядом. Навык «Шахта» у него есть, но копать он ещё не учился. У тебя деревянная кирка: кинь её Боре.", "Боря держит кирку рукой перед собой, говорит, что пока не умеет, и на «Держи» кидает её тебе. В чате серым: «Боря пока не умеет копать киркой. Возьми его с собой в шахту.»", (с) -> подарокКирки(с, class_1802.field_8647, (б) -> {
+         })), new Проверка.Пункт("Кирки: подарок, ещё не учился", "Ты у домика, Боря рядом. Навык «Шахта» у него есть, но копать он ещё не учился. У тебя деревянная кирка: кинь её Боре.", "Боря держит кирку рукой перед собой, говорит, что пока не умеет, и на «Держи» кидает её тебе. В чате серым: «Боря пока не умеет копать киркой. Возьми его с собой в шахту.»", (с) -> подарокКирки(с, Items.WOODEN_PICKAXE, (б) -> {
             неУмеет();
             шахтаУБори(true);
-         })), new Проверка.Пункт("Кирки: подарок, каменная", "Ты у домика, Боря рядом. Он умеет копать только деревянной киркой. У тебя каменная кирка: кинь её Боре.", "Боря держит кирку рукой перед собой, говорит про каменную (например «Каменная? Я до неё ещё не дорос. Держи.») и на «Держи» кидает её тебе. В чате серым: «Боря пока не умеет этой киркой. Нужен навык в окне шахты (K).»", (с) -> подарокКирки(с, class_1802.field_8387, (б) -> {
+         })), new Проверка.Пункт("Кирки: подарок, каменная", "Ты у домика, Боря рядом. Он умеет копать только деревянной киркой. У тебя каменная кирка: кинь её Боре.", "Боря держит кирку рукой перед собой, говорит про каменную (например «Каменная? Я до неё ещё не дорос. Держи.») и на «Держи» кидает её тебе. В чате серым: «Боря пока не умеет этой киркой. Нужен навык в окне шахты (K).»", (с) -> подарокКирки(с, Items.STONE_PICKAXE, (б) -> {
             шахтаУБори(true);
             умеет(true);
-         })), new Проверка.Пункт("Кирки: кирку хозяйки не отдаёт", "Ты у домика, Боря рядом, навык «Каменная и золотая кирка» взят. У Бори кирка хозяйки и запасная простая деревянная. У тебя каменная кирка: кинь её Боре. Потом открой его инвентарь (Shift и правая кнопка по Боре).", "Каменную Боря оставляет себе, а тебе кидает простую деревянную. Кирка хозяйки осталась у него, хотя она слабее всех.", (с) -> подарокКирки(с, class_1802.field_8387, (б) -> {
+         })), new Проверка.Пункт("Кирки: кирку хозяйки не отдаёт", "Ты у домика, Боря рядом, навык «Каменная и золотая кирка» взят. У Бори кирка хозяйки и запасная простая деревянная. У тебя каменная кирка: кинь её Боре. Потом открой его инвентарь (Shift и правая кнопка по Боре).", "Каменную Боря оставляет себе, а тебе кидает простую деревянную. Кирка хозяйки осталась у него, хотя она слабее всех.", (с) -> подарокКирки(с, Items.STONE_PICKAXE, (б) -> {
             шахтаУБори(true);
             умеетКаменной(true, true);
-            б.bag().method_5447(37, new class_1799(class_1802.field_8647));
-         })), new Проверка.Пункт("Кирки: копает киркой хозяйки", "Ты и Боря в глубокой пещере у стены с углём. Боря умеет копать, у него кирка хозяйки, а в руке простая деревянная. Подожди, пока он выкопает пару блоков угля, потом открой его инвентарь.", "Копает Боря киркой хозяйки: у неё полоска прочности стала короче, а у простой деревянной полная.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+            б.bag().setItem(37, new ItemStack(Items.WOODEN_PICKAXE));
+         })), new Проверка.Пункт("Кирки: копает киркой хозяйки", "Ты и Боря в глубокой пещере у стены с углём. Боря умеет копать, у него кирка хозяйки, а в руке простая деревянная. Подожди, пока он выкопает пару блоков угля, потом открой его инвентарь.", "Копает Боря киркой хозяйки: у неё полоска прочности стала короче, а у простой деревянной полная.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(true);
             мешок(б, 40, (double)10.0F);
-            б.method_6122(class_1268.field_5808, new class_1799(class_1802.field_8647));
-         })), new Проверка.Пункт("Кирки: кирка хозяйки сломалась, есть запасная", "Ты и Боря в глубокой пещере у стены с углём. Боря умеет копать, в кирке хозяйки остался 1 блок, есть запасная деревянная. Смотри, потом постой рядом ещё минуту.", "Выкопал блок: кирка хозяйки ломается. Боря останавливается, стоит не меньше 3 секунд, глядит на пустую руку и грустно говорит про кирку хозяйки. Потом копает дальше запасной деревянной. Новую кирку у тебя не просит.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+            б.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WOODEN_PICKAXE));
+         })), new Проверка.Пункт("Кирки: кирка хозяйки сломалась, есть запасная", "Ты и Боря в глубокой пещере у стены с углём. Боря умеет копать, в кирке хозяйки остался 1 блок, есть запасная деревянная. Смотри, потом постой рядом ещё минуту.", "Выкопал блок: кирка хозяйки ломается. Боря останавливается, стоит не меньше 3 секунд, глядит на пустую руку и грустно говорит про кирку хозяйки. Потом копает дальше запасной деревянной. Новую кирку у тебя не просит.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(true);
             мешок(б, 1, (double)10.0F);
-            б.bag().method_5447(37, new class_1799(class_1802.field_8647));
+            б.bag().setItem(37, new ItemStack(Items.WOODEN_PICKAXE));
          })), new Проверка.Пункт("Кирки: капли лавы, лаву видно", "Ты и Боря в глубокой пещере. Рядом с потолка капает лава, а в полу ямка с лавой, её видно. В ямку не наступай. Стой минуту рядом с Борей.", "Про капли Боря молчит: «Видишь капли? Там лава.» не звучит.", (с) -> вГлубокой(с, (б) -> {
             умеет(true);
             мешок(б, 40, (double)10.0F);
-            с.мир.method_8652(КАПЛИ_ЛАВА, class_2246.field_10164.method_9564(), 2);
+            с.мир.setBlock(КАПЛИ_ЛАВА, Blocks.LAVA.defaultBlockState(), 2);
             ямкаУГлубокой(с.мир);
-         })), new Проверка.Пункт("Кирки: своя жила", "Ты и Боря в глубокой пещере у стены с углём. Боря умеет копать: он начнёт копать жилу и через полминуты бросит. Когда бросит, сломай камень вплотную к углю, который он не докопал.", "Про этот уголь Боря молчит: «Уголь!» не говорит, это его жила.", (с) -> уРуды(с, (class_2338)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
+         })), new Проверка.Пункт("Кирки: своя жила", "Ты и Боря в глубокой пещере у стены с углём. Боря умеет копать: он начнёт копать жилу и через полминуты бросит. Когда бросит, сломай камень вплотную к углю, который он не докопал.", "Про этот уголь Боря молчит: «Уголь!» не говорит, это его жила.", (с) -> уРуды(с, (BlockPos)СТЕНА.get(0), (double)5.0F, (double)8.0F, (б) -> {
             уголь(с.мир, СТЕНА);
             умеет(true);
             мешок(б, 40, (double)10.0F);

@@ -1,21 +1,22 @@
 package net.donila.friend.place;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.Container;
+
+
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.minecraft.class_1263;
-import net.minecraft.class_1269;
-import net.minecraft.class_1657;
-import net.minecraft.class_1747;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_2338;
-import net.minecraft.class_2343;
-import net.minecraft.class_2586;
-import net.minecraft.class_3218;
-
 public final class Watch {
    private static final List<Pending> waiting = new ArrayList();
 
@@ -24,28 +25,28 @@ public final class Watch {
 
    public static void register() {
       UseBlockCallback.EVENT.register((UseBlockCallback)(player, level, hand, hit) -> {
-         if (!level.field_9236 && level instanceof class_3218 server) {
-            class_1799 held = player.method_5998(hand);
-            class_1792 patt0$temp = held.method_7909();
-            if (patt0$temp instanceof class_1747 item) {
-               if (item.method_7711() instanceof class_2343) {
-                  watch(server, hit.method_17777(), player);
-                  watch(server, hit.method_17777().method_10093(hit.method_17780()), player);
-                  return class_1269.field_5811;
+         if (!level.isClientSide && level instanceof ServerLevel server) {
+            ItemStack held = player.getItemInHand(hand);
+            Item patt0$temp = held.getItem();
+            if (patt0$temp instanceof BlockItem item) {
+               if (item.getBlock() instanceof EntityBlock) {
+                  watch(server, hit.getBlockPos(), player);
+                  watch(server, hit.getBlockPos().relative(hit.getDirection()), player);
+                  return InteractionResult.PASS;
                }
             }
 
-            return class_1269.field_5811;
+            return InteractionResult.PASS;
          } else {
-            return class_1269.field_5811;
+            return InteractionResult.PASS;
          }
       });
       ServerTickEvents.END_SERVER_TICK.register((ServerTickEvents.EndTick)(server) -> look());
    }
 
-   private static void watch(class_3218 level, class_2338 where, class_1657 who) {
+   private static void watch(ServerLevel level, BlockPos where, Player who) {
       if (box(level, where) == null) {
-         waiting.add(new Pending(level, where.method_10062(), who));
+         waiting.add(new Pending(level, where.immutable(), who));
       }
    }
 
@@ -54,7 +55,7 @@ public final class Watch {
          for(Pending one : waiting) {
             if (box(one.level(), one.where()) != null) {
                Book.of(one.level()).own(one.where(), Book.Whose.OWN);
-               McFriend.LOGGER.info("Места: {} поставил ящик в {} — теперь он хозяйский", one.who().method_5477().getString(), one.where().method_23854());
+               McFriend.LOGGER.info("Места: {} поставил ящик в {} — теперь он хозяйский", one.who().getName().getString(), one.where().toShortString());
             }
          }
 
@@ -62,10 +63,10 @@ public final class Watch {
       }
    }
 
-   private static class_1263 box(class_3218 level, class_2338 where) {
-      class_2586 var3 = level.method_8321(where);
-      class_1263 var10000;
-      if (var3 instanceof class_1263 container) {
+   private static Container box(ServerLevel level, BlockPos where) {
+      BlockEntity var3 = level.getBlockEntity(where);
+      Container var10000;
+      if (var3 instanceof Container container) {
          var10000 = container;
       } else {
          var10000 = null;
@@ -74,6 +75,6 @@ public final class Watch {
       return var10000;
    }
 
-   private static record Pending(class_3218 level, class_2338 where, class_1657 who) {
+   private static record Pending(ServerLevel level, BlockPos where, Player who) {
    }
 }

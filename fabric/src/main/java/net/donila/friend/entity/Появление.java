@@ -1,5 +1,21 @@
 package net.donila.friend.entity;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.item.Items;
+import net.minecraft.util.datafix.DataFixTypes;
+
+
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,25 +29,11 @@ import net.donila.friend.task.Уход;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_1315;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_18;
-import net.minecraft.class_1802;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_2487;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3730;
-import net.minecraft.class_4284;
-import net.minecraft.class_7225;
 import net.minecraft.server.MinecraftServer;
 
-public final class Появление extends class_18 {
+public final class Появление extends SavedData {
    private static final String ИМЯ = "mcfriend_borya_appeared";
-   private static final class_18.class_8645<Появление> FACTORY = new class_18.class_8645(Появление::new, Появление::load, (class_4284)null);
+   private static final SavedData.Factory<Появление> FACTORY = new SavedData.Factory(Появление::new, Появление::load, (DataFixTypes)null);
    private static final long ПЕРВЫЕ_ДНИ = 1L;
    public static boolean первыеДниНаСтенде;
    private static final boolean СТЕНД = System.getProperty("fabric-api.gametest") != null;
@@ -39,48 +41,48 @@ public final class Появление extends class_18 {
    private boolean решено;
    private static final Set<UUID> ЗАГРУЖЕНЫ = ConcurrentHashMap.newKeySet();
 
-   public static boolean первыеДни(class_1937 мир) {
-      return (!СТЕНД || первыеДниНаСтенде) && мир.method_8532() / 24000L < 1L;
+   public static boolean первыеДни(Level мир) {
+      return (!СТЕНД || первыеДниНаСтенде) && мир.getDayTime() / 24000L < 1L;
    }
 
    private Появление() {
    }
 
-   private static Появление load(class_2487 тег, class_7225.class_7874 реестры) {
+   private static Появление load(CompoundTag тег, HolderLookup.Provider реестры) {
       Появление память = new Появление();
-      память.решено = тег.method_10577("решено");
+      память.решено = тег.getBoolean("решено");
       return память;
    }
 
-   public class_2487 method_75(class_2487 тег, class_7225.class_7874 реестры) {
-      тег.method_10556("решено", this.решено);
+   public CompoundTag save(CompoundTag тег, HolderLookup.Provider реестры) {
+      тег.putBoolean("решено", this.решено);
       return тег;
    }
 
    public static void register() {
-      ServerPlayConnectionEvents.JOIN.register((ServerPlayConnectionEvents.Join)(связь, отправитель, сервер) -> вошёл(связь.method_32311(), сервер));
-      ServerPlayConnectionEvents.DISCONNECT.register((ServerPlayConnectionEvents.Disconnect)(связь, сервер) -> ЗАГРУЖЕНЫ.remove(связь.method_32311().method_5667()));
+      ServerPlayConnectionEvents.JOIN.register((ServerPlayConnectionEvents.Join)(связь, отправитель, сервер) -> вошёл(связь.getPlayer(), сервер));
+      ServerPlayConnectionEvents.DISCONNECT.register((ServerPlayConnectionEvents.Disconnect)(связь, сервер) -> ЗАГРУЖЕНЫ.remove(связь.getPlayer().getUUID()));
       PayloadTypeRegistry.playC2S().register(МирЗагружен.TYPE, МирЗагружен.CODEC);
       ServerPlayNetworking.registerGlobalReceiver(МирЗагружен.TYPE, (знак, context) -> context.server().execute(() -> загрузился(context.player())));
    }
 
-   public static void загрузился(class_3222 игрок) {
+   public static void загрузился(ServerPlayer игрок) {
       if (игрок != null) {
-         ЗАГРУЖЕНЫ.add(игрок.method_5667());
+         ЗАГРУЖЕНЫ.add(игрок.getUUID());
       }
 
    }
 
-   static boolean загружен(class_1657 игрок) {
-      return ЗАГРУЖЕНЫ.contains(игрок.method_5667());
+   static boolean загружен(Player игрок) {
+      return ЗАГРУЖЕНЫ.contains(игрок.getUUID());
    }
 
    public static void поздороваться(BoryaEntity боря) {
       if (!Lines.знаем(Lines.ПЕРВАЯ_ФРАЗА)) {
          боря.поздороваться(false);
       } else {
-         for(class_1657 игрок : боря.method_37908().method_18456()) {
-            if (игрок.method_5805() && !игрок.method_7325() && загружен(игрок) && Teleport.наЭкране(игрок, боря) && Remark.сказать(боря, Lines.ПЕРВАЯ_ФРАЗА, (Object)null)) {
+         for(Player игрок : боря.level().players()) {
+            if (игрок.isAlive() && !игрок.isSpectator() && загружен(игрок) && Teleport.наЭкране(игрок, боря) && Remark.сказать(боря, Lines.ПЕРВАЯ_ФРАЗА, (Object)null)) {
                боря.поздороваться(false);
                McFriend.LOGGER.info("Боря: новый мир — ты меня увидел, первая фраза");
                return;
@@ -90,15 +92,15 @@ public final class Появление extends class_18 {
       }
    }
 
-   private static void вошёл(class_3222 игрок, MinecraftServer сервер) {
-      ЗАГРУЖЕНЫ.remove(игрок.method_5667());
+   private static void вошёл(ServerPlayer игрок, MinecraftServer сервер) {
+      ЗАГРУЖЕНЫ.remove(игрок.getUUID());
       if (System.getProperty("fabric-api.gametest") == null) {
-         class_3218 мир = сервер.method_30002();
-         Появление память = (Появление)мир.method_17983().method_17924(FACTORY, "mcfriend_borya_appeared");
+         ServerLevel мир = сервер.overworld();
+         Появление память = (Появление)мир.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_borya_appeared");
          if (!память.решено) {
             память.решено = true;
-            память.method_80();
-            if (мир.method_8510() < 1200L && игрок.method_51469() == мир) {
+            память.setDirty();
+            if (мир.getGameTime() < 1200L && игрок.serverLevel() == мир) {
                BoryaEntity боря = появиться(игрок);
                if (боря != null) {
                   боря.поздороваться(true);
@@ -109,28 +111,28 @@ public final class Появление extends class_18 {
       }
    }
 
-   public static BoryaEntity появиться(class_3222 игрок) {
-      class_3218 мир = игрок.method_51469();
+   public static BoryaEntity появиться(ServerPlayer игрок) {
+      ServerLevel мир = игрок.serverLevel();
       if (Уход.ушёл(мир)) {
          McFriend.LOGGER.info("Боря: ушёл из этого мира навсегда — не появляюсь");
          return null;
       } else {
-         BoryaEntity боря = (BoryaEntity)ModEntities.BORYA.method_5883(мир);
+         BoryaEntity боря = (BoryaEntity)ModEntities.BORYA.create(мир);
          if (боря == null) {
             return null;
          } else {
-            боря.bag().method_5447(35, new class_1799(class_1802.field_8831, 64));
-            боря.bag().method_5447(36, new class_1799(class_1802.field_8831, 64));
-            боря.bag().method_5447(27, КиркаХозяйки.новая());
-            class_2338 я = игрок.method_24515();
-            class_2338 место = Spots.near(мир, Spots.of(мир), я, 2, 4, 4, 3, я, (double)боря.method_17682());
-            class_243 где = class_243.method_24955(место != null ? место : я);
-            float поворот = (float)(Math.atan2(игрок.method_23321() - где.field_1350, игрок.method_23317() - где.field_1352) * (double)180.0F / Math.PI) - 90.0F;
-            боря.method_5808(где.field_1352, где.field_1351, где.field_1350, поворот, 0.0F);
-            боря.method_5847(поворот);
-            боря.method_5943(мир, мир.method_8404(боря.method_24515()), class_3730.field_16462, (class_1315)null);
-            мир.method_8649(боря);
-            McFriend.LOGGER.info("Боря: новый мир — появился рядом с тобой, {}", боря.method_24515().method_23854());
+            боря.bag().setItem(35, new ItemStack(Items.DIRT, 64));
+            боря.bag().setItem(36, new ItemStack(Items.DIRT, 64));
+            боря.bag().setItem(27, КиркаХозяйки.новая());
+            BlockPos я = игрок.blockPosition();
+            BlockPos место = Spots.near(мир, Spots.of(мир), я, 2, 4, 4, 3, я, (double)боря.getBbHeight());
+            Vec3 где = Vec3.atBottomCenterOf(место != null ? место : я);
+            float поворот = (float)(Math.atan2(игрок.getZ() - где.z, игрок.getX() - где.x) * (double)180.0F / Math.PI) - 90.0F;
+            боря.moveTo(где.x, где.y, где.z, поворот, 0.0F);
+            боря.setYHeadRot(поворот);
+            боря.finalizeSpawn(мир, мир.getCurrentDifficultyAt(боря.blockPosition()), MobSpawnType.COMMAND, (SpawnGroupData)null);
+            мир.addFreshEntity(боря);
+            McFriend.LOGGER.info("Боря: новый мир — появился рядом с тобой, {}", боря.blockPosition().toShortString());
             return боря;
          }
       }

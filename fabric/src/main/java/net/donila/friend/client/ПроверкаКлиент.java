@@ -1,5 +1,23 @@
 package net.donila.friend.client;
 
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.level.WorldDataConfiguration;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.Difficulty;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.world.level.GameType;
+
+
 import java.io.IOException;
 import java.util.function.Function;
 import net.donila.friend.McFriend;
@@ -11,26 +29,9 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_1132;
-import net.minecraft.class_1267;
-import net.minecraft.class_1928;
-import net.minecraft.class_1934;
-import net.minecraft.class_1940;
-import net.minecraft.class_304;
-import net.minecraft.class_310;
-import net.minecraft.class_32;
-import net.minecraft.class_437;
-import net.minecraft.class_442;
-import net.minecraft.class_5285;
-import net.minecraft.class_5317;
-import net.minecraft.class_5455;
-import net.minecraft.class_7712;
-import net.minecraft.class_7723;
-import net.minecraft.class_3675.class_307;
-
 @Environment(EnvType.CLIENT)
 public final class ПроверкаКлиент {
-   private static class_304 клавиша;
+   private static KeyMapping клавиша;
    private static int вошёлТиков = -1;
    private static final int ДАТЬ_ПРОГРУЗИТЬСЯ = 40;
    private static boolean удалитьУход;
@@ -41,13 +42,13 @@ public final class ПроверкаКлиент {
 
    public static void register() {
       if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
-         клавиша = KeyBindingHelper.registerKeyBinding(new class_304("key.mcfriend.check", class_307.field_1668, 79, "category.mcfriend"));
+         клавиша = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.mcfriend.check", InputConstants.Type.KEYSYM, 79, "category.mcfriend"));
          ClientTickEvents.END_CLIENT_TICK.register(ПроверкаКлиент::тик);
          ScreenEvents.AFTER_INIT.register((ScreenEvents.AfterInit)(игра, экран, ширина, высота) -> {
-            if (экран instanceof class_442) {
+            if (экран instanceof TitleScreen) {
                ScreenKeyboardEvents.afterKeyPress(экран).register((ScreenKeyboardEvents.AfterKeyPress)(э, код, скан, моды) -> {
-                  if (клавиша.method_1417(код, скан) && игра.field_1755 == э) {
-                     if (class_437.method_25441() && class_437.method_25442()) {
+                  if (клавиша.matches(код, скан) && игра.screen == э) {
+                     if (Screen.hasControlDown() && Screen.hasShiftDown()) {
                         открытьУход(игра);
                      } else {
                         открыть(игра);
@@ -61,57 +62,57 @@ public final class ПроверкаКлиент {
       }
    }
 
-   private static void тик(class_310 игра) {
-      class_1132 идёт = игра.method_1576();
+   private static void тик(Minecraft игра) {
+      IntegratedServer идёт = игра.getSingleplayerServer();
       if (идёт != null && Проверка.мусорный(идёт)) {
          удалитьУход = true;
       }
 
-      if (удалитьУход && идёт == null && игра.field_1755 instanceof class_442 && --удалитьЧерез <= 0) {
+      if (удалитьУход && идёт == null && игра.screen instanceof TitleScreen && --удалитьЧерез <= 0) {
          удалитьЧерез = 20;
          удалитьУход = !удалитьМирУхода(игра);
       }
 
-      while(клавиша.method_1436()) {
-         if (игра.field_1755 == null && игра.field_1724 != null) {
-            поставить(игра, class_437.method_25442());
+      while(клавиша.consumeClick()) {
+         if (игра.screen == null && игра.player != null) {
+            поставить(игра, Screen.hasShiftDown());
          }
       }
 
-      if (вошёлТиков >= 0 && игра.field_1724 != null && игра.field_1755 == null && ++вошёлТиков >= 40) {
+      if (вошёлТиков >= 0 && игра.player != null && игра.screen == null && ++вошёлТиков >= 40) {
          вошёлТиков = -1;
          поставить(игра, false);
       }
 
    }
 
-   private static void поставить(class_310 игра, boolean дальше) {
-      class_1132 сервер = игра.method_1576();
+   private static void поставить(Minecraft игра, boolean дальше) {
+      IntegratedServer сервер = игра.getSingleplayerServer();
       if (сервер != null) {
          сервер.execute(() -> Проверка.клавиша(сервер, дальше));
       }
 
    }
 
-   private static void открытьУход(class_310 игра) {
+   private static void открытьУход(Minecraft игра) {
       if (удалитьМирУхода(игра)) {
          вошёлТиков = 0;
-         class_1940 настройки = new class_1940("Боря: проверка ухода", class_1934.field_9215, false, class_1267.field_5802, true, new class_1928(), class_7712.field_40260);
-         Function<class_5455, class_7723> измерения = class_5317::method_41598;
-         игра.method_41735().method_41895("borya-uhod-proverka", настройки, new class_5285(20261031L, true, false), измерения, new class_442());
+         LevelSettings настройки = new LevelSettings("Боря: проверка ухода", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+         Function<RegistryAccess, WorldDimensions> измерения = WorldPresets::createNormalWorldDimensions;
+         игра.createWorldOpenFlows().createFreshLevel("borya-uhod-proverka", настройки, new WorldOptions(20261031L, true, false), измерения, new TitleScreen());
       }
    }
 
-   private static boolean удалитьМирУхода(class_310 игра) {
-      if (!игра.method_1586().method_230("borya-uhod-proverka")) {
+   private static boolean удалитьМирУхода(Minecraft игра) {
+      if (!игра.getLevelSource().levelExists("borya-uhod-proverka")) {
          return true;
       } else {
          try {
-            class_32.class_5143 доступ = игра.method_1586().method_27002("borya-uhod-proverka");
+            LevelStorageSource.LevelStorageAccess доступ = игра.getLevelSource().createAccess("borya-uhod-proverka");
 
             boolean var2;
             try {
-               доступ.method_27015();
+               доступ.deleteLevel();
                McFriend.LOGGER.info("ПРОВЕРКА | мусорный мир «{}» удалён", "Боря: проверка ухода");
                var2 = true;
             } catch (Throwable var5) {
@@ -138,14 +139,14 @@ public final class ПроверкаКлиент {
       }
    }
 
-   private static void открыть(class_310 игра) {
+   private static void открыть(Minecraft игра) {
       вошёлТиков = 0;
-      if (игра.method_1586().method_230("Проверка")) {
-         игра.method_41735().method_57784("Проверка", () -> игра.method_1507(new class_442()));
+      if (игра.getLevelSource().levelExists("Проверка")) {
+         игра.createWorldOpenFlows().openWorld("Проверка", () -> игра.setScreen(new TitleScreen()));
       } else {
-         class_1940 настройки = new class_1940("Проверка", class_1934.field_9215, false, class_1267.field_5802, true, new class_1928(), class_7712.field_40260);
-         Function<class_5455, class_7723> измерения = class_5317::method_41598;
-         игра.method_41735().method_41895("Проверка", настройки, new class_5285(20261031L, true, false), измерения, new class_442());
+         LevelSettings настройки = new LevelSettings("Проверка", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+         Function<RegistryAccess, WorldDimensions> измерения = WorldPresets::createNormalWorldDimensions;
+         игра.createWorldOpenFlows().createFreshLevel("Проверка", настройки, new WorldOptions(20261031L, true, false), измерения, new TitleScreen());
       }
    }
 }

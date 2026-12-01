@@ -1,10 +1,11 @@
 package net.donila.friend.talk;
 
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.CompoundTag;
+
+
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.minecraft.class_2487;
-import net.minecraft.class_2960;
-
 public final class Said {
    public static final long МОЛЧАТЬ = 36000L;
    public static final long МОЛЧАТЬ_СО_СТРАХУ = 1200L;
@@ -17,11 +18,11 @@ public final class Said {
    public static final long МОЛЧАТЬ_НОЧЬ = 6000L;
    public static final long ПАУЗА_БОЯ = 200L;
    public static final long ПАУЗА_ДРАКИ = 100L;
-   private final Map<class_2960, Long> когда = new LinkedHashMap();
+   private final Map<ResourceLocation, Long> когда = new LinkedHashMap();
    private long бой = -4611686018427387904L;
    private boolean молчит;
 
-   public static long срок(class_2960 вид) {
+   public static long срок(ResourceLocation вид) {
       if (Lines.БОЙ.contains(вид)) {
          if (!Lines.БОЙ_СЗАДИ.equals(вид) && !Lines.БОЙ_КРИПЕР.equals(вид)) {
             if (Lines.БОЙ_ЗАМЕТИЛ.equals(вид)) {
@@ -143,7 +144,7 @@ public final class Said {
       this.бой = сейчас;
    }
 
-   public boolean можно(class_2960 вид, long сейчас) {
+   public boolean можно(ResourceLocation вид, long сейчас) {
       Long было = (Long)this.когда.get(вид);
       return было == null || сейчас - было >= срок(вид);
    }
@@ -152,22 +153,22 @@ public final class Said {
       this.молчит = да;
    }
 
-   public void сказал(class_2960 вид, long сейчас) {
+   public void сказал(ResourceLocation вид, long сейчас) {
       if (!this.молчит) {
          this.когда.put(вид, сейчас);
       }
    }
 
-   public void было(class_2960 вид, long сейчас) {
+   public void было(ResourceLocation вид, long сейчас) {
       this.когда.put(вид, сейчас);
    }
 
-   public long ждать(class_2960 вид, long сейчас) {
+   public long ждать(ResourceLocation вид, long сейчас) {
       Long было = (Long)this.когда.get(вид);
       return было == null ? 0L : Math.max(0L, срок(вид) - (сейчас - было));
    }
 
-   public void забыть(class_2960 вид) {
+   public void забыть(ResourceLocation вид) {
       this.когда.remove(вид);
    }
 
@@ -176,24 +177,24 @@ public final class Said {
       this.бой = -4611686018427387904L;
    }
 
-   public void save(class_2487 tag) {
-      class_2487 когда = new class_2487();
+   public void save(CompoundTag tag) {
+      CompoundTag когда = new CompoundTag();
 
-      for(Map.Entry<class_2960, Long> одно : this.когда.entrySet()) {
-         когда.method_10544(((class_2960)одно.getKey()).toString(), (Long)одно.getValue());
+      for(Map.Entry<ResourceLocation, Long> одно : this.когда.entrySet()) {
+         когда.putLong(((ResourceLocation)одно.getKey()).toString(), (Long)одно.getValue());
       }
 
-      tag.method_10566("Молчание", когда);
+      tag.put("Молчание", когда);
    }
 
-   public void load(class_2487 tag, long сейчас) {
+   public void load(CompoundTag tag, long сейчас) {
       this.когда.clear();
-      class_2487 когда = tag.method_10562("Молчание");
+      CompoundTag когда = tag.getCompound("Молчание");
 
-      for(String вид : когда.method_10541()) {
-         class_2960 кто = class_2960.method_12829(вид);
+      for(String вид : когда.getAllKeys()) {
+         ResourceLocation кто = ResourceLocation.tryParse(вид);
          if (кто != null) {
-            this.когда.put(кто, Math.min(когда.method_10537(вид), сейчас));
+            this.когда.put(кто, Math.min(когда.getLong(вид), сейчас));
          }
       }
 

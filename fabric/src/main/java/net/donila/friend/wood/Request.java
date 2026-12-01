@@ -1,22 +1,23 @@
 package net.donila.friend.wood;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.world.phys.Vec3;
+
+
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_2487;
-import net.minecraft.class_2501;
-
 public final class Request {
    public UUID чей;
-   public class_2338 откуда;
+   public BlockPos откуда;
    public int сколько;
    public int нарублено;
    public Шаг шаг;
-   public class_2338 дерево;
+   public BlockPos дерево;
    public final LongArrayList брёвнаДерева;
    public boolean деревоГигант;
    public boolean деревоТвоё;
@@ -28,10 +29,10 @@ public final class Request {
    public boolean далеко;
    public String бросил;
    public final LongOpenHashSet нельзя;
-   public final List<class_2338> столб;
-   public final List<class_2338> мост;
-   public final List<class_2338> ямки;
-   public class_2338 сундук;
+   public final List<BlockPos> столб;
+   public final List<BlockPos> мост;
+   public final List<BlockPos> ямки;
+   public BlockPos сундук;
    public int вСундуке;
    public boolean ужеГоворил;
    public int выбрано;
@@ -60,7 +61,7 @@ public final class Request {
    public int своихПалок;
    public boolean сменилась;
    public int переменБыло;
-   public class_243 идуОткуда;
+   public Vec3 идуОткуда;
    public static final String ТОПОР = "топор";
    public static final String ТВОЁ = "твоё";
    public static final String СУНДУК = "сундук";
@@ -70,7 +71,7 @@ public final class Request {
    public static final String ОТДАЙ = "отдай";
    public static final String ПУСТЬ = "пусть";
 
-   public Request(UUID чей, class_2338 откуда) {
+   public Request(UUID чей, BlockPos откуда) {
       this.шаг = Шаг.ТОПОР;
       this.брёвнаДерева = new LongArrayList();
       this.ждётДо = -1L;
@@ -86,138 +87,138 @@ public final class Request {
       this.тебе = -1;
       this.переменБыло = -1;
       this.чей = чей;
-      this.откуда = откуда.method_10062();
+      this.откуда = откуда.immutable();
    }
 
    public boolean идёт() {
       return this.шаг != Шаг.ДОЛОЖИТЬ && this.шаг != Шаг.ПРИ_ВСТРЕЧЕ && this.шаг != Шаг.МЕСТО;
    }
 
-   public class_2487 save() {
-      class_2487 t = new class_2487();
-      t.method_25927("who", this.чей);
-      t.method_10544("from", this.откуда.method_10063());
-      t.method_10569("want", this.сколько);
-      t.method_10569("have", this.нарублено);
-      t.method_10582("step", this.шаг.name());
+   public CompoundTag save() {
+      CompoundTag t = new CompoundTag();
+      t.putUUID("who", this.чей);
+      t.putLong("from", this.откуда.asLong());
+      t.putInt("want", this.сколько);
+      t.putInt("have", this.нарублено);
+      t.putString("step", this.шаг.name());
       if (this.дерево != null) {
-         t.method_10544("tree", this.дерево.method_10063());
+         t.putLong("tree", this.дерево.asLong());
       }
 
-      t.method_10556("yours", this.можноТвоё);
-      t.method_10556("hands", this.руками);
-      t.method_10556("asked", this.просилТопор);
-      t.method_10544("until", this.ждётДо);
-      t.method_10556("follow", this.заМной);
-      t.method_10556("far", this.далеко);
-      t.method_10582("quit", this.бросил);
-      t.method_10566("no", new class_2501(this.нельзя.toLongArray()));
-      t.method_10566("pillar", new class_2501(this.столб.stream().mapToLong(class_2338::method_10063).toArray()));
-      t.method_10566("bridge", new class_2501(this.мост.stream().mapToLong(class_2338::method_10063).toArray()));
-      t.method_10566("holes", new class_2501(this.ямки.stream().mapToLong(class_2338::method_10063).toArray()));
+      t.putBoolean("yours", this.можноТвоё);
+      t.putBoolean("hands", this.руками);
+      t.putBoolean("asked", this.просилТопор);
+      t.putLong("until", this.ждётДо);
+      t.putBoolean("follow", this.заМной);
+      t.putBoolean("far", this.далеко);
+      t.putString("quit", this.бросил);
+      t.put("no", new LongArrayTag(this.нельзя.toLongArray()));
+      t.put("pillar", new LongArrayTag(this.столб.stream().mapToLong(BlockPos::asLong).toArray()));
+      t.put("bridge", new LongArrayTag(this.мост.stream().mapToLong(BlockPos::asLong).toArray()));
+      t.put("holes", new LongArrayTag(this.ямки.stream().mapToLong(BlockPos::asLong).toArray()));
       if (this.сундук != null) {
-         t.method_10544("chest", this.сундук.method_10063());
-         t.method_10569("inChest", this.вСундуке);
+         t.putLong("chest", this.сундук.asLong());
+         t.putInt("inChest", this.вСундуке);
       }
 
-      t.method_10556("already", this.ужеГоворил);
-      t.method_10569("chosen", this.выбрано);
-      t.method_10582("question", this.вопрос);
-      t.method_10582("answer", this.ответ);
-      t.method_10556("slept", this.спал);
-      t.method_10556("help", this.помощь);
-      t.method_10566("treeLogs", new class_2501(this.брёвнаДерева.toLongArray()));
-      t.method_10556("treeGiant", this.деревоГигант);
-      t.method_10556("treeYours", this.деревоТвоё);
-      t.method_10556("helpStarted", this.взялсяРядом);
-      t.method_10556("helpFarSaid", this.далекоСказал);
-      t.method_10556("helpYouLeft", this.ушёл);
-      t.method_10556("helpYouRan", this.убежал);
-      t.method_10544("waitDown", this.ждуСпускаДо);
-      t.method_10556("waitedDown", this.ждалСпуска);
-      t.method_10544("notBefore", this.неРаньше);
-      t.method_10556("pillarToYou", this.столбКТебе);
-      t.method_10556("pastYou", this.мимоТебя);
-      t.method_10556("self", this.себе);
-      t.method_10569("die", this.кубик);
-      t.method_10556("makeAxe", this.делаетТопор);
-      t.method_10569("yourShare", this.тебе);
-      t.method_10569("selfNeed", this.себеНадо);
-      t.method_10569("ownLogs", this.своих);
-      t.method_10569("ownSticks", this.своихПалок);
+      t.putBoolean("already", this.ужеГоворил);
+      t.putInt("chosen", this.выбрано);
+      t.putString("question", this.вопрос);
+      t.putString("answer", this.ответ);
+      t.putBoolean("slept", this.спал);
+      t.putBoolean("help", this.помощь);
+      t.put("treeLogs", new LongArrayTag(this.брёвнаДерева.toLongArray()));
+      t.putBoolean("treeGiant", this.деревоГигант);
+      t.putBoolean("treeYours", this.деревоТвоё);
+      t.putBoolean("helpStarted", this.взялсяРядом);
+      t.putBoolean("helpFarSaid", this.далекоСказал);
+      t.putBoolean("helpYouLeft", this.ушёл);
+      t.putBoolean("helpYouRan", this.убежал);
+      t.putLong("waitDown", this.ждуСпускаДо);
+      t.putBoolean("waitedDown", this.ждалСпуска);
+      t.putLong("notBefore", this.неРаньше);
+      t.putBoolean("pillarToYou", this.столбКТебе);
+      t.putBoolean("pastYou", this.мимоТебя);
+      t.putBoolean("self", this.себе);
+      t.putInt("die", this.кубик);
+      t.putBoolean("makeAxe", this.делаетТопор);
+      t.putInt("yourShare", this.тебе);
+      t.putInt("selfNeed", this.себеНадо);
+      t.putInt("ownLogs", this.своих);
+      t.putInt("ownSticks", this.своихПалок);
       return t;
    }
 
-   public static Request load(class_2487 t) {
-      Request р = new Request(t.method_25926("who"), class_2338.method_10092(t.method_10537("from")));
-      р.сколько = t.method_10550("want");
-      р.нарублено = t.method_10550("have");
+   public static Request load(CompoundTag t) {
+      Request р = new Request(t.getUUID("who"), BlockPos.of(t.getLong("from")));
+      р.сколько = t.getInt("want");
+      р.нарублено = t.getInt("have");
 
       try {
-         р.шаг = Шаг.valueOf(t.method_10558("step"));
+         р.шаг = Шаг.valueOf(t.getString("step"));
       } catch (IllegalArgumentException var7) {
          р.шаг = Шаг.ИСКАТЬ;
       }
 
-      р.дерево = t.method_10573("tree", 4) ? class_2338.method_10092(t.method_10537("tree")) : null;
-      р.можноТвоё = t.method_10577("yours");
-      р.руками = t.method_10577("hands");
-      р.просилТопор = t.method_10577("asked");
-      р.ждётДо = t.method_10537("until");
-      р.заМной = t.method_10577("follow");
-      р.далеко = t.method_10577("far");
-      р.бросил = t.method_10558("quit");
+      р.дерево = t.contains("tree", 4) ? BlockPos.of(t.getLong("tree")) : null;
+      р.можноТвоё = t.getBoolean("yours");
+      р.руками = t.getBoolean("hands");
+      р.просилТопор = t.getBoolean("asked");
+      р.ждётДо = t.getLong("until");
+      р.заМной = t.getBoolean("follow");
+      р.далеко = t.getBoolean("far");
+      р.бросил = t.getString("quit");
 
-      for(long к : t.method_10565("no")) {
+      for(long к : t.getLongArray("no")) {
          р.нельзя.add(к);
       }
 
-      for(long к : t.method_10565("bridge")) {
-         р.мост.add(class_2338.method_10092(к));
+      for(long к : t.getLongArray("bridge")) {
+         р.мост.add(BlockPos.of(к));
       }
 
-      for(long к : t.method_10565("pillar")) {
-         р.столб.add(class_2338.method_10092(к));
+      for(long к : t.getLongArray("pillar")) {
+         р.столб.add(BlockPos.of(к));
       }
 
-      for(long к : t.method_10565("holes")) {
-         р.ямки.add(class_2338.method_10092(к));
+      for(long к : t.getLongArray("holes")) {
+         р.ямки.add(BlockPos.of(к));
       }
 
-      if (t.method_10573("chest", 4)) {
-         р.сундук = class_2338.method_10092(t.method_10537("chest"));
-         р.вСундуке = t.method_10550("inChest");
+      if (t.contains("chest", 4)) {
+         р.сундук = BlockPos.of(t.getLong("chest"));
+         р.вСундуке = t.getInt("inChest");
       }
 
-      р.ужеГоворил = t.method_10577("already");
-      р.выбрано = t.method_10550("chosen");
-      р.вопрос = t.method_10558("question");
-      р.ответ = t.method_10558("answer");
-      р.спал = t.method_10577("slept");
-      р.помощь = t.method_10577("help");
+      р.ужеГоворил = t.getBoolean("already");
+      р.выбрано = t.getInt("chosen");
+      р.вопрос = t.getString("question");
+      р.ответ = t.getString("answer");
+      р.спал = t.getBoolean("slept");
+      р.помощь = t.getBoolean("help");
 
-      for(long к : t.method_10565("treeLogs")) {
+      for(long к : t.getLongArray("treeLogs")) {
          р.брёвнаДерева.add(к);
       }
 
-      р.деревоГигант = t.method_10577("treeGiant");
-      р.деревоТвоё = t.method_10577("treeYours");
-      р.взялсяРядом = t.method_10577("helpStarted");
-      р.далекоСказал = t.method_10577("helpFarSaid");
-      р.ушёл = t.method_10577("helpYouLeft");
-      р.убежал = t.method_10577("helpYouRan");
-      р.ждуСпускаДо = t.method_10545("waitDown") ? t.method_10537("waitDown") : -1L;
-      р.ждалСпуска = t.method_10577("waitedDown");
-      р.неРаньше = t.method_10545("notBefore") ? t.method_10537("notBefore") : -1L;
-      р.столбКТебе = t.method_10577("pillarToYou");
-      р.мимоТебя = t.method_10577("pastYou");
-      р.себе = t.method_10577("self");
-      р.кубик = t.method_10550("die");
-      р.делаетТопор = t.method_10577("makeAxe");
-      р.тебе = t.method_10545("yourShare") ? t.method_10550("yourShare") : -1;
-      р.себеНадо = t.method_10550("selfNeed");
-      р.своих = t.method_10550("ownLogs");
-      р.своихПалок = t.method_10550("ownSticks");
+      р.деревоГигант = t.getBoolean("treeGiant");
+      р.деревоТвоё = t.getBoolean("treeYours");
+      р.взялсяРядом = t.getBoolean("helpStarted");
+      р.далекоСказал = t.getBoolean("helpFarSaid");
+      р.ушёл = t.getBoolean("helpYouLeft");
+      р.убежал = t.getBoolean("helpYouRan");
+      р.ждуСпускаДо = t.contains("waitDown") ? t.getLong("waitDown") : -1L;
+      р.ждалСпуска = t.getBoolean("waitedDown");
+      р.неРаньше = t.contains("notBefore") ? t.getLong("notBefore") : -1L;
+      р.столбКТебе = t.getBoolean("pillarToYou");
+      р.мимоТебя = t.getBoolean("pastYou");
+      р.себе = t.getBoolean("self");
+      р.кубик = t.getInt("die");
+      р.делаетТопор = t.getBoolean("makeAxe");
+      р.тебе = t.contains("yourShare") ? t.getInt("yourShare") : -1;
+      р.себеНадо = t.getInt("selfNeed");
+      р.своих = t.getInt("ownLogs");
+      р.своихПалок = t.getInt("ownSticks");
       return р;
    }
 

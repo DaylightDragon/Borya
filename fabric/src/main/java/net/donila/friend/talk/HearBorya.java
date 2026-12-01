@@ -1,22 +1,22 @@
 package net.donila.friend.talk;
 
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.Goal;
+
+
 import java.util.EnumSet;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Threat;
-import net.minecraft.class_1308;
-import net.minecraft.class_1352;
-import net.minecraft.class_1352.class_4134;
-
-public final class HearBorya extends class_1352 {
-   private final class_1308 зверь;
+public final class HearBorya extends Goal {
+   private final Mob зверь;
    private BoryaEntity боря;
 
-   public HearBorya(class_1308 зверь) {
+   public HearBorya(Mob зверь) {
       this.зверь = зверь;
-      this.method_6265(EnumSet.of(class_4134.field_18406));
+      this.setFlags(EnumSet.of(Goal.Flag.LOOK));
    }
 
-   public boolean method_6264() {
+   public boolean canUse() {
       if (Threat.занят(this.зверь)) {
          this.боря = null;
          return false;
@@ -26,25 +26,25 @@ public final class HearBorya extends class_1352 {
       }
    }
 
-   public boolean method_6266() {
-      return this.method_6264();
+   public boolean canContinueToUse() {
+      return this.canUse();
    }
 
-   public void method_6269() {
-      this.зверь.method_5942().method_6340();
+   public void start() {
+      this.зверь.getNavigation().stop();
    }
 
-   public void method_6270() {
+   public void stop() {
       this.боря = null;
    }
 
-   public boolean method_38846() {
+   public boolean requiresUpdateEveryTick() {
       return true;
    }
 
-   public void method_6268() {
+   public void tick() {
       if (this.боря != null) {
-         this.зверь.method_5988().method_20248(this.боря.method_23317(), this.боря.method_23320(), this.боря.method_23321());
+         this.зверь.getLookControl().setLookAt(this.боря.getX(), this.боря.getEyeY(), this.боря.getZ());
       }
 
    }

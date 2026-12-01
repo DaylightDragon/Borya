@@ -1,8 +1,33 @@
 package net.donila.friend.client.skills;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import net.minecraft.client.gui.GuiSpriteManager;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.sounds.SoundEvent;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.math.Axis;
+import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
+import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+
+
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.GlStateManager.class_4534;
-import com.mojang.blaze3d.platform.GlStateManager.class_4535;
+import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
+import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -17,34 +42,11 @@ import net.donila.friend.McFriend;
 import net.donila.friend.skills.MineProgress;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1041;
-import net.minecraft.class_1058;
-import net.minecraft.class_156;
-import net.minecraft.class_2561;
-import net.minecraft.class_276;
-import net.minecraft.class_286;
-import net.minecraft.class_287;
-import net.minecraft.class_289;
-import net.minecraft.class_290;
-import net.minecraft.class_2960;
-import net.minecraft.class_310;
-import net.minecraft.class_332;
-import net.minecraft.class_3414;
-import net.minecraft.class_3417;
-import net.minecraft.class_437;
-import net.minecraft.class_4587;
-import net.minecraft.class_6367;
-import net.minecraft.class_757;
-import net.minecraft.class_7833;
-import net.minecraft.class_8002;
-import net.minecraft.class_8658;
-import net.minecraft.class_8690;
-import net.minecraft.class_293.class_5596;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class MineScreen extends class_437 {
+public class MineScreen extends Screen {
    static final int ОШ = 376;
    static final int ОВ = 250;
    static final int F = 12;
@@ -71,41 +73,41 @@ public class MineScreen extends class_437 {
    static final double РЕЛЬСЫ_ТЕНЬ_ДХ = (double)1.0F;
    static final float CX = 188.0F;
    static final float CY = 125.0F;
-   private static final Map<String, class_2960> КАРТИНКИ = new HashMap();
-   static final class_2960 РАМКА = т("frame");
-   static final class_2960 РАМКА_ШИРЕ = т("frame_wide");
-   static final class_2960 ТАБЛ = т("plaque");
-   static final class_2960 ТАБЛ_БУКВЫ = т("plaque_letters");
-   static final class_2960 ТАБЛ_ТЕНЬ = т("plaque_shadow");
-   static final class_2960 ШАПКА = т("header");
-   static final class_2960 СТУПЕНИ = т("steps");
-   static final class_2960 ТЕНЬ_ОКНА = т("window_shadow");
-   static final class_2960 СКОБА_СТОЙКА = т("bracket_post");
-   static final class_2960 СКОБА_БАЛКА = т("bracket_beam");
-   static final class_2960 РЕЛЬСЫ_Л = т("rails_left");
-   static final class_2960 РЕЛЬСЫ_П = т("rails_right");
-   static final class_2960 ТЕНЬ_РЕЛЬСОВ_Л = т("rails_shadow_left");
-   static final class_2960 ТЕНЬ_РЕЛЬСОВ_П = т("rails_shadow_right");
-   static final class_2960 ВЫСТУП_НИЗ = т("ledge_low");
-   static final class_2960 ВЫСТУП_ДОСКА = т("ledge_top");
-   static final class_2960 ФОНАРЬ = т("lantern");
-   static final class_2960 РУЧКА = т("lantern_handle");
-   static final class_2960 КОРПУС = т("lantern_body");
-   static final class_2960 КРЮК_Л = т("hook_left");
-   static final class_2960 КРЮК_П = т("hook_right");
-   static final class_2960 ЗВЕНО = т("chain_link");
-   static final class_2960 РЕБРО = т("chain_edge");
-   static final class_2960 СВЕТ = т("lantern_light");
-   static final class_2960 ЯДРО = т("lantern_core");
-   static final class_2960 ЦЕПЬ = бой("chain");
-   static final class_2960 ТРОЛЛЬ = бой("troll");
-   static final class_2960 ЗАТЕМНЕНИЕ = бой("backdrop");
-   static final class_2960 ЗАМОК_НОЛЬ = бой("lock_wall_0");
-   private static final class_2960[] УГОЛКИ = new class_2960[]{т("corner_tl"), т("corner_tr"), т("corner_bl"), т("corner_br")};
-   private static final class_2960 ЗАМОК = class_2960.method_60656("container/cartography_table/locked");
-   private static final class_2960 ТЕНЬ_КРУЖКА = McFriend.id("skills/branch_shadow");
-   private static final class_2960 ОПЫТ_ФОН = class_2960.method_60656("hud/experience_bar_background");
-   private static final class_2960 ОПЫТ = class_2960.method_60656("hud/experience_bar_progress");
+   private static final Map<String, ResourceLocation> КАРТИНКИ = new HashMap();
+   static final ResourceLocation РАМКА = т("frame");
+   static final ResourceLocation РАМКА_ШИРЕ = т("frame_wide");
+   static final ResourceLocation ТАБЛ = т("plaque");
+   static final ResourceLocation ТАБЛ_БУКВЫ = т("plaque_letters");
+   static final ResourceLocation ТАБЛ_ТЕНЬ = т("plaque_shadow");
+   static final ResourceLocation ШАПКА = т("header");
+   static final ResourceLocation СТУПЕНИ = т("steps");
+   static final ResourceLocation ТЕНЬ_ОКНА = т("window_shadow");
+   static final ResourceLocation СКОБА_СТОЙКА = т("bracket_post");
+   static final ResourceLocation СКОБА_БАЛКА = т("bracket_beam");
+   static final ResourceLocation РЕЛЬСЫ_Л = т("rails_left");
+   static final ResourceLocation РЕЛЬСЫ_П = т("rails_right");
+   static final ResourceLocation ТЕНЬ_РЕЛЬСОВ_Л = т("rails_shadow_left");
+   static final ResourceLocation ТЕНЬ_РЕЛЬСОВ_П = т("rails_shadow_right");
+   static final ResourceLocation ВЫСТУП_НИЗ = т("ledge_low");
+   static final ResourceLocation ВЫСТУП_ДОСКА = т("ledge_top");
+   static final ResourceLocation ФОНАРЬ = т("lantern");
+   static final ResourceLocation РУЧКА = т("lantern_handle");
+   static final ResourceLocation КОРПУС = т("lantern_body");
+   static final ResourceLocation КРЮК_Л = т("hook_left");
+   static final ResourceLocation КРЮК_П = т("hook_right");
+   static final ResourceLocation ЗВЕНО = т("chain_link");
+   static final ResourceLocation РЕБРО = т("chain_edge");
+   static final ResourceLocation СВЕТ = т("lantern_light");
+   static final ResourceLocation ЯДРО = т("lantern_core");
+   static final ResourceLocation ЦЕПЬ = бой("chain");
+   static final ResourceLocation ТРОЛЛЬ = бой("troll");
+   static final ResourceLocation ЗАТЕМНЕНИЕ = бой("backdrop");
+   static final ResourceLocation ЗАМОК_НОЛЬ = бой("lock_wall_0");
+   private static final ResourceLocation[] УГОЛКИ = new ResourceLocation[]{т("corner_tl"), т("corner_tr"), т("corner_bl"), т("corner_br")};
+   private static final ResourceLocation ЗАМОК = ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
+   private static final ResourceLocation ТЕНЬ_КРУЖКА = McFriend.id("skills/branch_shadow");
+   private static final ResourceLocation ОПЫТ_ФОН = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
+   private static final ResourceLocation ОПЫТ = ResourceLocation.withDefaultNamespace("hud/experience_bar_progress");
    private static final int ТЕНЬ_Ш = 832;
    private static final int ТЕНЬ_В = 580;
    static final List<Узел> УЗЛЫ = List.of(кирка("к1", 1, "wooden_pickaxe", List.of(), "Деревянная кирка", "Старая кирка ведьмы так и лежала у Бори без дела. Боря посмотрел, как ты копаешь, и решил попробовать сам!", "Боря научится пользоваться деревянной киркой."), кирка("к2", 2, "stone_pickaxe", List.of(new Веер("golden_pickaxe", -32.0F)), "Каменная и золотая кирка", "Каменная кирка крепче старой и берёт уже железо! Золотая копает быстрее всех, но ломается почти сразу.", "Боря научится пользоваться каменной и золотой киркой."), кирка("к3", 3, "iron_pickaxe", List.of(), "Железная кирка", "Настоящая кирка шахтёра! С ней Боре по силам и золото, и алмазы. Главное, не кричать от радости на всю пещеру, когда увидишь эти самые алмазы.", "Боря научится пользоваться железной киркой."), кирка("к4", 4, "diamond_pickaxe", List.of(), "Алмазная кирка", "Кирка из алмазов, чтобы добывать алмазы! Боря так и не понял, как это работает. Но копать ей одно удовольствие.", "Боря научится пользоваться алмазной киркой."), кирка("к5", 5, "netherite_pickaxe", List.of(), "Незеритовая кирка", "Самая крепкая кирка на свете, её не берёт даже лава! Сам Боря такую никогда не скрафтит. Только если ты подаришь.", "Боря научится пользоваться незеритовой киркой."), вещь("сам", 2, 3, "lantern", "к3", "Сам ходит в шахту", "Боря больше не боится темноты! Теперь он сам ходит в шахту, когда ему нужна руда. Или когда ты очень попросишь.", "Боря научится ходить в шахту без тебя, сам или по твоей просьбе."), вещь("удача1", 0, 3, "rabbit_foot", "Удача I", "Зачарование «Удача» на Борю почему-то не работает. Но Боря кот, поэтому у него есть своя удача. Не спрашивай, как это работает.", "Боря научится иногда добывать с блока больше руды."), вещь("удача2", 0, 4, "rabbit_foot", "Удача II", "Удача Бори растёт! Руда будто сама просится к нему в лапы.", "Боря будет чаще добывать с блока больше руды."), вещь("удача3", 0, 5, "rabbit_foot", "Удача III", "Самый везучий кот во всей шахте! Руда у него выпадает двойной так часто, что Боря перестал удивляться.", "Боря будет ещё чаще добывать с блока больше руды."), вещь("находки", 2, 4, "enchanted_book", "Находки", "Все коты носят друзьям подарки. Только Боря вместо мышей тащит из шахты кое-что поинтереснее!", "Боря научится приносить из шахты находки: зачарованные книги, золотые яблоки и пластинки."));
@@ -170,7 +172,7 @@ public class MineScreen extends class_437 {
    private final Map<String, Ход> ход = new HashMap();
    private Узел под;
    private long подсказкаС = -1L;
-   private class_6367 резкий;
+   private TextureTarget резкий;
    private static final double ВНУТРЬ = (double)0.015625F;
    private final Deque<int[]> ножницы = new ArrayDeque();
    private static List<Связь> связиВсе;
@@ -191,11 +193,11 @@ public class MineScreen extends class_437 {
    private int хват = -1;
    private static final int ПЕРЕНОС = 190;
 
-   private static class_2960 т(String имя) {
-      return (class_2960)КАРТИНКИ.computeIfAbsent(имя, (и) -> McFriend.id("textures/gui/skills/mine/" + и + ".png"));
+   private static ResourceLocation т(String имя) {
+      return (ResourceLocation)КАРТИНКИ.computeIfAbsent(имя, (и) -> McFriend.id("textures/gui/skills/mine/" + и + ".png"));
    }
 
-   private static class_2960 бой(String имя) {
+   private static ResourceLocation бой(String имя) {
       return McFriend.id("textures/gui/skills/fight/" + имя + ".png");
    }
 
@@ -436,7 +438,7 @@ public class MineScreen extends class_437 {
    }
 
    public MineScreen(SkillsScreen родитель) {
-      super(class_2561.method_43470("Шахта"));
+      super(Component.literal("Шахта"));
       this.родитель = родитель;
       List<Integer> с = MineProgress.показСтенки();
       List<String> у = MineProgress.показУзлы();
@@ -463,20 +465,20 @@ public class MineScreen extends class_437 {
       MineProgress.окноШахтыОткрылось();
    }
 
-   public void method_25410(class_310 mc, int w, int h) {
-      this.родитель.method_25410(mc, w, h);
-      super.method_25410(mc, w, h);
+   public void resize(Minecraft mc, int w, int h) {
+      this.родитель.resize(mc, w, h);
+      super.resize(mc, w, h);
    }
 
-   public void method_25419() {
+   public void onClose() {
       this.назад = true;
-      this.field_22787.method_1507(this.родитель);
+      this.minecraft.setScreen(this.родитель);
    }
 
-   public void method_25432() {
+   public void removed() {
       this.засчитатьВсё();
       if (this.резкий != null) {
-         this.резкий.method_1238();
+         this.резкий.destroyBuffers();
          this.резкий = null;
       }
 
@@ -486,7 +488,7 @@ public class MineScreen extends class_437 {
 
    }
 
-   public boolean method_25421() {
+   public boolean isPauseScreen() {
       return false;
    }
 
@@ -513,12 +515,12 @@ public class MineScreen extends class_437 {
    }
 
    private void раскладка() {
-      class_1041 окно = this.field_22787.method_22683();
+      Window окно = this.minecraft.getWindow();
       int p = FightScreen.пикселейНаТочку(окно, 376, 250);
-      double gs = окно.method_4495();
+      double gs = окно.getGuiScale();
       this.k = (float)((double)p / gs);
-      this.x0 = (float)(Math.floor((double)(окно.method_4489() - 376 * p) / (double)2.0F) / gs);
-      this.y0 = (float)(Math.floor((double)(окно.method_4506() - 250 * p) / (double)2.0F + (double)(3 * p)) / gs);
+      this.x0 = (float)(Math.floor((double)(окно.getWidth() - 376 * p) / (double)2.0F) / gs);
+      this.y0 = (float)(Math.floor((double)(окно.getHeight() - 250 * p) / (double)2.0F + (double)(3 * p)) / gs);
       this.п = (double)p;
    }
 
@@ -583,7 +585,7 @@ public class MineScreen extends class_437 {
       this.мышьY = Math.floor((mouseY - (double)this.y0) / (double)this.k);
    }
 
-   public boolean method_25402(double mouseX, double mouseY, int кнопка) {
+   public boolean mouseClicked(double mouseX, double mouseY, int кнопка) {
       if (кнопка == 0) {
          this.мышь(mouseX, mouseY);
          if (this.откр == -1L && this.отпир == null) {
@@ -591,7 +593,7 @@ public class MineScreen extends class_437 {
             if (i >= 0) {
                this.хват = i;
                this.под = null;
-               this.навести((Узел)null, class_156.method_658());
+               this.навести((Узел)null, Util.getMillis());
                return true;
             }
          }
@@ -603,33 +605,33 @@ public class MineScreen extends class_437 {
          }
       }
 
-      return super.method_25402(mouseX, mouseY, кнопка);
+      return super.mouseClicked(mouseX, mouseY, кнопка);
    }
 
-   public boolean method_25403(double mouseX, double mouseY, int кнопка, double dx, double dy) {
+   public boolean mouseDragged(double mouseX, double mouseY, int кнопка, double dx, double dy) {
       if (this.хват >= 0) {
          this.мышь(mouseX, mouseY);
          return true;
       } else {
-         return super.method_25403(mouseX, mouseY, кнопка, dx, dy);
+         return super.mouseDragged(mouseX, mouseY, кнопка, dx, dy);
       }
    }
 
-   public boolean method_25406(double mouseX, double mouseY, int кнопка) {
+   public boolean mouseReleased(double mouseX, double mouseY, int кнопка) {
       if (кнопка == 0 && this.хват >= 0) {
          this.хват = -1;
          return true;
       } else {
-         return super.method_25406(mouseX, mouseY, кнопка);
+         return super.mouseReleased(mouseX, mouseY, кнопка);
       }
    }
 
    private void взять(Узел n) {
       if (this.откр == -1L && this.отпир == null && this.взятие == null && this.вид(n) == Вид.МОЖНО) {
          if (!кирка(n) && MineProgress.взять(n.id())) {
-            this.взятие = new Взятие(n, class_156.method_658());
+            this.взятие = new Взятие(n, Util.getMillis());
          } else {
-            з((class_3414)class_3417.field_14624.comp_349(), 0.35, 0.7);
+            з((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);
          }
       }
    }
@@ -678,7 +680,7 @@ public class MineScreen extends class_437 {
          }
 
          this.под = null;
-         this.навести((Узел)null, class_156.method_658());
+         this.навести((Узел)null, Util.getMillis());
          this.отпир = new Отпир(с, ломаются);
       }
    }
@@ -717,7 +719,7 @@ public class MineScreen extends class_437 {
 
    }
 
-   private static void з(class_3414 з, double громкость, double высота) {
+   private static void з(SoundEvent з, double громкость, double высота) {
       SkillSounds.звук(з, громкость, высота);
    }
 
@@ -726,15 +728,15 @@ public class MineScreen extends class_437 {
    }
 
    private void звукЗахода() {
-      з((class_3414)class_3417.field_15204.comp_349(), 0.15, 1.6 * разброс(0.05));
+      з((SoundEvent)SoundEvents.NOTE_BLOCK_HAT.value(), 0.15, 1.6 * разброс(0.05));
    }
 
    private void звукиОткрытия(double t) {
-      раз(this.былоОткр, "уголки", (double)0.0F, t, () -> з(class_3417.field_48793, (double)0.25F, (double)1.0F));
-      раз(this.былоОткр, "табличка", (double)250.0F, t, () -> з(class_3417.field_15197, 0.15, 0.8));
+      раз(this.былоОткр, "уголки", (double)0.0F, t, () -> з(SoundEvents.VAULT_OPEN_SHUTTER, (double)0.25F, (double)1.0F));
+      раз(this.былоОткр, "табличка", (double)250.0F, t, () -> з(SoundEvents.ITEM_PICKUP, 0.15, 0.8));
 
       for(int i = 0; i < 5; ++i) {
-         раз(this.былоОткр, "кружки" + i, (double)420.0F + (double)i * (double)80.0F, t, () -> з(class_3417.field_15197, 0.05, (double)1.0F + 0.1 * (double)i));
+         раз(this.былоОткр, "кружки" + i, (double)420.0F + (double)i * (double)80.0F, t, () -> з(SoundEvents.ITEM_PICKUP, 0.05, (double)1.0F + 0.1 * (double)i));
       }
 
    }
@@ -742,23 +744,23 @@ public class MineScreen extends class_437 {
    private void звукиОтпирания(double тз) {
       Отпир о = this.отпир;
       if (о.с > 0) {
-         раз(о.было, "тряска", (double)0.0F, тз, () -> з((class_3414)class_3417.field_15191.comp_349(), (double)0.25F, разброс(0.05)));
-         раз(о.было, "поломка", (double)450.0F, тз, () -> з(class_3417.field_15075, (double)0.25F, 0.9));
-         раз(о.было, "цепь", (double)530.0F, тз, () -> з(class_3417.field_48793, (double)0.25F, (double)1.0F));
+         раз(о.было, "тряска", (double)0.0F, тз, () -> з((SoundEvent)SoundEvents.ARMOR_EQUIP_CHAIN.value(), (double)0.25F, разброс(0.05)));
+         раз(о.было, "поломка", (double)450.0F, тз, () -> з(SoundEvents.ITEM_BREAK, (double)0.25F, 0.9));
+         раз(о.было, "цепь", (double)530.0F, тз, () -> з(SoundEvents.VAULT_OPEN_SHUTTER, (double)0.25F, (double)1.0F));
       }
 
       for(int j = 0; j < о.ломаются.size(); ++j) {
          Ломается л = (Ломается)о.ломаются.get(j);
-         раз(о.было, "узел-тряска" + j, л.t(), тз, () -> з((class_3414)class_3417.field_15191.comp_349(), (double)0.125F, (double)1.25F));
-         раз(о.было, "узел-ломка" + j, л.t() + (double)250.0F, тз, () -> з(class_3417.field_15075, 0.15, 1.15 + 0.1 * (double)j));
+         раз(о.было, "узел-тряска" + j, л.t(), тз, () -> з((SoundEvent)SoundEvents.ARMOR_EQUIP_CHAIN.value(), (double)0.125F, (double)1.25F));
+         раз(о.было, "узел-ломка" + j, л.t() + (double)250.0F, тз, () -> з(SoundEvents.ITEM_BREAK, 0.15, 1.15 + 0.1 * (double)j));
       }
 
    }
 
    private void звукиВзятия(double т) {
       Взятие в = this.взятие;
-      раз(в.было, "взял", (double)0.0F, т, () -> з(class_3417.field_22463, 0.4, разброс(0.05)));
-      раз(в.было, "очко", (double)30.0F, т, () -> з(class_3417.field_14627, 0.22, 1.1));
+      раз(в.было, "взял", (double)0.0F, т, () -> з(SoundEvents.SMITHING_TABLE_USE, 0.4, разброс(0.05)));
+      раз(в.было, "очко", (double)30.0F, т, () -> з(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22, 1.1));
    }
 
    private void часы(long now) {
@@ -812,8 +814,8 @@ public class MineScreen extends class_437 {
       this.шаг(now);
    }
 
-   public void method_25394(class_332 g, int mouseX, int mouseY, float partialTick) {
-      long now = class_156.method_658();
+   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+      long now = Util.getMillis();
       this.раскладка();
       if (this.хват < 0) {
          this.мышьX = Math.floor((double)(((float)mouseX - this.x0) / this.k));
@@ -826,63 +828,63 @@ public class MineScreen extends class_437 {
       double тз = this.отпир != null && this.отпир.t0 >= 0L ? (double)(now - this.отпир.t0) : (double)-1.0F;
       double аф = Double.isInfinite(t) ? (double)1.0F : плавно(зажать(t / (double)300.0F, (double)0.0F, (double)1.0F));
       this.фон(g, partialTick, аф);
-      class_4587 pose = g.method_51448();
-      pose.method_22903();
-      pose.method_46416(this.x0, this.y0, 0.0F);
-      pose.method_22905(this.k, this.k, 1.0F);
+      PoseStack pose = g.pose();
+      pose.pushPose();
+      pose.translate(this.x0, this.y0, 0.0F);
+      pose.scale(this.k, this.k, 1.0F);
       this.сцена(g, t, тз, now);
       if (Double.isInfinite(t) && this.отпир == null && this.под != null) {
-         this.подсказка(g, this.под, now, ((float)this.field_22789 - this.x0) / this.k, -this.y0 / this.k);
+         this.подсказка(g, this.под, now, ((float)this.width - this.x0) / this.k, -this.y0 / this.k);
       }
 
-      pose.method_22909();
+      pose.popPose();
       сброситьЦвет();
       RenderSystem.defaultBlendFunc();
       RenderSystem.disableBlend();
    }
 
-   private void фон(class_332 g, float partialTick, double аф) {
-      this.родитель.method_25394(g, -10000, -10000, partialTick);
-      g.method_51452();
-      class_276 мир = this.field_22787.method_1522();
+   private void фон(GuiGraphics g, float partialTick, double аф) {
+      this.родитель.render(g, -10000, -10000, partialTick);
+      g.flush();
+      RenderTarget мир = this.minecraft.getMainRenderTarget();
       boolean таять = аф < (double)1.0F;
       if (таять) {
-         if (this.резкий == null || this.резкий.field_1482 != мир.field_1482 || this.резкий.field_1481 != мир.field_1481) {
+         if (this.резкий == null || this.резкий.width != мир.width || this.резкий.height != мир.height) {
             if (this.резкий != null) {
-               this.резкий.method_1238();
+               this.резкий.destroyBuffers();
             }
 
-            this.резкий = new class_6367(мир.field_1482, мир.field_1481, false, class_310.field_1703);
+            this.резкий = new TextureTarget(мир.width, мир.height, false, Minecraft.ON_OSX);
          }
 
-         GlStateManager._glBindFramebuffer(36008, мир.field_1476);
-         GlStateManager._glBindFramebuffer(36009, this.резкий.field_1476);
-         GlStateManager._glBlitFrameBuffer(0, 0, мир.field_1482, мир.field_1481, 0, 0, мир.field_1482, мир.field_1481, 16384, 9728);
-         this.резкий.method_1235(false);
+         GlStateManager._glBindFramebuffer(36008, мир.frameBufferId);
+         GlStateManager._glBindFramebuffer(36009, this.резкий.frameBufferId);
+         GlStateManager._glBlitFrameBuffer(0, 0, мир.width, мир.height, 0, 0, мир.width, мир.height, 16384, 9728);
+         this.резкий.bindWrite(false);
          RenderSystem.colorMask(false, false, false, true);
          RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
-         RenderSystem.clear(16384, class_310.field_1703);
+         RenderSystem.clear(16384, Minecraft.ON_OSX);
          RenderSystem.colorMask(true, true, true, true);
       } else if (this.резкий != null) {
-         this.резкий.method_1238();
+         this.резкий.destroyBuffers();
          this.резкий = null;
       }
 
-      this.field_22787.field_1773.method_57796(partialTick);
-      мир.method_1235(false);
-      картинка(g, ЗАТЕМНЕНИЕ, (double)0.0F, (double)0.0F, (double)this.field_22789, (double)this.field_22790, 0, 0, 512, 288, 512, 288);
+      this.minecraft.gameRenderer.processBlurEffect(partialTick);
+      мир.bindWrite(false);
+      картинка(g, ЗАТЕМНЕНИЕ, (double)0.0F, (double)0.0F, (double)this.width, (double)this.height, 0, 0, 512, 288, 512, 288);
       if (таять) {
          смешать();
-         RenderSystem.setShader(class_757::method_34543);
-         RenderSystem.setShaderTexture(0, this.резкий.method_30277());
-         Matrix4f м = g.method_51448().method_23760().method_23761();
+         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+         RenderSystem.setShaderTexture(0, this.резкий.getColorTextureId());
+         Matrix4f м = g.pose().last().pose();
          float a = (float)((double)1.0F - аф);
-         class_287 bb = class_289.method_1348().method_60827(class_5596.field_27382, class_290.field_1575);
-         bb.method_22918(м, 0.0F, 0.0F, 0.0F).method_22913(0.0F, 1.0F).method_22915(1.0F, 1.0F, 1.0F, a);
-         bb.method_22918(м, 0.0F, (float)this.field_22790, 0.0F).method_22913(0.0F, 0.0F).method_22915(1.0F, 1.0F, 1.0F, a);
-         bb.method_22918(м, (float)this.field_22789, (float)this.field_22790, 0.0F).method_22913(1.0F, 0.0F).method_22915(1.0F, 1.0F, 1.0F, a);
-         bb.method_22918(м, (float)this.field_22789, 0.0F, 0.0F).method_22913(1.0F, 1.0F).method_22915(1.0F, 1.0F, 1.0F, a);
-         class_286.method_43433(bb.method_60800());
+         BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+         bb.addVertex(м, 0.0F, 0.0F, 0.0F).setUv(0.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
+         bb.addVertex(м, 0.0F, (float)this.height, 0.0F).setUv(0.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
+         bb.addVertex(м, (float)this.width, (float)this.height, 0.0F).setUv(1.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
+         bb.addVertex(м, (float)this.width, 0.0F, 0.0F).setUv(1.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
+         BufferUploader.drawWithShader(bb.buildOrThrow());
       }
 
    }
@@ -892,71 +894,71 @@ public class MineScreen extends class_437 {
       RenderSystem.defaultBlendFunc();
    }
 
-   private static void кусок(class_332 g, class_2960 tex, double x0, double y0, double x1, double y1, double u0, double v0, double u1, double v1, int tw, int th) {
+   private static void кусок(GuiGraphics g, ResourceLocation tex, double x0, double y0, double x1, double y1, double u0, double v0, double u1, double v1, int tw, int th) {
       if (!(x1 <= x0) && !(y1 <= y0)) {
          смешать();
          RenderSystem.setShaderTexture(0, tex);
-         RenderSystem.setShader(class_757::method_34542);
+         RenderSystem.setShader(GameRenderer::getPositionTexShader);
          квадрат(g, x0, y0, x1, y1, (float)(u0 / (double)tw), (float)(v0 / (double)th), (float)(u1 / (double)tw), (float)(v1 / (double)th));
       }
    }
 
-   private static void квадрат(class_332 g, double x0, double y0, double x1, double y1, float a0, float b0, float a1, float b1) {
-      Matrix4f м = g.method_51448().method_23760().method_23761();
-      class_287 bb = class_289.method_1348().method_60827(class_5596.field_27382, class_290.field_1585);
-      bb.method_22918(м, (float)x0, (float)y0, 0.0F).method_22913(a0, b0);
-      bb.method_22918(м, (float)x0, (float)y1, 0.0F).method_22913(a0, b1);
-      bb.method_22918(м, (float)x1, (float)y1, 0.0F).method_22913(a1, b1);
-      bb.method_22918(м, (float)x1, (float)y0, 0.0F).method_22913(a1, b0);
-      class_286.method_43433(bb.method_60800());
+   private static void квадрат(GuiGraphics g, double x0, double y0, double x1, double y1, float a0, float b0, float a1, float b1) {
+      Matrix4f м = g.pose().last().pose();
+      BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+      bb.addVertex(м, (float)x0, (float)y0, 0.0F).setUv(a0, b0);
+      bb.addVertex(м, (float)x0, (float)y1, 0.0F).setUv(a0, b1);
+      bb.addVertex(м, (float)x1, (float)y1, 0.0F).setUv(a1, b1);
+      bb.addVertex(м, (float)x1, (float)y0, 0.0F).setUv(a1, b0);
+      BufferUploader.drawWithShader(bb.buildOrThrow());
    }
 
-   private static void картинка(class_332 g, class_2960 tex, double x, double y, double w, double h, int u, int v, int uw, int vh, int tw, int th) {
+   private static void картинка(GuiGraphics g, ResourceLocation tex, double x, double y, double w, double h, int u, int v, int uw, int vh, int tw, int th) {
       кусок(g, tex, x, y, x + w, y + h, (double)u, (double)v, (double)(u + uw), (double)(v + vh), tw, th);
    }
 
-   private static void целиком(class_332 g, class_2960 tex, double x, double y, int w, int h) {
+   private static void целиком(GuiGraphics g, ResourceLocation tex, double x, double y, int w, int h) {
       картинка(g, tex, x, y, (double)w, (double)h, 0, 0, w, h, w, h);
    }
 
-   private static void свет(class_332 g, class_2960 tex, double x0, double y0, double x1, double y1) {
+   private static void свет(GuiGraphics g, ResourceLocation tex, double x0, double y0, double x1, double y1) {
       RenderSystem.enableBlend();
       RenderSystem.setShaderTexture(0, tex);
-      RenderSystem.setShader(class_757::method_34542);
-      RenderSystem.blendFuncSeparate(class_4535.ONE, class_4534.ONE_MINUS_SRC_COLOR, class_4535.ZERO, class_4534.ONE);
+      RenderSystem.setShader(GameRenderer::getPositionTexShader);
+      RenderSystem.blendFuncSeparate(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_COLOR, SourceFactor.ZERO, DestFactor.ONE);
       квадрат(g, x0, y0, x1, y1, 0.0F, 0.0F, 1.0F, 1.0F);
       RenderSystem.defaultBlendFunc();
    }
 
-   private static void спрайт(class_332 g, class_2960 s, int x, int y, int w, int h) {
-      class_8658 атлас = class_310.method_1551().method_52699();
-      class_1058 sp = атлас.method_18667(s);
-      if (!(атлас.method_52714(sp) instanceof class_8690.class_8693)) {
+   private static void спрайт(GuiGraphics g, ResourceLocation s, int x, int y, int w, int h) {
+      GuiSpriteManager атлас = Minecraft.getInstance().getGuiSprites();
+      TextureAtlasSprite sp = атлас.getSprite(s);
+      if (!(атлас.getSpriteScaling(sp) instanceof GuiSpriteScaling.Stretch)) {
          смешать();
-         g.method_52706(s, x, y, w, h);
+         g.blitSprite(s, x, y, w, h);
       } else {
-         double du = (double)((sp.method_4577() - sp.method_4594()) / (float)sp.method_45851().method_45807()) * (double)0.015625F;
-         double dv = (double)((sp.method_4575() - sp.method_4593()) / (float)sp.method_45851().method_45815()) * (double)0.015625F;
-         кусок(g, sp.method_45852(), (double)x, (double)y, (double)(x + w), (double)(y + h), (double)sp.method_4594() + du, (double)sp.method_4593() + dv, (double)sp.method_4577() - du, (double)sp.method_4575() - dv, 1, 1);
+         double du = (double)((sp.getU1() - sp.getU0()) / (float)sp.contents().width()) * (double)0.015625F;
+         double dv = (double)((sp.getV1() - sp.getV0()) / (float)sp.contents().height()) * (double)0.015625F;
+         кусок(g, sp.atlasLocation(), (double)x, (double)y, (double)(x + w), (double)(y + h), (double)sp.getU0() + du, (double)sp.getV0() + dv, (double)sp.getU1() - du, (double)sp.getV1() - dv, 1, 1);
       }
    }
 
-   private static void спрайтСлева(class_332 g, class_2960 s, int x, int y, int w, int h, int часть) {
-      class_1058 sp = class_310.method_1551().method_52699().method_18667(s);
-      double du = (double)((sp.method_4577() - sp.method_4594()) / (float)sp.method_45851().method_45807()) * (double)0.015625F;
-      double dv = (double)((sp.method_4575() - sp.method_4593()) / (float)sp.method_45851().method_45815()) * (double)0.015625F;
-      double u1 = часть >= w ? (double)sp.method_4577() - du : (double)(sp.method_4594() + (sp.method_4577() - sp.method_4594()) * (float)часть / (float)w);
-      кусок(g, sp.method_45852(), (double)x, (double)y, (double)(x + Math.min(часть, w)), (double)(y + h), (double)sp.method_4594() + du, (double)sp.method_4593() + dv, u1, (double)sp.method_4575() - dv, 1, 1);
+   private static void спрайтСлева(GuiGraphics g, ResourceLocation s, int x, int y, int w, int h, int часть) {
+      TextureAtlasSprite sp = Minecraft.getInstance().getGuiSprites().getSprite(s);
+      double du = (double)((sp.getU1() - sp.getU0()) / (float)sp.contents().width()) * (double)0.015625F;
+      double dv = (double)((sp.getV1() - sp.getV0()) / (float)sp.contents().height()) * (double)0.015625F;
+      double u1 = часть >= w ? (double)sp.getU1() - du : (double)(sp.getU0() + (sp.getU1() - sp.getU0()) * (float)часть / (float)w);
+      кусок(g, sp.atlasLocation(), (double)x, (double)y, (double)(x + Math.min(часть, w)), (double)(y + h), (double)sp.getU0() + du, (double)sp.getV0() + dv, u1, (double)sp.getV1() - dv, 1, 1);
    }
 
-   private static void заливка(class_332 g, double x0, double y0, double x1, double y1, int argb) {
+   private static void заливка(GuiGraphics g, double x0, double y0, double x1, double y1, int argb) {
       if (!(x1 <= x0) && !(y1 <= y0)) {
-         class_4587 pose = g.method_51448();
-         pose.method_22903();
-         pose.method_22904(x0, y0, (double)0.0F);
-         pose.method_22905((float)(x1 - x0), (float)(y1 - y0), 1.0F);
-         g.method_25294(0, 0, 1, 1, argb);
-         pose.method_22909();
+         PoseStack pose = g.pose();
+         pose.pushPose();
+         pose.translate(x0, y0, (double)0.0F);
+         pose.scale((float)(x1 - x0), (float)(y1 - y0), 1.0F);
+         g.fill(0, 0, 1, 1, argb);
+         pose.popPose();
       }
    }
 
@@ -973,12 +975,12 @@ public class MineScreen extends class_437 {
       RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
    }
 
-   private void ножницы(class_332 g, double x0, double y0, double x1, double y1) {
-      g.method_51452();
-      Matrix4f м = g.method_51448().method_23760().method_23761();
+   private void ножницы(GuiGraphics g, double x0, double y0, double x1, double y1) {
+      g.flush();
+      Matrix4f м = g.pose().last().pose();
       Vector3f a = м.transformPosition((float)x0, (float)y0, 0.0F, new Vector3f());
       Vector3f b = м.transformPosition((float)x1, (float)y1, 0.0F, new Vector3f());
-      double s = this.field_22787.method_22683().method_4495();
+      double s = this.minecraft.getWindow().getGuiScale();
       int[] r = new int[]{(int)Math.round((double)Math.min(a.x, b.x) * s), (int)Math.round((double)Math.min(a.y, b.y) * s), (int)Math.round((double)Math.max(a.x, b.x) * s), (int)Math.round((double)Math.max(a.y, b.y) * s)};
       int[] над = (int[])this.ножницы.peek();
       if (над != null) {
@@ -989,8 +991,8 @@ public class MineScreen extends class_437 {
       this.ножницы(r);
    }
 
-   private void безНожниц(class_332 g) {
-      g.method_51452();
+   private void безНожниц(GuiGraphics g) {
+      g.flush();
       this.ножницы.pop();
       int[] над = (int[])this.ножницы.peek();
       if (над == null) {
@@ -1002,21 +1004,21 @@ public class MineScreen extends class_437 {
    }
 
    private void ножницы(int[] r) {
-      int H = this.field_22787.method_22683().method_4506();
+      int H = this.minecraft.getWindow().getHeight();
       RenderSystem.enableScissor(r[0], H - r[3], Math.max(0, r[2] - r[0]), Math.max(0, r[3] - r[1]));
    }
 
-   private void текст(class_332 g, String s, double x, double y, int argb, boolean тень) {
+   private void текст(GuiGraphics g, String s, double x, double y, int argb, boolean тень) {
       if (argb >>> 24 >= 4) {
-         class_4587 pose = g.method_51448();
-         pose.method_22903();
-         pose.method_22904(x, y, (double)0.0F);
-         g.method_51433(this.field_22793, s, 0, 0, argb, тень);
-         pose.method_22909();
+         PoseStack pose = g.pose();
+         pose.pushPose();
+         pose.translate(x, y, (double)0.0F);
+         g.drawString(this.font, s, 0, 0, argb, тень);
+         pose.popPose();
       }
    }
 
-   private void обвести(class_332 g, String s, double x, double y, int argb, double a) {
+   private void обвести(GuiGraphics g, String s, double x, double y, int argb, double a) {
       int чёрный = сАльфой(-16777216, a);
       this.текст(g, s, x + (double)1.0F, y, чёрный, false);
       this.текст(g, s, x - (double)1.0F, y, чёрный, false);
@@ -1025,19 +1027,19 @@ public class MineScreen extends class_437 {
       this.текст(g, s, x, y, сАльфой(argb, a), false);
    }
 
-   private void сцена(class_332 g, double t, double тз, long now) {
+   private void сцена(GuiGraphics g, double t, double тз, long now) {
       boolean открыто = Double.isInfinite(t);
       double[] пол = открыто ? new double[]{(double)188.0F, (double)125.0F} : размерОкна(t);
       double X = (double)188.0F - пол[0];
       double Y = (double)125.0F - пол[1];
       double w = (double)2.0F * пол[0];
       double h = (double)2.0F * пол[1];
-      class_4587 pose = g.method_51448();
-      pose.method_22903();
-      pose.method_46416(188.0F, 125.0F, 0.0F);
-      pose.method_22905((float)(пол[0] / (double)188.0F), (float)(пол[1] / (double)125.0F), 1.0F);
+      PoseStack pose = g.pose();
+      pose.pushPose();
+      pose.translate(188.0F, 125.0F, 0.0F);
+      pose.scale((float)(пол[0] / (double)188.0F), (float)(пол[1] / (double)125.0F), 1.0F);
       картинка(g, ТЕНЬ_ОКНА, (double)-208.0F, (double)-145.0F, (double)416.0F, (double)290.0F, 0, 0, 832, 580, 832, 580);
-      pose.method_22909();
+      pose.popPose();
       double вx = X + (double)12.0F;
       double вy = Y + (double)12.0F;
       double вw = w - (double)24.0F;
@@ -1110,24 +1112,24 @@ public class MineScreen extends class_437 {
       for(Узел n : видны) {
          if (n != берётся) {
             double[] ма = (double[])мера.get(n);
-            pose.method_22903();
-            pose.method_46416(n.cx(), n.cy() + 2.0F, 0.0F);
-            pose.method_22905((float)ма[0], (float)ма[0], 1.0F);
+            pose.pushPose();
+            pose.translate(n.cx(), n.cy() + 2.0F, 0.0F);
+            pose.scale((float)ма[0], (float)ма[0], 1.0F);
             цвет((double)1.0F, (double)1.0F, (double)1.0F, ма[1]);
             спрайт(g, ТЕНЬ_КРУЖКА, -26, -26, 52, 52);
             сброситьЦвет();
-            pose.method_22909();
+            pose.popPose();
          }
       }
 
       for(Узел n : видны) {
          if (n != берётся) {
             double м = ((double[])мера.get(n))[0];
-            pose.method_22903();
-            pose.method_46416(n.cx(), n.cy(), 0.0F);
-            pose.method_22905((float)м, (float)м, 1.0F);
+            pose.pushPose();
+            pose.translate(n.cx(), n.cy(), 0.0F);
+            pose.scale((float)м, (float)м, 1.0F);
             спрайт(g, this.кольцо(n, открыто ? рост(this.ход(n).v) : 0, false), -24, -24, 48, 48);
-            pose.method_22909();
+            pose.popPose();
          }
       }
 
@@ -1136,31 +1138,31 @@ public class MineScreen extends class_437 {
       int слой = 0;
 
       for(Узел n : поПорядку) {
-         pose.method_22903();
-         pose.method_46416(0.0F, 0.0F, (float)(30 + 30 * слой++));
+         pose.pushPose();
+         pose.translate(0.0F, 0.0F, (float)(30 + 30 * слой++));
          double м = ((double[])мера.get(n))[0];
          if (n == берётся) {
             this.взятиеКадр(g, n, now);
          } else if (м < (double)1.0F) {
-            pose.method_22903();
-            pose.method_46416(n.cx(), n.cy(), 0.0F);
-            pose.method_22905((float)м, (float)м, 1.0F);
-            pose.method_46416(-n.cx(), -n.cy(), 0.0F);
+            pose.pushPose();
+            pose.translate(n.cx(), n.cy(), 0.0F);
+            pose.scale((float)м, (float)м, 1.0F);
+            pose.translate(-n.cx(), -n.cy(), 0.0F);
             this.значокВПокое(g, n);
             this.замок(g, n, тз);
-            pose.method_22909();
+            pose.popPose();
          } else {
             this.инструменты(g, n, открыто ? this.ход(n).v : (double)0.0F);
             this.замок(g, n, тз);
          }
 
-         pose.method_22909();
+         pose.popPose();
       }
 
-      pose.method_22903();
-      pose.method_46416(0.0F, 0.0F, 600.0F);
+      pose.pushPose();
+      pose.translate(0.0F, 0.0F, 600.0F);
       this.завеса(g, t, тз, X, Y, w, h);
-      g.method_51452();
+      g.flush();
       this.рисоватьФонари(g, X, Y, w, h);
       double pt = открыто ? (double)1.0F : (t - (double)250.0F) / (double)420.0F;
       if (pt > (double)0.0F) {
@@ -1174,11 +1176,11 @@ public class MineScreen extends class_437 {
          if (м == (double)1.0F) {
             this.табличка(g, this.пкс(тx), this.пкс(тy));
          } else if (м > 0.001) {
-            pose.method_22903();
-            pose.method_22904(тx + (double)72.0F, тy + (double)13.0F, (double)0.0F);
-            pose.method_22905((float)м, (float)м, 1.0F);
+            pose.pushPose();
+            pose.translate(тx + (double)72.0F, тy + (double)13.0F, (double)0.0F);
+            pose.scale((float)м, (float)м, 1.0F);
             this.табличка(g, (double)-72.0F, (double)-13.0F);
-            pose.method_22909();
+            pose.popPose();
          }
       }
 
@@ -1186,21 +1188,21 @@ public class MineScreen extends class_437 {
          this.осколкиЗамка(g, тз);
       }
 
-      pose.method_22909();
+      pose.popPose();
    }
 
-   private void полоса(class_332 g, double sx, double sy, double sw, double sh, double dx, double dy) {
+   private void полоса(GuiGraphics g, double sx, double sy, double sw, double sh, double dx, double dy) {
       if (sw > (double)0.0F && sh > (double)0.0F) {
          кусок(g, РАМКА_ШИРЕ, this.пкс(dx), this.пкс(dy), this.пкс(dx + sw), this.пкс(dy + sh), sx, sy, sx + sw, sy + sh, 636, 510);
       }
 
    }
 
-   private void уголок(class_332 g, int i, double x, double y) {
+   private void уголок(GuiGraphics g, int i, double x, double y) {
       картинка(g, УГОЛКИ[i], this.пкс(x), this.пкс(y), (double)30.0F, (double)30.0F, 0, 0, 30, 30, 30, 30);
    }
 
-   private void скобы(class_332 g, double X, double Y, double w, double h) {
+   private void скобы(GuiGraphics g, double X, double Y, double w, double h) {
       int пол = 3;
 
       for(double sy : new double[]{Y + (double)12.0F + (double)40.0F - (double)пол, Y + (double)12.0F + (double)40.0F + Math.floor((h - (double)24.0F - (double)40.0F) / (double)2.0F) - (double)пол}) {
@@ -1219,7 +1221,7 @@ public class MineScreen extends class_437 {
 
    }
 
-   private void рельсыВШапке(class_332 g, double X, double w, double вx, double вy, double вw, double шh) {
+   private void рельсыВШапке(GuiGraphics g, double X, double w, double вx, double вy, double вw, double шh) {
       if (!(шh <= (double)0.0F)) {
          this.ножницы(g, вx, вy, вx + вw, вy + шh);
          double тw = (double)64.0F;
@@ -1238,18 +1240,18 @@ public class MineScreen extends class_437 {
       }
    }
 
-   private void выступыШапки(class_332 g, double вy) {
+   private void выступыШапки(GuiGraphics g, double вy) {
       картинка(g, ВЫСТУП_НИЗ, (double)-116.0F, this.пкс(вy + (double)25.0F), (double)608.0F, (double)13.0F, 0, 0, 608, 13, 608, 13);
       картинка(g, ВЫСТУП_ДОСКА, (double)-116.0F, this.пкс(вy), (double)608.0F, (double)9.0F, 0, 0, 608, 9, 608, 9);
    }
 
-   private void табличка(class_332 g, double x, double y) {
+   private void табличка(GuiGraphics g, double x, double y) {
       картинка(g, ТАБЛ, x, y, (double)144.0F, (double)26.0F, 0, 0, 144, 26, 144, 26);
       картинка(g, ТАБЛ_ТЕНЬ, x, y, (double)144.0F, (double)26.0F, 0, 0, 576, 104, 576, 104);
       картинка(g, ТАБЛ_БУКВЫ, x, y, (double)144.0F, (double)26.0F, 0, 0, 144, 26, 144, 26);
    }
 
-   private void опыт(class_332 g, double а) {
+   private void опыт(GuiGraphics g, double а) {
       int ox = 188;
       int oy = 43;
       цвет((double)1.0F, (double)1.0F, (double)1.0F, а);
@@ -1261,11 +1263,11 @@ public class MineScreen extends class_437 {
 
       сброситьЦвет();
       String ур = String.valueOf(MineProgress.уровень());
-      this.обвести(g, ур, (double)(ox - this.field_22793.method_1727(ур) / 2 + 1), (double)(oy - 9), -8323296, а);
+      this.обвести(g, ур, (double)(ox - this.font.width(ур) / 2 + 1), (double)(oy - 9), -8323296, а);
       int очки = MineProgress.очки();
       if (очки > 0) {
          String тк = "Очки: " + очки;
-         this.текст(g, тк, (double)(356 - this.field_22793.method_1727(тк)), (double)(oy - 2), сАльфой(-8323296, а), true);
+         this.текст(g, тк, (double)(356 - this.font.width(тк)), (double)(oy - 2), сАльфой(-8323296, а), true);
       }
 
    }
@@ -1335,7 +1337,7 @@ public class MineScreen extends class_437 {
       }
    }
 
-   private void связи(class_332 g, double t) {
+   private void связи(GuiGraphics g, double t) {
       boolean открыто = Double.isInfinite(t);
       List<Связь> все = связи();
       int[] сколько = new int[все.size()];
@@ -1352,11 +1354,11 @@ public class MineScreen extends class_437 {
          сколько[i] = (int)Math.ceil((double)с.точки().size() * доля);
       }
 
-      g.method_51741(() -> {
+      g.drawManaged(() -> {
          for(int i = 0; i < все.size(); ++i) {
             for(int j = 0; j < сколько[i]; ++j) {
                int[] p = (int[])((Связь)все.get(i)).точки().get(j);
-               g.method_25294(p[0] - 1, p[1] - 1, p[0] + 2, p[1] + 2, -956301312);
+               g.fill(p[0] - 1, p[1] - 1, p[0] + 2, p[1] + 2, -956301312);
             }
          }
 
@@ -1366,31 +1368,31 @@ public class MineScreen extends class_437 {
 
             for(int j = 0; j < сколько[i]; ++j) {
                int[] p = (int[])с.точки().get(j);
-               g.method_25294(p[0], p[1], p[0] + 1, p[1] + 1, c);
+               g.fill(p[0], p[1], p[0] + 1, p[1] + 1, c);
             }
          }
 
       });
    }
 
-   private class_2960 кольцо(Узел n, int рост, boolean белое) {
+   private ResourceLocation кольцо(Узел n, int рост, boolean белое) {
       int var10000 = n.ст();
       return McFriend.id("skills/fight/ring_" + var10000 + "_" + рост + (белое ? "_white" : (this.вид(n) == Вид.ЕСТЬ ? "" : "_dark")));
    }
 
-   private void предмет(class_332 g, String имя, float рукX, float рукY, double x, double y, double мас, double угол, boolean тёмный, double тень, double a) {
+   private void предмет(GuiGraphics g, String имя, float рукX, float рукY, double x, double y, double мас, double угол, boolean тёмный, double тень, double a) {
       if (!(a <= 0.001)) {
-         class_4587 pose = g.method_51448();
-         pose.method_22903();
+         PoseStack pose = g.pose();
+         pose.pushPose();
          double px = (double)рукX * мас;
          double py = (double)рукY * мас;
-         pose.method_22904(x + px, y + py, (double)0.0F);
+         pose.translate(x + px, y + py, (double)0.0F);
          if (угол != (double)0.0F) {
-            pose.method_22907(class_7833.field_40718.rotationDegrees((float)угол));
+            pose.mulPose(Axis.ZP.rotationDegrees((float)угол));
          }
 
-         pose.method_22904((double)-16.0F * мас - px, (double)-16.0F * мас - py, (double)0.0F);
-         class_2960 tex = т("icon_" + имя + (тёмный && тень <= (double)0.0F ? "_dark" : ""));
+         pose.translate((double)-16.0F * мас - px, (double)-16.0F * мас - py, (double)0.0F);
+         ResourceLocation tex = т("icon_" + имя + (тёмный && тень <= (double)0.0F ? "_dark" : ""));
          if (тень > (double)0.0F) {
             цвет((double)0.0F, (double)0.0F, (double)0.0F, тень * a);
          } else {
@@ -1399,11 +1401,11 @@ public class MineScreen extends class_437 {
 
          картинка(g, tex, (double)0.0F, (double)0.0F, (double)32.0F * мас, (double)32.0F * мас, 0, 0, 128, 128, 128, 128);
          сброситьЦвет();
-         pose.method_22909();
+         pose.popPose();
       }
    }
 
-   private void значокВПокое(class_332 g, Узел n) {
+   private void значокВПокое(GuiGraphics g, Узел n) {
       boolean тёмный = this.вид(n) != Вид.ЕСТЬ;
       double x = (double)(n.cx() + (float)n.sx());
       double y = (double)(n.cy() + (float)n.sy());
@@ -1411,7 +1413,7 @@ public class MineScreen extends class_437 {
       this.предмет(g, n.значок(), n.рукX(), n.рукY(), x, y, (double)1.0F, (double)0.0F, тёмный, (double)0.0F, (double)1.0F);
    }
 
-   private void инструменты(class_332 g, Узел n, double f) {
+   private void инструменты(GuiGraphics g, Узел n, double f) {
       if (f <= 0.001) {
          this.значокВПокое(g, n);
       } else {
@@ -1451,7 +1453,7 @@ public class MineScreen extends class_437 {
       }
    }
 
-   private void замок(class_332 g, Узел n, double тз) {
+   private void замок(GuiGraphics g, Узел n, double тз) {
       if (this.вид(n) == Вид.НЕТ) {
          double dx = (double)0.0F;
          double dy = (double)0.0F;
@@ -1471,14 +1473,14 @@ public class MineScreen extends class_437 {
             }
          }
 
-         class_4587 pose = g.method_51448();
-         pose.method_22903();
-         pose.method_22904((double)(n.cx() - 5.0F) + dx, (double)(n.cy() - 7.0F) + dy, (double)0.0F);
+         PoseStack pose = g.pose();
+         pose.pushPose();
+         pose.translate((double)(n.cx() - 5.0F) + dx, (double)(n.cy() - 7.0F) + dy, (double)0.0F);
          цвет((double)0.0F, (double)0.0F, (double)0.0F, 0.7);
          спрайт(g, ЗАМОК, 1, 1, 10, 14);
          сброситьЦвет();
          спрайт(g, ЗАМОК, 0, 0, 10, 14);
-         pose.method_22909();
+         pose.popPose();
       }
    }
 
@@ -1505,7 +1507,7 @@ public class MineScreen extends class_437 {
       }
    }
 
-   private void завеса(class_332 g, double t, double тз, double X, double Y, double w, double h) {
+   private void завеса(GuiGraphics g, double t, double тз, double X, double Y, double w, double h) {
       boolean открыто = Double.isInfinite(t);
       double x0 = (double)12.0F;
       double y0 = (double)12.0F;
@@ -1527,7 +1529,7 @@ public class MineScreen extends class_437 {
             if (!(а <= (double)0.0F)) {
                int xa = 1 + i * 70;
                int xb = i == 4 ? 352 : 1 + (i + 1) * 70;
-               g.method_25294(12 + xa, 52, 12 + xb, 238, сАльфой(-16251382, тс));
+               g.fill(12 + xa, 52, 12 + xb, 238, сАльфой(-16251382, тс));
             }
          }
       }
@@ -1537,7 +1539,7 @@ public class MineScreen extends class_437 {
       this.замкиСтенок(g, t, тз);
    }
 
-   private void стенки(class_332 g, double t, double тз) {
+   private void стенки(GuiGraphics g, double t, double тз) {
       boolean открыто = Double.isInfinite(t);
       int поднята = 68;
       int вц = (int)Math.ceil((double)19.5F) * 12;
@@ -1576,10 +1578,10 @@ public class MineScreen extends class_437 {
 
    }
 
-   private void замкиСтенок(class_332 g, double t, double тз) {
+   private void замкиСтенок(GuiGraphics g, double t, double тз) {
       boolean открыто = Double.isInfinite(t);
       double сер = (double)145.0F;
-      class_4587 pose = g.method_51448();
+      PoseStack pose = g.pose();
 
       for(int с = 1; с <= 4; ++с) {
          boolean отпир = this.отпир != null && тз >= (double)0.0F && this.отпир.с == с;
@@ -1600,26 +1602,26 @@ public class MineScreen extends class_437 {
                }
 
                String число = String.valueOf(отпир ? 0 : осталось(с));
-               pose.method_22903();
-               pose.method_22904((double)(13 + с * 70) + dx, сер + dy, (double)0.0F);
-               pose.method_22905((float)м, (float)м, 1.0F);
-               pose.method_46416(-10.0F, -14.0F, 0.0F);
-               pose.method_22903();
-               pose.method_22905(2.0F, 2.0F, 1.0F);
+               pose.pushPose();
+               pose.translate((double)(13 + с * 70) + dx, сер + dy, (double)0.0F);
+               pose.scale((float)м, (float)м, 1.0F);
+               pose.translate(-10.0F, -14.0F, 0.0F);
+               pose.pushPose();
+               pose.scale(2.0F, 2.0F, 1.0F);
                цвет((double)0.0F, (double)0.0F, (double)0.0F, 0.48999999999999994);
                спрайт(g, ЗАМОК, 1, 1, 10, 14);
                сброситьЦвет();
                спрайт(g, ЗАМОК, 0, 0, 10, 14);
-               pose.method_22909();
-               this.обвести(g, число, (double)Math.round((double)10.0F - (double)(this.field_22793.method_1727(число) - 1) / (double)2.0F), (double)17.0F, -1, (double)1.0F);
-               pose.method_22909();
+               pose.popPose();
+               this.обвести(g, число, (double)Math.round((double)10.0F - (double)(this.font.width(число) - 1) / (double)2.0F), (double)17.0F, -1, (double)1.0F);
+               pose.popPose();
             }
          }
       }
 
    }
 
-   private void осколкиЗамка(class_332 g, double тз) {
+   private void осколкиЗамка(GuiGraphics g, double тз) {
       if (this.отпир != null) {
          double T = 0.9;
          this.ножницы(g, (double)12.0F, (double)12.0F, (double)364.0F, (double)238.0F);
@@ -1636,10 +1638,10 @@ public class MineScreen extends class_437 {
       }
    }
 
-   private void груда(class_332 g, List<Осколок> куски, double x0, double y0, double τ, int кус, double T) {
+   private void груда(GuiGraphics g, List<Осколок> куски, double x0, double y0, double τ, int кус, double T) {
       if (!(τ < (double)0.0F) && !(τ > T)) {
          double а = τ < T * 0.66 ? (double)1.0F : Math.max((double)0.0F, (double)1.0F - (τ - T * 0.66) / (T * 0.34));
-         class_4587 pose = g.method_51448();
+         PoseStack pose = g.pose();
          цвет((double)1.0F, (double)1.0F, (double)1.0F, а);
 
          for(Осколок о : куски) {
@@ -1648,11 +1650,11 @@ public class MineScreen extends class_437 {
             if (кус == 4) {
                картинка(g, ЗАМОК_НОЛЬ, x, y, (double)4.0F, (double)4.0F, о.u(), о.v(), 4, 4, 20, 28);
             } else {
-               pose.method_22903();
-               pose.method_22904(x, y, (double)0.0F);
+               pose.pushPose();
+               pose.translate(x, y, (double)0.0F);
                смешать();
-               g.method_52708(ЗАМОК, 10, 14, о.u(), о.v(), 0, 0, 2, 2);
-               pose.method_22909();
+               g.blitSprite(ЗАМОК, 10, 14, о.u(), о.v(), 0, 0, 2, 2);
+               pose.popPose();
             }
          }
 
@@ -1660,7 +1662,7 @@ public class MineScreen extends class_437 {
       }
    }
 
-   private void взятиеКадр(class_332 g, Узел n, long now) {
+   private void взятиеКадр(GuiGraphics g, Узел n, long now) {
       double т = (double)(now - this.взятие.t0);
       double s = т < (double)70.0F ? (double)1.0F + 0.16 * ((double)1.0F - Math.pow((double)1.0F - т / (double)70.0F, (double)2.0F)) : (double)1.0F + FightScreen.качание((т - (double)70.0F) / (double)1000.0F, 0.16, (double)9.0F, 24.1660973353061);
       if (Math.abs(s - (double)1.0F) < 0.004) {
@@ -1672,11 +1674,11 @@ public class MineScreen extends class_437 {
       int р = рост(f);
       float cx = n.cx();
       float cy = n.cy();
-      class_4587 pose = g.method_51448();
-      pose.method_22903();
-      pose.method_46416(cx, cy, 0.0F);
-      pose.method_22905((float)s, (float)s, 1.0F);
-      pose.method_46416(-cx, -cy, 0.0F);
+      PoseStack pose = g.pose();
+      pose.pushPose();
+      pose.translate(cx, cy, 0.0F);
+      pose.scale((float)s, (float)s, 1.0F);
+      pose.translate(-cx, -cy, 0.0F);
       спрайт(g, ТЕНЬ_КРУЖКА, (int)cx - 26, (int)cy - 24, 52, 52);
       спрайт(g, this.кольцо(n, р, false), (int)cx - 24, (int)cy - 24, 48, 48);
       if (бел > (double)0.0F) {
@@ -1686,7 +1688,7 @@ public class MineScreen extends class_437 {
       }
 
       this.инструменты(g, n, f);
-      pose.method_22909();
+      pose.popPose();
       this.ножницы(g, (double)12.0F, (double)12.0F, (double)364.0F, (double)238.0F);
 
       for(Искра и : this.взятие.искры) {
@@ -1708,8 +1710,8 @@ public class MineScreen extends class_437 {
       int пол = 3;
       if (w >= (double)104.0F && h >= (double)64.0F) {
          double пy = Y + (double)12.0F + (double)1.0F + (double)6.0F;
-         все[0] = new Место(X + (double)36.0F, пy, 0, ЗВЕНЬЯ_ВЕРХ, 1, (class_2960)null, (double)0.0F, (double)0.0F);
-         все[1] = new Место(X + w - (double)36.0F, пy, 0, ЗВЕНЬЯ_ВЕРХ, 1, (class_2960)null, (double)0.0F, (double)0.0F);
+         все[0] = new Место(X + (double)36.0F, пy, 0, ЗВЕНЬЯ_ВЕРХ, 1, (ResourceLocation)null, (double)0.0F, (double)0.0F);
+         все[1] = new Место(X + w - (double)36.0F, пy, 0, ЗВЕНЬЯ_ВЕРХ, 1, (ResourceLocation)null, (double)0.0F, (double)0.0F);
       }
 
       double sy = Y + (double)12.0F + (double)40.0F + Math.floor((h - (double)24.0F - (double)40.0F) / (double)2.0F) - (double)пол;
@@ -1969,7 +1971,7 @@ public class MineScreen extends class_437 {
 
    }
 
-   private void рисоватьФонари(class_332 g, double X, double Y, double w, double h) {
+   private void рисоватьФонари(GuiGraphics g, double X, double Y, double w, double h) {
       Место[] места = местаФонарей(X, Y, w, h);
 
       for(int i = 0; i < 4; ++i) {
@@ -1981,7 +1983,7 @@ public class MineScreen extends class_437 {
          }
       }
 
-      class_4587 pose = g.method_51448();
+      PoseStack pose = g.pose();
 
       for(int i = 0; i < 4; ++i) {
          Место м = места[i];
@@ -1998,11 +2000,11 @@ public class MineScreen extends class_437 {
 
                for(int k = 0; k < м.звенья().length; ++k) {
                   Звено з = м.звенья()[k];
-                  pose.method_22903();
-                  pose.method_22904(x, y, (double)0.0F);
-                  pose.method_22907(class_7833.field_40718.rotation((float)(-углы[k])));
+                  pose.pushPose();
+                  pose.translate(x, y, (double)0.0F);
+                  pose.mulPose(Axis.ZP.rotation((float)(-углы[k])));
                   картинка(g, з.tex(), (double)з.ox(), (double)з.oy(), (double)з.w(), (double)з.h(), 0, 0, з.w(), з.h(), з.w(), з.h());
-                  pose.method_22909();
+                  pose.popPose();
                   x += з.L() * Math.sin(углы[k]);
                   y += з.L() * Math.cos(углы[k]);
                }
@@ -2044,7 +2046,7 @@ public class MineScreen extends class_437 {
 
       for(String слово : текст.split(" ")) {
          String н = т.isEmpty() ? слово : т + " " + слово;
-         if (!т.isEmpty() && this.field_22793.method_1727(н) > 190) {
+         if (!т.isEmpty() && this.font.width(н) > 190) {
             вышло.add(т);
             т = слово;
          } else {
@@ -2104,19 +2106,19 @@ public class MineScreen extends class_437 {
    }
 
    private int ширина(FightScreen.Строка s) {
-      int w = this.field_22793.method_1727(s.t);
+      int w = this.font.width(s.t);
       if (s.хвост != null && s.шире > (double)0.0F) {
-         w += (int)Math.round((double)(4 + this.field_22793.method_1727(s.хвост)) * s.шире);
+         w += (int)Math.round((double)(4 + this.font.width(s.хвост)) * s.шире);
       }
 
       if (s.хвост2 != null && s.шире2 > (double)0.0F) {
-         w += (int)Math.round((double)(this.field_22793.method_1727(s.хвост2) + 4 + FightScreen.КАРТИНКА_Ш) * s.шире2);
+         w += (int)Math.round((double)(this.font.width(s.хвост2) + 4 + FightScreen.КАРТИНКА_Ш) * s.шире2);
       }
 
       return w;
    }
 
-   private void подсказка(class_332 g, Узел n, long now, float справа, float сверху) {
+   private void подсказка(GuiGraphics g, Узел n, long now, float справа, float сверху) {
       List<FightScreen.Строка> строки = this.строки(n);
       double τ = this.подсказкаС < 0L ? (double)-1.0F : (double)(now - this.подсказкаС) - (double)6000.0F;
 
@@ -2148,12 +2150,12 @@ public class MineScreen extends class_437 {
       double p = Math.min((double)1.0F, (double)(now - this.подсказкаС) / (double)160.0F);
       double м = Math.max((double)0.0F, сПерелётом(p));
       if (!(м <= 0.01)) {
-         class_4587 pose = g.method_51448();
-         pose.method_22903();
-         pose.method_46416((float)ox, (float)ay, 700.0F);
-         pose.method_22905((float)м, (float)м, 1.0F);
-         pose.method_46416((float)(-ox), (float)(-ay), 0.0F);
-         class_8002.method_47946(g, x, y, w, h, 0);
+         PoseStack pose = g.pose();
+         pose.pushPose();
+         pose.translate((float)ox, (float)ay, 700.0F);
+         pose.scale((float)м, (float)м, 1.0F);
+         pose.translate((float)(-ox), (float)(-ay), 0.0F);
+         TooltipRenderUtil.renderTooltipBackground(g, x, y, w, h, 0);
          int yy = y;
 
          for(int i = 0; i < строки.size(); ++i) {
@@ -2161,21 +2163,21 @@ public class MineScreen extends class_437 {
             int c = -16777216 | s.c;
             this.текст(g, s.t, (double)x, (double)yy, c, true);
             if (s.хвост != null) {
-               this.текст(g, s.хвост, (double)(x + this.field_22793.method_1727(s.t) + 4), (double)yy, сАльфой(c, s.хвостА), true);
+               this.текст(g, s.хвост, (double)(x + this.font.width(s.t) + 4), (double)yy, сАльфой(c, s.хвостА), true);
             }
 
             if (s.хвост2 != null && s.хвост2А > (double)0.0F) {
-               int x2 = x + this.field_22793.method_1727(s.t) + 4 + this.field_22793.method_1727(s.хвост);
+               int x2 = x + this.font.width(s.t) + 4 + this.font.width(s.хвост);
                this.текст(g, s.хвост2, (double)x2, (double)yy, сАльфой(c, s.хвост2А), true);
                цвет((double)1.0F, (double)1.0F, (double)1.0F, s.хвост2А);
-               картинка(g, ТРОЛЛЬ, (double)(x2 + this.field_22793.method_1727(s.хвост2) + 4), (double)(yy + 4) - (double)6.0F, (double)FightScreen.КАРТИНКА_Ш, (double)12.0F, 0, 0, 68, 64, 68, 64);
+               картинка(g, ТРОЛЛЬ, (double)(x2 + this.font.width(s.хвост2) + 4), (double)(yy + 4) - (double)6.0F, (double)FightScreen.КАРТИНКА_Ш, (double)12.0F, 0, 0, 68, 64, 68, 64);
                сброситьЦвет();
             }
 
             yy += 10 + (i == 0 ? 2 : 0);
          }
 
-         pose.method_22909();
+         pose.popPose();
       }
    }
 
@@ -2270,11 +2272,11 @@ public class MineScreen extends class_437 {
    }
 
    @Environment(EnvType.CLIENT)
-   private static record Звено(double L, double m, class_2960 tex, int w, int h, int ox, int oy) {
+   private static record Звено(double L, double m, ResourceLocation tex, int w, int h, int ox, int oy) {
    }
 
    @Environment(EnvType.CLIENT)
-   private static record Место(double px, double py, int цепь, Звено[] звенья, int хватЗа, class_2960 крюк, double кx, double кy) {
+   private static record Место(double px, double py, int цепь, Звено[] звенья, int хватЗа, ResourceLocation крюк, double кx, double кy) {
    }
 
    @Environment(EnvType.CLIENT)

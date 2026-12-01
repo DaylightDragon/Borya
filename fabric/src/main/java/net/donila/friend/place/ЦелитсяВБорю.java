@@ -1,37 +1,38 @@
 package net.donila.friend.place;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.BlockItem;
+
+
 import net.donila.friend.entity.BoryaEntity;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.minecraft.class_1269;
-import net.minecraft.class_1747;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_3218;
-
 public final class ЦелитсяВБорю {
    private ЦелитсяВБорю() {
    }
 
    public static void register() {
       UseBlockCallback.EVENT.register((UseBlockCallback)(игрок, мир, рука, куда) -> {
-         if (!мир.field_9236 && мир instanceof class_3218 сервер) {
-            if (игрок.method_5998(рука).method_7909() instanceof class_1747) {
-               class_2338 клетка = сервер.method_8320(куда.method_17777()).method_45474() ? куда.method_17777() : куда.method_17777().method_10093(куда.method_17780());
+         if (!мир.isClientSide && мир instanceof ServerLevel сервер) {
+            if (игрок.getItemInHand(рука).getItem() instanceof BlockItem) {
+               BlockPos клетка = сервер.getBlockState(куда.getBlockPos()).canBeReplaced() ? куда.getBlockPos() : куда.getBlockPos().relative(куда.getDirection());
 
-               for(BoryaEntity боря : сервер.method_18467(BoryaEntity.class, new class_238(клетка))) {
+               for(BoryaEntity боря : сервер.getEntitiesOfClass(BoryaEntity.class, new AABB(клетка))) {
                   боря.целишьсяВ(клетка);
                }
 
-               return class_1269.field_5811;
+               return InteractionResult.PASS;
             }
          }
 
-         return class_1269.field_5811;
+         return InteractionResult.PASS;
       });
       PlayerBlockBreakEvents.AFTER.register((PlayerBlockBreakEvents.After)(мир, игрок, где, что, блок) -> {
-         if (мир instanceof class_3218 сервер) {
-            for(BoryaEntity боря : сервер.method_18467(BoryaEntity.class, (new class_238(где)).method_1014((double)2.0F))) {
+         if (мир instanceof ServerLevel сервер) {
+            for(BoryaEntity боря : сервер.getEntitiesOfClass(BoryaEntity.class, (new AABB(где)).inflate((double)2.0F))) {
                боря.сломалРядом(где);
             }
          }

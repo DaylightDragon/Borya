@@ -1,14 +1,15 @@
 package net.donila.friend.nodes;
 
-import java.util.function.Predicate;
-import net.minecraft.class_1291;
-import net.minecraft.class_1766;
-import net.minecraft.class_1799;
-import net.minecraft.class_1820;
-import net.minecraft.class_1829;
-import net.minecraft.class_4174;
-import net.minecraft.class_9334;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.item.SwordItem;
 
+
+import java.util.function.Predicate;
 final class Rules {
    static final String ЛИШНЕЕ = "лишнее";
    static final String ЕДА = "еда";
@@ -20,28 +21,28 @@ final class Rules {
    private Rules() {
    }
 
-   static Predicate<class_1799> of(String name) {
+   static Predicate<ItemStack> of(String name) {
       Predicate var10000;
       switch (name) {
          case "лишнее" -> var10000 = (stack) -> !mine(stack);
-         case "еда" -> var10000 = (stack) -> stack.method_57826(class_9334.field_50075);
-         case "съедобная еда" -> var10000 = (stack) -> stack.method_57826(class_9334.field_50075) && !poisons(stack);
+         case "еда" -> var10000 = (stack) -> stack.has(DataComponents.FOOD);
+         case "съедобная еда" -> var10000 = (stack) -> stack.has(DataComponents.FOOD) && !poisons(stack);
          case "отрава" -> var10000 = Rules::poisons;
          case "инструмент" -> var10000 = Rules::tool;
-         case "что-нибудь" -> var10000 = (stack) -> !stack.method_7960();
+         case "что-нибудь" -> var10000 = (stack) -> !stack.isEmpty();
          default -> throw new IllegalArgumentException("правила «" + name + "» мод не знает");
       }
 
       return var10000;
    }
 
-   private static boolean poisons(class_1799 stack) {
-      class_4174 food = (class_4174)stack.method_57824(class_9334.field_50075);
+   private static boolean poisons(ItemStack stack) {
+      FoodProperties food = (FoodProperties)stack.get(DataComponents.FOOD);
       if (food == null) {
          return false;
       } else {
-         for(class_4174.class_9423 chance : food.comp_2495()) {
-            if (!((class_1291)chance.comp_2496().method_5579().comp_349()).method_5573()) {
+         for(FoodProperties.PossibleEffect chance : food.effects()) {
+            if (!((MobEffect)chance.effect().getEffect().value()).isBeneficial()) {
                return true;
             }
          }
@@ -50,11 +51,11 @@ final class Rules {
       }
    }
 
-   private static boolean tool(class_1799 stack) {
-      return stack.method_7909() instanceof class_1766 || stack.method_7909() instanceof class_1829 || stack.method_7909() instanceof class_1820;
+   private static boolean tool(ItemStack stack) {
+      return stack.getItem() instanceof DiggerItem || stack.getItem() instanceof SwordItem || stack.getItem() instanceof ShearsItem;
    }
 
-   private static boolean mine(class_1799 stack) {
-      return tool(stack) || stack.method_57826(class_9334.field_50075);
+   private static boolean mine(ItemStack stack) {
+      return tool(stack) || stack.has(DataComponents.FOOD);
    }
 }

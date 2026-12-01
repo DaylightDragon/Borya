@@ -1,5 +1,33 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.level.block.RedStoneOreBlock;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -14,37 +42,10 @@ import net.donila.friend.move.Breaking;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1277;
-import net.minecraft.class_1304;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1937;
-import net.minecraft.class_2248;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_2388;
-import net.minecraft.class_2390;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2449;
-import net.minecraft.class_2498;
-import net.minecraft.class_2586;
-import net.minecraft.class_265;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3419;
-import net.minecraft.class_7923;
-import net.minecraft.class_2350.class_2351;
-
 public final class Добывает implements Task {
    static final int RANK = 11;
    static final double РУКА = (double)4.5F;
-   private class_2338 местоДля;
+   private BlockPos местоДля;
    public static volatile double стоялВ = (double)-1.0F;
    private boolean строя;
    static final int ПОМЕХ = 4;
@@ -58,28 +59,28 @@ public final class Добывает implements Task {
    private static final List<Первая> ПЕРВЫЕ;
    private Шаг шаг;
    private boolean кончил;
-   private class_2338 цель;
-   private class_2338 место;
+   private BlockPos цель;
+   private BlockPos место;
    private int кЦелиС;
    private int послалВ;
    private int trip;
-   private class_2338 послалКуда;
+   private BlockPos послалКуда;
    private double ближе;
-   private class_2338 заслон;
+   private BlockPos заслон;
    private final Set<Long> былТут;
-   private class_2338 кМесту;
-   private class_2338 сРуки;
+   private BlockPos кМесту;
+   private BlockPos сРуки;
    private boolean пешкомПослан;
    private final Set<Long> пешкомНет;
-   private class_2338 пешкомНетОткуда;
+   private BlockPos пешкомНетОткуда;
    private int смен;
    private Boolean шёлПешком;
    static final int СМЕН = 2;
-   private class_2338 бью;
+   private BlockPos бью;
    private double сделано;
    private int взмах;
    private int бьюС;
-   private class_243 рука;
+   private Vec3 рука;
 
    public Добывает() {
       this.шаг = Шаг.ИДЁТ;
@@ -115,9 +116,9 @@ public final class Добывает implements Task {
       return var10000;
    }
 
-   static boolean показывает(class_1799 s) {
+   static boolean показывает(ItemStack s) {
       for(Первая п : ПЕРВЫЕ) {
-         if (s.method_31574(п.кусок())) {
+         if (s.is(п.кусок())) {
             return true;
          }
       }
@@ -125,10 +126,10 @@ public final class Добывает implements Task {
       return false;
    }
 
-   private static class_2680 зажечь(class_3218 мир, class_2338 б, class_2680 s) {
-      if (s.method_26204() instanceof class_2449 && !(Boolean)s.method_11654(class_2449.field_11392)) {
-         s = (class_2680)s.method_11657(class_2449.field_11392, true);
-         мир.method_8652(б, s, 3);
+   private static BlockState зажечь(ServerLevel мир, BlockPos б, BlockState s) {
+      if (s.getBlock() instanceof RedStoneOreBlock && !(Boolean)s.getValue(RedStoneOreBlock.LIT)) {
+         s = (BlockState)s.setValue(RedStoneOreBlock.LIT, true);
+         мир.setBlock(б, s, 3);
       }
 
       return s;
@@ -157,16 +158,16 @@ public final class Добывает implements Task {
       if (who.tasks().current() == this) {
          return !this.кончил;
       } else {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
-            if (ПодЗемлёй.свободен(who) && !who.method_5799() && !who.method_5765()) {
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
+            if (ПодЗемлёй.свободен(who) && !who.isInWater() && !who.isPassenger()) {
                if (who.свояШахта().вПоходе()) {
                   return false;
                }
 
                if (!MineProgress.первоеКопаниеМожно()) {
-                  if (who.field_6012 % 200 == 0) {
+                  if (who.tickCount % 200 == 0) {
                      McFriend.LOGGER.info("Боря: добыча — первый раз жду, пока ты не вернёшься в игру из окна шахты");
                   }
 
@@ -209,14 +210,14 @@ public final class Добывает implements Task {
       this.заслон = null;
       this.послалВ = -1073741824;
       this.рука = null;
-      class_1937 var3 = who.method_37908();
-      if (!(var3 instanceof class_3218 мир)) {
+      Level var3 = who.level();
+      if (!(var3 instanceof ServerLevel мир)) {
          this.кончил = true;
       } else {
          Кирка var5 = who.кирка();
          who.строить(true);
          if (var5.жила == null) {
-            class_2338 начало = var5.найти(мир, who);
+            BlockPos начало = var5.найти(мир, who);
             if (начало == null || !var5.начать(мир, who, начало)) {
                this.кончил = true;
                return;
@@ -230,9 +231,9 @@ public final class Добывает implements Task {
 
    public void tick(BoryaEntity who) {
       if (!this.кончил) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             Кирка var6 = who.кирка();
             if (this.шаг == Шаг.ГОВОРИТ) {
                this.говорит(who);
@@ -285,7 +286,7 @@ public final class Добывает implements Task {
                this.место = null;
                this.строя = false;
                this.помех = 0;
-               this.кЦелиС = who.field_6012;
+               this.кЦелиС = who.tickCount;
                this.ближе = Double.MAX_VALUE;
                this.смен = 0;
                this.шёлПешком = null;
@@ -308,19 +309,19 @@ public final class Добывает implements Task {
 
    }
 
-   private void кЦели(BoryaEntity who, class_3218 мир, Кирка к) {
-      class_2338 б = this.цель;
-      class_2338 тут = Кирка.гдеСтоит(мир, who);
-      boolean достаёт = who.method_24828() && Кирка.дотянется(мир, who, who.method_33571(), б) && (!б.equals(who.method_24515().method_10074()) || Кирка.можноПодСобой(мир, б));
-      if (достаёт && !this.строя && !б.equals(this.сРуки) && !Кирка.дотянется(мир, who, who.method_33571(), б, (double)2.5F)) {
+   private void кЦели(BoryaEntity who, ServerLevel мир, Кирка к) {
+      BlockPos б = this.цель;
+      BlockPos тут = Кирка.гдеСтоит(мир, who);
+      boolean достаёт = who.onGround() && Кирка.дотянется(мир, who, who.getEyePosition(), б) && (!б.equals(who.blockPosition().below()) || Кирка.можноПодСобой(мир, б));
+      if (достаёт && !this.строя && !б.equals(this.сРуки) && !Кирка.дотянется(мир, who, who.getEyePosition(), б, (double)2.5F)) {
          if (!б.equals(this.местоДля)) {
             this.место = Кирка.гдеВстать(мир, who, б);
-            this.местоДля = б.method_10062();
+            this.местоДля = б.immutable();
          }
 
-         if (this.место != null && who.method_24515().equals(this.пешкомНетОткуда) && this.пешкомНет.contains(this.место.method_10063())) {
-            McFriend.LOGGER.info("Боря: добыча — к месту поближе {} у {} пешком отсюда не дойти (уже искал), бью отсюда", this.место.method_23854(), б.method_23854());
-            this.сРуки = б.method_10062();
+         if (this.место != null && who.blockPosition().equals(this.пешкомНетОткуда) && this.пешкомНет.contains(this.место.asLong())) {
+            McFriend.LOGGER.info("Боря: добыча — к месту поближе {} у {} пешком отсюда не дойти (уже искал), бью отсюда", this.место.toShortString(), б.toShortString());
+            this.сРуки = б.immutable();
          } else {
             достаёт = this.место == null || !Кирка.близко(who, this.место, б) || тут.equals(this.место);
          }
@@ -336,11 +337,11 @@ public final class Добывает implements Task {
       } else {
          this.бью = null;
          if (this.заслон != null) {
-            if (who.method_24828() && (new class_238(this.заслон)).method_49271(who.method_33571()) <= (double)20.25F) {
-               this.кЦелиС = who.field_6012;
+            if (who.onGround() && (new AABB(this.заслон)).distanceToSqr(who.getEyePosition()) <= (double)20.25F) {
+               this.кЦелиС = who.tickCount;
                if (Burrow.выкопать(who, мир, this.заслон, this)) {
                   ++this.помех;
-                  McFriend.LOGGER.info("Боря: добыча — руду {} с моей стороны закрывал блок {}: выбил его ({} из {})", new Object[]{б.method_23854(), this.заслон.method_23854(), this.помех, 4});
+                  McFriend.LOGGER.info("Боря: добыча — руду {} с моей стороны закрывал блок {}: выбил его ({} из {})", new Object[]{б.toShortString(), this.заслон.toShortString(), this.помех, 4});
                   this.заслон = null;
                   this.место = null;
                   this.строя = false;
@@ -353,39 +354,39 @@ public final class Добывает implements Task {
             this.заслон = null;
          }
 
-         if (who.method_24828() && this.помех < 4 && !Кирка.дотянется(мир, who, who.method_33571(), б)) {
-            class_2338 помеха = Кирка.помеха(мир, who, б);
+         if (who.onGround() && this.помех < 4 && !Кирка.дотянется(мир, who, who.getEyePosition(), б)) {
+            BlockPos помеха = Кирка.помеха(мир, who, б);
             if (помеха != null) {
                if (this.trip >= 0 && who.trip() == this.trip) {
                   who.stop();
                   this.trip = -1;
                }
 
-               this.кЦелиС = who.field_6012;
+               this.кЦелиС = who.tickCount;
                if (Burrow.выкопать(who, мир, помеха, this)) {
                   ++this.помех;
                   this.место = null;
                   this.строя = false;
                   this.местоДля = null;
-                  McFriend.LOGGER.info("Боря: добыча — руду {} закрывал блок {}: выкопал его ({} из {})", new Object[]{б.method_23854(), помеха.method_23854(), this.помех, 4});
+                  McFriend.LOGGER.info("Боря: добыча — руду {} закрывал блок {}: выкопал его ({} из {})", new Object[]{б.toShortString(), помеха.toShortString(), this.помех, 4});
                }
 
                return;
             }
          }
 
-         double до = Math.sqrt(who.method_5707(class_243.method_24953(this.место != null ? this.место : б)));
+         double до = Math.sqrt(who.distanceToSqr(Vec3.atCenterOf(this.место != null ? this.место : б)));
          if (до < this.ближе - (double)0.5F) {
             this.ближе = до;
-            this.кЦелиС = who.field_6012;
+            this.кЦелиС = who.tickCount;
          }
 
-         if (this.trip >= 0 && who.trip() == this.trip && who.цельХода() != null && !who.ищетДорогу() && this.былТут.add(who.method_24515().method_10063())) {
-            this.кЦелиС = who.field_6012;
+         if (this.trip >= 0 && who.trip() == this.trip && who.цельХода() != null && !who.ищетДорогу() && this.былТут.add(who.blockPosition().asLong())) {
+            this.кЦелиС = who.tickCount;
          }
 
-         if (who.field_6012 - this.кЦелиС > 240) {
-            McFriend.LOGGER.info("Боря: добыча — до {} не добраться за {} с, этот блок пока не трогаю", б.method_23854(), 12);
+         if (who.tickCount - this.кЦелиС > 240) {
+            McFriend.LOGGER.info("Боря: добыча — до {} не добраться за {} с, этот блок пока не трогаю", б.toShortString(), 12);
             к.недостать(мир, б);
             this.цель = null;
          } else {
@@ -401,37 +402,37 @@ public final class Добывает implements Task {
                      return;
                   }
 
-                  if (!who.getRoute().reached() && who.method_24828() && отсюда) {
-                     McFriend.LOGGER.info("Боря: добыча — к месту вплотную {} у {} не пройти ({}), бью отсюда", new Object[]{this.место.method_23854(), б.method_23854(), who.getRoute().why()});
-                     this.сРуки = б.method_10062();
+                  if (!who.getRoute().reached() && who.onGround() && отсюда) {
+                     McFriend.LOGGER.info("Боря: добыча — к месту вплотную {} у {} не пройти ({}), бью отсюда", new Object[]{this.место.toShortString(), б.toShortString(), who.getRoute().why()});
+                     this.сРуки = б.immutable();
                      return;
                   }
                }
             }
 
-            if (!this.строя && this.пешкомПослан && this.место != null && this.место.equals(this.послалКуда) && this.trip >= 0 && who.trip() != this.trip && !who.ищетДорогу() && who.method_24828() && отсюда && !тут.equals(this.место)) {
-               McFriend.LOGGER.info("Боря: добыча — к месту поближе {} у {} пешком не дойти ({}), бью отсюда", new Object[]{this.место.method_23854(), б.method_23854(), who.getRoute().why()});
-               if (!who.method_24515().equals(this.пешкомНетОткуда)) {
+            if (!this.строя && this.пешкомПослан && this.место != null && this.место.equals(this.послалКуда) && this.trip >= 0 && who.trip() != this.trip && !who.ищетДорогу() && who.onGround() && отсюда && !тут.equals(this.место)) {
+               McFriend.LOGGER.info("Боря: добыча — к месту поближе {} у {} пешком не дойти ({}), бью отсюда", new Object[]{this.место.toShortString(), б.toShortString(), who.getRoute().why()});
+               if (!who.blockPosition().equals(this.пешкомНетОткуда)) {
                   this.пешкомНет.clear();
-                  this.пешкомНетОткуда = who.method_24515().method_10062();
+                  this.пешкомНетОткуда = who.blockPosition().immutable();
                }
 
-               this.пешкомНет.add(this.место.method_10063());
-               this.сРуки = б.method_10062();
+               this.пешкомНет.add(this.место.asLong());
+               this.сРуки = б.immutable();
                this.trip = -1;
-            } else if (!this.строя && this.смен >= 2 && отсюда && who.method_24828()) {
-               McFriend.LOGGER.info("Боря: добыча — к {} подходил то пешком, то с копанием ({} смены): не мечусь, бью отсюда; я в {}", new Object[]{б.method_23854(), this.смен, who.method_24515().method_23854()});
+            } else if (!this.строя && this.смен >= 2 && отсюда && who.onGround()) {
+               McFriend.LOGGER.info("Боря: добыча — к {} подходил то пешком, то с копанием ({} смены): не мечусь, бью отсюда; я в {}", new Object[]{б.toShortString(), this.смен, who.blockPosition().toShortString()});
                if (this.trip >= 0 && who.trip() == this.trip) {
                   who.stop();
                }
 
-               this.сРуки = б.method_10062();
+               this.сРуки = б.immutable();
                this.trip = -1;
             } else {
-               class_2338 куда = this.место;
+               BlockPos куда = this.место;
                if (куда == null || !куда.equals(this.послалКуда) || this.trip < 0 || who.trip() != this.trip || who.цельХода() == null || !this.строя && this.пешкомПослан != отсюда) {
-                  if (this.строя && this.место != null && this.место.equals(this.послалКуда) && this.trip >= 0 && who.trip() != this.trip && !who.ищетДорогу() && who.method_24828() && !тут.equals(this.место)) {
-                     McFriend.LOGGER.info("Боря: добыча — к точке {} у {} ходок не довёл ({}), беру другую", new Object[]{this.место.method_23854(), б.method_23854(), who.getRoute().why()});
+                  if (this.строя && this.место != null && this.место.equals(this.послалКуда) && this.trip >= 0 && who.trip() != this.trip && !who.ищетДорогу() && who.onGround() && !тут.equals(this.место)) {
+                     McFriend.LOGGER.info("Боря: добыча — к точке {} у {} ходок не довёл ({}), беру другую", new Object[]{this.место.toShortString(), б.toShortString(), who.getRoute().why()});
                      к.плохоеМесто(this.место);
                      this.место = null;
                      this.строя = false;
@@ -439,9 +440,9 @@ public final class Добывает implements Task {
                      this.trip = -1;
                   }
 
-                  if (this.место != null || who.method_24828() || who.method_5799() || !б.equals(стоя.опора()) || !отсюда) {
-                     if (who.field_6012 - this.послалВ >= 20) {
-                        this.послалВ = who.field_6012;
+                  if (this.место != null || who.onGround() || who.isInWater() || !б.equals(стоя.опора()) || !отсюда) {
+                     if (who.tickCount - this.послалВ >= 20) {
+                        this.послалВ = who.tickCount;
                         if (this.место == null) {
                            this.место = Кирка.гдеВстать(мир, who, б);
                            this.строя = false;
@@ -451,44 +452,44 @@ public final class Добывает implements Task {
                            this.место = Кирка.гдеСтроить(мир, who, б);
                            this.строя = this.место != null;
                            if (this.строя) {
-                              McFriend.LOGGER.info("Боря: добыча — готового места у {} нет: строю к точке {}, я в {}, блоков {}", new Object[]{б.method_23854(), this.место.method_23854(), who.method_24515().method_23854(), Burrow.блоков(who)});
+                              McFriend.LOGGER.info("Боря: добыча — готового места у {} нет: строю к точке {}, я в {}, блоков {}", new Object[]{б.toShortString(), this.место.toShortString(), who.blockPosition().toShortString(), Burrow.блоков(who)});
                            }
                         }
 
                         if (this.место == null && Кирка.местоУЛавы(мир, who, б)) {
-                           McFriend.LOGGER.info("Боря: добыча — у {} встать можно только ближе трёх клеток к лаве: не беру, мимо; я в {}", б.method_23854(), who.method_24515().method_23854());
+                           McFriend.LOGGER.info("Боря: добыча — у {} встать можно только ближе трёх клеток к лаве: не беру, мимо; я в {}", б.toShortString(), who.blockPosition().toShortString());
                            к.уЛавы(мир, б);
                            this.цель = null;
                         } else {
                            if (this.место == null && this.помех < 4) {
-                              class_2338 рядом = Кирка.гдеВстатьБезЛуча(мир, who, б);
+                              BlockPos рядом = Кирка.гдеВстатьБезЛуча(мир, who, б);
                               if (рядом != null && !тут.equals(рядом)) {
                                  this.место = рядом;
-                                 this.местоДля = б.method_10062();
+                                 this.местоДля = б.immutable();
                                  return;
                               }
                            }
 
-                           if (this.место == null && who.method_24828() && this.помех < 4) {
-                              class_2338 закрывает = Кирка.заслон(мир, who, б);
+                           if (this.место == null && who.onGround() && this.помех < 4) {
+                              BlockPos закрывает = Кирка.заслон(мир, who, б);
                               if (закрывает != null) {
                                  if (this.trip >= 0 && who.trip() == this.trip) {
                                     who.stop();
                                     this.trip = -1;
                                  }
 
-                                 McFriend.LOGGER.info("Боря: добыча — к {} ни встать, ни построить, а с моей стороны её закрывает {}: выбиваю его, я в {}", new Object[]{б.method_23854(), закрывает.method_23854(), who.method_24515().method_23854()});
+                                 McFriend.LOGGER.info("Боря: добыча — к {} ни встать, ни построить, а с моей стороны её закрывает {}: выбиваю его, я в {}", new Object[]{б.toShortString(), закрывает.toShortString(), who.blockPosition().toShortString()});
                                  this.заслон = закрывает;
-                                 this.кЦелиС = who.field_6012;
+                                 this.кЦелиС = who.tickCount;
                                  return;
                               }
                            }
 
                            if (this.место == null) {
-                              McFriend.LOGGER.info("Боря: добыча — к {} ни встать, ни построить ({}): пока откладываю", б.method_23854(), who.естьЧемСтроить() ? "точки рядом нет" : "строить нечем");
+                              McFriend.LOGGER.info("Боря: добыча — к {} ни встать, ни построить ({}): пока откладываю", б.toShortString(), who.естьЧемСтроить() ? "точки рядом нет" : "строить нечем");
                               к.отложить(б);
                               this.цель = null;
-                           } else if (тут.equals(this.место) && who.method_24828()) {
+                           } else if (тут.equals(this.место) && who.onGround()) {
                               к.плохоеМесто(this.место);
                               this.место = null;
                               this.строя = false;
@@ -540,16 +541,16 @@ public final class Добывает implements Task {
       }
    }
 
-   private static Стоя стоя(class_3218 мир, BoryaEntity who) {
-      if (!who.method_24828()) {
-         class_2338 под = who.method_24515();
+   private static Стоя стоя(ServerLevel мир, BoryaEntity who) {
+      if (!who.onGround()) {
+         BlockPos под = who.blockPosition();
 
-         for(int i = 0; i <= 4; под = под.method_10074()) {
-            class_265 форма = мир.method_8320(под).method_26220(мир, под);
-            if (!форма.method_1110()) {
-               double верх = (double)под.method_10264() + форма.method_1105(class_2351.field_11052);
-               if (верх <= who.method_23318() + 0.01) {
-                  return new Стоя(new class_243(who.method_23317(), верх + (double)who.method_5751(), who.method_23321()), под);
+         for(int i = 0; i <= 4; под = под.below()) {
+            VoxelShape форма = мир.getBlockState(под).getCollisionShape(мир, под);
+            if (!форма.isEmpty()) {
+               double верх = (double)под.getY() + форма.max(Direction.Axis.Y);
+               if (верх <= who.getY() + 0.01) {
+                  return new Стоя(new Vec3(who.getX(), верх + (double)who.getEyeHeight(), who.getZ()), под);
                }
             }
 
@@ -557,113 +558,113 @@ public final class Добывает implements Task {
          }
       }
 
-      return new Стоя(who.method_33571(), who.method_24515().method_10074());
+      return new Стоя(who.getEyePosition(), who.blockPosition().below());
    }
 
-   private void бить(BoryaEntity who, class_3218 мир, Кирка к, class_2338 б) {
+   private void бить(BoryaEntity who, ServerLevel мир, Кирка к, BlockPos б) {
       Кирка.Жила жила = к.жила;
-      class_1657 ты = Кирка.ты(мир, who, (double)64.0F);
+      Player ты = Кирка.ты(мир, who, (double)64.0F);
       if (Кирка.подТобой(ты, б)) {
          к.недостать(мир, б);
          this.цель = null;
       } else {
-         if (б.equals(who.method_24515().method_10074())) {
+         if (б.equals(who.blockPosition().below())) {
             if (!Кирка.можноПодСобой(мир, б)) {
-               McFriend.LOGGER.info("Боря: добыча — руда {} под ногами, а под ней лава или пусто: не бью, пока стою на ней", б.method_23854());
+               McFriend.LOGGER.info("Боря: добыча — руда {} под ногами, а под ней лава или пусто: не бью, пока стою на ней", б.toShortString());
                к.отложить(б);
                this.цель = null;
                return;
             }
 
             if (!б.equals(this.бью)) {
-               McFriend.LOGGER.info("Боря: добыча — руда {} под ногами: бью под собой, опущусь на её место; я в {}", б.method_23854(), who.method_24515().method_23854());
+               McFriend.LOGGER.info("Боря: добыча — руда {} под ногами: бью под собой, опущусь на её место; я в {}", б.toShortString(), who.blockPosition().toShortString());
             }
          }
 
-         class_2680 s = зажечь(мир, б, мир.method_8320(б));
+         BlockState s = зажечь(мир, б, мир.getBlockState(б));
          if (!б.equals(this.бью)) {
             this.бью = б;
             this.сделано = (double)0.0F;
             this.взмах = 0;
-            this.бьюС = who.field_6012;
+            this.бьюС = who.tickCount;
             к.другойКиркой = Кирка.хозяйкинаНеБерёт(who, s);
             who.инструментДля(s);
             к.другойКиркой = false;
          }
 
-         class_1799 кирка = who.method_6047();
-         if (!кирка.method_7951(s)) {
+         ItemStack кирка = who.getMainHandItem();
+         if (!кирка.isCorrectToolForDrops(s)) {
             this.бью = null;
          } else {
-            class_243 середина = class_243.method_24953(б);
+            Vec3 середина = Vec3.atCenterOf(б);
             Gaze.глазами(who, середина);
             who.копаетДелом();
             if (this.взмах++ % 6 == 0) {
-               who.method_6104(class_1268.field_5808);
-               class_2498 звук = s.method_26231();
-               мир.method_8396((class_1657)null, б, звук.method_10596(), class_3419.field_15245, (звук.method_10597() + 1.0F) / 8.0F, звук.method_10599() * 0.5F);
-               мир.method_14199(new class_2388(class_2398.field_11217, s), середина.field_1352, середина.field_1351, середина.field_1350, 6, 0.3, 0.3, 0.3, 0.02);
-               if (s.method_26204() instanceof class_2449) {
-                  мир.method_14199(class_2390.field_11188, середина.field_1352, середина.field_1351, середина.field_1350, 8, 0.45, 0.45, 0.45, (double)0.0F);
+               who.swing(InteractionHand.MAIN_HAND);
+               SoundType звук = s.getSoundType();
+               мир.playSound((Player)null, б, звук.getHitSound(), SoundSource.BLOCKS, (звук.getVolume() + 1.0F) / 8.0F, звук.getPitch() * 0.5F);
+               мир.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), середина.x, середина.y, середина.z, 6, 0.3, 0.3, 0.3, 0.02);
+               if (s.getBlock() instanceof RedStoneOreBlock) {
+                  мир.sendParticles(DustParticleOptions.REDSTONE, середина.x, середина.y, середина.z, 8, 0.45, 0.45, 0.45, (double)0.0F);
                }
             }
 
             double тиков = Math.max((double)1.0F, Breaking.ticksКакНаЗемле(мир, б, s, who));
             this.сделано += (double)1.0F / тиков;
-            мир.method_8517(who.method_5628(), б, Math.min(9, (int)(this.сделано * (double)10.0F)));
+            мир.destroyBlockProgress(who.getId(), б, Math.min(9, (int)(this.сделано * (double)10.0F)));
             if (!(this.сделано < (double)1.0F)) {
-               мир.method_8517(who.method_5628(), б, -1);
+               мир.destroyBlockProgress(who.getId(), б, -1);
                this.бью = null;
                boolean хозяйкина = КиркаХозяйки.она(кирка);
-               Map<class_1792, Integer> было = Кирка.рудноеУНего(who);
+               Map<Item, Integer> было = Кирка.рудноеУНего(who);
                int удача = MineProgress.удача();
-               if (удача > 0 && who.method_59922().method_43058() < УДАЧА[удача]) {
-                  for(class_1799 вещь : class_2248.method_9609(s, мир, б, (class_2586)null, who, class_1799.field_8037)) {
-                     class_2248.method_9577(мир, б, вещь);
+               if (удача > 0 && who.getRandom().nextDouble() < УДАЧА[удача]) {
+                  for(ItemStack вещь : Block.getDrops(s, мир, б, (BlockEntity)null, who, ItemStack.EMPTY)) {
+                     Block.popResource(мир, б, вещь);
                   }
 
-                  мир.method_14199(class_2398.field_11211, середина.field_1352, середина.field_1351, середина.field_1350, 14, 0.45, 0.45, 0.45, (double)0.0F);
+                  мир.sendParticles(ParticleTypes.HAPPY_VILLAGER, середина.x, середина.y, середина.z, 14, 0.45, 0.45, 0.45, (double)0.0F);
                   ++двойных;
-                  McFriend.LOGGER.info("Боря: удача {} — двойная добыча в {}", удача, б.method_23854());
+                  McFriend.LOGGER.info("Боря: удача {} — двойная добыча в {}", удача, б.toShortString());
                }
 
-               мир.method_8651(б, true, who);
+               мир.destroyBlock(б, true, who);
                who.подобрать(б);
                ++жила.добыто;
                if (к.сам() && who.свояШахта().пол(б)) {
-                  к.полВыбит.add(б.method_10062());
-                  McFriend.LOGGER.info("Боря: добыча — руда {} была полом моего хода: выбил, пол починю, когда кончу жилу", б.method_23854());
+                  к.полВыбит.add(б.immutable());
+                  McFriend.LOGGER.info("Боря: добыча — руда {} была полом моего хода: выбил, пол починю, когда кончу жилу", б.toShortString());
                }
 
-               if (кирка.method_7963()) {
-                  кирка.method_7970(1, who, class_1304.field_6173);
+               if (кирка.isDamageableItem()) {
+                  кирка.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
                }
 
-               Map<class_1792, Integer> стало = Кирка.рудноеУНего(who);
-               Set<class_1792> прибыло = new HashSet();
+               Map<Item, Integer> стало = Кирка.рудноеУНего(who);
+               Set<Item> прибыло = new HashSet();
 
-               for(Map.Entry<class_1792, Integer> е : стало.entrySet()) {
+               for(Map.Entry<Item, Integer> е : стало.entrySet()) {
                   int сколько = (Integer)е.getValue() - (Integer)было.getOrDefault(е.getKey(), 0);
                   if (сколько > 0) {
-                     к.добыл((class_1792)е.getKey(), сколько);
-                     прибыло.add((class_1792)е.getKey());
+                     к.добыл((Item)е.getKey(), сколько);
+                     прибыло.add((Item)е.getKey());
                   }
                }
 
                int уровень = MineProgress.добавитьОпыт(вес(жила.какая));
-               McFriend.LOGGER.info("Боря: добыча — выкопал {} в {} за {} тиков (как ты: {}), +{} опыта ({} из {}{}), кирка: {}, {}, стоял в {} бл", new Object[]{жила.какая.метка, б.method_23854(), who.field_6012 - this.бьюС, (int)Math.ceil(тиков), вес(жила.какая), MineProgress.опыт(), MineProgress.нужноОпыта(), уровень > 0 ? ", уровень " + уровень : "", кирка.method_7960() ? "сломалась" : кирка.method_7936() - кирка.method_7919() + " осталось", КиркаХозяйки.она(кирка) ? "хозяйки" : (кирка.method_7960() ? "-" : class_7923.field_41178.method_10221(кирка.method_7909()).method_12832()), String.format(Locale.ROOT, "%.1f", стоялВ = Math.sqrt((new class_238(б)).method_49271(who.method_33571())))});
+               McFriend.LOGGER.info("Боря: добыча — выкопал {} в {} за {} тиков (как ты: {}), +{} опыта ({} из {}{}), кирка: {}, {}, стоял в {} бл", new Object[]{жила.какая.метка, б.toShortString(), who.tickCount - this.бьюС, (int)Math.ceil(тиков), вес(жила.какая), MineProgress.опыт(), MineProgress.нужноОпыта(), уровень > 0 ? ", уровень " + уровень : "", кирка.isEmpty() ? "сломалась" : кирка.getMaxDamage() - кирка.getDamageValue() + " осталось", КиркаХозяйки.она(кирка) ? "хозяйки" : (кирка.isEmpty() ? "-" : BuiltInRegistries.ITEM.getKey(кирка.getItem()).getPath()), String.format(Locale.ROOT, "%.1f", стоялВ = Math.sqrt((new AABB(б)).distanceToSqr(who.getEyePosition())))});
                if (к.сам()) {
                   СамВШахту.вСчётПохода(who, б, жила.какая);
                } else {
                   for(Первая п : ПЕРВЫЕ) {
                      if (прибыло.contains(п.кусок()) && !п.была().getAsBoolean()) {
                         п.сказана().run();
-                        this.показать(who, new class_1799(п.кусок()), п.вид());
+                        this.показать(who, new ItemStack(п.кусок()), п.вид());
                         return;
                      }
                   }
 
-                  if (хозяйкина && !кирка.method_7960() && КиркаХозяйки.осталось(кирка) <= 5 && !к.трещалаСказал) {
+                  if (хозяйкина && !кирка.isEmpty() && КиркаХозяйки.осталось(кирка) <= 5 && !к.трещалаСказал) {
                      к.трещалаСказал = true;
                      this.показать(who, кирка, Lines.ШАХТА_КИРКА_ТРЕЩИТ);
                   }
@@ -674,31 +675,31 @@ public final class Добывает implements Task {
       }
    }
 
-   private void показать(BoryaEntity who, class_1799 вещь, class_2960 вид) {
-      class_1799 вПравой = who.method_6047();
-      if (!вПравой.method_7960()) {
-         class_1263 var6 = who.bag();
-         if (var6 instanceof class_1277) {
-            class_1277 мешок = (class_1277)var6;
-            class_1799 не = мешок.method_5491(вПравой.method_7972());
-            if (не.method_7960()) {
-               who.method_6122(class_1268.field_5808, class_1799.field_8037);
-            } else if (не.method_7947() != вПравой.method_7947()) {
-               who.method_6122(class_1268.field_5808, не);
+   private void показать(BoryaEntity who, ItemStack вещь, ResourceLocation вид) {
+      ItemStack вПравой = who.getMainHandItem();
+      if (!вПравой.isEmpty()) {
+         Container var6 = who.bag();
+         if (var6 instanceof SimpleContainer) {
+            SimpleContainer мешок = (SimpleContainer)var6;
+            ItemStack не = мешок.addItem(вПравой.copy());
+            if (не.isEmpty()) {
+               who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            } else if (не.getCount() != вПравой.getCount()) {
+               who.setItemInHand(InteractionHand.MAIN_HAND, не);
             }
          }
       }
 
       who.stop();
-      class_1799 вЛевой = who.method_6079();
-      if (!вЛевой.method_7960()) {
-         who.method_5673(class_1304.field_6171, who.stow(вЛевой));
+      ItemStack вЛевой = who.getOffhandItem();
+      if (!вЛевой.isEmpty()) {
+         who.setItemSlot(EquipmentSlot.OFFHAND, who.stow(вЛевой));
       }
 
-      if (who.method_6079().method_7960()) {
-         who.method_5673(class_1304.field_6171, вещь.method_46651(1));
-         who.method_5946(class_1304.field_6171, 0.0F);
-         who.кирка().показано = вещь.method_7909();
+      if (who.getOffhandItem().isEmpty()) {
+         who.setItemSlot(EquipmentSlot.OFFHAND, вещь.copyWithCount(1));
+         who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+         who.кирка().показано = вещь.getItem();
       }
 
       who.показывать(true);
@@ -746,10 +747,10 @@ public final class Добывает implements Task {
       }
 
       if (this.бью != null) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
-            мир.method_8517(who.method_5628(), this.бью, -1);
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
+            мир.destroyBlockProgress(who.getId(), this.бью, -1);
          }
       }
 
@@ -774,10 +775,10 @@ public final class Добывает implements Task {
    }
 
    static {
-      ПЕРВЫЕ = List.of(new Первая(class_1802.field_8713, MineProgress::первыйУголь, MineProgress::первыйУгольСказан, Lines.ШАХТА_ПЕРВЫЙ_УГОЛЬ), new Первая(class_1802.field_33400, MineProgress::первоеЖелезо, MineProgress::первоеЖелезоСказано, Lines.ШАХТА_ПЕРВОЕ_ЖЕЛЕЗО), new Первая(class_1802.field_8759, MineProgress::первыйЛазурит, MineProgress::первыйЛазуритСказан, Lines.ШАХТА_ПЕРВЫЙ_ЛАЗУРИТ), new Первая(class_1802.field_33402, () -> MineProgress.перваяБыла("золото"), () -> MineProgress.перваяСказана("золото"), Lines.ШАХТА_ПЕРВОЕ_ЗОЛОТО), new Первая(class_1802.field_8725, () -> MineProgress.перваяБыла("красная"), () -> MineProgress.перваяСказана("красная"), Lines.ШАХТА_ПЕРВАЯ_КРАСНАЯ), new Первая(class_1802.field_8477, () -> MineProgress.перваяБыла("алмаз"), () -> MineProgress.перваяСказана("алмаз"), Lines.ШАХТА_ПЕРВЫЙ_АЛМАЗ), new Первая(class_1802.field_8687, () -> MineProgress.перваяБыла("изумруд"), () -> MineProgress.перваяСказана("изумруд"), Lines.ШАХТА_ПЕРВЫЙ_ИЗУМРУД));
+      ПЕРВЫЕ = List.of(new Первая(Items.COAL, MineProgress::первыйУголь, MineProgress::первыйУгольСказан, Lines.ШАХТА_ПЕРВЫЙ_УГОЛЬ), new Первая(Items.RAW_IRON, MineProgress::первоеЖелезо, MineProgress::первоеЖелезоСказано, Lines.ШАХТА_ПЕРВОЕ_ЖЕЛЕЗО), new Первая(Items.LAPIS_LAZULI, MineProgress::первыйЛазурит, MineProgress::первыйЛазуритСказан, Lines.ШАХТА_ПЕРВЫЙ_ЛАЗУРИТ), new Первая(Items.RAW_GOLD, () -> MineProgress.перваяБыла("золото"), () -> MineProgress.перваяСказана("золото"), Lines.ШАХТА_ПЕРВОЕ_ЗОЛОТО), new Первая(Items.REDSTONE, () -> MineProgress.перваяБыла("красная"), () -> MineProgress.перваяСказана("красная"), Lines.ШАХТА_ПЕРВАЯ_КРАСНАЯ), new Первая(Items.DIAMOND, () -> MineProgress.перваяБыла("алмаз"), () -> MineProgress.перваяСказана("алмаз"), Lines.ШАХТА_ПЕРВЫЙ_АЛМАЗ), new Первая(Items.EMERALD, () -> MineProgress.перваяБыла("изумруд"), () -> MineProgress.перваяСказана("изумруд"), Lines.ШАХТА_ПЕРВЫЙ_ИЗУМРУД));
    }
 
-   private static record Первая(class_1792 кусок, BooleanSupplier была, Runnable сказана, class_2960 вид) {
+   private static record Первая(Item кусок, BooleanSupplier была, Runnable сказана, ResourceLocation вид) {
    }
 
    private static enum Шаг {
@@ -790,6 +791,6 @@ public final class Добывает implements Task {
       }
    }
 
-   private static record Стоя(class_243 глаза, class_2338 опора) {
+   private static record Стоя(Vec3 глаза, BlockPos опора) {
    }
 }

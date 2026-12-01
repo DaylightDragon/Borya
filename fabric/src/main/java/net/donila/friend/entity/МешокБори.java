@@ -1,5 +1,18 @@
 package net.donila.friend.entity;
 
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
+
+
 import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.item.КиркаХозяйки;
@@ -8,19 +21,7 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.task.Кирка;
 import net.donila.friend.task.Снаряжение;
 import net.donila.friend.wood.Axes;
-import net.minecraft.class_1277;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1831;
-import net.minecraft.class_1834;
-import net.minecraft.class_1893;
-import net.minecraft.class_2246;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3489;
-
-public final class МешокБори extends class_1277 {
+public final class МешокБори extends SimpleContainer {
    public static final int ОБЫЧНЫХ = 27;
    public static final int КИРКА = 27;
    public static final int ТОПОР = 28;
@@ -70,26 +71,26 @@ public final class МешокБори extends class_1277 {
       super(44);
    }
 
-   public static class_2960 контур(int место) {
+   public static ResourceLocation контур(int место) {
       if (главная(место) >= 0) {
          return контур(главная(место));
       } else {
-         class_2960 var10000;
+         ResourceLocation var10000;
          switch (место) {
             case 27:
-               var10000 = class_2960.method_60656("item/empty_slot_pickaxe");
+               var10000 = ResourceLocation.withDefaultNamespace("item/empty_slot_pickaxe");
                break;
             case 28:
-               var10000 = class_2960.method_60656("item/empty_slot_axe");
+               var10000 = ResourceLocation.withDefaultNamespace("item/empty_slot_axe");
                break;
             case 29:
-               var10000 = class_2960.method_60656("item/empty_slot_shovel");
+               var10000 = ResourceLocation.withDefaultNamespace("item/empty_slot_shovel");
                break;
             case 30:
-               var10000 = class_2960.method_60656("item/empty_slot_hoe");
+               var10000 = ResourceLocation.withDefaultNamespace("item/empty_slot_hoe");
                break;
             case 31:
-               var10000 = class_2960.method_60656("item/empty_slot_sword");
+               var10000 = ResourceLocation.withDefaultNamespace("item/empty_slot_sword");
                break;
             case 32:
                var10000 = McFriend.id("item/empty_slot_bow");
@@ -98,7 +99,7 @@ public final class МешокБори extends class_1277 {
                var10000 = McFriend.id("item/empty_slot_arrows");
                break;
             case 34:
-               var10000 = class_2960.method_60656("item/empty_armor_slot_shield");
+               var10000 = ResourceLocation.withDefaultNamespace("item/empty_armor_slot_shield");
                break;
             case 35:
             case 36:
@@ -112,41 +113,41 @@ public final class МешокБори extends class_1277 {
       }
    }
 
-   public static int своя(class_1799 s) {
-      if (s.method_7960()) {
+   public static int своя(ItemStack s) {
+      if (s.isEmpty()) {
          return -1;
-      } else if (s.method_31573(class_3489.field_42614)) {
+      } else if (s.is(ItemTags.PICKAXES)) {
          return 27;
-      } else if (s.method_31573(class_3489.field_42612)) {
+      } else if (s.is(ItemTags.AXES)) {
          return 28;
-      } else if (s.method_31573(class_3489.field_42615)) {
+      } else if (s.is(ItemTags.SHOVELS)) {
          return лопатаНеПоСилам(s) ? -1 : 29;
-      } else if (s.method_31573(class_3489.field_42613)) {
+      } else if (s.is(ItemTags.HOES)) {
          return 30;
-      } else if (s.method_31573(class_3489.field_42611)) {
+      } else if (s.is(ItemTags.SWORDS)) {
          return 31;
-      } else if (s.method_31574(class_1802.field_8102)) {
+      } else if (s.is(Items.BOW)) {
          return 32;
-      } else if (s.method_31573(class_3489.field_18317)) {
+      } else if (s.is(ItemTags.ARROWS)) {
          return 33;
-      } else if (s.method_31574(class_1802.field_8255)) {
+      } else if (s.is(Items.SHIELD)) {
          return 34;
       } else {
          return блок(s) ? 35 : -1;
       }
    }
 
-   public static boolean блок(class_1799 s) {
-      return s.method_31574(class_1802.field_20412) || s.method_31574(class_1802.field_8831);
+   public static boolean блок(ItemStack s) {
+      return s.is(Items.COBBLESTONE) || s.is(Items.DIRT);
    }
 
-   public static boolean лопатаНеПоСилам(class_1799 s) {
-      return s.method_31573(class_3489.field_42615) && !поСилам(s);
+   public static boolean лопатаНеПоСилам(ItemStack s) {
+      return s.is(ItemTags.SHOVELS) && !поСилам(s);
    }
 
-   public static boolean поСилам(class_1799 s) {
-      if (!s.method_31573(class_3489.field_42612) && !s.method_31573(class_3489.field_42615) && !s.method_31573(class_3489.field_42613)) {
-         if (s.method_31573(class_3489.field_42614)) {
+   public static boolean поСилам(ItemStack s) {
+      if (!s.is(ItemTags.AXES) && !s.is(ItemTags.SHOVELS) && !s.is(ItemTags.HOES)) {
+         if (s.is(ItemTags.PICKAXES)) {
             return ступень(s) <= Кирка.ступеньКирки();
          } else {
             return true;
@@ -156,8 +157,8 @@ public final class МешокБори extends class_1277 {
       }
    }
 
-   public static int весИнструмента(class_1799 s) {
-      if (s.method_31573(class_3489.field_42615)) {
+   public static int весИнструмента(ItemStack s) {
+      if (s.is(ItemTags.SHOVELS)) {
          int с = ступень(s);
          return (с > 0 && с <= OpenSkills.инструменты() ? 10000 : 1000) + ранг(s, 29);
       } else {
@@ -175,8 +176,8 @@ public final class МешокБори extends class_1277 {
       }
    }
 
-   public static boolean годится(int место, class_1799 s) {
-      if (место >= 27 && !s.method_7960()) {
+   public static boolean годится(int место, ItemStack s) {
+      if (место >= 27 && !s.isEmpty()) {
          int чья = своя(s);
          if (место != 35 && место != 36) {
             int род = главная(место);
@@ -189,35 +190,35 @@ public final class МешокБори extends class_1277 {
       }
    }
 
-   public boolean method_5437(int место, class_1799 s) {
+   public boolean canPlaceItem(int место, ItemStack s) {
       return годится(место, s);
    }
 
-   public void method_5447(int место, class_1799 s) {
+   public void setItem(int место, ItemStack s) {
       if (место >= 0 && место < 44 && !годится(место, s)) {
-         this.method_54454().set(место, class_1799.field_8037);
-         class_1799 некуда = this.разложить(s);
-         if (!некуда.method_7960()) {
-            this.method_54454().set(место, некуда);
+         this.getItems().set(место, ItemStack.EMPTY);
+         ItemStack некуда = this.разложить(s);
+         if (!некуда.isEmpty()) {
+            this.getItems().set(место, некуда);
          }
 
-         this.method_5431();
+         this.setChanged();
       } else {
-         super.method_5447(место, s);
+         super.setItem(место, s);
       }
    }
 
-   public class_1799 method_5491(class_1799 stack) {
-      if (stack.method_7960()) {
-         return class_1799.field_8037;
+   public ItemStack addItem(ItemStack stack) {
+      if (stack.isEmpty()) {
+         return ItemStack.EMPTY;
       } else {
-         class_1799 остаток = this.разложить(stack.method_7972());
-         this.method_5431();
+         ItemStack остаток = this.разложить(stack.copy());
+         this.setChanged();
          return остаток;
       }
    }
 
-   public boolean method_27070(class_1799 s) {
+   public boolean canAddItem(ItemStack s) {
       int i = 0;
 
       while(true) {
@@ -225,12 +226,12 @@ public final class МешокБори extends class_1277 {
             return false;
          }
 
-         class_1799 там = this.method_5438(i);
-         if (там.method_7960()) {
+         ItemStack там = this.getItem(i);
+         if (там.isEmpty()) {
             if (годится(i, s)) {
                break;
             }
-         } else if (class_1799.method_31577(там, s) && там.method_7947() < там.method_7914()) {
+         } else if (ItemStack.isSameItemSameComponents(там, s) && там.getCount() < там.getMaxStackSize()) {
             break;
          }
 
@@ -240,49 +241,49 @@ public final class МешокБори extends class_1277 {
       return true;
    }
 
-   private class_1799 разложить(class_1799 s) {
+   private ItemStack разложить(ItemStack s) {
       int чья = своя(s);
       if (чья >= 0) {
          s = this.в(места(чья), s);
       }
 
-      return s.method_7960() ? class_1799.field_8037 : this.в(ОБЫЧНЫЕ, s);
+      return s.isEmpty() ? ItemStack.EMPTY : this.в(ОБЫЧНЫЕ, s);
    }
 
-   private class_1799 в(int[] места, class_1799 s) {
+   private ItemStack в(int[] места, ItemStack s) {
       for(int i : места) {
-         if (s.method_7960()) {
-            return class_1799.field_8037;
+         if (s.isEmpty()) {
+            return ItemStack.EMPTY;
          }
 
-         class_1799 там = (class_1799)this.method_54454().get(i);
-         if (!там.method_7960() && class_1799.method_31577(там, s)) {
-            int влезет = Math.min(там.method_7914(), this.method_5444()) - там.method_7947();
+         ItemStack там = (ItemStack)this.getItems().get(i);
+         if (!там.isEmpty() && ItemStack.isSameItemSameComponents(там, s)) {
+            int влезет = Math.min(там.getMaxStackSize(), this.getMaxStackSize()) - там.getCount();
             if (влезет > 0) {
-               int n = Math.min(влезет, s.method_7947());
-               там.method_7933(n);
-               s.method_7934(n);
+               int n = Math.min(влезет, s.getCount());
+               там.grow(n);
+               s.shrink(n);
             }
          }
       }
 
       for(int i : места) {
-         if (s.method_7960()) {
-            return class_1799.field_8037;
+         if (s.isEmpty()) {
+            return ItemStack.EMPTY;
          }
 
-         if (((class_1799)this.method_54454().get(i)).method_7960()) {
-            int max = Math.min(s.method_7914(), this.method_5444());
-            if (s.method_7947() <= max) {
-               this.method_54454().set(i, s);
-               return class_1799.field_8037;
+         if (((ItemStack)this.getItems().get(i)).isEmpty()) {
+            int max = Math.min(s.getMaxStackSize(), this.getMaxStackSize());
+            if (s.getCount() <= max) {
+               this.getItems().set(i, s);
+               return ItemStack.EMPTY;
             }
 
-            this.method_54454().set(i, s.method_7971(max));
+            this.getItems().set(i, s.split(max));
          }
       }
 
-      return s.method_7960() ? class_1799.field_8037 : s;
+      return s.isEmpty() ? ItemStack.EMPTY : s;
    }
 
    public boolean прибрать() {
@@ -293,12 +294,12 @@ public final class МешокБори extends class_1277 {
       boolean было = false;
 
       for(int i = 27; i < 44; ++i) {
-         class_1799 s = (class_1799)this.method_54454().get(i);
-         if (!s.method_7960() && !годится(i, s)) {
-            this.method_54454().set(i, class_1799.field_8037);
-            class_1799 некуда = this.в(ОБЫЧНЫЕ, s);
-            if (!некуда.method_7960()) {
-               this.method_54454().set(i, некуда);
+         ItemStack s = (ItemStack)this.getItems().get(i);
+         if (!s.isEmpty() && !годится(i, s)) {
+            this.getItems().set(i, ItemStack.EMPTY);
+            ItemStack некуда = this.в(ОБЫЧНЫЕ, s);
+            if (!некуда.isEmpty()) {
+               this.getItems().set(i, некуда);
             }
 
             было = true;
@@ -309,18 +310,18 @@ public final class МешокБори extends class_1277 {
          int ячейка = ОДНОЙ_ВЕЩИ[к];
          int запас = ЗАПАСНЫЕ[к];
          if (вРуках.contains(ячейка)) {
-            class_1799 там = (class_1799)this.method_54454().get(ячейка);
-            if (!там.method_7960()) {
-               this.method_54454().set(ячейка, class_1799.field_8037);
-               class_1799 некуда = ((class_1799)this.method_54454().get(запас)).method_7960() ? this.в(new int[]{запас}, там) : там;
-               if (!некуда.method_7960()) {
+            ItemStack там = (ItemStack)this.getItems().get(ячейка);
+            if (!там.isEmpty()) {
+               this.getItems().set(ячейка, ItemStack.EMPTY);
+               ItemStack некуда = ((ItemStack)this.getItems().get(запас)).isEmpty() ? this.в(new int[]{запас}, там) : там;
+               if (!некуда.isEmpty()) {
                   некуда = this.в(ОБЫЧНЫЕ, некуда);
                }
 
-               if (некуда.method_7960()) {
+               if (некуда.isEmpty()) {
                   было = true;
                } else {
-                  this.method_54454().set(ячейка, некуда);
+                  this.getItems().set(ячейка, некуда);
                }
             }
 
@@ -333,18 +334,18 @@ public final class МешокБори extends class_1277 {
       }
 
       for(int i = 0; i < 27; ++i) {
-         class_1799 s = (class_1799)this.method_54454().get(i);
+         ItemStack s = (ItemStack)this.getItems().get(i);
          if (своя(s) == 33) {
-            int было_ = s.method_7947();
-            class_1799 ост = this.в(new int[]{33}, s);
-            this.method_54454().set(i, ост);
-            было |= ост.method_7947() != было_ || ост.method_7960();
+            int было_ = s.getCount();
+            ItemStack ост = this.в(new int[]{33}, s);
+            this.getItems().set(i, ост);
+            было |= ост.getCount() != было_ || ост.isEmpty();
          }
       }
 
       было |= this.добратьБлоки();
       if (было) {
-         this.method_5431();
+         this.setChanged();
       }
 
       return было;
@@ -352,11 +353,11 @@ public final class МешокБори extends class_1277 {
 
    private boolean лучшееВ(int куда, int род, int[] откуда) {
       int лучшее = -1;
-      int лучшийВес = вес(род, (class_1799)this.method_54454().get(куда));
+      int лучшийВес = вес(род, (ItemStack)this.getItems().get(куда));
 
       for(int i : откуда) {
          if (i != куда) {
-            class_1799 s = (class_1799)this.method_54454().get(i);
+            ItemStack s = (ItemStack)this.getItems().get(i);
             if (своя(s) == род) {
                int в = вес(род, s);
                if (в > лучшийВес) {
@@ -370,29 +371,29 @@ public final class МешокБори extends class_1277 {
       if (лучшее < 0) {
          return false;
       } else {
-         class_1799 было = (class_1799)this.method_54454().get(куда);
-         this.method_54454().set(куда, (class_1799)this.method_54454().get(лучшее));
-         this.method_54454().set(лучшее, было);
+         ItemStack было = (ItemStack)this.getItems().get(куда);
+         this.getItems().set(куда, (ItemStack)this.getItems().get(лучшее));
+         this.getItems().set(лучшее, было);
          return true;
       }
    }
 
    public boolean дополнитьБлоки() {
-      if (((class_1799)this.method_54454().get(35)).method_7960() && ((class_1799)this.method_54454().get(36)).method_7960()) {
+      if (((ItemStack)this.getItems().get(35)).isEmpty() && ((ItemStack)this.getItems().get(36)).isEmpty()) {
          boolean переложил = false;
 
          for(int i = 0; i < 27; ++i) {
-            class_1799 s = (class_1799)this.method_54454().get(i);
+            ItemStack s = (ItemStack)this.getItems().get(i);
             if (блок(s)) {
-               int было = s.method_7947();
-               class_1799 ост = this.в(БЛОКИ, s);
-               this.method_54454().set(i, ост);
-               переложил |= ост.method_7960() || ост.method_7947() != было;
+               int было = s.getCount();
+               ItemStack ост = this.в(БЛОКИ, s);
+               this.getItems().set(i, ост);
+               переложил |= ост.isEmpty() || ост.getCount() != было;
             }
          }
 
          if (переложил) {
-            this.method_5431();
+            this.setChanged();
          }
 
          return переложил;
@@ -404,14 +405,14 @@ public final class МешокБори extends class_1277 {
    public boolean добратьБлоки() {
       boolean переложил = false;
 
-      for(class_1792 что : new class_1792[]{class_1802.field_8831, class_1802.field_20412}) {
+      for(Item что : new Item[]{Items.DIRT, Items.COBBLESTONE}) {
          for(int я : БЛОКИ) {
-            if (((class_1799)this.method_54454().get(я)).method_7960()) {
+            if (((ItemStack)this.getItems().get(я)).isEmpty()) {
                for(int i = 0; i < 27; ++i) {
-                  class_1799 s = (class_1799)this.method_54454().get(i);
-                  if (s.method_31574(что)) {
-                     this.method_54454().set(я, s);
-                     this.method_54454().set(i, class_1799.field_8037);
+                  ItemStack s = (ItemStack)this.getItems().get(i);
+                  if (s.is(что)) {
+                     this.getItems().set(я, s);
+                     this.getItems().set(i, ItemStack.EMPTY);
                      переложил = true;
                      break;
                   }
@@ -421,16 +422,16 @@ public final class МешокБори extends class_1277 {
       }
 
       for(int я : БЛОКИ) {
-         class_1799 там = (class_1799)this.method_54454().get(я);
+         ItemStack там = (ItemStack)this.getItems().get(я);
          if (блок(там)) {
-            for(int i = 0; i < 27 && там.method_7947() < там.method_7914(); ++i) {
-               class_1799 s = (class_1799)this.method_54454().get(i);
-               if (!s.method_7960() && class_1799.method_31577(там, s)) {
-                  int n = Math.min(там.method_7914() - там.method_7947(), s.method_7947());
-                  там.method_7933(n);
-                  s.method_7934(n);
-                  if (s.method_7960()) {
-                     this.method_54454().set(i, class_1799.field_8037);
+            for(int i = 0; i < 27 && там.getCount() < там.getMaxStackSize(); ++i) {
+               ItemStack s = (ItemStack)this.getItems().get(i);
+               if (!s.isEmpty() && ItemStack.isSameItemSameComponents(там, s)) {
+                  int n = Math.min(там.getMaxStackSize() - там.getCount(), s.getCount());
+                  там.grow(n);
+                  s.shrink(n);
+                  if (s.isEmpty()) {
+                     this.getItems().set(i, ItemStack.EMPTY);
                   }
 
                   переложил = true;
@@ -440,7 +441,7 @@ public final class МешокБори extends class_1277 {
       }
 
       if (переложил) {
-         this.method_5431();
+         this.setChanged();
       }
 
       return переложил;
@@ -450,9 +451,9 @@ public final class МешокБори extends class_1277 {
       int n = 0;
 
       for(int я : БЛОКИ) {
-         class_1799 s = (class_1799)this.method_54454().get(я);
+         ItemStack s = (ItemStack)this.getItems().get(я);
          if (блок(s)) {
-            n += s.method_7947();
+            n += s.getCount();
          }
       }
 
@@ -463,25 +464,25 @@ public final class МешокБори extends class_1277 {
       int n = 0;
 
       for(int i = 0; i < 27; ++i) {
-         class_1799 s = (class_1799)this.method_54454().get(i);
+         ItemStack s = (ItemStack)this.getItems().get(i);
          if (блок(s)) {
-            n += s.method_7947();
+            n += s.getCount();
          }
       }
 
       return n;
    }
 
-   static int вес(int ячейка, class_1799 s) {
-      if (!s.method_7960() && своя(s) == ячейка) {
+   static int вес(int ячейка, ItemStack s) {
+      if (!s.isEmpty() && своя(s) == ячейка) {
          if (ячейка == 31) {
             int с = Снаряжение.ступеньМеча(s);
             boolean умеет = с > 0 && (Снаряжение.умеетНаСтенде >= с || OpenSkills.открыт("fight", "м" + с));
             return (умеет ? 1000 : 100) + Math.round(Снаряжение.силаМеча(s) * 10.0F);
          } else if (ячейка == 32) {
-            return 100 + Чары.уровень(s, class_1893.field_9103);
+            return 100 + Чары.уровень(s, Enchantments.POWER);
          } else if (ячейка == 34) {
-            return 100 + Math.max(0, s.method_7936() - s.method_7919()) / 1000;
+            return 100 + Math.max(0, s.getMaxDamage() - s.getDamageValue()) / 1000;
          } else {
             int с = ступень(s);
             if (ячейка == 27) {
@@ -495,7 +496,7 @@ public final class МешокБори extends class_1277 {
                   }
                }
 
-               return с < 3 ? 100 + с : 1000 + быстрота(s, class_2246.field_10340.method_9564());
+               return с < 3 ? 100 + с : 1000 + быстрота(s, Blocks.STONE.defaultBlockState());
             } else {
                boolean умеет = с > 0 && с <= OpenSkills.инструменты();
                if (ячейка == 28) {
@@ -510,14 +511,14 @@ public final class МешокБори extends class_1277 {
       }
    }
 
-   static int ранг(class_1799 s, int ячейка) {
-      class_2680 по;
+   static int ранг(ItemStack s, int ячейка) {
+      BlockState по;
       boolean var10000;
       label21: {
-         по = (ячейка == 29 ? class_2246.field_10566 : class_2246.field_10359).method_9564();
-         class_1792 var5 = s.method_7909();
-         if (var5 instanceof class_1831 t) {
-            if (t.method_8022() == class_1834.field_8929) {
+         по = (ячейка == 29 ? Blocks.DIRT : Blocks.HAY_BLOCK).defaultBlockState();
+         Item var5 = s.getItem();
+         if (var5 instanceof TieredItem t) {
+            if (t.getTier() == Tiers.GOLD) {
                var10000 = true;
                break label21;
             }
@@ -530,8 +531,8 @@ public final class МешокБори extends class_1277 {
       return (золотая ? 1 : 500) + быстрота(s, по);
    }
 
-   static int быстрота(class_1799 s, class_2680 по) {
-      double скорость = (double)s.method_7924(по);
+   static int быстрота(ItemStack s, BlockState по) {
+      double скорость = (double)s.getDestroySpeed(по);
       if (скорость > (double)1.0F) {
          скорость += Чары.эффективность(s);
       }
@@ -539,16 +540,16 @@ public final class МешокБори extends class_1277 {
       return (int)Math.min(499L, Math.round(скорость * (double)10.0F));
    }
 
-   static int ступень(class_1799 s) {
-      class_1792 var2 = s.method_7909();
-      if (var2 instanceof class_1831 t) {
-         if (t.method_8022() == class_1834.field_8922) {
+   static int ступень(ItemStack s) {
+      Item var2 = s.getItem();
+      if (var2 instanceof TieredItem t) {
+         if (t.getTier() == Tiers.WOOD) {
             return 1;
-         } else if (t.method_8022() != class_1834.field_8927 && t.method_8022() != class_1834.field_8929) {
-            if (t.method_8022() == class_1834.field_8923) {
+         } else if (t.getTier() != Tiers.STONE && t.getTier() != Tiers.GOLD) {
+            if (t.getTier() == Tiers.IRON) {
                return 3;
             } else {
-               return t.method_8022() == class_1834.field_8930 ? 4 : 5;
+               return t.getTier() == Tiers.DIAMOND ? 4 : 5;
             }
          } else {
             return 2;

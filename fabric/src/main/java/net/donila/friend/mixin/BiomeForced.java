@@ -1,17 +1,19 @@
 package net.donila.friend.mixin;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.biome.Biome;
+
+
 import net.donila.friend.perception.Weather;
-import net.minecraft.class_1959;
-import net.minecraft.class_2338;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin({class_1959.class})
+@Mixin({Biome.class})
 public abstract class BiomeForced {
    @Inject(
-      method = {"method_48163"},
+      method = {"hasPrecipitation"},
       at = {@At("HEAD")},
       cancellable = true
    )
@@ -23,12 +25,12 @@ public abstract class BiomeForced {
    }
 
    @Inject(
-      method = {"method_48162"},
+      method = {"getPrecipitationAt"},
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void mcfriend$какиеОсадки(class_2338 pos, CallbackInfoReturnable<class_1959.class_1963> cir) {
-      class_1959.class_1963 навязано = Weather.навязано;
+   private void mcfriend$какиеОсадки(BlockPos pos, CallbackInfoReturnable<Biome.Precipitation> cir) {
+      Biome.Precipitation навязано = Weather.навязано;
       if (навязано != null) {
          cir.setReturnValue(навязано);
       }

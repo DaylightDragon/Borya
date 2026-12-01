@@ -1,16 +1,17 @@
 package net.donila.friend.item;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.Items;
+
+
 import java.util.List;
 import net.donila.friend.skills.MineProgress;
-import net.minecraft.class_124;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2487;
-import net.minecraft.class_2561;
-import net.minecraft.class_9279;
-import net.minecraft.class_9290;
-import net.minecraft.class_9334;
-
 public final class КиркаХозяйки {
    private static final String МЕТКА = "mcfriend_kirka_hozyaiki";
    public static final int БЛОКОВ = 40;
@@ -19,31 +20,31 @@ public final class КиркаХозяйки {
    private КиркаХозяйки() {
    }
 
-   public static class_1799 новая() {
-      class_1799 s = new class_1799(class_1802.field_8647);
-      s.method_57379(class_9334.field_50239, class_2561.method_43470("Кирка прежней хозяйки"));
-      s.method_57379(class_9334.field_49632, new class_9290(List.of(class_2561.method_43470("Досталась Боре от прежней хозяйки. Совсем старая.").method_27694((стиль) -> стиль.method_10977(class_124.field_1080).method_10978(false)))));
-      class_2487 метка = new class_2487();
-      метка.method_10556("mcfriend_kirka_hozyaiki", true);
-      s.method_57379(class_9334.field_49628, class_9279.method_57456(метка));
-      s.method_7974(Math.max(0, s.method_7936() - 40));
+   public static ItemStack новая() {
+      ItemStack s = new ItemStack(Items.WOODEN_PICKAXE);
+      s.set(DataComponents.ITEM_NAME, Component.literal("Кирка прежней хозяйки"));
+      s.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Досталась Боре от прежней хозяйки. Совсем старая.").withStyle((стиль) -> стиль.withColor(ChatFormatting.GRAY).withItalic(false)))));
+      CompoundTag метка = new CompoundTag();
+      метка.putBoolean("mcfriend_kirka_hozyaiki", true);
+      s.set(DataComponents.CUSTOM_DATA, CustomData.of(метка));
+      s.setDamageValue(Math.max(0, s.getMaxDamage() - 40));
       return s;
    }
 
-   public static boolean она(class_1799 s) {
-      if (!s.method_7960() && s.method_31574(class_1802.field_8647)) {
-         class_9279 д = (class_9279)s.method_57824(class_9334.field_49628);
-         return д != null && д.method_57461().method_10577("mcfriend_kirka_hozyaiki");
+   public static boolean она(ItemStack s) {
+      if (!s.isEmpty() && s.is(Items.WOODEN_PICKAXE)) {
+         CustomData д = (CustomData)s.get(DataComponents.CUSTOM_DATA);
+         return д != null && д.copyTag().getBoolean("mcfriend_kirka_hozyaiki");
       } else {
          return false;
       }
    }
 
-   public static boolean спрятана(class_1799 s) {
+   public static boolean спрятана(ItemStack s) {
       return она(s) && !MineProgress.взят("к1");
    }
 
-   public static int осталось(class_1799 s) {
-      return s.method_7936() - s.method_7919();
+   public static int осталось(ItemStack s) {
+      return s.getMaxDamage() - s.getDamageValue();
    }
 }

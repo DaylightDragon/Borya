@@ -1,24 +1,25 @@
 package net.donila.friend.wheel;
 
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+
+
 import net.donila.friend.McFriend;
-import net.minecraft.class_2540;
-import net.minecraft.class_8710;
-import net.minecraft.class_9139;
+public record WheelPick(String id, long кровать) implements CustomPacketPayload {
+   public static final CustomPacketPayload.Type<WheelPick> TYPE = new CustomPacketPayload.Type(McFriend.id("wheel_pick"));
+   public static final StreamCodec<FriendlyByteBuf, WheelPick> CODEC = CustomPacketPayload.codec(WheelPick::write, WheelPick::read);
 
-public record WheelPick(String id, long кровать) implements class_8710 {
-   public static final class_8710.class_9154<WheelPick> TYPE = new class_8710.class_9154(McFriend.id("wheel_pick"));
-   public static final class_9139<class_2540, WheelPick> CODEC = class_8710.method_56484(WheelPick::write, WheelPick::read);
-
-   public class_8710.class_9154<? extends class_8710> method_56479() {
+   public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
       return TYPE;
    }
 
-   private void write(class_2540 buf) {
-      buf.method_10814(this.id);
-      buf.method_52974(this.кровать);
+   private void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.id);
+      buf.writeLong(this.кровать);
    }
 
-   private static WheelPick read(class_2540 buf) {
-      return new WheelPick(buf.method_19772(), buf.readLong());
+   private static WheelPick read(FriendlyByteBuf buf) {
+      return new WheelPick(buf.readUtf(), buf.readLong());
    }
 }

@@ -1,12 +1,13 @@
 package net.donila.friend.task;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+
+
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-
 final class ИзРощиДомой {
    static final int ДОЛЬШЕ = 2400;
    static final double ДОШЁЛ = (double)1.0F;
@@ -14,21 +15,21 @@ final class ИзРощиДомой {
    private final Посылка посылка = new Посылка();
 
    void начать(BoryaEntity who) {
-      this.начал = who.field_6012;
+      this.начал = who.tickCount;
       this.посылка.сброс();
       McFriend.LOGGER.info("Боря: роща — посадил всё, иду домой");
    }
 
-   boolean тик(class_3218 мир, BoryaEntity who) {
+   boolean тик(ServerLevel мир, BoryaEntity who) {
       HomeMemory.Дом дом = who.дом().дом();
       if (дом == null) {
          return true;
-      } else if (!(ЗапасБлоков.отКраяДома(дом, who.method_23317(), who.method_23321()) <= (double)1.0F) && who.field_6012 - this.начал <= 2400) {
-         class_2338 ц = class_2338.method_49637(дом.x(), (double)дом.низ(), дом.z());
-         this.посылка.к(who, ц, class_243.method_24955(ц), (double)2.0F);
+      } else if (!(ЗапасБлоков.отКраяДома(дом, who.getX(), who.getZ()) <= (double)1.0F) && who.tickCount - this.начал <= 2400) {
+         BlockPos ц = BlockPos.containing(дом.x(), (double)дом.низ(), дом.z());
+         this.посылка.к(who, ц, Vec3.atBottomCenterOf(ц), (double)2.0F);
          return false;
       } else {
-         McFriend.LOGGER.info("Боря: роща — {}", who.field_6012 - this.начал > 2400 ? "домой не дошёл за 2 минуты" : "дома");
+         McFriend.LOGGER.info("Боря: роща — {}", who.tickCount - this.начал > 2400 ? "домой не дошёл за 2 минуты" : "дома");
          this.стоп(who);
          return true;
       }

@@ -1,13 +1,13 @@
 package net.donila.friend.entity;
 
-import java.util.EnumSet;
-import net.minecraft.class_1352;
-import net.minecraft.class_243;
-import net.minecraft.class_3532;
-import net.minecraft.class_5534;
-import net.minecraft.class_1352.class_4134;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.goal.Goal;
 
-public class SearchGoal extends class_1352 {
+
+import java.util.EnumSet;
+public class SearchGoal extends Goal {
    private static final int RANGE_H = 12;
    private static final int RANGE_V = 5;
    private static final int WALK_BEFORE_PAUSE = 160;
@@ -15,7 +15,7 @@ public class SearchGoal extends class_1352 {
    private static final float TURN_SPEED = 7.0F;
    private static final float HEAD_SIDE = 60.0F;
    private final FriendEntity friend;
-   private class_243 destination;
+   private Vec3 destination;
    private int walkTicks;
    private boolean pausing;
    private int turnStep;
@@ -28,22 +28,22 @@ public class SearchGoal extends class_1352 {
 
    public SearchGoal(FriendEntity friend) {
       this.friend = friend;
-      this.method_6265(EnumSet.of(class_4134.field_18405, class_4134.field_18406));
+      this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
    }
 
-   public boolean method_6264() {
+   public boolean canUse() {
       return this.friend.isWorking() && this.friend.getMiningTarget() == null;
    }
 
-   public boolean method_6266() {
-      return this.method_6264();
+   public boolean canContinueToUse() {
+      return this.canUse();
    }
 
-   public boolean method_38846() {
+   public boolean requiresUpdateEveryTick() {
       return true;
    }
 
-   public void method_6269() {
+   public void start() {
       this.pausing = false;
       this.walkTicks = 0;
       this.aimTicks = 0;
@@ -52,12 +52,12 @@ public class SearchGoal extends class_1352 {
       this.pickDestination();
    }
 
-   public void method_6270() {
-      this.friend.method_5942().method_6340();
+   public void stop() {
+      this.friend.getNavigation().stop();
       this.destination = null;
    }
 
-   public void method_6268() {
+   public void tick() {
       if (this.pausing) {
          this.lookAround();
       } else {
@@ -69,15 +69,15 @@ public class SearchGoal extends class_1352 {
 
    private void walk() {
       ++this.walkTicks;
-      if ((this.destination == null || this.friend.method_5942().method_6357()) && !this.pickDestination()) {
+      if ((this.destination == null || this.friend.getNavigation().isDone()) && !this.pickDestination()) {
          this.beginLookAround();
       } else if (this.walkTicks > 160) {
          this.beginLookAround();
       } else {
          if (--this.aimTicks <= 0) {
-            this.headOffset = (this.friend.method_59922().method_43057() - 0.5F) * 2.0F * 60.0F;
+            this.headOffset = (this.friend.getRandom().nextFloat() - 0.5F) * 2.0F * 60.0F;
             this.headPitch = tilt(this.friend);
-            this.aimTicks = 12 + this.friend.method_59922().method_43048(10);
+            this.aimTicks = 12 + this.friend.getRandom().nextInt(10);
             this.looked = false;
          }
 
@@ -85,9 +85,9 @@ public class SearchGoal extends class_1352 {
    }
 
    private boolean pickDestination() {
-      class_243 pos = class_5534.method_31527(this.friend, 12, 5);
+      Vec3 pos = LandRandomPos.getPos(this.friend, 12, 5);
       if (pos == null) {
-         pos = class_5534.method_31527(this.friend, 4, 2);
+         pos = LandRandomPos.getPos(this.friend, 4, 2);
       }
 
       if (pos == null) {
@@ -95,7 +95,7 @@ public class SearchGoal extends class_1352 {
          return false;
       } else {
          this.destination = pos;
-         this.friend.method_5942().method_6337(pos.field_1352, pos.field_1351, pos.field_1350, (double)1.0F);
+         this.friend.getNavigation().moveTo(pos.x, pos.y, pos.z, (double)1.0F);
          return true;
       }
    }
@@ -105,17 +105,17 @@ public class SearchGoal extends class_1352 {
       this.turnStep = 0;
       this.holdTicks = 0;
       this.headOffset = 0.0F;
-      this.friend.method_5942().method_6340();
+      this.friend.getNavigation().stop();
       this.nextTurn();
    }
 
    private void lookAround() {
-      float current = this.friend.method_36454();
-      float diff = class_3532.method_15381(current, this.wantedBodyYaw);
+      float current = this.friend.getYRot();
+      float diff = Mth.degreesDifference(current, this.wantedBodyYaw);
       if (Math.abs(diff) > 2.0F) {
-         float next = current + class_3532.method_15363(diff, -7.0F, 7.0F);
-         this.friend.method_36456(next);
-         this.friend.method_5636(next);
+         float next = current + Mth.clamp(diff, -7.0F, 7.0F);
+         this.friend.setYRot(next);
+         this.friend.setYBodyRot(next);
          this.looked = false;
       } else if (--this.holdTicks <= 0) {
          ++this.turnStep;
@@ -135,16 +135,16 @@ public class SearchGoal extends class_1352 {
    }
 
    private void nextTurn() {
-      float jitter = (this.friend.method_59922().method_43057() - 0.5F) * 24.0F;
-      this.wantedBodyYaw = this.friend.method_36454() + 72.0F + jitter;
+      float jitter = (this.friend.getRandom().nextFloat() - 0.5F) * 24.0F;
+      this.wantedBodyYaw = this.friend.getYRot() + 72.0F + jitter;
       this.headPitch = tilt(this.friend);
-      this.holdTicks = 8 + this.friend.method_59922().method_43048(8);
+      this.holdTicks = 8 + this.friend.getRandom().nextInt(8);
       this.looked = false;
    }
 
    private static float tilt(FriendEntity friend) {
       float var10000;
-      switch (friend.method_59922().method_43048(4)) {
+      switch (friend.getRandom().nextInt(4)) {
          case 0 -> var10000 = -8.0F;
          case 1 -> var10000 = 30.0F;
          default -> var10000 = 14.0F;
@@ -154,14 +154,14 @@ public class SearchGoal extends class_1352 {
    }
 
    private void holdGaze() {
-      float yaw = this.friend.method_36454() + this.headOffset;
+      float yaw = this.friend.getYRot() + this.headOffset;
       double radYaw = Math.toRadians((double)yaw);
       double radPitch = Math.toRadians((double)this.headPitch);
       double horizontal = Math.cos(radPitch);
-      class_243 eye = this.friend.method_33571();
-      this.friend.method_5988().method_20248(eye.field_1352 - Math.sin(radYaw) * horizontal * (double)8.0F, eye.field_1351 - Math.sin(radPitch) * (double)8.0F, eye.field_1350 + Math.cos(radYaw) * horizontal * (double)8.0F);
+      Vec3 eye = this.friend.getEyePosition();
+      this.friend.getLookControl().setLookAt(eye.x - Math.sin(radYaw) * horizontal * (double)8.0F, eye.y - Math.sin(radPitch) * (double)8.0F, eye.z + Math.cos(radYaw) * horizontal * (double)8.0F);
       if (!this.looked) {
-         float actual = class_3532.method_15381(this.friend.method_5791(), yaw);
+         float actual = Mth.degreesDifference(this.friend.getYHeadRot(), yaw);
          if (Math.abs(actual) < 12.0F) {
             this.looked = true;
             this.friend.requestLook();

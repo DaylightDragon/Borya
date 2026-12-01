@@ -287,7 +287,7 @@ final class SkillGaze {
 
    private static double промежуток(double среднее) {
       double пол = Math.max((double)1.0F, Math.floor(среднее * (double)20.0F * (double)0.25F + (double)0.5F));
-      double тиков = Math.floor(Math.min(-Math.log((double)1.0F - SkillSounds.СЛУЧАЙ.method_43058()) * среднее * (double)20.0F, среднее * (double)20.0F * (double)5.0F) + (double)0.5F);
+      double тиков = Math.floor(Math.min(-Math.log((double)1.0F - SkillSounds.СЛУЧАЙ.nextDouble()) * среднее * (double)20.0F, среднее * (double)20.0F * (double)5.0F) + (double)0.5F);
       return Math.max(пол, тиков) / (double)20.0F;
    }
 
@@ -318,8 +318,8 @@ final class SkillGaze {
          }
 
          if (now >= this.ждётДо) {
-            double угол = SkillSounds.СЛУЧАЙ.method_43058() * (double)2.0F * Math.PI;
-            double даль = Math.sqrt(SkillSounds.СЛУЧАЙ.method_43058()) * размах;
+            double угол = SkillSounds.СЛУЧАЙ.nextDouble() * (double)2.0F * Math.PI;
+            double даль = Math.sqrt(SkillSounds.СЛУЧАЙ.nextDouble()) * размах;
             this.плавЦель[0] = Math.cos(угол) * даль;
             this.плавЦель[1] = Math.sin(угол) * даль * 0.6;
             this.ждётДо = 0L;
@@ -336,7 +336,7 @@ final class SkillGaze {
       long t = now - this.моргнуть;
       if (t < 0L || !((double)t <= (double)233.0F)) {
          this.моргнуть = now;
-         this.двойное = SkillSounds.СЛУЧАЙ.method_43058() < 0.2;
+         this.двойное = SkillSounds.СЛУЧАЙ.nextDouble() < 0.2;
       }
    }
 
@@ -349,8 +349,8 @@ final class SkillGaze {
             this.двойное = false;
             this.моргнуть = now + 120L;
          } else {
-            this.двойное = SkillSounds.СЛУЧАЙ.method_43058() < 0.2;
-            this.моргнуть = now + 2000L + (long)(SkillSounds.СЛУЧАЙ.method_43058() * (double)4000.0F);
+            this.двойное = SkillSounds.СЛУЧАЙ.nextDouble() < 0.2;
+            this.моргнуть = now + 2000L + (long)(SkillSounds.СЛУЧАЙ.nextDouble() * (double)4000.0F);
          }
 
          return (double)0.0F;

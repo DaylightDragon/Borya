@@ -1,5 +1,24 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.level.block.PointedDripstoneBlock;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.state.properties.DripstoneThickness;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.Position;
+import net.minecraft.world.level.block.CaveVines;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.BlockHitResult;
+
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -8,26 +27,6 @@ import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
-import net.minecraft.class_1297;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2374;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3959;
-import net.minecraft.class_3965;
-import net.minecraft.class_5689;
-import net.minecraft.class_5691;
-import net.minecraft.class_5803;
-import net.minecraft.class_239.class_240;
-import net.minecraft.class_3959.class_242;
-import net.minecraft.class_3959.class_3960;
-
 public final class Разглядывает implements Task {
    static final int RANK = 11;
    static final int ПЕРВАЯ_НЕ_МЕНЬШЕ = 40;
@@ -36,17 +35,17 @@ public final class Разглядывает implements Task {
    static final double ТЫ_ПОШЁЛ = 0.6;
    static final int ОГЛЯДЫВАЕТ = 30;
    private ПодЗемлёй.Встреча встреча;
-   private class_1657 ты;
-   private class_243 тыГде;
+   private Player ты;
+   private Vec3 тыГде;
    private int с;
    private boolean сказал;
    private boolean досказал;
    private boolean звучала;
    private boolean кончил;
    private int trip = -1;
-   private class_243 смотрит;
+   private Vec3 смотрит;
    private int оглядитсяВ;
-   private List<class_243> цели = List.of();
+   private List<Vec3> цели = List.of();
    private int цель;
    static final int ЦЕЛИ_ДАЛЬ = 10;
    static final int ЦЕЛЕЙ = 4;
@@ -82,15 +81,15 @@ public final class Разглядывает implements Task {
       if (who.tasks().current() == this) {
          return !this.кончил;
       } else {
-         class_1657 ты = ПодЗемлёй.ты(who);
-         return who.подЗемлёй().встреча() != null && ПодЗемлёй.свободен(who) && ты != null && (double)who.method_5739(ты) <= (double)8.0F && !who.bubble().говорит();
+         Player ты = ПодЗемлёй.ты(who);
+         return who.подЗемлёй().встреча() != null && ПодЗемлёй.свободен(who) && ты != null && (double)who.distanceTo(ты) <= (double)8.0F && !who.bubble().говорит();
       }
    }
 
    public void begin(BoryaEntity who) {
       this.встреча = who.подЗемлёй().взятьВстречу();
       this.ты = ПодЗемлёй.ты(who);
-      this.с = who.field_6012;
+      this.с = who.tickCount;
       this.сказал = false;
       this.досказал = false;
       this.звучала = false;
@@ -101,7 +100,7 @@ public final class Разглядывает implements Task {
       this.цель = 0;
       this.кончил = this.встреча == null || this.ты == null;
       if (!this.кончил) {
-         this.тыГде = this.ты.method_19538();
+         this.тыГде = this.ты.position();
          this.присел = -1;
          if (this.встреча.как() != ПодЗемлёй.Как.СТОЯ && this.встреча.моб() == null) {
             who.stop();
@@ -110,10 +109,10 @@ public final class Разглядывает implements Task {
          Lines.Фраза фраза = this.фраза(who);
          if (фраза != null && !фраза.пусто()) {
             if (this.встреча.как() == ПодЗемлёй.Как.ВСПОМИНАЕТ) {
-               who.said().сказал(Lines.ШАХТА_ВСПОМНИЛ, who.method_37908().method_8510());
+               who.said().сказал(Lines.ШАХТА_ВСПОМНИЛ, who.level().getGameTime());
                who.met().встретил(Lines.ШАХТА_ВСПОМНИЛ);
             } else {
-               who.said().сказал(this.встреча.вид(), who.method_37908().method_8510());
+               who.said().сказал(this.встреча.вид(), who.level().getGameTime());
             }
 
             if (this.встреча.как() == ПодЗемлёй.Как.СТОЯ) {
@@ -121,33 +120,33 @@ public final class Разглядывает implements Task {
             }
 
             if (this.встреча.моб() != null) {
-               who.смотретьПокаГоворит(this.встреча.моб().method_33571(), this);
+               who.смотретьПокаГоворит(this.встреча.моб().getEyePosition(), this);
             } else if (this.встреча.как() == ПодЗемлёй.Как.ПЕРВАЯ) {
                this.цели = целиВПещере(who, this.встреча.вид());
                if (фраза.наРельсы()) {
-                  class_1937 var4 = who.method_37908();
-                  if (var4 instanceof class_3218) {
-                     class_3218 мир = (class_3218)var4;
-                     List<class_243> рельсы = who.постройки().рельсы(мир, who);
+                  Level var4 = who.level();
+                  if (var4 instanceof ServerLevel) {
+                     ServerLevel мир = (ServerLevel)var4;
+                     List<Vec3> рельсы = who.постройки().рельсы(мир, who);
                      if (!рельсы.isEmpty()) {
                         this.цели = рельсы;
                      }
                   }
                }
 
-               McFriend.LOGGER.info("Боря: под землёй — {} впервые, гляжу: {}", this.встреча.вид().method_12832(), this.цели.isEmpty() ? "не на что, оглядываюсь" : this.цели.size() + ", ближний " + class_2338.method_49638((class_2374)this.цели.get(0)).method_23854());
+               McFriend.LOGGER.info("Боря: под землёй — {} впервые, гляжу: {}", this.встреча.вид().getPath(), this.цели.isEmpty() ? "не на что, оглядываюсь" : this.цели.size() + ", ближний " + BlockPos.containing((Position)this.цели.get(0)).toShortString());
                if (!this.цели.isEmpty()) {
-                  this.смотрит = (class_243)this.цели.get(0);
+                  this.смотрит = (Vec3)this.цели.get(0);
                   this.цель = 1;
-                  this.оглядитсяВ = who.field_6012 + 30;
+                  this.оглядитсяВ = who.tickCount + 30;
                   who.eyes().разглядывать(this.смотрит, 2);
                }
             }
 
-            who.bubble().сказатьСЛицом(фраза, this, this.встреча.вид().method_12832());
+            who.bubble().сказатьСЛицом(фраза, this, this.встреча.вид().getPath());
             this.сказал = true;
             who.постройки().начато(who, this.встреча);
-            McFriend.LOGGER.info("Боря: под землёй {} — {}: «{}»", new Object[]{this.doing(), this.встреча.вид().method_12832(), фраза.текст()});
+            McFriend.LOGGER.info("Боря: под землёй {} — {}: «{}»", new Object[]{this.doing(), this.встреча.вид().getPath(), фраза.текст()});
          } else {
             this.засчитать(who);
             this.кончил = true;
@@ -160,10 +159,10 @@ public final class Разглядывает implements Task {
       switch (this.встреча.как()) {
          case ПЕРВАЯ:
          case СТОЯ:
-            var10000 = this.встреча.моб() != null && this.встреча.вид().equals(Lines.имя(this.встреча.моб())) ? Lines.про(this.встреча.моб(), who.met(), who.method_59922()) : Lines.про(this.встреча.вид(), who, who.met(), who.method_59922(), this.встреча.есть(), this.встреча.нужно());
+            var10000 = this.встреча.моб() != null && this.встреча.вид().equals(Lines.имя(this.встреча.моб())) ? Lines.про(this.встреча.моб(), who.met(), who.getRandom()) : Lines.про(this.встреча.вид(), who, who.met(), who.getRandom(), this.встреча.есть(), this.встреча.нужно());
             break;
          case ВСПОМИНАЕТ:
-            var10000 = Lines.про(Lines.ШАХТА_ВСПОМНИЛ, who, who.met(), who.method_59922(), Set.of(this.встреча.метка()), Set.of(this.встреча.метка()));
+            var10000 = Lines.про(Lines.ШАХТА_ВСПОМНИЛ, who, who.met(), who.getRandom(), Set.of(this.встреча.метка()), Set.of(this.встреча.метка()));
             break;
          default:
             throw new MatchException((String)null, (Throwable)null);
@@ -173,7 +172,7 @@ public final class Разглядывает implements Task {
    }
 
    private void засчитать(BoryaEntity who) {
-      class_2960 вид = this.встреча.вид();
+      ResourceLocation вид = this.встреча.вид();
       if (this.встреча.как() != ПодЗемлёй.Как.СТОЯ && !who.постройки().засчитать(who, вид)) {
          who.met().встретил(вид);
       }
@@ -183,19 +182,19 @@ public final class Разглядывает implements Task {
 
    public void tick(BoryaEntity who) {
       if (!this.кончил && this.ты != null) {
-         if (this.ты.method_37908() != who.method_37908()) {
+         if (this.ты.level() != who.level()) {
             McFriend.LOGGER.info("Боря: под землёй — ты в другом мире, разглядывать бросаю");
             this.кончил = true;
          } else {
-            class_1297 моб = this.встреча.моб();
-            boolean тыПошёл = this.ты.method_19538().method_1022(this.тыГде) > 0.6;
+            Entity моб = this.встреча.моб();
+            boolean тыПошёл = this.ты.position().distanceTo(this.тыГде) > 0.6;
             if (who.bubble().чья() == this) {
                this.звучала = true;
             }
 
             if (this.сказал && !this.досказал && !who.bubble().моя(this)) {
                if (!this.звучала) {
-                  McFriend.LOGGER.info("Боря: под землёй — фразу ({}) не сказал, встреча не считается", this.встреча.вид().method_12832());
+                  McFriend.LOGGER.info("Боря: под землёй — фразу ({}) не сказал, встреча не считается", this.встреча.вид().getPath());
                   this.кончил = true;
                   return;
                }
@@ -206,30 +205,30 @@ public final class Разглядывает implements Task {
                }
             }
 
-            if (!((double)who.method_5739(this.ты) > (double)8.0F) || this.звучала && !this.досказал) {
+            if (!((double)who.distanceTo(this.ты) > (double)8.0F) || this.звучала && !this.досказал) {
                switch (this.встреча.как()) {
                   case ПЕРВАЯ:
-                     if (моб != null && моб.method_5805()) {
-                        Gaze.at(who, моб.method_33571());
+                     if (моб != null && моб.isAlive()) {
+                        Gaze.at(who, моб.getEyePosition());
                         if (this.подойти(who, моб) && this.присел < 0) {
-                           this.присел = who.field_6012;
+                           this.присел = who.tickCount;
                         }
                      } else {
                         this.оглядываться(who);
                      }
 
-                     boolean нагляделся = моб == null ? who.field_6012 - this.с >= 40 : this.присел >= 0 && who.field_6012 - this.присел >= 60;
+                     boolean нагляделся = моб == null ? who.tickCount - this.с >= 40 : this.присел >= 0 && who.tickCount - this.присел >= 60;
                      if (this.досказал && нагляделся) {
                         this.кончил = true;
                      }
                      break;
                   case СТОЯ:
-                     if (тыПошёл || моб == null || !моб.method_5805()) {
+                     if (тыПошёл || моб == null || !моб.isAlive()) {
                         this.кончил = true;
                         return;
                      }
 
-                     Gaze.at(who, моб.method_33571());
+                     Gaze.at(who, моб.getEyePosition());
                      this.подойти(who, моб);
                      break;
                   case ВСПОМИНАЕТ:
@@ -239,21 +238,21 @@ public final class Разглядывает implements Task {
                }
 
             } else {
-               McFriend.LOGGER.info("Боря: под землёй — ты в {} бл, бросаю разглядывать, иду к тебе", String.format(Locale.ROOT, "%.0f", who.method_5739(this.ты)));
+               McFriend.LOGGER.info("Боря: под землёй — ты в {} бл, бросаю разглядывать, иду к тебе", String.format(Locale.ROOT, "%.0f", who.distanceTo(this.ты)));
                this.кончил = true;
             }
          }
       }
    }
 
-   private boolean подойти(BoryaEntity who, class_1297 моб) {
-      if (!((double)who.method_5739(моб) > (double)2.5F)) {
+   private boolean подойти(BoryaEntity who, Entity моб) {
+      if (!((double)who.distanceTo(моб) > (double)2.5F)) {
          who.stop();
          who.присесть(true);
          return true;
       } else {
          if (this.trip < 0 || who.trip() != this.trip) {
-            class_2338 к = Spots.near(who.method_37908(), Spots.of(who.method_37908()), моб.method_24515(), 1, 2, 3, 2, who.method_24515(), (double)who.method_17682());
+            BlockPos к = Spots.near(who.level(), Spots.of(who.level()), моб.blockPosition(), 1, 2, 3, 2, who.blockPosition(), (double)who.getBbHeight());
             if (к == null) {
                who.присесть(true);
                return true;
@@ -269,16 +268,16 @@ public final class Разглядывает implements Task {
    }
 
    private void оглядываться(BoryaEntity who) {
-      if (who.field_6012 >= this.оглядитсяВ) {
-         this.оглядитсяВ = who.field_6012 + 30;
+      if (who.tickCount >= this.оглядитсяВ) {
+         this.оглядитсяВ = who.tickCount + 30;
          if (!this.цели.isEmpty()) {
-            this.смотрит = (class_243)this.цели.get(this.цель % this.цели.size());
+            this.смотрит = (Vec3)this.цели.get(this.цель % this.цели.size());
             ++this.цель;
          } else {
-            float поворот = who.method_36454() + (who.method_59922().method_43057() - 0.5F) * 200.0F;
-            double вверх = (double)who.method_59922().method_43057() * 0.8;
-            class_243 куда = class_243.method_1030(0.0F, поворот).method_1031((double)0.0F, вверх, (double)0.0F).method_1029().method_1021((double)6.0F);
-            this.смотрит = who.method_33571().method_1019(куда);
+            float поворот = who.getYRot() + (who.getRandom().nextFloat() - 0.5F) * 200.0F;
+            double вверх = (double)who.getRandom().nextFloat() * 0.8;
+            Vec3 куда = Vec3.directionFromRotation(0.0F, поворот).add((double)0.0F, вверх, (double)0.0F).normalize().scale((double)6.0F);
+            this.смотрит = who.getEyePosition().add(куда);
          }
       }
 
@@ -292,13 +291,13 @@ public final class Разглядывает implements Task {
       }
    }
 
-   public static List<class_243> целиВПещере(BoryaEntity who, class_2960 вид) {
+   public static List<Vec3> целиВПещере(BoryaEntity who, ResourceLocation вид) {
       boolean карст = Lines.ШАХТА_КАРСТОВАЯ.equals(вид);
       if (!карст && !Lines.ШАХТА_ПЫШНАЯ.equals(вид)) {
-         class_1937 var13 = who.method_37908();
+         Level var13 = who.level();
          List var10000;
-         if (var13 instanceof class_3218) {
-            class_3218 мир = (class_3218)var13;
+         if (var13 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var13;
             var10000 = who.постройки().цели(мир, who, вид);
          } else {
             var10000 = List.of();
@@ -306,18 +305,18 @@ public final class Разглядывает implements Task {
 
          return var10000;
       } else {
-         class_1937 мир = who.method_37908();
-         class_243 глаза = who.method_33571();
-         class_2338 ц = class_2338.method_49638(глаза);
-         List<class_2338> найдено = new ArrayList();
-         class_2338.class_2339 к = new class_2338.class_2339();
+         Level мир = who.level();
+         Vec3 глаза = who.getEyePosition();
+         BlockPos ц = BlockPos.containing(глаза);
+         List<BlockPos> найдено = new ArrayList();
+         BlockPos.MutableBlockPos к = new BlockPos.MutableBlockPos();
 
          for(int dx = -10; dx <= 10; ++dx) {
             for(int dy = -10; dy <= 10; ++dy) {
                for(int dz = -10; dz <= 10; ++dz) {
                   if (dx * dx + dy * dy + dz * dz <= 100) {
-                     к.method_10103(ц.method_10263() + dx, ц.method_10264() + dy, ц.method_10260() + dz);
-                     class_2680 что = мир.method_8320(к);
+                     к.set(ц.getX() + dx, ц.getY() + dy, ц.getZ() + dz);
+                     BlockState что = мир.getBlockState(к);
                      if (карст) {
                         if (!сталактит(что)) {
                            continue;
@@ -327,39 +326,39 @@ public final class Разглядывает implements Task {
                      }
 
                      if (видно(мир, who, глаза, к)) {
-                        найдено.add(к.method_10062());
+                        найдено.add(к.immutable());
                      }
                   }
                }
             }
          }
 
-         найдено.sort(Comparator.comparingDouble((р) -> class_243.method_24953(р).method_1025(глаза)));
-         List<class_243> точки = new ArrayList();
+         найдено.sort(Comparator.comparingDouble((р) -> Vec3.atCenterOf(р).distanceToSqr(глаза)));
+         List<Vec3> точки = new ArrayList();
 
-         for(class_2338 р : найдено.subList(0, Math.min(4, найдено.size()))) {
-            точки.add(class_243.method_24953(р).method_1031((double)0.0F, карст ? -0.3 : (double)0.0F, (double)0.0F));
+         for(BlockPos р : найдено.subList(0, Math.min(4, найдено.size()))) {
+            точки.add(Vec3.atCenterOf(р).add((double)0.0F, карст ? -0.3 : (double)0.0F, (double)0.0F));
          }
 
          return List.copyOf(точки);
       }
    }
 
-   public static boolean сталактит(class_2680 что) {
-      return что.method_27852(class_2246.field_28048) && что.method_11654(class_5689.field_28050) == class_2350.field_11033 && что.method_11654(class_5689.field_28051) == class_5691.field_28065;
+   public static boolean сталактит(BlockState что) {
+      return что.is(Blocks.POINTED_DRIPSTONE) && что.getValue(PointedDripstoneBlock.TIP_DIRECTION) == Direction.DOWN && что.getValue(PointedDripstoneBlock.THICKNESS) == DripstoneThickness.TIP;
    }
 
-   public static boolean цветёт(class_2680 что) {
-      return (что.method_27852(class_2246.field_28675) || что.method_27852(class_2246.field_28676)) && (Boolean)что.method_11654(class_5803.field_28688) || что.method_27852(class_2246.field_28677) || что.method_27852(class_2246.field_28679) || что.method_27852(class_2246.field_28678);
+   public static boolean цветёт(BlockState что) {
+      return (что.is(Blocks.CAVE_VINES) || что.is(Blocks.CAVE_VINES_PLANT)) && (Boolean)что.getValue(CaveVines.BERRIES) || что.is(Blocks.SPORE_BLOSSOM) || что.is(Blocks.FLOWERING_AZALEA) || что.is(Blocks.AZALEA);
    }
 
-   static boolean видно(class_1937 мир, class_1297 who, class_243 глаза, class_2338 к) {
-      class_3965 удар = мир.method_17742(new class_3959(глаза, class_243.method_24953(к), class_3960.field_17559, class_242.field_1348, who));
-      return удар.method_17783() == class_240.field_1333 || удар.method_17777().equals(к);
+   static boolean видно(Level мир, Entity who, Vec3 глаза, BlockPos к) {
+      BlockHitResult удар = мир.clip(new ClipContext(глаза, Vec3.atCenterOf(к), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, who));
+      return удар.getType() == HitResult.Type.MISS || удар.getBlockPos().equals(к);
    }
 
    public boolean done(BoryaEntity who) {
-      return this.кончил || this.ты == null || !this.ты.method_5805() || who.field_6012 - this.с > 240;
+      return this.кончил || this.ты == null || !this.ты.isAlive() || who.tickCount - this.с > 240;
    }
 
    public void end(BoryaEntity who) {
@@ -375,7 +374,7 @@ public final class Разглядывает implements Task {
 
       who.присесть(false);
       if (this.встреча != null && this.встреча.моб() != null) {
-         Gaze.отпустить(who, this.встреча.моб().method_33571());
+         Gaze.отпустить(who, this.встреча.моб().getEyePosition());
       }
 
       if (this.смотрит != null) {

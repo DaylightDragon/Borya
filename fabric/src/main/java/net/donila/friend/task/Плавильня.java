@@ -1,23 +1,24 @@
 package net.donila.friend.task;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.entity.player.Player;
+
+
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1268;
-import net.minecraft.class_1657;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_2609;
-import net.minecraft.class_3218;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-
 final class Плавильня {
    static final double ВПЛОТНУЮ = (double)2.0F;
    static final int ДОЙТИ = 1200;
    static final int СМОТРЕТЬ = 10;
-   private final class_2338 печка;
+   private final BlockPos печка;
    private Шаг шаг;
    private int тиков;
    private int trip;
@@ -26,22 +27,22 @@ final class Плавильня {
    private int неВышло;
    String почему;
 
-   Плавильня(class_2338 печка) {
+   Плавильня(BlockPos печка) {
       this.шаг = Шаг.ИДТИ;
       this.trip = -1;
       this.дойтиДо = -1L;
       this.почему = "";
-      this.печка = печка.method_10062();
+      this.печка = печка.immutable();
    }
 
    Шаг шаг() {
       return this.шаг;
    }
 
-   boolean тик(BoryaEntity who, class_3218 мир, Object чья) {
+   boolean тик(BoryaEntity who, ServerLevel мир, Object чья) {
       if (this.шаг != Шаг.ГОТОВО && this.шаг != Шаг.НЕ_ВЫШЛО) {
          ЗапасЖелеза ж = who.запасЖелеза();
-         class_2609 печь = Печка.тут(мир, this.печка);
+         AbstractFurnaceBlockEntity печь = Печка.тут(мир, this.печка);
          if (печь == null) {
             return this.кончить(who, Шаг.НЕ_ВЫШЛО, "печки нет");
          } else if (ж.долг() > 0) {
@@ -49,11 +50,11 @@ final class Плавильня {
          } else if (who.отвечает()) {
             return false;
          } else {
-            class_243 центр = class_243.method_24953(this.печка);
+            Vec3 центр = Vec3.atCenterOf(this.печка);
             switch (this.шаг.ordinal()) {
                case 0:
                   if (this.дойтиДо < 0L) {
-                     this.дойтиДо = мир.method_8510() + 1200L;
+                     this.дойтиДо = мир.getGameTime() + 1200L;
                   }
 
                   if (this.подойти(who, мир)) {
@@ -64,7 +65,7 @@ final class Плавильня {
                      this.trip = -1;
                      this.шаг = Шаг.ПОВЕРНУТЬСЯ;
                      this.тиков = 0;
-                  } else if (this.неВышло >= 3 || мир.method_8510() > this.дойтиДо) {
+                  } else if (this.неВышло >= 3 || мир.getGameTime() > this.дойтиДо) {
                      return this.кончить(who, Шаг.НЕ_ВЫШЛО, "не дошёл до печки");
                   }
                   break;
@@ -100,9 +101,9 @@ final class Плавильня {
 
                      int легло = Печка.положитьРуду(who, печь, кладу);
                      ж.положилРуды(мир, легло);
-                     who.method_6104(class_1268.field_5808);
-                     мир.method_8396((class_1657)null, this.печка, class_3417.field_14574, class_3419.field_15245, 0.5F, 1.3F);
-                     McFriend.LOGGER.info("Боря: железо — положил в печку {} сырья {} (хотел {}), огня хватает: {}", new Object[]{this.печка.method_23854(), легло, кладу, хватит});
+                     who.swing(InteractionHand.MAIN_HAND);
+                     мир.playSound((Player)null, this.печка, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.5F, 1.3F);
+                     McFriend.LOGGER.info("Боря: железо — положил в печку {} сырья {} (хотел {}), огня хватает: {}", new Object[]{this.печка.toShortString(), легло, кладу, хватит});
                   }
 
                   if (ж.плавит() == null) {
@@ -130,7 +131,7 @@ final class Плавильня {
                      boolean подложил = Печка.огня(мир, печь) > было;
                      if (подложил) {
                         Remark.сказать(who, Lines.ПЕЧКА_ТОПЛИВО, чья);
-                        who.method_6104(class_1268.field_5808);
+                        who.swing(InteractionHand.MAIN_HAND);
                         if (хватит) {
                            ж.топливоПодложил();
                         }
@@ -154,8 +155,8 @@ final class Плавильня {
                   if (готово > 0 && (хватает || всё)) {
                      int взял = Печка.взятьСлитки(who, печь, готово);
                      ж.забралСлитки(мир, взял);
-                     who.method_6104(class_1268.field_5808);
-                     мир.method_8396((class_1657)null, who.method_24515(), class_3417.field_15197, class_3419.field_15254, 0.3F, 1.2F);
+                     who.swing(InteractionHand.MAIN_HAND);
+                     мир.playSound((Player)null, who.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3F, 1.2F);
                      McFriend.LOGGER.info("Боря: железо — взял из печки {} слитков, в печке моего ещё {}", взял, ж.моёВПечке());
                      return this.кончить(who, Шаг.ГОТОВО, "");
                   }
@@ -182,14 +183,14 @@ final class Плавильня {
       this.шаг = чем;
       this.бросить(who);
       if (!почему.isEmpty()) {
-         McFriend.LOGGER.info("Боря: железо — у печки {}: {}", this.печка.method_23854(), почему);
+         McFriend.LOGGER.info("Боря: железо — у печки {}: {}", this.печка.toShortString(), почему);
       }
 
       return true;
    }
 
    void бросить(BoryaEntity who) {
-      Gaze.отпустить(who, class_243.method_24953(this.печка));
+      Gaze.отпустить(who, Vec3.atCenterOf(this.печка));
       if (this.trip >= 0 && who.trip() == this.trip) {
          who.stop();
       }
@@ -197,16 +198,16 @@ final class Плавильня {
       this.trip = -1;
    }
 
-   private boolean подойти(BoryaEntity who, class_3218 мир) {
-      double dx = who.method_23317() - ((double)this.печка.method_10263() + (double)0.5F);
-      double dz = who.method_23321() - ((double)this.печка.method_10260() + (double)0.5F);
-      if (Math.hypot(dx, dz) <= (double)2.0F && Math.abs(who.method_23318() - (double)this.печка.method_10264()) < (double)2.5F) {
+   private boolean подойти(BoryaEntity who, ServerLevel мир) {
+      double dx = who.getX() - ((double)this.печка.getX() + (double)0.5F);
+      double dz = who.getZ() - ((double)this.печка.getZ() + (double)0.5F);
+      if (Math.hypot(dx, dz) <= (double)2.0F && Math.abs(who.getY() - (double)this.печка.getY()) < (double)2.5F) {
          return true;
       } else {
-         long сейчас = мир.method_8510();
+         long сейчас = мир.getGameTime();
          boolean идёт = this.trip >= 0 && who.trip() == this.trip;
          if (!идёт && сейчас >= this.идтиНеРаньше) {
-            class_2338 куда = ДеревянныеВещи.гдеВстать(мир, who, this.печка);
+            BlockPos куда = ДеревянныеВещи.гдеВстать(мир, who, this.печка);
             if (куда != null && who.sendTo(куда)) {
                this.trip = who.trip();
             } else {

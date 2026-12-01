@@ -1,21 +1,23 @@
 package net.donila.friend.client.mixin;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.gui.Gui;
+
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1799;
-import net.minecraft.class_329;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Environment(EnvType.CLIENT)
-@Mixin({class_329.class})
+@Mixin({Gui.class})
 public interface GuiTexts {
-   @Accessor("field_2040")
+   @Accessor("toolHighlightTimer")
    int mcfriend$таймерИмени();
 
-   @Accessor("field_2031")
-   class_1799 mcfriend$предметИмени();
+   @Accessor("lastToolHighlight")
+   ItemStack mcfriend$предметИмени();
 
-   @Accessor("field_2041")
+   @Accessor("overlayMessageTime")
    int mcfriend$таймерСтроки();
 }

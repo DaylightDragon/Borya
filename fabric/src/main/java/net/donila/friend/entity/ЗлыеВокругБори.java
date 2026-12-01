@@ -1,5 +1,19 @@
 package net.donila.friend.entity;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.ChunkPos;
+
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -9,79 +23,66 @@ import java.util.Random;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.donila.friend.mind.Settings;
-import net.minecraft.class_1267;
-import net.minecraft.class_1308;
-import net.minecraft.class_1311;
-import net.minecraft.class_1923;
-import net.minecraft.class_1928;
-import net.minecraft.class_1937;
-import net.minecraft.class_1948;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_2818;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-
 public final class ЗлыеВокругБори {
    private static final double ИГРОК_БЛИЗКО = (double)128.0F;
    private static final int КУСКОВ_НА_ПРЕДЕЛ = 289;
-   private static final Map<class_3218, List<class_243>> ГДЕ = new WeakHashMap();
+   private static final Map<ServerLevel, List<Vec3>> ГДЕ = new WeakHashMap();
    public static long дал;
 
    private ЗлыеВокругБори() {
    }
 
-   public static double ближе(double игроку, class_1937 мир, double x, double y, double z) {
+   public static double ближе(double игроку, Level мир, double x, double y, double z) {
       List var10000;
-      if (мир instanceof class_3218 с) {
+      if (мир instanceof ServerLevel с) {
          var10000 = (List)ГДЕ.get(с);
       } else {
          var10000 = null;
       }
 
-      List<class_243> бори = var10000;
+      List<Vec3> бори = var10000;
       if (бори == null) {
          return игроку;
       } else {
          double d = игроку;
 
-         for(class_243 б : бори) {
-            d = Math.min(d, б.method_1028(x, y, z));
+         for(Vec3 б : бори) {
+            d = Math.min(d, б.distanceToSqr(x, y, z));
          }
 
          return d;
       }
    }
 
-   public static void тик(class_3218 мир) {
-      List<? extends BoryaEntity> бори = мир.method_18198(ModEntities.BORYA, (бx) -> бx.method_5805());
+   public static void тик(ServerLevel мир) {
+      List<? extends BoryaEntity> бори = мир.getEntities(ModEntities.BORYA, (бx) -> бx.isAlive());
       if (бори.isEmpty()) {
          ГДЕ.remove(мир);
       } else {
-         List<class_243> где = new ArrayList(бори.size());
+         List<Vec3> где = new ArrayList(бори.size());
 
          for(BoryaEntity б : бори) {
-            где.add(б.method_19538());
+            где.add(б.position());
          }
 
          ГДЕ.put(мир, где);
-         if (мир.method_8450().method_8355(class_1928.field_19390) && мир.method_8407() != class_1267.field_5801 && мир.method_8503().method_3783()) {
+         if (мир.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) && мир.getDifficulty() != Difficulty.PEACEFUL && мир.getServer().isSpawningMonsters()) {
             Set<Long> куски = куски(мир, бори);
             if (!куски.isEmpty()) {
-               int предел = class_1311.field_6302.method_6134() * куски.size() / 289;
+               int предел = MobCategory.MONSTER.getMaxInstancesPerChunk() * куски.size() / 289;
                int[] злых = new int[]{злых(мир, куски)};
                if (злых[0] < предел) {
                   List<Long> порядок = new ArrayList(куски);
-                  Collections.shuffle(порядок, new Random(мир.field_9229.method_43055()));
+                  Collections.shuffle(порядок, new Random(мир.random.nextLong()));
 
                   for(long к : порядок) {
                      if (злых[0] >= предел) {
                         break;
                      }
 
-                     class_2818 кусок = мир.method_14178().method_21730(class_1923.method_8325(к), class_1923.method_8332(к));
+                     LevelChunk кусок = мир.getChunkSource().getChunkNow(ChunkPos.getX(к), ChunkPos.getZ(к));
                      if (кусок != null) {
-                        class_1948.method_8663(class_1311.field_6302, мир, кусок, (тип, место, ч) -> злых[0] < предел, (моб, ч) -> {
+                        NaturalSpawner.spawnCategoryForChunk(MobCategory.MONSTER, мир, кусок, (тип, место, ч) -> злых[0] < предел, (моб, ч) -> {
                            int var10002 = злых[0]++;
                            ++дал;
                         });
@@ -94,18 +95,18 @@ public final class ЗлыеВокругБори {
       }
    }
 
-   public static Set<Long> куски(class_3218 мир, List<? extends BoryaEntity> бори) {
+   public static Set<Long> куски(ServerLevel мир, List<? extends BoryaEntity> бори) {
       int радиус = Math.max(0, Settings.get().ownLoading() - 2);
       Set<Long> куски = new LinkedHashSet();
 
       for(BoryaEntity б : бори) {
-         class_1923 ц = б.method_31476();
+         ChunkPos ц = б.chunkPosition();
 
          for(int dx = -радиус; dx <= радиус; ++dx) {
             for(int dz = -радиус; dz <= радиус; ++dz) {
-               class_1923 к = new class_1923(ц.field_9181 + dx, ц.field_9180 + dz);
-               if (!игрокБлизко(мир, к) && мир.method_39998(к) && мир.method_8621().method_11951(к)) {
-                  куски.add(к.method_8324());
+               ChunkPos к = new ChunkPos(ц.x + dx, ц.z + dz);
+               if (!игрокБлизко(мир, к) && мир.isNaturalSpawningAllowed(к) && мир.getWorldBorder().isWithinBounds(к)) {
+                  куски.add(к.toLong());
                }
             }
          }
@@ -114,14 +115,14 @@ public final class ЗлыеВокругБори {
       return куски;
    }
 
-   private static boolean игрокБлизко(class_3218 мир, class_1923 к) {
-      double x = (double)к.method_33940();
-      double z = (double)к.method_33942();
+   private static boolean игрокБлизко(ServerLevel мир, ChunkPos к) {
+      double x = (double)к.getMiddleBlockX();
+      double z = (double)к.getMiddleBlockZ();
 
-      for(class_3222 игрок : мир.method_18456()) {
-         double dx = x - игрок.method_23317();
-         double dz = z - игрок.method_23321();
-         if (!игрок.method_7325() && dx * dx + dz * dz < (double)16384.0F) {
+      for(ServerPlayer игрок : мир.players()) {
+         double dx = x - игрок.getX();
+         double dz = z - игрок.getZ();
+         if (!игрок.isSpectator() && dx * dx + dz * dz < (double)16384.0F) {
             return true;
          }
       }
@@ -129,20 +130,20 @@ public final class ЗлыеВокругБори {
       return false;
    }
 
-   public static int злых(class_3218 мир, Set<Long> куски) {
+   public static int злых(ServerLevel мир, Set<Long> куски) {
       int x0 = Integer.MAX_VALUE;
       int z0 = Integer.MAX_VALUE;
       int x1 = Integer.MIN_VALUE;
       int z1 = Integer.MIN_VALUE;
 
       for(long к : куски) {
-         x0 = Math.min(x0, class_1923.method_8325(к));
-         z0 = Math.min(z0, class_1923.method_8332(к));
-         x1 = Math.max(x1, class_1923.method_8325(к));
-         z1 = Math.max(z1, class_1923.method_8332(к));
+         x0 = Math.min(x0, ChunkPos.getX(к));
+         z0 = Math.min(z0, ChunkPos.getZ(к));
+         x1 = Math.max(x1, ChunkPos.getX(к));
+         z1 = Math.max(z1, ChunkPos.getZ(к));
       }
 
-      class_238 рамка = new class_238((double)x0 * (double)16.0F, (double)мир.method_31607(), (double)z0 * (double)16.0F, (double)(x1 + 1) * (double)16.0F, (double)мир.method_31600(), (double)(z1 + 1) * (double)16.0F);
-      return мир.method_8390(class_1308.class, рамка, (м) -> м.method_5864().method_5891() == class_1311.field_6302 && !м.method_5947() && !м.method_17326() && куски.contains(class_1923.method_37232(м.method_24515()))).size();
+      AABB рамка = new AABB((double)x0 * (double)16.0F, (double)мир.getMinBuildHeight(), (double)z0 * (double)16.0F, (double)(x1 + 1) * (double)16.0F, (double)мир.getMaxBuildHeight(), (double)(z1 + 1) * (double)16.0F);
+      return мир.getEntitiesOfClass(Mob.class, рамка, (м) -> м.getType().getCategory() == MobCategory.MONSTER && !м.isPersistenceRequired() && !м.requiresCustomPersistence() && куски.contains(ChunkPos.asLong(м.blockPosition()))).size();
    }
 }

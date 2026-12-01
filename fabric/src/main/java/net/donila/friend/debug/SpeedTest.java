@@ -1,20 +1,21 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+
+
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.move.Terrain;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_1297;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_5134;
-
 public final class SpeedTest {
    private static final int COUNTDOWN = 80;
    private static final int STILL_TICKS = 5;
@@ -26,11 +27,11 @@ public final class SpeedTest {
    private static final int SPRINT_AT = 25;
    private static final double[] WALKER_SPEEDS = new double[]{0.2, 0.3163, 0.3606, (double)0.75F};
    private static SpeedTest active;
-   private final class_3222 player;
-   private final class_2338 startPos;
-   private final class_2338 finishPos;
-   private final class_243 start;
-   private final class_243 axis;
+   private final ServerPlayer player;
+   private final BlockPos startPos;
+   private final BlockPos finishPos;
+   private final Vec3 start;
+   private final Vec3 axis;
    private final double length;
    private final float yaw;
    private final List<double[]> samples = new ArrayList();
@@ -40,7 +41,7 @@ public final class SpeedTest {
    private Phase phase;
    private int ticks;
    private int stillFor;
-   private class_243 last;
+   private Vec3 last;
    private boolean movedYet;
    private WalkerEntity walker;
 
@@ -61,29 +62,29 @@ public final class SpeedTest {
       return attributeOf(leg) > (double)0.0F;
    }
 
-   private SpeedTest(class_3222 player, class_2338 startPos, class_2338 finishPos) {
+   private SpeedTest(ServerPlayer player, BlockPos startPos, BlockPos finishPos) {
       this.player = player;
       this.startPos = startPos;
       this.finishPos = finishPos;
-      this.start = class_243.method_24955(startPos);
-      class_243 end = class_243.method_24955(finishPos);
-      class_243 flat = new class_243(end.field_1352 - this.start.field_1352, (double)0.0F, end.field_1350 - this.start.field_1350);
-      this.length = flat.method_1033();
-      this.axis = this.length < 1.0E-6 ? new class_243((double)0.0F, (double)0.0F, (double)1.0F) : flat.method_1021((double)1.0F / this.length);
-      this.yaw = (float)(Math.atan2(this.axis.field_1350, this.axis.field_1352) * (180D / Math.PI)) - 90.0F;
+      this.start = Vec3.atBottomCenterOf(startPos);
+      Vec3 end = Vec3.atBottomCenterOf(finishPos);
+      Vec3 flat = new Vec3(end.x - this.start.x, (double)0.0F, end.z - this.start.z);
+      this.length = flat.length();
+      this.axis = this.length < 1.0E-6 ? new Vec3((double)0.0F, (double)0.0F, (double)1.0F) : flat.scale((double)1.0F / this.length);
+      this.yaw = (float)(Math.atan2(this.axis.z, this.axis.x) * (180D / Math.PI)) - 90.0F;
    }
 
    public static boolean running() {
       return active != null;
    }
 
-   public static void start(class_3222 player, class_2338 from, class_2338 to) {
+   public static void start(ServerPlayer player, BlockPos from, BlockPos to) {
       SpeedTest test = new SpeedTest(player, from, to);
       if (test.length < (double)8.0F) {
          say(player, "Тропа коротка: нужно хотя бы 8 блоков, лучше 30");
       } else {
          active = test;
-         McFriend.LOGGER.info("=== ЗАМЕР СКОРОСТИ: {} -> {}, длина {} бл ===", new Object[]{from.method_23854(), to.method_23854(), String.format("%.2f", test.length)});
+         McFriend.LOGGER.info("=== ЗАМЕР СКОРОСТИ: {} -> {}, длина {} бл ===", new Object[]{from.toShortString(), to.toShortString(), String.format("%.2f", test.length)});
          test.beginLeg(0);
       }
    }
@@ -99,7 +100,7 @@ public final class SpeedTest {
 
    private void restoreWalker() {
       if (this.walker != null) {
-         this.walker.method_5996(class_5134.field_23719).method_6192(0.27738461538461534);
+         this.walker.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.27738461538461534);
          this.walker.applyDefaultSpeed();
          McFriend.LOGGER.info("Ходок возвращён в боевое: база {} + признак бега", String.format("%.4f", 0.27738461538461534));
       }
@@ -130,30 +131,30 @@ public final class SpeedTest {
          this.summary.add("Ходок: не найден");
          this.nextLeg();
       } else {
-         class_2338 aside = this.findAside();
+         BlockPos aside = this.findAside();
          if (isWalker(leg)) {
-            this.walker.method_5728(false);
-            this.walker.method_5996(class_5134.field_23719).method_6192(attributeOf(leg));
+            this.walker.setSprinting(false);
+            this.walker.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(attributeOf(leg));
             this.walker.stop();
-            this.walker.method_5808(this.start.field_1352, (double)this.startPos.method_10264(), this.start.field_1350, this.yaw, 0.0F);
-            this.walker.method_5636(this.yaw);
-            this.walker.method_18799(class_243.field_1353);
+            this.walker.moveTo(this.start.x, (double)this.startPos.getY(), this.start.z, this.yaw, 0.0F);
+            this.walker.setYBodyRot(this.yaw);
+            this.walker.setDeltaMovement(Vec3.ZERO);
             if (aside != null) {
-               this.player.field_13987.method_14363((double)aside.method_10263() + (double)0.5F, (double)aside.method_10264(), (double)aside.method_10260() + (double)0.5F, this.yaw, 0.0F);
+               this.player.connection.teleport((double)aside.getX() + (double)0.5F, (double)aside.getY(), (double)aside.getZ() + (double)0.5F, this.yaw, 0.0F);
             }
          } else {
             if (this.walker != null) {
                this.walker.stop();
                if (aside != null) {
-                  this.walker.method_5808((double)aside.method_10263() + (double)0.5F, (double)aside.method_10264(), (double)aside.method_10260() + (double)0.5F, this.yaw, 0.0F);
-                  this.walker.method_18799(class_243.field_1353);
+                  this.walker.moveTo((double)aside.getX() + (double)0.5F, (double)aside.getY(), (double)aside.getZ() + (double)0.5F, this.yaw, 0.0F);
+                  this.walker.setDeltaMovement(Vec3.ZERO);
                }
             }
 
-            this.player.field_13987.method_14363(this.start.field_1352, (double)this.startPos.method_10264(), this.start.field_1350, this.yaw, 0.0F);
+            this.player.connection.teleport(this.start.x, (double)this.startPos.getY(), this.start.z, this.yaw, 0.0F);
          }
 
-         this.player.method_18799(class_243.field_1353);
+         this.player.setDeltaMovement(Vec3.ZERO);
          say(this.player, name(leg) + " — приготовься, отпусти клавиши");
       }
    }
@@ -176,7 +177,7 @@ public final class SpeedTest {
       if (this.ticks >= 80) {
          this.phase = Phase.RUNNING;
          this.ticks = 0;
-         this.last = this.subject().method_19538();
+         this.last = this.subject().position();
          Leg leg = Leg.values()[this.legIndex];
          if (isWalker(leg)) {
             this.walker.sendTo(this.finishPos);
@@ -224,18 +225,18 @@ public final class SpeedTest {
    }
 
    private double sample() {
-      class_243 now = this.subject().method_19538();
-      double dx = now.field_1352 - this.last.field_1352;
-      double dz = now.field_1350 - this.last.field_1350;
+      Vec3 now = this.subject().position();
+      double dx = now.x - this.last.x;
+      double dz = now.z - this.last.z;
       double speed = Math.sqrt(dx * dx + dz * dz);
-      double along = (now.field_1352 - this.start.field_1352) * this.axis.field_1352 + (now.field_1350 - this.start.field_1350) * this.axis.field_1350;
+      double along = (now.x - this.start.x) * this.axis.x + (now.z - this.start.z) * this.axis.z;
       this.samples.add(new double[]{along, speed, this.phase == Phase.RUNNING ? (double)1.0F : (double)0.0F});
       this.last = now;
       return along;
    }
 
-   private class_1297 subject() {
-      return (class_1297)(isWalker(Leg.values()[this.legIndex]) ? this.walker : this.player);
+   private Entity subject() {
+      return (Entity)(isWalker(Leg.values()[this.legIndex]) ? this.walker : this.player);
    }
 
    private void nextLeg() {
@@ -332,14 +333,14 @@ public final class SpeedTest {
       }
    }
 
-   private class_2338 findAside() {
+   private BlockPos findAside() {
       int[][] tries = new int[][]{{-3, 0}, {3, 0}, {-2, 0}, {2, 0}, {0, -3}, {0, -5}};
 
       for(int[] shift : tries) {
-         double x = this.start.field_1352 - this.axis.field_1350 * (double)shift[0] + this.axis.field_1352 * (double)shift[1];
-         double z = this.start.field_1350 + this.axis.field_1352 * (double)shift[0] + this.axis.field_1350 * (double)shift[1];
-         class_2338 spot = class_2338.method_49637(x, (double)this.startPos.method_10264(), z);
-         if (Terrain.standable(this.player.method_37908(), spot, 1.8)) {
+         double x = this.start.x - this.axis.z * (double)shift[0] + this.axis.x * (double)shift[1];
+         double z = this.start.z + this.axis.x * (double)shift[0] + this.axis.z * (double)shift[1];
+         BlockPos spot = BlockPos.containing(x, (double)this.startPos.getY(), z);
+         if (Terrain.standable(this.player.level(), spot, 1.8)) {
             return spot;
          }
       }
@@ -349,8 +350,8 @@ public final class SpeedTest {
    }
 
    private WalkerEntity findWalker() {
-      class_238 around = (new class_238(this.startPos)).method_1014((double)256.0F);
-      List<WalkerEntity> found = ((class_3218)this.player.method_37908()).method_18467(WalkerEntity.class, around);
+      AABB around = (new AABB(this.startPos)).inflate((double)256.0F);
+      List<WalkerEntity> found = ((ServerLevel)this.player.level()).getEntitiesOfClass(WalkerEntity.class, around);
       return found.isEmpty() ? null : (WalkerEntity)found.get(0);
    }
 
@@ -366,8 +367,8 @@ public final class SpeedTest {
       return var10000;
    }
 
-   private static void say(class_3222 player, String text) {
-      player.method_7353(class_2561.method_43470("[замер] " + text), true);
+   private static void say(ServerPlayer player, String text) {
+      player.displayClientMessage(Component.literal("[замер] " + text), true);
    }
 
    private static enum Leg {

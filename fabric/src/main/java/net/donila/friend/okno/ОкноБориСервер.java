@@ -1,5 +1,14 @@
 package net.donila.friend.okno;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.Container;
+
+
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Objects;
@@ -15,13 +24,6 @@ import net.donila.friend.task.Получил;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_1263;
-import net.minecraft.class_1703;
-import net.minecraft.class_1802;
-import net.minecraft.class_2561;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_747;
 import net.minecraft.server.MinecraftServer;
 
 public final class ОкноБориСервер {
@@ -42,14 +44,14 @@ public final class ОкноБориСервер {
       ServerTickEvents.END_SERVER_TICK.register(ОкноБориСервер::тик);
    }
 
-   public static BoryaEntity чей(class_3222 игрок) {
-      Stream var10000 = игрок.method_51469().method_18198(ModEntities.BORYA, (б) -> б.method_5805()).stream();
+   public static BoryaEntity чей(ServerPlayer игрок) {
+      Stream var10000 = игрок.serverLevel().getEntities(ModEntities.BORYA, (б) -> б.isAlive()).stream();
       Objects.requireNonNull(игрок);
-      BoryaEntity тут = (BoryaEntity)var10000.min(Comparator.comparingDouble(игрок::method_5858)).orElse((Object)null);
-      if (тут == null && !ДругойМир.верхний(игрок.method_51469())) {
-         for(class_3218 мир : игрок.field_13995.method_3738()) {
+      BoryaEntity тут = (BoryaEntity)var10000.min(Comparator.comparingDouble(игрок::distanceToSqr)).orElse((Object)null);
+      if (тут == null && !ДругойМир.верхний(игрок.serverLevel())) {
+         for(ServerLevel мир : игрок.server.getAllLevels()) {
             if (тут == null && ДругойМир.верхний(мир)) {
-               тут = (BoryaEntity)мир.method_18198(ModEntities.BORYA, (б) -> б.method_5805()).stream().findFirst().orElse((Object)null);
+               тут = (BoryaEntity)мир.getEntities(ModEntities.BORYA, (б) -> б.isAlive()).stream().findFirst().orElse((Object)null);
             }
          }
       }
@@ -57,16 +59,16 @@ public final class ОкноБориСервер {
       return тут;
    }
 
-   static void открыть(class_3222 игрок) {
+   static void открыть(ServerPlayer игрок) {
       BoryaEntity боря = чей(игрок);
       if (боря == null) {
-         игрок.method_7353(class_2561.method_43470("Бори в этом мире нет"), true);
+         игрок.displayClientMessage(Component.literal("Бори в этом мире нет"), true);
       } else {
-         игрок.method_17355(new class_747((id, твой, кто) -> new ОкноБори(id, твой, боря), class_2561.method_43470("Боря")));
+         игрок.openMenu(new SimpleMenuProvider((id, твой, кто) -> new ОкноБори(id, твой, боря), Component.literal("Боря")));
          ServerPlayNetworking.send(игрок, ОкноБориСостояние.из(боря));
          ServerPlayNetworking.send(игрок, ОкноБориФигура.из(боря));
          ServerPlayNetworking.send(игрок, ОкноБориСущества.из(боря));
-         class_1703 var3 = игрок.field_7512;
+         AbstractContainerMenu var3 = игрок.containerMenu;
          if (var3 instanceof ОкноБори) {
             ОкноБори окно = (ОкноБори)var3;
             послатьМир(игрок, окно);
@@ -75,7 +77,7 @@ public final class ОкноБориСервер {
       }
    }
 
-   static void послатьМир(class_3222 игрок, ОкноБори окно) {
+   static void послатьМир(ServerPlayer игрок, ОкноБори окно) {
       ОкноБориМир мир = окно.чей() == null ? null : МирВокругБори.что(окно.мир, окно.чей());
       if (мир != null) {
          ServerPlayNetworking.send(игрок, мир);
@@ -85,13 +87,13 @@ public final class ОкноБориСервер {
 
    static Set<Integer> вРуках(BoryaEntity боря) {
       Set<Integer> заняты = new HashSet();
-      int правая = МешокБори.своя(боря.method_6047());
+      int правая = МешокБори.своя(боря.getMainHandItem());
       if (правая >= 0 && правая != 35) {
          заняты.add(правая);
       }
 
       Task дело = боря.tasks().current();
-      if (боря.method_6079().method_31574(class_1802.field_8255) && !(дело instanceof Получил) && !(дело instanceof Вернуть)) {
+      if (боря.getOffhandItem().is(Items.SHIELD) && !(дело instanceof Получил) && !(дело instanceof Вернуть)) {
          заняты.add(34);
       }
 
@@ -99,8 +101,8 @@ public final class ОкноБориСервер {
    }
 
    static void тик(MinecraftServer сервер) {
-      for(class_3222 игрок : сервер.method_3760().method_14571()) {
-         class_1703 var4 = игрок.field_7512;
+      for(ServerPlayer игрок : сервер.getPlayerList().getPlayers()) {
+         AbstractContainerMenu var4 = игрок.containerMenu;
          if (var4 instanceof ОкноБори окно) {
             if (окно.чей() != null) {
                ServerPlayNetworking.send(игрок, ОкноБориФигура.из(окно.чей()));
@@ -109,9 +111,9 @@ public final class ОкноБориСервер {
          }
       }
 
-      if (сервер.method_3780() % 5 == 0) {
-         for(class_3222 игрок : сервер.method_3760().method_14571()) {
-            class_1703 var16 = игрок.field_7512;
+      if (сервер.getTickCount() % 5 == 0) {
+         for(ServerPlayer игрок : сервер.getPlayerList().getPlayers()) {
+            AbstractContainerMenu var16 = игрок.containerMenu;
             if (var16 instanceof ОкноБори) {
                ОкноБори окно = (ОкноБори)var16;
                послатьМир(игрок, окно);
@@ -119,10 +121,10 @@ public final class ОкноБориСервер {
          }
       }
 
-      if (сервер.method_3780() % 10 == 0) {
-         for(class_3218 мир : сервер.method_3738()) {
-            for(BoryaEntity боря : мир.method_18198(ModEntities.BORYA, (б) -> б.method_5805())) {
-               class_1263 var6 = боря.bag();
+      if (сервер.getTickCount() % 10 == 0) {
+         for(ServerLevel мир : сервер.getAllLevels()) {
+            for(BoryaEntity боря : мир.getEntities(ModEntities.BORYA, (б) -> б.isAlive())) {
+               Container var6 = боря.bag();
                if (var6 instanceof МешокБори) {
                   МешокБори мешок = (МешокБори)var6;
                   мешок.прибрать(вРуках(боря));
@@ -130,8 +132,8 @@ public final class ОкноБориСервер {
             }
          }
 
-         for(class_3222 игрок : сервер.method_3760().method_14571()) {
-            class_1703 var18 = игрок.field_7512;
+         for(ServerPlayer игрок : сервер.getPlayerList().getPlayers()) {
+            AbstractContainerMenu var18 = игрок.containerMenu;
             if (var18 instanceof ОкноБори) {
                ОкноБори окно = (ОкноБори)var18;
                if (окно.чей() != null) {

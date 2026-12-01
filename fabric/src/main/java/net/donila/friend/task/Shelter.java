@@ -1,5 +1,19 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.core.Direction;
+
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,20 +32,6 @@ import net.donila.friend.move.Route;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.move.Thinker;
 import net.donila.friend.perception.Weather;
-import net.minecraft.class_1937;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2382;
-import net.minecraft.class_2397;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3481;
-import net.minecraft.class_1959.class_1963;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_2902.class_2903;
-
 public final class Shelter {
    public static final double ДОМ = (double)24.0F;
    public static final int ДАЛЬ = 100;
@@ -44,18 +44,18 @@ public final class Shelter {
    static final int РЯДОМ_С_НЕУДАЧЕЙ = 3;
    static final double ОТОШЁЛ = (double)8.0F;
    static final int ЗАНОВО = 200;
-   static final List<class_2248> ПЕЧКИ;
+   static final List<Block> ПЕЧКИ;
    private Шаг шаг;
-   private class_2338 откуда;
+   private BlockPos откуда;
    private long начат;
    private int кольцо;
    private int вКольце;
    private final List<Место> кандидаты;
-   private final List<class_2338> неудачи;
-   private final Set<class_2338> безВыхода;
-   private final Map<class_2338, Long> плохие;
+   private final List<BlockPos> неудачи;
+   private final Set<BlockPos> безВыхода;
+   private final Map<BlockPos, Long> плохие;
    static final int ПЛОХОЕ = 1200;
-   private class_2338 спрятался;
+   private BlockPos спрятался;
    private Thinker дорога;
    private Место пробуем;
    private Место вДоме;
@@ -74,11 +74,11 @@ public final class Shelter {
       this.итог = "";
    }
 
-   public class_2338 спрятался() {
+   public BlockPos спрятался() {
       return this.спрятался;
    }
 
-   void спрятался(class_2338 где) {
+   void спрятался(BlockPos где) {
       this.спрятался = где;
    }
 
@@ -116,8 +116,8 @@ public final class Shelter {
 
    public void искать(BoryaEntity who) {
       this.бросить();
-      this.откуда = who.method_24515();
-      this.начат = who.method_37908().method_8510();
+      this.откуда = who.blockPosition();
+      this.начат = who.level().getGameTime();
       this.кольцо = 0;
       this.вКольце = 0;
       this.путей = 0;
@@ -127,7 +127,7 @@ public final class Shelter {
       this.безВыхода.clear();
       this.нашёл = null;
       this.вДоме = null;
-      long сейчас = who.method_37908().method_8510();
+      long сейчас = who.level().getGameTime();
       this.плохие.values().removeIf((до) -> до <= сейчас);
       this.неудачи.addAll(this.плохие.keySet());
       this.вДоме = вДоме(who);
@@ -139,14 +139,14 @@ public final class Shelter {
          this.пробовать(who, this.вДоме);
          this.шаг = Шаг.ДОМ;
       } else if (сухоТут(who)) {
-         this.нашёл(who, new Место(who.method_24515(), Вид.ТУТ, (double)0.0F, 0));
+         this.нашёл(who, new Место(who.blockPosition(), Вид.ТУТ, (double)0.0F, 0));
       } else {
          this.шаг = Шаг.КОЛЬЦА;
       }
    }
 
-   public void неудача(BoryaEntity who, class_2338 где) {
-      this.плохие.put(где, who.method_37908().method_8510() + 1200L);
+   public void неудача(BoryaEntity who, BlockPos где) {
+      this.плохие.put(где, who.level().getGameTime() + 1200L);
       this.искать(who);
    }
 
@@ -160,8 +160,8 @@ public final class Shelter {
    }
 
    public void tick(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          Weather.Сводка погода = who.погода().сейчас();
          boolean дождь = погода.что() == Weather.Осадки.ДОЖДЬ || погода.что() == Weather.Осадки.ГРОЗА;
          boolean нужно = дождь && (погода.где() == Weather.Где.НА_НЁМ || погода.где() == Weather.Где.УКРЫТ);
@@ -173,13 +173,13 @@ public final class Shelter {
             this.спрятался = null;
          } else {
             if (this.спрятался == null && who.погода().вУкрытии()) {
-               this.спрятался = who.method_24515();
+               this.спрятался = who.blockPosition();
             }
 
             if (!(who.tasks().current() instanceof Hide)) {
-               long сейчас = мир.method_8510();
+               long сейчас = мир.getGameTime();
                boolean вытолкнули = this.шаг == Шаг.НАШЁЛ && this.нашёл.вид() == Вид.ТУТ && погода.где() == Weather.Где.НА_НЁМ;
-               boolean устарел = this.шаг == Шаг.НЕ_ИЩЕТ || вытолкнули || (this.шаг == Шаг.НАШЁЛ || this.шаг == Шаг.НЕТ) && (сейчас - this.начат >= 200L || Math.sqrt(who.method_24515().method_10262(this.откуда)) > (double)8.0F);
+               boolean устарел = this.шаг == Шаг.НЕ_ИЩЕТ || вытолкнули || (this.шаг == Шаг.НАШЁЛ || this.шаг == Шаг.НЕТ) && (сейчас - this.начат >= 200L || Math.sqrt(who.blockPosition().distSqr(this.откуда)) > (double)8.0F);
                if (устарел) {
                   this.искать(who);
                }
@@ -201,18 +201,18 @@ public final class Shelter {
    static Место вДоме(BoryaEntity who) {
       HomeMemory.Дом дом = who.дом().дом();
       if (дом != null) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
-            double даль = Math.hypot(дом.x() - who.method_23317(), дом.z() - who.method_23321());
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
+            double даль = Math.hypot(дом.x() - who.getX(), дом.z() - who.getZ());
             if (даль > (double)24.0F) {
                return null;
             }
 
             Zones.Зона зона = new Zones.Зона(вДвойные(дом.углыX()), вДвойные(дом.углыZ()), дом.низ(), дом.верх(), 0);
-            List<class_2338> места = new ArrayList();
+            List<BlockPos> места = new ArrayList();
 
-            for(class_2338 м : HomeGuess.места(мир, зона, (double)who.method_17682())) {
+            for(BlockPos м : HomeGuess.места(мир, зона, (double)who.getBbHeight())) {
                if (сухо(мир, м)) {
                   места.add(м);
                }
@@ -222,18 +222,18 @@ public final class Shelter {
                return null;
             }
 
-            class_2338 печка = печка(мир, дом);
-            class_2338 куда;
+            BlockPos печка = печка(мир, дом);
+            BlockPos куда;
             if (печка != null) {
-               куда = (class_2338)места.stream().min(Comparator.comparingDouble((мx) -> мx.method_10262(печка))).orElseThrow();
+               куда = (BlockPos)места.stream().min(Comparator.comparingDouble((мx) -> мx.distSqr(печка))).orElseThrow();
             } else {
-               double x = места.stream().mapToDouble(class_2382::method_10263).average().orElse((double)0.0F);
-               double y = места.stream().mapToDouble(class_2382::method_10264).average().orElse((double)0.0F);
-               double z = места.stream().mapToDouble(class_2382::method_10260).average().orElse((double)0.0F);
-               куда = (class_2338)места.stream().min(Comparator.comparingDouble((мx) -> мx.method_10268(x, y, z))).orElseThrow();
+               double x = места.stream().mapToDouble(Vec3i::getX).average().orElse((double)0.0F);
+               double y = места.stream().mapToDouble(Vec3i::getY).average().orElse((double)0.0F);
+               double z = места.stream().mapToDouble(Vec3i::getZ).average().orElse((double)0.0F);
+               куда = (BlockPos)места.stream().min(Comparator.comparingDouble((мx) -> мx.distToCenterSqr(x, y, z))).orElseThrow();
             }
 
-            return new Место(куда, печка != null ? Вид.ДОМ_У_ПЕЧКИ : Вид.ДОМ, Math.sqrt(who.method_24515().method_10262(куда)), 0);
+            return new Место(куда, печка != null ? Вид.ДОМ_У_ПЕЧКИ : Вид.ДОМ, Math.sqrt(who.blockPosition().distSqr(куда)), 0);
          }
       }
 
@@ -252,21 +252,21 @@ public final class Shelter {
 
    public static boolean дома(BoryaEntity who) {
       HomeMemory.Дом дом = who.дом().дом();
-      if (дом != null && !(who.method_23318() < (double)(дом.низ() - 1)) && !(who.method_23318() > (double)(дом.верх() + 1))) {
+      if (дом != null && !(who.getY() < (double)(дом.низ() - 1)) && !(who.getY() > (double)(дом.верх() + 1))) {
          Zones.Зона зона = new Zones.Зона(вДвойные(дом.углыX()), вДвойные(дом.углыZ()), дом.низ(), дом.верх(), 0);
-         return HomeGuess.внутри(зона, who.method_23317(), who.method_23321());
+         return HomeGuess.внутри(зона, who.getX(), who.getZ());
       } else {
          return false;
       }
    }
 
-   public static class_2338 печкаДома(BoryaEntity who) {
+   public static BlockPos печкаДома(BoryaEntity who) {
       HomeMemory.Дом дом = who.дом().дом();
-      class_2338 var10000;
+      BlockPos var10000;
       if (дом != null) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             var10000 = печка(мир, дом);
             return var10000;
          }
@@ -276,7 +276,7 @@ public final class Shelter {
       return var10000;
    }
 
-   private static class_2338 печка(class_3218 мир, HomeMemory.Дом дом) {
+   private static BlockPos печка(ServerLevel мир, HomeMemory.Дом дом) {
       double минX = Double.MAX_VALUE;
       double максX = -Double.MAX_VALUE;
       double минZ = Double.MAX_VALUE;
@@ -289,19 +289,19 @@ public final class Shelter {
          максZ = Math.max(максZ, (double)дом.углыZ()[i]);
       }
 
-      class_2338 лучшая = null;
+      BlockPos лучшая = null;
       double лучше = Double.MAX_VALUE;
-      class_2338.class_2339 где = new class_2338.class_2339();
+      BlockPos.MutableBlockPos где = new BlockPos.MutableBlockPos();
 
       for(int x = (int)Math.floor(минX); x <= (int)Math.ceil(максX); ++x) {
          for(int z = (int)Math.floor(минZ); z <= (int)Math.ceil(максZ); ++z) {
             for(int y = дом.низ(); y <= дом.верх(); ++y) {
-               class_2680 блок = мир.method_8320(где.method_10103(x, y, z));
-               if (ПЕЧКИ.contains(блок.method_26204())) {
+               BlockState блок = мир.getBlockState(где.set(x, y, z));
+               if (ПЕЧКИ.contains(блок.getBlock())) {
                   double д = Math.hypot((double)x + (double)0.5F - дом.x(), (double)z + (double)0.5F - дом.z());
                   if (д < лучше) {
                      лучше = д;
-                     лучшая = где.method_10062();
+                     лучшая = где.immutable();
                   }
                }
             }
@@ -311,7 +311,7 @@ public final class Shelter {
       return лучшая;
    }
 
-   private void кольца(BoryaEntity who, class_3218 мир) {
+   private void кольца(BoryaEntity who, ServerLevel мир) {
       int осталось = 400;
 
       while(осталось > 0) {
@@ -332,11 +332,11 @@ public final class Shelter {
             int[] dxz = наКольце(r, this.вКольце);
             if (dxz[0] * dxz[0] + dxz[1] * dxz[1] <= 10000) {
                ++this.столбов;
-               class_2338 сухая = вСтолбе(мир, this.откуда, this.откуда.method_10263() + dxz[0], this.откуда.method_10260() + dxz[1], (double)who.method_17682());
+               BlockPos сухая = вСтолбе(мир, this.откуда, this.откуда.getX() + dxz[0], this.откуда.getZ() + dxz[1], (double)who.getBbHeight());
                if (сухая != null && !this.уНеудачи(сухая)) {
-                  class_2338 глубже = вглубь(мир, сухая, (double)who.method_17682());
+                  BlockPos глубже = вглубь(мир, сухая, (double)who.getBbHeight());
                   Вид вид = !подКрышей(мир, глубже) ? Вид.СУХО : (подЛиствой(мир, глубже) ? Вид.ЛИСТВА : Вид.КРЫША);
-                  this.кандидаты.add(new Место(глубже, вид, Math.sqrt(this.откуда.method_10262(сухая)), 0));
+                  this.кандидаты.add(new Место(глубже, вид, Math.sqrt(this.откуда.distSqr(сухая)), 0));
                }
             }
 
@@ -376,18 +376,18 @@ public final class Shelter {
       }
    }
 
-   static class_2338 вСтолбе(class_3218 мир, class_2338 откуда, int x, int z, double рост) {
-      if (!мир.method_8393(x >> 4, z >> 4)) {
+   static BlockPos вСтолбе(ServerLevel мир, BlockPos откуда, int x, int z, double рост) {
+      if (!мир.hasChunk(x >> 4, z >> 4)) {
          return null;
       } else {
-         int верх = мир.method_8624(class_2903.field_13203, x, z);
-         int низ = Math.max(верх - 12, откуда.method_10264() - 24);
-         class_2338.class_2339 где = new class_2338.class_2339();
+         int верх = мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+         int низ = Math.max(верх - 12, откуда.getY() - 24);
+         BlockPos.MutableBlockPos где = new BlockPos.MutableBlockPos();
 
-         for(int y = Math.min(верх, откуда.method_10264() + 24); y >= низ; --y) {
-            где.method_10103(x, y, z);
-            if (мир.method_8316(где).method_15769() && Terrain.standable(мир, где, рост) && сухо(мир, где)) {
-               return где.method_10062();
+         for(int y = Math.min(верх, откуда.getY() + 24); y >= низ; --y) {
+            где.set(x, y, z);
+            if (мир.getFluidState(где).isEmpty() && Terrain.standable(мир, где, рост) && сухо(мир, где)) {
+               return где.immutable();
             }
          }
 
@@ -395,18 +395,18 @@ public final class Shelter {
       }
    }
 
-   static class_2338 вглубь(class_3218 мир, class_2338 клетка, double рост) {
-      class_2338 лучшая = клетка;
+   static BlockPos вглубь(ServerLevel мир, BlockPos клетка, double рост) {
+      BlockPos лучшая = клетка;
       int больше = сухихВокруг(мир, клетка, рост);
       double ближе = (double)0.0F;
 
       for(int dx = -2; dx <= 2; ++dx) {
          for(int dz = -2; dz <= 2; ++dz) {
             for(int dy = -1; dy <= 1; ++dy) {
-               class_2338 та = клетка.method_10069(dx, dy, dz);
-               if (!та.equals(клетка) && мир.method_8316(та).method_15769() && Terrain.standable(мир, та, рост) && сухо(мир, та)) {
+               BlockPos та = клетка.offset(dx, dy, dz);
+               if (!та.equals(клетка) && мир.getFluidState(та).isEmpty() && Terrain.standable(мир, та, рост) && сухо(мир, та)) {
                   int сухих = сухихВокруг(мир, та, рост);
-                  double даль = Math.sqrt(та.method_10262(клетка));
+                  double даль = Math.sqrt(та.distSqr(клетка));
                   if (сухих > больше || сухих == больше && даль < ближе) {
                      лучшая = та;
                      больше = сухих;
@@ -420,12 +420,12 @@ public final class Shelter {
       return лучшая;
    }
 
-   private static int сухихВокруг(class_3218 мир, class_2338 клетка, double рост) {
+   private static int сухихВокруг(ServerLevel мир, BlockPos клетка, double рост) {
       int сухих = 0;
 
       for(int dx = -1; dx <= 1; ++dx) {
          for(int dz = -1; dz <= 1; ++dz) {
-            class_2338 сосед = клетка.method_10069(dx, 0, dz);
+            BlockPos сосед = клетка.offset(dx, 0, dz);
             if ((dx != 0 || dz != 0) && Terrain.standable(мир, сосед, рост) && сухо(мир, сосед)) {
                ++сухих;
             }
@@ -435,19 +435,19 @@ public final class Shelter {
       return сухих;
    }
 
-   static boolean сухо(class_3218 мир, class_2338 ноги) {
-      return Weather.падает(мир, ноги) == class_1963.field_9384 && Weather.падает(мир, ноги.method_10084()) == class_1963.field_9384 && (подКрышей(мир, ноги) || мир.method_8419());
+   static boolean сухо(ServerLevel мир, BlockPos ноги) {
+      return Weather.падает(мир, ноги) == Biome.Precipitation.NONE && Weather.падает(мир, ноги.above()) == Biome.Precipitation.NONE && (подКрышей(мир, ноги) || мир.isRaining());
    }
 
-   static boolean подКрышей(class_3218 мир, class_2338 ноги) {
-      return мир.method_8598(class_2903.field_13197, ноги).method_10264() > ноги.method_10264() + 1;
+   static boolean подКрышей(ServerLevel мир, BlockPos ноги) {
+      return мир.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, ноги).getY() > ноги.getY() + 1;
    }
 
    private static boolean сухоТут(BoryaEntity who) {
-      class_1937 var2 = who.method_37908();
+      Level var2 = who.level();
       boolean var10000;
-      if (var2 instanceof class_3218 мир) {
-         if (сухо(мир, who.method_24515())) {
+      if (var2 instanceof ServerLevel мир) {
+         if (сухо(мир, who.blockPosition())) {
             var10000 = true;
             return var10000;
          }
@@ -457,17 +457,17 @@ public final class Shelter {
       return var10000;
    }
 
-   private static boolean подЛиствой(class_3218 мир, class_2338 ноги) {
-      class_2338.class_2339 где = new class_2338.class_2339();
-      int верх = мир.method_8598(class_2903.field_13197, ноги).method_10264();
+   private static boolean подЛиствой(ServerLevel мир, BlockPos ноги) {
+      BlockPos.MutableBlockPos где = new BlockPos.MutableBlockPos();
+      int верх = мир.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, ноги).getY();
 
-      for(int y = ноги.method_10264() + 2; y < верх; ++y) {
-         class_2680 блок = мир.method_8320(где.method_10103(ноги.method_10263(), y, ноги.method_10260()));
-         if (блок.method_26204() instanceof class_2397) {
+      for(int y = ноги.getY() + 2; y < верх; ++y) {
+         BlockState блок = мир.getBlockState(где.set(ноги.getX(), y, ноги.getZ()));
+         if (блок.getBlock() instanceof LeavesBlock) {
             return true;
          }
 
-         if (блок.method_51366() || !блок.method_26227().method_15769()) {
+         if (блок.blocksMotion() || !блок.getFluidState().isEmpty()) {
             return false;
          }
       }
@@ -475,9 +475,9 @@ public final class Shelter {
       return false;
    }
 
-   private boolean уНеудачи(class_2338 где) {
-      for(class_2338 н : this.неудачи) {
-         if (н.method_19455(где) <= 3) {
+   private boolean уНеудачи(BlockPos где) {
+      for(BlockPos н : this.неудачи) {
+         if (н.distManhattan(где) <= 3) {
             return true;
          }
       }
@@ -502,12 +502,12 @@ public final class Shelter {
 
          Место м = (Место)this.кандидаты.get(0);
          boolean знаю = this.безВыхода.contains(м.где());
-         class_1937 var6 = who.method_37908();
-         if (var6 instanceof class_3218 мир) {
-            if (!this.выход(мир, м.где(), (double)who.method_17682())) {
+         Level var6 = who.level();
+         if (var6 instanceof ServerLevel мир) {
+            if (!this.выход(мир, м.где(), (double)who.getBbHeight())) {
                this.кандидаты.remove(0);
                if (!знаю) {
-                  McFriend.LOGGER.info("Боря: укрытие {} в {} — выхода на улицу нет", м.вид().слово, м.где().method_23854());
+                  McFriend.LOGGER.info("Боря: укрытие {} в {} — выхода на улицу нет", м.вид().слово, м.где().toShortString());
                }
                continue;
             }
@@ -524,39 +524,39 @@ public final class Shelter {
       }
    }
 
-   private boolean выход(class_3218 мир, class_2338 откуда, double рост) {
+   private boolean выход(ServerLevel мир, BlockPos откуда, double рост) {
       if (this.безВыхода.contains(откуда)) {
          return false;
       } else if (!подКрышей(мир, откуда)) {
          return true;
       } else {
-         Map<class_2338, Integer> шагов = new HashMap();
-         ArrayDeque<class_2338> очередь = new ArrayDeque();
+         Map<BlockPos, Integer> шагов = new HashMap();
+         ArrayDeque<BlockPos> очередь = new ArrayDeque();
          шагов.put(откуда, 0);
          очередь.add(откуда);
          boolean упёрся = false;
-         List<class_2338> куда = new ArrayList(6);
+         List<BlockPos> куда = new ArrayList(6);
 
          while(!очередь.isEmpty()) {
-            class_2338 тут = (class_2338)очередь.poll();
+            BlockPos тут = (BlockPos)очередь.poll();
             int ш = (Integer)шагов.get(тут);
             if (ш >= 24) {
                упёрся = true;
             } else {
                куда.clear();
 
-               for(class_2350 к : class_2353.field_11062) {
+               for(Direction к : Direction.Plane.HORIZONTAL) {
                   for(int dy = 1; dy >= -3; --dy) {
-                     куда.add(тут.method_10069(к.method_10148(), dy, к.method_10165()));
+                     куда.add(тут.offset(к.getStepX(), dy, к.getStepZ()));
                   }
                }
 
-               куда.add(тут.method_10084());
-               куда.add(тут.method_10074());
+               куда.add(тут.above());
+               куда.add(тут.below());
 
-               for(class_2338 та : куда) {
+               for(BlockPos та : куда) {
                   if (!шагов.containsKey(та)) {
-                     if (!мир.method_8393(та.method_10263() >> 4, та.method_10260() >> 4)) {
+                     if (!мир.hasChunk(та.getX() >> 4, та.getZ() >> 4)) {
                         упёрся = true;
                      } else if (шагнуть(мир, тут, та, рост)) {
                         if (!подКрышей(мир, та)) {
@@ -586,25 +586,25 @@ public final class Shelter {
       }
    }
 
-   private static boolean шагнуть(class_3218 мир, class_2338 тут, class_2338 та, double рост) {
+   private static boolean шагнуть(ServerLevel мир, BlockPos тут, BlockPos та, double рост) {
       if (!Terrain.standable(мир, та, рост)) {
          return false;
       } else {
          int клеток = Math.max(1, (int)Math.ceil(рост));
-         int dy = та.method_10264() - тут.method_10264();
-         if (та.method_10263() == тут.method_10263() && та.method_10260() == тут.method_10260()) {
+         int dy = та.getY() - тут.getY();
+         if (та.getX() == тут.getX() && та.getZ() == тут.getZ()) {
             return лазалка(мир, та) || dy > 0 && лазалка(мир, тут);
          } else if (dy > 0) {
             for(int k = 1; k <= клеток; ++k) {
-               if (!Terrain.passable(мир, тут.method_10086(k))) {
+               if (!Terrain.passable(мир, тут.above(k))) {
                   return false;
                }
             }
 
             return true;
          } else {
-            for(int y = та.method_10264() + клеток; y <= тут.method_10264() + клеток - 1; ++y) {
-               if (!Terrain.passable(мир, new class_2338(та.method_10263(), y, та.method_10260()))) {
+            for(int y = та.getY() + клеток; y <= тут.getY() + клеток - 1; ++y) {
+               if (!Terrain.passable(мир, new BlockPos(та.getX(), y, та.getZ()))) {
                   return false;
                }
             }
@@ -614,14 +614,14 @@ public final class Shelter {
       }
    }
 
-   private static boolean лазалка(class_3218 мир, class_2338 где) {
-      return мир.method_8320(где).method_26164(class_3481.field_22414);
+   private static boolean лазалка(ServerLevel мир, BlockPos где) {
+      return мир.getBlockState(где).is(BlockTags.CLIMBABLE);
    }
 
    private void пробовать(BoryaEntity who, Место место) {
       this.пробуем = место;
       ++this.путей;
-      this.дорога = Thinker.start(who.method_37908(), who.method_24515(), место.где(), who.body(), (double)0.0F, false);
+      this.дорога = Thinker.start(who.level(), who.blockPosition(), место.где(), who.body(), (double)0.0F, false);
    }
 
    private void ждатьДорогу(BoryaEntity who) {
@@ -631,11 +631,11 @@ public final class Shelter {
          if (ответ.reached()) {
             this.нашёл(who, new Место(this.пробуем.где(), this.пробуем.вид(), this.пробуем.даль(), ответ.size()));
          } else {
-            McFriend.LOGGER.info("Боря: укрытие {} в {} — не дойти: {}", new Object[]{this.пробуем.вид().слово, this.пробуем.где().method_23854(), ответ.why()});
+            McFriend.LOGGER.info("Боря: укрытие {} в {} — не дойти: {}", new Object[]{this.пробуем.вид().слово, this.пробуем.где().toShortString(), ответ.why()});
             this.неудачи.add(this.пробуем.где());
             if (this.шаг == Шаг.ДОМ) {
                if (сухоТут(who)) {
-                  this.нашёл(who, new Место(who.method_24515(), Вид.ТУТ, (double)0.0F, 0));
+                  this.нашёл(who, new Место(who.blockPosition(), Вид.ТУТ, (double)0.0F, 0));
                } else {
                   this.шаг = Шаг.КОЛЬЦА;
                }
@@ -651,7 +651,7 @@ public final class Shelter {
       this.нашёл = место;
       this.шаг = Шаг.НАШЁЛ;
       this.итог = "";
-      McFriend.LOGGER.info("Боря: укрытие — {} ({}; столбов {}, путей {})", new Object[]{место.словами(), место.где().method_23854(), this.столбов, this.путей});
+      McFriend.LOGGER.info("Боря: укрытие — {} ({}; столбов {}, путей {})", new Object[]{место.словами(), место.где().toShortString(), this.столбов, this.путей});
    }
 
    private void кончить(BoryaEntity who, String почему) {
@@ -661,7 +661,7 @@ public final class Shelter {
    }
 
    static {
-      ПЕЧКИ = List.of(class_2246.field_10181, class_2246.field_16334, class_2246.field_16333, class_2246.field_17350, class_2246.field_23860);
+      ПЕЧКИ = List.of(Blocks.FURNACE, Blocks.SMOKER, Blocks.BLAST_FURNACE, Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE);
    }
 
    public static enum Вид {
@@ -684,7 +684,7 @@ public final class Shelter {
       }
    }
 
-   public static record Место(class_2338 где, Вид вид, double даль, int ходов) {
+   public static record Место(BlockPos где, Вид вид, double даль, int ходов) {
       public String словами() {
          return this.вид == Вид.ТУТ ? this.вид.слово : String.format(Locale.ROOT, "%s, %.0f бл, ходов %d", this.вид.слово, this.даль, this.ходов);
       }

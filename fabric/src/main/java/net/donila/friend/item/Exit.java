@@ -1,75 +1,76 @@
 package net.donila.friend.item;
 
+import net.minecraft.world.InteractionHand;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionResultHolder;
+
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.move.Surface;
-import net.minecraft.class_1268;
-import net.minecraft.class_1271;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2561;
-import net.minecraft.class_3218;
-
-public class Exit extends class_1792 {
+public class Exit extends Item {
    private static final double SEARCH = (double)256.0F;
 
-   public Exit(class_1792.class_1793 properties) {
+   public Exit(Item.Properties properties) {
       super(properties);
    }
 
-   public class_1271<class_1799> method_7836(class_1937 level, class_1657 player, class_1268 hand) {
-      class_1799 held = player.method_5998(hand);
-      if (level.field_9236) {
-         return class_1271.method_22427(held);
+   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+      ItemStack held = player.getItemInHand(hand);
+      if (level.isClientSide) {
+         return InteractionResultHolder.success(held);
       } else {
-         List<WalkerEntity> walkers = level.method_18467(WalkerEntity.class, player.method_5829().method_1014((double)256.0F));
+         List<WalkerEntity> walkers = level.getEntitiesOfClass(WalkerEntity.class, player.getBoundingBox().inflate((double)256.0F));
          if (walkers.isEmpty()) {
             say(player, "Ходока рядом нет");
-            return class_1271.method_22431(held);
+            return InteractionResultHolder.fail(held);
          } else {
             Objects.requireNonNull(player);
-            walkers.sort(Comparator.comparingDouble(player::method_5858));
+            walkers.sort(Comparator.comparingDouble(player::distanceToSqr));
             WalkerEntity walker = (WalkerEntity)walkers.get(0);
-            class_2338 where = walker.method_24515();
-            if (Surface.outside((class_3218)level, where)) {
+            BlockPos where = walker.blockPosition();
+            if (Surface.outside((ServerLevel)level, where)) {
                say(player, "Он и так под открытым небом");
-               return class_1271.method_22431(held);
+               return InteractionResultHolder.fail(held);
             } else {
-               Surface.Exit exit = Surface.near((class_3218)level, where);
+               Surface.Exit exit = Surface.near((ServerLevel)level, where);
                if (exit != null) {
                   go(walker, player, where, exit);
-                  return class_1271.method_22427(held);
+                  return InteractionResultHolder.success(held);
                } else {
                   say(player, "Рядом выхода нет — ищу сушу по карте мира…");
-                  Surface.farLater((class_3218)level, where).thenAcceptAsync((far) -> {
-                     if (walker.method_5805() && !player.method_31481()) {
+                  Surface.farLater((ServerLevel)level, where).thenAcceptAsync((far) -> {
+                     if (walker.isAlive() && !player.isRemoved()) {
                         if (far == null) {
                            say(player, "Выхода наверх не нашёл даже по карте мира — вокруг вода");
                         } else {
                            go(walker, player, where, far);
                         }
                      }
-                  }, ((class_3218)level).method_8503());
-                  return class_1271.method_22427(held);
+                  }, ((ServerLevel)level).getServer());
+                  return InteractionResultHolder.success(held);
                }
             }
          }
       }
    }
 
-   private static void go(WalkerEntity walker, class_1657 player, class_2338 where, Surface.Exit exit) {
-      class_2338 top = exit.feet();
+   private static void go(WalkerEntity walker, Player player, BlockPos where, Surface.Exit exit) {
+      BlockPos top = exit.feet();
       walker.sendTo(top, player);
-      String var10001 = top.method_23854();
-      say(player, "Наверх, до " + var10001 + " (" + (top.method_10264() - where.method_10264()) + " блоков вверх, " + exit.how() + ")");
+      String var10001 = top.toShortString();
+      say(player, "Наверх, до " + var10001 + " (" + (top.getY() - where.getY()) + " блоков вверх, " + exit.how() + ")");
    }
 
-   private static void say(class_1657 player, String text) {
-      player.method_7353(class_2561.method_43470("[выход] " + text), true);
+   private static void say(Player player, String text) {
+      player.displayClientMessage(Component.literal("[выход] " + text), true);
    }
 }

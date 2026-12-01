@@ -1,6 +1,7 @@
 package net.donila.friend.skills;
 
-import net.minecraft.class_3218;
+import net.minecraft.server.level.ServerLevel;
+
 
 public final class BoryaProgress {
    static final long ШАГ = 6000L;
@@ -14,19 +15,19 @@ public final class BoryaProgress {
       return 6000L * (long)очков * (long)(очков + 1) / 2L;
    }
 
-   public static void боряЕсть(class_3218 мир) {
+   public static void боряЕсть(ServerLevel мир) {
       WorldSkills п = WorldSkills.get();
       if (!СТЕНД && п.прожито < 0L) {
          п.прожито = 0L;
-         п.часыБыли = мир.method_8532();
+         п.часыБыли = мир.getDayTime();
          п.изменено();
       }
    }
 
-   static void тик(class_3218 мир) {
+   static void тик(ServerLevel мир) {
       WorldSkills п = WorldSkills.get();
       if (п.прожито >= 0L) {
-         long часы = мир.method_8532();
+         long часы = мир.getDayTime();
          long прошло = часы - п.часыБыли;
          п.часыБыли = часы;
          if (прошло > 0L) {
@@ -37,10 +38,10 @@ public final class BoryaProgress {
       }
    }
 
-   public static void часыСдвинули(class_3218 мир) {
+   public static void часыСдвинули(ServerLevel мир) {
       WorldSkills п = WorldSkills.get();
       if (п.прожито >= 0L) {
-         п.часыБыли = мир.method_8532();
+         п.часыБыли = мир.getDayTime();
          п.изменено();
       }
 

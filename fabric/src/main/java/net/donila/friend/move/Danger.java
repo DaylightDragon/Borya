@@ -1,10 +1,11 @@
 package net.donila.friend.move;
 
-import java.util.List;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 
-public record Danger(List<class_243> где) implements Hazard {
+
+import java.util.List;
+public record Danger(List<Vec3> где) implements Hazard {
    public static final Danger NONE = new Danger(List.of());
    public static final double РАДИУС = (double)16.0F;
    static final double ЗА_БЛОК = (double)2.0F;
@@ -13,11 +14,11 @@ public record Danger(List<class_243> где) implements Hazard {
       return !this.где.isEmpty();
    }
 
-   private double ближе(class_2338 feet) {
+   private double ближе(BlockPos feet) {
       double лучше = Double.MAX_VALUE;
 
-      for(class_243 з : this.где) {
-         double д = Math.hypot((double)feet.method_10263() + (double)0.5F - з.field_1352, (double)feet.method_10260() + (double)0.5F - з.field_1350);
+      for(Vec3 з : this.где) {
+         double д = Math.hypot((double)feet.getX() + (double)0.5F - з.x, (double)feet.getZ() + (double)0.5F - з.z);
          if (д < лучше) {
             лучше = д;
          }
@@ -26,16 +27,16 @@ public record Danger(List<class_243> где) implements Hazard {
       return лучше;
    }
 
-   public double дальность(class_2338 feet) {
+   public double дальность(BlockPos feet) {
       return this.ближе(feet);
    }
 
-   public int body(class_2338 feet) {
+   public int body(BlockPos feet) {
       double д = this.ближе(feet);
       return д >= (double)Integer.MAX_VALUE ? Integer.MAX_VALUE : (int)Math.floor(д);
    }
 
-   public double toll(class_2338 feet, double walkCost) {
+   public double toll(BlockPos feet, double walkCost) {
       if (this.где.isEmpty()) {
          return (double)0.0F;
       } else {

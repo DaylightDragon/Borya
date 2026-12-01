@@ -1,5 +1,20 @@
 package net.donila.friend.client;
 
+import net.minecraft.world.entity.Entity;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.Mth;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+
+
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -10,24 +25,10 @@ import net.donila.friend.face.Face;
 import net.donila.friend.face.Faced;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297;
-import net.minecraft.class_1309;
-import net.minecraft.class_1921;
-import net.minecraft.class_243;
-import net.minecraft.class_2960;
-import net.minecraft.class_3532;
-import net.minecraft.class_3883;
-import net.minecraft.class_3887;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4597;
-import net.minecraft.class_4608;
-import net.minecraft.class_572;
-
 @Environment(EnvType.CLIENT)
-public class FaceLayer<T extends class_1309, M extends class_572<T>> extends class_3887<T, M> {
-   private static final class_2960 EYES = McFriend.id("textures/entity/peeper_eyes.png");
-   private static final class_2960 VEIN = McFriend.id("textures/entity/vein.png");
+public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
+   private static final ResourceLocation EYES = McFriend.id("textures/entity/peeper_eyes.png");
+   private static final ResourceLocation VEIN = McFriend.id("textures/entity/vein.png");
    private static final float ВЕНА_X = 2.4F;
    private static final float ВЕНА_Y = -6.4F;
    private static final float ВЕНА_РАЗМЕР = 1.6F;
@@ -60,13 +61,13 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
       lasers = on;
    }
 
-   public FaceLayer(class_3883<T, M> parent) {
+   public FaceLayer(RenderLayerParent<T, M> parent) {
       super(parent);
    }
 
-   public void render(class_4587 pose, class_4597 buffers, int packedLight, T who, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+   public void render(PoseStack pose, MultiBufferSource buffers, int packedLight, T who, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
       if (who instanceof Faced лицастый) {
-         if (!who.method_5767()) {
+         if (!who.isInvisible()) {
             Eyes глаза = лицастый.eyes();
             Face face = глаза.face();
             if (face == null) {
@@ -76,17 +77,17 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
             double scale = (double)face.spread() / (double)900.0F;
             int light = 15728880;
             float blink = глаза.blinkAmount();
-            class_4588 buffer = buffers.getBuffer(class_1921.method_23578(EYES));
-            pose.method_22903();
-            ((class_572)this.method_17165()).field_3398.method_22703(pose);
-            class_4587.class_4665 spot = pose.method_23760();
+            VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(EYES));
+            pose.pushPose();
+            ((HumanoidModel)this.getParentModel()).head.translateAndRotate(pose);
+            PoseStack.Pose spot = pose.last();
             Clip.Rect[] гдеГлаз = new Clip.Rect[2];
             Clip.Rect[] гдеЗрачок = new Clip.Rect[2];
-            class_243 точка = new class_243((double)face.aimX(), (double)face.aimY(), (double)face.aimZ());
+            Vec3 точка = new Vec3((double)face.aimX(), (double)face.aimY(), (double)face.aimZ());
             int кто = глаза.цельКто();
             if (face.aiming() && кто >= 0) {
-               class_1297 зверь = who.method_37908().method_8469(кто);
-               class_243 голова = зверь == null ? null : Heads.где(зверь, partialTick);
+               Entity зверь = who.level().getEntity(кто);
+               Vec3 голова = зверь == null ? null : Heads.где(зверь, partialTick);
                if (голова != null) {
                   точка = голова;
                }
@@ -203,15 +204,15 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
                }
             }
 
-            pose.method_22909();
+            pose.popPose();
             return;
          }
       }
 
    }
 
-   private void вена(class_4587.class_4665 spot, class_4597 buffers, float масштаб) {
-      class_4588 buffer = buffers.getBuffer(class_1921.method_23578(VEIN));
+   private void вена(PoseStack.Pose spot, MultiBufferSource buffers, float масштаб) {
+      VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(VEIN));
       float h = 1.6F * масштаб / 2.0F;
       float z = -0.28875F;
       float x0 = (2.4F - h) / 16.0F;
@@ -219,10 +220,10 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
       float y0 = (-6.4F - h) / 16.0F;
       float y1 = (-6.4F + h) / 16.0F;
       int light = 15728880;
-      buffer.method_56824(spot, x0, y0, z).method_39415(-1).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(light).method_60831(spot, 0.0F, 0.0F, -1.0F);
-      buffer.method_56824(spot, x0, y1, z).method_39415(-1).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(light).method_60831(spot, 0.0F, 0.0F, -1.0F);
-      buffer.method_56824(spot, x1, y1, z).method_39415(-1).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(light).method_60831(spot, 0.0F, 0.0F, -1.0F);
-      buffer.method_56824(spot, x1, y0, z).method_39415(-1).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(light).method_60831(spot, 0.0F, 0.0F, -1.0F);
+      buffer.addVertex(spot, x0, y0, z).setColor(-1).setUv(0.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(spot, 0.0F, 0.0F, -1.0F);
+      buffer.addVertex(spot, x0, y1, z).setColor(-1).setUv(0.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(spot, 0.0F, 0.0F, -1.0F);
+      buffer.addVertex(spot, x1, y1, z).setColor(-1).setUv(1.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(spot, 0.0F, 0.0F, -1.0F);
+      buffer.addVertex(spot, x1, y0, z).setColor(-1).setUv(1.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(spot, 0.0F, 0.0F, -1.0F);
    }
 
    private static List<Clip.Point> дляЗрачка(List<Clip.Point> строгое, List<Clip.Point> вольное, double запас) {
@@ -261,7 +262,7 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
       return new Clip.Rect(сx - размер / (double)2.0F, сy - размер / (double)2.0F, размер, размер);
    }
 
-   private void блики(class_4587.class_4665 spot, class_4588 buffer, List<Clip.Point> окно, List<Clip.Point> крыло, Clip.Rect зрачок, Face лицо, double scale, float z, int light) {
+   private void блики(PoseStack.Pose spot, VertexConsumer buffer, List<Clip.Point> окно, List<Clip.Point> крыло, Clip.Rect зрачок, Face лицо, double scale, float z, int light) {
       double размер = размерБлика(зрачок.w(), зрачок.h(), лицо);
       if (!(размер <= (double)0.0F)) {
          double[] размеры = лицо.glintSecond() > 0.0F ? new double[]{размер, размер * (double)лицо.glintSecond() / (double)100.0F} : new double[]{размер};
@@ -277,7 +278,7 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
       }
    }
 
-   private void fan(class_4587.class_4665 spot, class_4588 buffer, List<Clip.Point> poly, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float z, int light) {
+   private void fan(PoseStack.Pose spot, VertexConsumer buffer, List<Clip.Point> poly, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float z, int light) {
       for(int i = 2; i < poly.size(); ++i) {
          this.put(spot, buffer, (Clip.Point)poly.get(0), from, u0, v0, uw, vh, scale, lift, z, light);
          this.put(spot, buffer, (Clip.Point)poly.get(i - 1), from, u0, v0, uw, vh, scale, lift, z, light);
@@ -287,11 +288,11 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
 
    }
 
-   private float[] куда(T who, Face face, class_243 точка, boolean left, float partialTick, float headPitch) {
+   private float[] куда(T who, Face face, Vec3 точка, boolean left, float partialTick, float headPitch) {
       if (!face.aiming()) {
          return new float[]{face.pupilX(), face.pupilY()};
       } else {
-         float[] углы = Aim.pupil(class_3532.method_16436((double)partialTick, who.field_6014, who.method_23317()), class_3532.method_16436((double)partialTick, who.field_6036, who.method_23318()) + 1.501, class_3532.method_16436((double)partialTick, who.field_5969, who.method_23321()), точка.field_1352, точка.field_1351, точка.field_1350, class_3532.method_17821(partialTick, who.field_6259, who.field_6241), headPitch, face.eyeSideX(left), face.eyeSideY(left), face.sweep());
+         float[] углы = Aim.pupil(Mth.lerp((double)partialTick, who.xo, who.getX()), Mth.lerp((double)partialTick, who.yo, who.getY()) + 1.501, Mth.lerp((double)partialTick, who.zo, who.getZ()), точка.x, точка.y, точка.z, Mth.rotLerp(partialTick, who.yHeadRotO, who.yHeadRot), headPitch, face.eyeSideX(left), face.eyeSideY(left), face.sweep());
          return new float[]{зажать(углы[0], face), углы[1]};
       }
    }
@@ -309,7 +310,7 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
       }
    }
 
-   private void laser(class_4587.class_4665 spot, class_4597 buffers, Clip.Rect eye, Clip.Rect pupil, double scale, float lift, float z, float sweep, boolean left) {
+   private void laser(PoseStack.Pose spot, MultiBufferSource buffers, Clip.Rect eye, Clip.Rect pupil, double scale, float lift, float z, float sweep, boolean left) {
       double вбок = sweep > 0.0F ? (pupil.midX() - eye.midX()) / (double)sweep : (double)0.0F;
       double ввысь = sweep > 0.0F ? (eye.midY() - pupil.midY()) / (double)sweep : (double)0.0F;
       double a = Math.toRadians(вбок);
@@ -319,32 +320,32 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
       float dz = (float)(-Math.cos(a) * Math.cos(b));
       float x0 = (float)((pupil.midX() - (double)450.0F) * scale);
       float y0 = (float)((pupil.midY() - (double)210.0F) * scale) + -4.0F - lift;
-      class_4588 lines = buffers.getBuffer(class_1921.method_23594());
+      VertexConsumer lines = buffers.getBuffer(RenderType.lines());
       int r = left ? 255 : 64;
       int g = left ? 64 : 255;
-      lines.method_56824(spot, x0 / 16.0F, y0 / 16.0F, z / 16.0F).method_1336(r, g, 64, 255).method_60831(spot, dx, dy, dz);
-      lines.method_56824(spot, (x0 + dx * 640.0F) / 16.0F, (y0 + dy * 640.0F) / 16.0F, (z + dz * 640.0F) / 16.0F).method_1336(r, g, 64, 255).method_60831(spot, dx, dy, dz);
+      lines.addVertex(spot, x0 / 16.0F, y0 / 16.0F, z / 16.0F).setColor(r, g, 64, 255).setNormal(spot, dx, dy, dz);
+      lines.addVertex(spot, (x0 + dx * 640.0F) / 16.0F, (y0 + dy * 640.0F) / 16.0F, (z + dz * 640.0F) / 16.0F).setColor(r, g, 64, 255).setNormal(spot, dx, dy, dz);
    }
 
-   private void поднять(class_4587.class_4665 spot, class_4588 buffer, List<Clip.Point> кусок, Clip.Rect eye, double scale, float lift, float верх, float низ, int light, Clip.Rect зрачок, boolean зрачкомТоже, float передЗрачка) {
+   private void поднять(PoseStack.Pose spot, VertexConsumer buffer, List<Clip.Point> кусок, Clip.Rect eye, double scale, float lift, float верх, float низ, int light, Clip.Rect зрачок, boolean зрачкомТоже, float передЗрачка) {
       if (кусок.size() >= 3) {
          this.fan(spot, buffer, кусок, eye, 0.0F, 0.0F, 176.0F, 252.0F, scale, lift, верх, light);
          this.rim(spot, buffer, кусок, eye, 0.0F, 0.0F, 176.0F, 252.0F, scale, lift, верх, низ, light, зрачок, зрачкомТоже, передЗрачка, (Ступенька)null);
       }
    }
 
-   private void зрачокНа(class_4587.class_4665 spot, class_4588 buffer, List<Clip.Point> кусок, Clip.Rect pupil, double scale, float lift, float z, int light) {
+   private void зрачокНа(PoseStack.Pose spot, VertexConsumer buffer, List<Clip.Point> кусок, Clip.Rect pupil, double scale, float lift, float z, int light) {
       if (кусок.size() >= 3) {
          this.fan(spot, buffer, кусок, pupil, 176.0F, 0.0F, 80.0F, 80.0F, scale, lift, z, light);
       }
 
    }
 
-   private void rim(class_4587.class_4665 spot, class_4588 buffer, List<Clip.Point> poly, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float front, float back, int light, Clip.Rect зрачок, boolean зрачкомТоже, float передЗрачка, Ступенька ступенька) {
+   private void rim(PoseStack.Pose spot, VertexConsumer buffer, List<Clip.Point> poly, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float front, float back, int light, Clip.Rect зрачок, boolean зрачкомТоже, float передЗрачка, Ступенька ступенька) {
       this.rim(spot, buffer, poly, from, u0, v0, uw, vh, scale, lift, front, back, light, Double.NaN, зрачок, зрачкомТоже, передЗрачка, ступенька);
    }
 
-   private void rim(class_4587.class_4665 spot, class_4588 buffer, List<Clip.Point> poly, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float front, float back, int light, double пропустить, Clip.Rect зрачок, boolean зрачкомТоже, float передЗрачка, Ступенька ступенька) {
+   private void rim(PoseStack.Pose spot, VertexConsumer buffer, List<Clip.Point> poly, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float front, float back, int light, double пропустить, Clip.Rect зрачок, boolean зрачкомТоже, float передЗрачка, Ступенька ступенька) {
       for(int i = 0; i < poly.size(); ++i) {
          Clip.Point a = (Clip.Point)poly.get(i);
          Clip.Point b = (Clip.Point)poly.get((i + 1) % poly.size());
@@ -378,7 +379,7 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
 
    }
 
-   private void ступенькой(class_4587.class_4665 spot, class_4588 buffer, Clip.Point a, Clip.Point b, Ступенька с, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float front, float back, int light, float nx, float ny, Clip.Rect зрачок, boolean зрачкомТоже, float передЗрачка) {
+   private void ступенькой(PoseStack.Pose spot, VertexConsumer buffer, Clip.Point a, Clip.Point b, Ступенька с, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float front, float back, int light, float nx, float ny, Clip.Rect зрачок, boolean зрачкомТоже, float передЗрачка) {
       double[] полоса = Clip.band(a, b, с.верх(), с.низ());
 
       for(double[] край : new double[][]{{(double)0.0F, полоса[0]}, {полоса[1], (double)1.0F}}) {
@@ -411,7 +412,7 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
 
    }
 
-   private void стенка(class_4587.class_4665 spot, class_4588 buffer, Clip.Point a, Clip.Point b, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float front, float back, int light, float nx, float ny) {
+   private void стенка(PoseStack.Pose spot, VertexConsumer buffer, Clip.Point a, Clip.Point b, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float front, float back, int light, float nx, float ny) {
       if (!(Math.hypot(b.x() - a.x(), b.y() - a.y()) < 1.0E-6)) {
          double вглубь = 0.04 * Math.min(from.w(), from.h());
          Clip.Point аГлубже = new Clip.Point(a.x() - (double)nx * вглубь, a.y() - (double)ny * вглубь);
@@ -423,18 +424,18 @@ public class FaceLayer<T extends class_1309, M extends class_572<T>> extends cla
       }
    }
 
-   private void put(class_4587.class_4665 spot, class_4588 buffer, Clip.Point point, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float z, int light) {
+   private void put(PoseStack.Pose spot, VertexConsumer buffer, Clip.Point point, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float z, int light) {
       this.put(spot, buffer, point, point, from, u0, v0, uw, vh, scale, lift, z, light, 0.0F, 0.0F, -1.0F);
    }
 
-   private void put(class_4587.class_4665 spot, class_4588 buffer, Clip.Point место, Clip.Point откуда, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float z, int light, float nx, float ny, float nz) {
+   private void put(PoseStack.Pose spot, VertexConsumer buffer, Clip.Point место, Clip.Point откуда, Clip.Rect from, float u0, float v0, float uw, float vh, double scale, float lift, float z, int light, float nx, float ny, float nz) {
       float x = (float)((место.x() - (double)450.0F) * scale);
       float y = (float)((место.y() - (double)210.0F) * scale) + -4.0F - lift;
       double ux = загнуть(откуда.x(), from.x(), from.right());
       double uy = загнуть(откуда.y(), from.y(), from.bottom());
       float u = (u0 + (float)((ux - from.x()) / from.w()) * uw) / 256.0F;
       float v = (v0 + (float)((uy - from.y()) / from.h()) * vh) / 256.0F;
-      buffer.method_56824(spot, x / 16.0F, y / 16.0F, z / 16.0F).method_39415(-1).method_22913(u, v).method_22922(class_4608.field_21444).method_60803(light).method_60831(spot, nx, ny, nz);
+      buffer.addVertex(spot, x / 16.0F, y / 16.0F, z / 16.0F).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(spot, nx, ny, nz);
    }
 
    @Environment(EnvType.CLIENT)

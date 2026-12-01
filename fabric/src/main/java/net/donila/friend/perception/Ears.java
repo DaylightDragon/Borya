@@ -1,54 +1,54 @@
 package net.donila.friend.perception;
 
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.gameevent.EntityPositionSource;
+import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.level.gameevent.GameEventListener;
+import net.minecraft.world.entity.vehicle.MinecartTNT;
+import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.entity.LightningBolt;
+
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.class_1297;
-import net.minecraft.class_1538;
-import net.minecraft.class_1541;
-import net.minecraft.class_1548;
-import net.minecraft.class_1701;
-import net.minecraft.class_1937;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-import net.minecraft.class_5321;
-import net.minecraft.class_5709;
-import net.minecraft.class_5712;
-import net.minecraft.class_5714;
-import net.minecraft.class_5716;
-import net.minecraft.class_6880;
-import net.minecraft.class_1297.class_5529;
-
-public final class Ears implements class_5714 {
+public final class Ears implements GameEventListener {
    public static final int СЛЫШНО = 16;
    private static final int ПОМНИТ = 100;
    private static final int НЕ_БОЛЬШЕ = 32;
-   private final class_5716 где;
+   private final PositionSource где;
    private final ArrayDeque<Звук> звуки = new ArrayDeque();
-   private static final List<class_6880.class_6883<class_5712>> СЛУШАЕМ;
+   private static final List<Holder.Reference<GameEvent>> СЛУШАЕМ;
    public static final int МОЛНИЮ_СЛЫШНО = 48;
    public static final int ВЗРЫВ_СЛЫШНО = 25;
-   private final List<class_1297> вотВот = new ArrayList();
+   private final List<Entity> вотВот = new ArrayList();
    private final LinkedHashSet<Integer> молнии = new LinkedHashSet();
 
-   public Ears(class_1297 who) {
-      this.где = new class_5709(who, 1.0F);
+   public Ears(Entity who) {
+      this.где = new EntityPositionSource(who, 1.0F);
    }
 
-   public class_5716 method_32946() {
+   public PositionSource getListenerSource() {
       return this.где;
    }
 
-   public int method_32948() {
+   public int getListenerRadius() {
       return 16;
    }
 
-   private static boolean слушаем(class_6880<class_5712> что) {
-      for(class_6880.class_6883<class_5712> какой : СЛУШАЕМ) {
-         if (что.method_40225(какой.method_40237())) {
+   private static boolean слушаем(Holder<GameEvent> что) {
+      for(Holder.Reference<GameEvent> какой : СЛУШАЕМ) {
+         if (что.is(какой.key())) {
             return true;
          }
       }
@@ -56,39 +56,39 @@ public final class Ears implements class_5714 {
       return false;
    }
 
-   public void взрывы(class_1297 who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
-         long var8 = мир.method_8510();
+   public void взрывы(Entity who) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
+         long var8 = мир.getGameTime();
 
-         for(class_1297 был : this.вотВот) {
-            if (был.method_35049() == class_5529.field_26999) {
-               class_243 где = был.method_19538();
-               if (!this.есть(var8, (з) -> з.это(class_5712.field_28178) && var8 - з.когда() <= 2L && з.где().method_1022(где) < (double)4.0F)) {
-                  this.запомнить(new Звук(class_5712.field_28178, где, был, var8));
+         for(Entity был : this.вотВот) {
+            if (был.getRemovalReason() == Entity.RemovalReason.DISCARDED) {
+               Vec3 где = был.position();
+               if (!this.есть(var8, (з) -> з.это(GameEvent.EXPLODE) && var8 - з.когда() <= 2L && з.где().distanceTo(где) < (double)4.0F)) {
+                  this.запомнить(new Звук(GameEvent.EXPLODE, где, был, var8));
                }
             }
          }
 
          this.вотВот.clear();
-         this.вотВот.addAll(мир.method_8333(who, who.method_5829().method_1014((double)25.0F), (кто) -> кто.method_5739(who) <= 25.0F && рванёт(кто)));
+         this.вотВот.addAll(мир.getEntities(who, who.getBoundingBox().inflate((double)25.0F), (кто) -> кто.distanceTo(who) <= 25.0F && рванёт(кто)));
       }
    }
 
-   private static boolean рванёт(class_1297 кто) {
-      if (!кто.method_5805()) {
+   private static boolean рванёт(Entity кто) {
+      if (!кто.isAlive()) {
          return false;
-      } else if (кто instanceof class_1541) {
-         class_1541 динамит = (class_1541)кто;
-         return динамит.method_6969() <= 2;
-      } else if (кто instanceof class_1548) {
-         class_1548 крипер = (class_1548)кто;
-         return крипер.method_7003(1.0F) >= 1.0F;
+      } else if (кто instanceof PrimedTnt) {
+         PrimedTnt динамит = (PrimedTnt)кто;
+         return динамит.getFuse() <= 2;
+      } else if (кто instanceof Creeper) {
+         Creeper крипер = (Creeper)кто;
+         return крипер.getSwelling(1.0F) >= 1.0F;
       } else {
          boolean var10000;
-         if (кто instanceof class_1701) {
-            class_1701 вагонетка = (class_1701)кто;
-            if (вагонетка.method_7578() && вагонетка.method_7577() <= 2) {
+         if (кто instanceof MinecartTNT) {
+            MinecartTNT вагонетка = (MinecartTNT)кто;
+            if (вагонетка.isPrimed() && вагонетка.getFuse() <= 2) {
                var10000 = true;
                return var10000;
             }
@@ -99,29 +99,29 @@ public final class Ears implements class_5714 {
       }
    }
 
-   public void небо(class_1297 who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
-         for(class_1538 удар : мир.method_8390(class_1538.class, who.method_5829().method_1014((double)48.0F), (ударx) -> ударx.method_5805() && ударx.method_5739(who) <= 48.0F)) {
-            if (this.молнии.add(удар.method_5628())) {
+   public void небо(Entity who) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
+         for(LightningBolt удар : мир.getEntitiesOfClass(LightningBolt.class, who.getBoundingBox().inflate((double)48.0F), (ударx) -> ударx.isAlive() && ударx.distanceTo(who) <= 48.0F)) {
+            if (this.молнии.add(удар.getId())) {
                while(this.молнии.size() > 16) {
                   Iterator<Integer> и = this.молнии.iterator();
                   и.next();
                   и.remove();
                }
 
-               this.запомнить(new Звук(class_5712.field_28152, удар.method_19538(), удар, мир.method_8510()));
+               this.запомнить(new Звук(GameEvent.LIGHTNING_STRIKE, удар.position(), удар, мир.getGameTime()));
             }
          }
 
       }
    }
 
-   public boolean method_32947(class_3218 мир, class_6880<class_5712> что, class_5712.class_7397 откуда, class_243 где) {
+   public boolean handleGameEvent(ServerLevel мир, Holder<GameEvent> что, GameEvent.Context откуда, Vec3 где) {
       if (!слушаем(что)) {
          return false;
       } else {
-         this.запомнить(new Звук(что, где, откуда.comp_713(), мир.method_8510()));
+         this.запомнить(new Звук(что, где, откуда.sourceEntity(), мир.getGameTime()));
          return true;
       }
    }
@@ -182,17 +182,17 @@ public final class Ears implements class_5714 {
 
    }
 
-   public static String словами(class_6880<class_5712> что) {
-      return (String)что.method_40230().map(class_5321::method_29177).map(Object::toString).orElse("?");
+   public static String словами(Holder<GameEvent> что) {
+      return (String)что.unwrapKey().map(ResourceKey::location).map(Object::toString).orElse("?");
    }
 
    static {
-      СЛУШАЕМ = List.of(class_5712.field_28178, class_5712.field_28727, class_5712.field_28165, class_5712.field_28164, class_5712.field_28176, class_5712.field_28168, class_5712.field_28735);
+      СЛУШАЕМ = List.of(GameEvent.EXPLODE, GameEvent.PRIME_FUSE, GameEvent.BLOCK_DESTROY, GameEvent.BLOCK_PLACE, GameEvent.CONTAINER_OPEN, GameEvent.BLOCK_OPEN, GameEvent.EAT);
    }
 
-   public static record Звук(class_6880<class_5712> что, class_243 где, class_1297 кто, long когда) {
-      public boolean это(class_6880.class_6883<class_5712> какой) {
-         return this.что.method_40225(какой.method_40237());
+   public static record Звук(Holder<GameEvent> что, Vec3 где, Entity кто, long когда) {
+      public boolean это(Holder.Reference<GameEvent> какой) {
+         return this.что.is(какой.key());
       }
    }
 }

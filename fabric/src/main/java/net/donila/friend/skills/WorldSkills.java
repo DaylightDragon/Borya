@@ -1,25 +1,26 @@
 package net.donila.friend.skills;
 
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.util.datafix.DataFixTypes;
+
+
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
-import net.minecraft.class_18;
-import net.minecraft.class_1937;
-import net.minecraft.class_2487;
-import net.minecraft.class_2497;
-import net.minecraft.class_2499;
-import net.minecraft.class_2519;
-import net.minecraft.class_3218;
-import net.minecraft.class_4284;
-import net.minecraft.class_7225;
-
-public final class WorldSkills extends class_18 {
+public final class WorldSkills extends SavedData {
    private static final String ИМЯ = "mcfriend_skills";
    private static final boolean СТЕНД = System.getProperty("fabric-api.gametest") != null;
    private static final List<String> ИНСТРУМЕНТЫ_НА_СТЕНДЕ = List.of("borya.и1", "borya.и2", "borya.и3", "borya.и4", "borya.и5");
-   private static final class_18.class_8645<WorldSkills> FACTORY = new class_18.class_8645(WorldSkills::новая, WorldSkills::load, (class_4284)null);
+   private static final SavedData.Factory<WorldSkills> FACTORY = new SavedData.Factory(WorldSkills::новая, WorldSkills::load, (DataFixTypes)null);
    private static volatile WorldSkills сейчас = new WorldSkills();
    volatile List<String> открытые = List.of();
    volatile int очкиБоя;
@@ -70,138 +71,138 @@ public final class WorldSkills extends class_18 {
 
    public static void register() {
       ServerWorldEvents.LOAD.register((ServerWorldEvents.Load)(сервер, мир) -> {
-         if (мир.method_27983() == class_1937.field_25179) {
+         if (мир.dimension() == Level.OVERWORLD) {
             открыт(мир);
          }
 
       });
       ServerLifecycleEvents.SERVER_STOPPED.register((ServerLifecycleEvents.ServerStopped)(сервер) -> сейчас = new WorldSkills());
-      ServerTickEvents.END_SERVER_TICK.register((ServerTickEvents.EndTick)(сервер) -> BoryaProgress.тик(сервер.method_30002()));
+      ServerTickEvents.END_SERVER_TICK.register((ServerTickEvents.EndTick)(сервер) -> BoryaProgress.тик(сервер.overworld()));
    }
 
-   private static void открыт(class_3218 мир) {
-      сейчас = (WorldSkills)мир.method_17983().method_17924(FACTORY, "mcfriend_skills");
+   private static void открыт(ServerLevel мир) {
+      сейчас = (WorldSkills)мир.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_skills");
    }
 
    void изменено() {
-      this.method_80();
+      this.setDirty();
    }
 
-   private static WorldSkills load(class_2487 тег, class_7225.class_7874 реестры) {
+   private static WorldSkills load(CompoundTag тег, HolderLookup.Provider реестры) {
       WorldSkills п = new WorldSkills();
       п.открытые = строки(тег, "открытые");
-      п.очкиБоя = тег.method_10550("очкиБоя");
-      п.уровеньБоя = тег.method_10550("уровеньБоя");
-      п.опытБоя = тег.method_10550("опытБоя");
-      п.стенкиПоказаны = тег.method_10545("стенкиПоказаны") ? числа(тег, "стенкиПоказаны") : null;
-      п.узлыПоказаны = тег.method_10545("узлыПоказаны") ? строки(тег, "узлыПоказаны") : null;
-      п.ступеньБояПоказана = тег.method_10545("ступеньБояПоказана") ? тег.method_10550("ступеньБояПоказана") : null;
-      п.замокБояСломан = тег.method_10577("замокБояСломан");
-      п.прожито = тег.method_10545("прожито") ? тег.method_10537("прожито") : -1L;
-      п.часыБыли = тег.method_10545("часыБыли") ? тег.method_10537("часыБыли") : -1L;
-      п.очкиБориВзято = тег.method_10550("очкиБориВзято");
-      п.очкиБориПоказано = тег.method_10550("очкиБориПоказано");
-      п.ступеньБориПоказана = тег.method_10545("ступеньБориПоказана") ? тег.method_10550("ступеньБориПоказана") : null;
-      п.очкиШахты = тег.method_10550("очкиШахты");
-      п.уровеньШахты = тег.method_10550("уровеньШахты");
-      п.опытШахты = тег.method_10550("опытШахты");
-      п.стенкиШахтыПоказаны = тег.method_10545("стенкиШахтыПоказаны") ? числа(тег, "стенкиШахтыПоказаны") : null;
-      п.узлыШахтыПоказаны = тег.method_10545("узлыШахтыПоказаны") ? строки(тег, "узлыШахтыПоказаны") : null;
-      п.ступеньШахтыПоказана = тег.method_10545("ступеньШахтыПоказана") ? тег.method_10550("ступеньШахтыПоказана") : null;
-      п.киркаШахтыПоказана = тег.method_10577("киркаШахтыПоказана");
-      п.вместеВШахте = тег.method_10537("вместеВШахте");
-      п.рудыУчёбы = тег.method_10545("рудыУчёбы") ? строки(тег, "рудыУчёбы") : List.of();
-      п.первыйУголь = тег.method_10577("первыйУголь");
-      п.первоеЖелезо = тег.method_10577("первоеЖелезо");
-      п.первыйЛазурит = тег.method_10577("первыйЛазурит");
-      п.первыеРуды = тег.method_10545("первыеРуды") ? строки(тег, "первыеРуды") : List.of();
-      п.первоеКопаниеЖдёт = тег.method_10577("первоеКопаниеЖдёт");
+      п.очкиБоя = тег.getInt("очкиБоя");
+      п.уровеньБоя = тег.getInt("уровеньБоя");
+      п.опытБоя = тег.getInt("опытБоя");
+      п.стенкиПоказаны = тег.contains("стенкиПоказаны") ? числа(тег, "стенкиПоказаны") : null;
+      п.узлыПоказаны = тег.contains("узлыПоказаны") ? строки(тег, "узлыПоказаны") : null;
+      п.ступеньБояПоказана = тег.contains("ступеньБояПоказана") ? тег.getInt("ступеньБояПоказана") : null;
+      п.замокБояСломан = тег.getBoolean("замокБояСломан");
+      п.прожито = тег.contains("прожито") ? тег.getLong("прожито") : -1L;
+      п.часыБыли = тег.contains("часыБыли") ? тег.getLong("часыБыли") : -1L;
+      п.очкиБориВзято = тег.getInt("очкиБориВзято");
+      п.очкиБориПоказано = тег.getInt("очкиБориПоказано");
+      п.ступеньБориПоказана = тег.contains("ступеньБориПоказана") ? тег.getInt("ступеньБориПоказана") : null;
+      п.очкиШахты = тег.getInt("очкиШахты");
+      п.уровеньШахты = тег.getInt("уровеньШахты");
+      п.опытШахты = тег.getInt("опытШахты");
+      п.стенкиШахтыПоказаны = тег.contains("стенкиШахтыПоказаны") ? числа(тег, "стенкиШахтыПоказаны") : null;
+      п.узлыШахтыПоказаны = тег.contains("узлыШахтыПоказаны") ? строки(тег, "узлыШахтыПоказаны") : null;
+      п.ступеньШахтыПоказана = тег.contains("ступеньШахтыПоказана") ? тег.getInt("ступеньШахтыПоказана") : null;
+      п.киркаШахтыПоказана = тег.getBoolean("киркаШахтыПоказана");
+      п.вместеВШахте = тег.getLong("вместеВШахте");
+      п.рудыУчёбы = тег.contains("рудыУчёбы") ? строки(тег, "рудыУчёбы") : List.of();
+      п.первыйУголь = тег.getBoolean("первыйУголь");
+      п.первоеЖелезо = тег.getBoolean("первоеЖелезо");
+      п.первыйЛазурит = тег.getBoolean("первыйЛазурит");
+      п.первыеРуды = тег.contains("первыеРуды") ? строки(тег, "первыеРуды") : List.of();
+      п.первоеКопаниеЖдёт = тег.getBoolean("первоеКопаниеЖдёт");
       return п;
    }
 
-   public class_2487 method_75(class_2487 тег, class_7225.class_7874 реестры) {
-      class_2499 открытые = new class_2499();
-      this.открытые.forEach((s) -> открытые.add(class_2519.method_23256(s)));
-      тег.method_10566("открытые", открытые);
-      тег.method_10569("очкиБоя", this.очкиБоя);
-      тег.method_10569("уровеньБоя", this.уровеньБоя);
-      тег.method_10569("опытБоя", this.опытБоя);
+   public CompoundTag save(CompoundTag тег, HolderLookup.Provider реестры) {
+      ListTag открытые = new ListTag();
+      this.открытые.forEach((s) -> открытые.add(StringTag.valueOf(s)));
+      тег.put("открытые", открытые);
+      тег.putInt("очкиБоя", this.очкиБоя);
+      тег.putInt("уровеньБоя", this.уровеньБоя);
+      тег.putInt("опытБоя", this.опытБоя);
       if (this.стенкиПоказаны != null) {
-         class_2499 стенки = new class_2499();
-         this.стенкиПоказаны.forEach((i) -> стенки.add(class_2497.method_23247(i)));
-         тег.method_10566("стенкиПоказаны", стенки);
+         ListTag стенки = new ListTag();
+         this.стенкиПоказаны.forEach((i) -> стенки.add(IntTag.valueOf(i)));
+         тег.put("стенкиПоказаны", стенки);
       }
 
       if (this.узлыПоказаны != null) {
-         class_2499 узлы = new class_2499();
-         this.узлыПоказаны.forEach((s) -> узлы.add(class_2519.method_23256(s)));
-         тег.method_10566("узлыПоказаны", узлы);
+         ListTag узлы = new ListTag();
+         this.узлыПоказаны.forEach((s) -> узлы.add(StringTag.valueOf(s)));
+         тег.put("узлыПоказаны", узлы);
       }
 
       if (this.ступеньБояПоказана != null) {
-         тег.method_10569("ступеньБояПоказана", this.ступеньБояПоказана);
+         тег.putInt("ступеньБояПоказана", this.ступеньБояПоказана);
       }
 
-      тег.method_10556("замокБояСломан", this.замокБояСломан);
-      тег.method_10544("прожито", this.прожито);
-      тег.method_10544("часыБыли", this.часыБыли);
-      тег.method_10569("очкиБориВзято", this.очкиБориВзято);
-      тег.method_10569("очкиБориПоказано", this.очкиБориПоказано);
+      тег.putBoolean("замокБояСломан", this.замокБояСломан);
+      тег.putLong("прожито", this.прожито);
+      тег.putLong("часыБыли", this.часыБыли);
+      тег.putInt("очкиБориВзято", this.очкиБориВзято);
+      тег.putInt("очкиБориПоказано", this.очкиБориПоказано);
       if (this.ступеньБориПоказана != null) {
-         тег.method_10569("ступеньБориПоказана", this.ступеньБориПоказана);
+         тег.putInt("ступеньБориПоказана", this.ступеньБориПоказана);
       }
 
-      тег.method_10569("очкиШахты", this.очкиШахты);
-      тег.method_10569("уровеньШахты", this.уровеньШахты);
-      тег.method_10569("опытШахты", this.опытШахты);
+      тег.putInt("очкиШахты", this.очкиШахты);
+      тег.putInt("уровеньШахты", this.уровеньШахты);
+      тег.putInt("опытШахты", this.опытШахты);
       if (this.стенкиШахтыПоказаны != null) {
-         class_2499 стенки = new class_2499();
-         this.стенкиШахтыПоказаны.forEach((i) -> стенки.add(class_2497.method_23247(i)));
-         тег.method_10566("стенкиШахтыПоказаны", стенки);
+         ListTag стенки = new ListTag();
+         this.стенкиШахтыПоказаны.forEach((i) -> стенки.add(IntTag.valueOf(i)));
+         тег.put("стенкиШахтыПоказаны", стенки);
       }
 
       if (this.узлыШахтыПоказаны != null) {
-         class_2499 узлы = new class_2499();
-         this.узлыШахтыПоказаны.forEach((s) -> узлы.add(class_2519.method_23256(s)));
-         тег.method_10566("узлыШахтыПоказаны", узлы);
+         ListTag узлы = new ListTag();
+         this.узлыШахтыПоказаны.forEach((s) -> узлы.add(StringTag.valueOf(s)));
+         тег.put("узлыШахтыПоказаны", узлы);
       }
 
       if (this.ступеньШахтыПоказана != null) {
-         тег.method_10569("ступеньШахтыПоказана", this.ступеньШахтыПоказана);
+         тег.putInt("ступеньШахтыПоказана", this.ступеньШахтыПоказана);
       }
 
-      тег.method_10556("киркаШахтыПоказана", this.киркаШахтыПоказана);
-      тег.method_10544("вместеВШахте", this.вместеВШахте);
-      class_2499 руды = new class_2499();
-      this.рудыУчёбы.forEach((s) -> руды.add(class_2519.method_23256(s)));
-      тег.method_10566("рудыУчёбы", руды);
-      тег.method_10556("первыйУголь", this.первыйУголь);
-      тег.method_10556("первоеЖелезо", this.первоеЖелезо);
-      тег.method_10556("первыйЛазурит", this.первыйЛазурит);
-      class_2499 первые = new class_2499();
-      this.первыеРуды.forEach((s) -> первые.add(class_2519.method_23256(s)));
-      тег.method_10566("первыеРуды", первые);
-      тег.method_10556("первоеКопаниеЖдёт", this.первоеКопаниеЖдёт);
+      тег.putBoolean("киркаШахтыПоказана", this.киркаШахтыПоказана);
+      тег.putLong("вместеВШахте", this.вместеВШахте);
+      ListTag руды = new ListTag();
+      this.рудыУчёбы.forEach((s) -> руды.add(StringTag.valueOf(s)));
+      тег.put("рудыУчёбы", руды);
+      тег.putBoolean("первыйУголь", this.первыйУголь);
+      тег.putBoolean("первоеЖелезо", this.первоеЖелезо);
+      тег.putBoolean("первыйЛазурит", this.первыйЛазурит);
+      ListTag первые = new ListTag();
+      this.первыеРуды.forEach((s) -> первые.add(StringTag.valueOf(s)));
+      тег.put("первыеРуды", первые);
+      тег.putBoolean("первоеКопаниеЖдёт", this.первоеКопаниеЖдёт);
       return тег;
    }
 
-   private static List<String> строки(class_2487 тег, String ключ) {
+   private static List<String> строки(CompoundTag тег, String ключ) {
       List<String> с = new ArrayList();
-      class_2499 список = тег.method_10554(ключ, 8);
+      ListTag список = тег.getList(ключ, 8);
 
       for(int i = 0; i < список.size(); ++i) {
-         с.add(список.method_10608(i));
+         с.add(список.getString(i));
       }
 
       return List.copyOf(с);
    }
 
-   private static List<Integer> числа(class_2487 тег, String ключ) {
+   private static List<Integer> числа(CompoundTag тег, String ключ) {
       List<Integer> с = new ArrayList();
-      class_2499 список = тег.method_10554(ключ, 3);
+      ListTag список = тег.getList(ключ, 3);
 
       for(int i = 0; i < список.size(); ++i) {
-         с.add(список.method_10600(i));
+         с.add(список.getInt(i));
       }
 
       return List.copyOf(с);

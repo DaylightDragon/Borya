@@ -1,22 +1,28 @@
 package net.donila.friend.mixin;
 
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
+
+
 import net.donila.friend.entity.ЗлыеВокругБори;
-import net.minecraft.class_1657;
-import net.minecraft.class_1948;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin({class_1948.class})
+@Mixin({NaturalSpawner.class})
 public abstract class SpawnNearBorya {
    @Redirect(
-      method = {"method_24930(Lnet/minecraft/class_1311;Lnet/minecraft/class_3218;Lnet/minecraft/class_2791;Lnet/minecraft/class_2338;Lnet/minecraft/class_1948$class_5261;Lnet/minecraft/class_1948$class_5259;)V"},
+      method = {"spawnCategoryForPosition(Lnet/minecraft/MobCategory;Lnet/minecraft/ServerLevel;Lnet/minecraft/ChunkAccess;Lnet/minecraft/BlockPos;Lnet/minecraft/NaturalSpawner.SpawnPredicate;Lnet/minecraft/NaturalSpawner.AfterSpawnCallback;)V"},
       at = @At(
    value = "INVOKE",
-   target = "Lnet/minecraft/class_1657;method_5649(DDD)D"
+   target = "Lnet/minecraft/Player;distanceToSqr(DDD)D"
 )
    )
-   private static double mcfriend$иДоБори(class_1657 игрок, double x, double y, double z) {
-      return ЗлыеВокругБори.ближе(игрок.method_5649(x, y, z), игрок.method_37908(), x, y, z);
+   private static double mcfriend$иДоБори(Player игрок, double x, double y, double z) {
+      return ЗлыеВокругБори.ближе(игрок.distanceToSqr(x, y, z), игрок.level(), x, y, z);
    }
 }

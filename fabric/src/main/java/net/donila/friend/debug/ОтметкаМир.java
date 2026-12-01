@@ -1,5 +1,17 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.level.chunk.storage.ChunkSerializer;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
+
+
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -16,16 +28,6 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_1299;
-import net.minecraft.class_1923;
-import net.minecraft.class_2487;
-import net.minecraft.class_2499;
-import net.minecraft.class_2507;
-import net.minecraft.class_2818;
-import net.minecraft.class_2852;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_5218;
 import net.minecraft.server.MinecraftServer;
 
 public final class ОтметкаМир {
@@ -47,53 +49,53 @@ public final class ОтметкаМир {
          String var10001 = LocalDateTime.now().format(КОГДА);
          Path куда = var10000.resolve(var10001 + "_" + номер);
          Files.createDirectories(куда);
-         Map<class_3218, Set<class_1923>> куски = new LinkedHashMap();
+         Map<ServerLevel, Set<ChunkPos>> куски = new LinkedHashMap();
          StringBuilder что = new StringBuilder();
-         class_3218 верх = сервер.method_30002();
-         что.append(String.format(Locale.ROOT, "отметка %d; мир «%s», зерно %d; игровое время %d, день %d, время дня %d, %s%n", номер, сервер.method_27728().method_150(), верх.method_8412(), верх.method_8510(), верх.method_8532() / 24000L, верх.method_8532() % 24000L, верх.method_8546() ? "гроза" : (верх.method_8419() ? "дождь" : "ясно")));
+         ServerLevel верх = сервер.overworld();
+         что.append(String.format(Locale.ROOT, "отметка %d; мир «%s», зерно %d; игровое время %d, день %d, время дня %d, %s%n", номер, сервер.getWorldData().getLevelName(), верх.getSeed(), верх.getGameTime(), верх.getDayTime() / 24000L, верх.getDayTime() % 24000L, верх.isThundering() ? "гроза" : (верх.isRaining() ? "дождь" : "ясно")));
 
-         for(class_3222 игрок : сервер.method_3760().method_14571()) {
-            вокруг(куски, игрок.method_51469(), игрок.method_31476());
-            class_2507.method_30614(игрок.method_5647(new class_2487()), куда.resolve("ты.nbt"));
-            что.append(String.format(Locale.ROOT, "ты: %.2f %.2f %.2f, %s%n", игрок.method_23317(), игрок.method_23318(), игрок.method_23321(), игрок.method_51469().method_27983().method_29177()));
+         for(ServerPlayer игрок : сервер.getPlayerList().getPlayers()) {
+            вокруг(куски, игрок.serverLevel(), игрок.chunkPosition());
+            NbtIo.writeCompressed(игрок.saveWithoutId(new CompoundTag()), куда.resolve("ты.nbt"));
+            что.append(String.format(Locale.ROOT, "ты: %.2f %.2f %.2f, %s%n", игрок.getX(), игрок.getY(), игрок.getZ(), игрок.serverLevel().dimension().location()));
          }
 
          int борь = 0;
 
-         for(class_3218 мир : сервер.method_3738()) {
-            for(BoryaEntity боря : мир.method_18198(ModEntities.BORYA, (кто) -> true)) {
+         for(ServerLevel мир : сервер.getAllLevels()) {
+            for(BoryaEntity боря : мир.getEntities(ModEntities.BORYA, (кто) -> true)) {
                ++борь;
-               вокруг(куски, мир, боря.method_31476());
-               class_2487 весь = боря.method_5647(new class_2487());
-               весь.method_10582("id", class_1299.method_5890(боря.method_5864()).toString());
-               class_2507.method_30614(весь, куда.resolve("боря-" + борь + ".nbt"));
-               что.append(String.format(Locale.ROOT, "Боря %d: %.2f %.2f %.2f, %s, дело «%s»%n", борь, боря.method_23317(), боря.method_23318(), боря.method_23321(), мир.method_27983().method_29177(), боря.tasks().now()));
+               вокруг(куски, мир, боря.chunkPosition());
+               CompoundTag весь = боря.saveWithoutId(new CompoundTag());
+               весь.putString("id", EntityType.getKey(боря.getType()).toString());
+               NbtIo.writeCompressed(весь, куда.resolve("боря-" + борь + ".nbt"));
+               что.append(String.format(Locale.ROOT, "Боря %d: %.2f %.2f %.2f, %s, дело «%s»%n", борь, боря.getX(), боря.getY(), боря.getZ(), мир.dimension().location(), боря.tasks().now()));
             }
          }
 
          int всего = 0;
 
-         for(Map.Entry<class_3218, Set<class_1923>> один : куски.entrySet()) {
-            class_3218 мир = (class_3218)один.getKey();
-            class_2499 список = new class_2499();
+         for(Map.Entry<ServerLevel, Set<ChunkPos>> один : куски.entrySet()) {
+            ServerLevel мир = (ServerLevel)один.getKey();
+            ListTag список = new ListTag();
 
-            for(class_1923 p : (Set)один.getValue()) {
-               class_2818 кусок = мир.method_14178().method_21730(p.field_9181, p.field_9180);
+            for(ChunkPos p : (Set)один.getValue()) {
+               LevelChunk кусок = мир.getChunkSource().getChunkNow(p.x, p.z);
                if (кусок != null) {
-                  список.add(class_2852.method_12410(мир, кусок));
+                  список.add(ChunkSerializer.write(мир, кусок));
                }
             }
 
-            class_2487 всё = new class_2487();
-            всё.method_10582("мир", мир.method_27983().method_29177().toString());
-            всё.method_10566("куски", список);
-            class_2507.method_30614(всё, куда.resolve("куски-" + имяФайла(мир) + ".nbt"));
+            CompoundTag всё = new CompoundTag();
+            всё.putString("мир", мир.dimension().location().toString());
+            всё.put("куски", список);
+            NbtIo.writeCompressed(всё, куда.resolve("куски-" + имяФайла(мир) + ".nbt"));
             всего += список.size();
-            что.append(String.format(Locale.ROOT, "куски %s: %d из %d%n", мир.method_27983().method_29177(), список.size(), ((Set)один.getValue()).size()));
+            что.append(String.format(Locale.ROOT, "куски %s: %d из %d%n", мир.dimension().location(), список.size(), ((Set)один.getValue()).size()));
          }
 
-         верх.method_17983().method_125();
-         Path данные = сервер.method_27050(class_5218.field_24188).resolve("data");
+         верх.getDataStorage().save();
+         Path данные = сервер.getWorldPath(LevelResource.ROOT).resolve("data");
          Path данныеКуда = куда.resolve("данные");
          Files.createDirectories(данныеКуда);
          if (Files.isDirectory(данные, new LinkOption[0])) {
@@ -153,18 +155,18 @@ public final class ОтметкаМир {
 
    }
 
-   private static void вокруг(Map<class_3218, Set<class_1923>> куски, class_3218 мир, class_1923 середина) {
-      Set<class_1923> свои = (Set)куски.computeIfAbsent(мир, (м) -> new LinkedHashSet());
+   private static void вокруг(Map<ServerLevel, Set<ChunkPos>> куски, ServerLevel мир, ChunkPos середина) {
+      Set<ChunkPos> свои = (Set)куски.computeIfAbsent(мир, (м) -> new LinkedHashSet());
 
       for(int dx = -2; dx <= 2; ++dx) {
          for(int dz = -2; dz <= 2; ++dz) {
-            свои.add(new class_1923(середина.field_9181 + dx, середина.field_9180 + dz));
+            свои.add(new ChunkPos(середина.x + dx, середина.z + dz));
          }
       }
 
    }
 
-   private static String имяФайла(class_3218 мир) {
-      return мир.method_27983().method_29177().toString().replace(':', '_').replace('/', '_');
+   private static String имяФайла(ServerLevel мир) {
+      return мир.dimension().location().toString().replace(':', '_').replace('/', '_');
    }
 }

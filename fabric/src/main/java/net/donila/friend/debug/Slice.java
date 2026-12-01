@@ -1,20 +1,20 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.Direction;
+
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.donila.friend.McFriend;
 import net.donila.friend.move.Moves;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2561;
-import net.minecraft.class_265;
-import net.minecraft.class_2680;
-import net.minecraft.class_2350.class_2351;
-
 public final class Slice {
    private static final int WIDE = 4;
    private static final int DOWN = 2;
@@ -23,39 +23,39 @@ public final class Slice {
    private Slice() {
    }
 
-   public static void dump(class_1657 player, class_2338 centre) {
-      class_1937 level = player.method_37908();
-      class_2350 look = player.method_5735();
-      boolean alongX = look.method_10166() == class_2351.field_11048;
+   public static void dump(Player player, BlockPos centre) {
+      Level level = player.level();
+      Direction look = player.getDirection();
+      boolean alongX = look.getAxis() == Direction.Axis.X;
       Map<String, String> found = new LinkedHashMap();
-      McFriend.LOGGER.info("=== СРЕЗ вокруг {} · вдоль {} · смотришь на {} ===", new Object[]{centre.method_23854(), alongX ? "X" : "Z", side(look)});
+      McFriend.LOGGER.info("=== СРЕЗ вокруг {} · вдоль {} · смотришь на {} ===", new Object[]{centre.toShortString(), alongX ? "X" : "Z", side(look)});
       StringBuilder head = new StringBuilder("        ");
 
       for(int d = -4; d <= 4; ++d) {
-         head.append(String.format("%4d", (alongX ? centre.method_10263() : centre.method_10260()) + d));
+         head.append(String.format("%4d", (alongX ? centre.getX() : centre.getZ()) + d));
       }
 
       McFriend.LOGGER.info(head.toString());
 
-      for(int y = centre.method_10264() + 5; y >= centre.method_10264() - 2; --y) {
+      for(int y = centre.getY() + 5; y >= centre.getY() - 2; --y) {
          StringBuilder row = new StringBuilder(String.format("%6d  ", y));
 
          for(int d = -4; d <= 4; ++d) {
-            class_2338 pos = alongX ? new class_2338(centre.method_10263() + d, y, centre.method_10260()) : new class_2338(centre.method_10263(), y, centre.method_10260() + d);
-            class_2680 state = level.method_8320(pos);
+            BlockPos pos = alongX ? new BlockPos(centre.getX() + d, y, centre.getZ()) : new BlockPos(centre.getX(), y, centre.getZ() + d);
+            BlockState state = level.getBlockState(pos);
             String mark = mark(level, pos, state);
-            if (!state.method_26215()) {
-               found.putIfAbsent(mark + " " + state.method_26204().method_9518().getString(), describe(level, pos, state));
+            if (!state.isAir()) {
+               found.putIfAbsent(mark + " " + state.getBlock().getName().getString(), describe(level, pos, state));
             }
 
-            boolean hit = d == 0 && y == centre.method_10264();
+            boolean hit = d == 0 && y == centre.getY();
             row.append(String.format(hit ? " [%s]" : "  %s ", mark));
          }
 
          McFriend.LOGGER.info(row.toString());
       }
 
-      McFriend.LOGGER.info("        неподвижная ось: {} = {}", alongX ? "z" : "x", alongX ? centre.method_10260() : centre.method_10263());
+      McFriend.LOGGER.info("        неподвижная ось: {} = {}", alongX ? "z" : "x", alongX ? centre.getZ() : centre.getX());
       layers(level, centre, found);
       McFriend.LOGGER.info("--- что стоит ---");
 
@@ -70,25 +70,25 @@ public final class Slice {
       McFriend.LOGGER.info("--- знаки ---");
       McFriend.LOGGER.info(".  воздух    ~ проходимо, но не воздух    # полный блок");
       McFriend.LOGGER.info("=  верх 0,5..1    _ низкий, до 0,5    ^ висит сверху    T выше своей клетки");
-      player.method_7353(class_2561.method_43470("[срез вокруг " + centre.method_23854() + " — в логе]"), true);
+      player.displayClientMessage(Component.literal("[срез вокруг " + centre.toShortString() + " — в логе]"), true);
    }
 
-   private static void layers(class_1937 level, class_2338 centre, Map<String, String> found) {
+   private static void layers(Level level, BlockPos centre, Map<String, String> found) {
       McFriend.LOGGER.info("--- то же слоями, вид сверху ---");
-      McFriend.LOGGER.info("столбцы: x от {} до {} · строки: z от {} до {}", new Object[]{centre.method_10263() - 4, centre.method_10263() + 4, centre.method_10260() - 4, centre.method_10260() + 4});
+      McFriend.LOGGER.info("столбцы: x от {} до {} · строки: z от {} до {}", new Object[]{centre.getX() - 4, centre.getX() + 4, centre.getZ() - 4, centre.getZ() + 4});
 
-      for(int y = centre.method_10264() + 5; y >= centre.method_10264() - 2; --y) {
+      for(int y = centre.getY() + 5; y >= centre.getY() - 2; --y) {
          McFriend.LOGGER.info("слой y={}:", y);
 
-         for(int z = centre.method_10260() - 4; z <= centre.method_10260() + 4; ++z) {
+         for(int z = centre.getZ() - 4; z <= centre.getZ() + 4; ++z) {
             StringBuilder row = new StringBuilder("  ");
 
-            for(int x = centre.method_10263() - 4; x <= centre.method_10263() + 4; ++x) {
-               class_2338 pos = new class_2338(x, y, z);
-               class_2680 state = level.method_8320(pos);
+            for(int x = centre.getX() - 4; x <= centre.getX() + 4; ++x) {
+               BlockPos pos = new BlockPos(x, y, z);
+               BlockState state = level.getBlockState(pos);
                String sign = mark(level, pos, state);
-               if (!state.method_26215()) {
-                  found.putIfAbsent(sign + " " + state.method_26204().method_9518().getString(), describe(level, pos, state));
+               if (!state.isAir()) {
+                  found.putIfAbsent(sign + " " + state.getBlock().getName().getString(), describe(level, pos, state));
                }
 
                row.append(' ').append(sign);
@@ -100,16 +100,16 @@ public final class Slice {
 
    }
 
-   private static String mark(class_1937 level, class_2338 pos, class_2680 state) {
-      if (state.method_26215()) {
+   private static String mark(Level level, BlockPos pos, BlockState state) {
+      if (state.isAir()) {
          return ".";
       } else {
-         class_265 shape = state.method_26220(level, pos);
-         if (shape.method_1110()) {
+         VoxelShape shape = state.getCollisionShape(level, pos);
+         if (shape.isEmpty()) {
             return "~";
          } else {
-            double top = shape.method_1105(class_2351.field_11052);
-            double bottom = shape.method_1091(class_2351.field_11052);
+            double top = shape.max(Direction.Axis.Y);
+            double bottom = shape.min(Direction.Axis.Y);
             if (top > (double)1.0F) {
                return "T";
             } else if (bottom > 0.01) {
@@ -123,13 +123,13 @@ public final class Slice {
       }
    }
 
-   private static String describe(class_1937 level, class_2338 pos, class_2680 state) {
-      class_265 shape = state.method_26220(level, pos);
-      return shape.method_1110() ? String.format("прочн %.2f · не держит и не мешает", state.method_26214(level, pos)) : String.format("прочн %.2f · верх %.2f · низ %.2f%s", state.method_26214(level, pos), shape.method_1105(class_2351.field_11052), shape.method_1091(class_2351.field_11052), (double)state.method_26214(level, pos) < (double)0.0F ? " · НЕ СЛОМАТЬ" : "");
+   private static String describe(Level level, BlockPos pos, BlockState state) {
+      VoxelShape shape = state.getCollisionShape(level, pos);
+      return shape.isEmpty() ? String.format("прочн %.2f · не держит и не мешает", state.getDestroySpeed(level, pos)) : String.format("прочн %.2f · верх %.2f · низ %.2f%s", state.getDestroySpeed(level, pos), shape.max(Direction.Axis.Y), shape.min(Direction.Axis.Y), (double)state.getDestroySpeed(level, pos) < (double)0.0F ? " · НЕ СЛОМАТЬ" : "");
    }
 
-   public static String overJump(class_1937 level, class_2338 from, class_2338 to, Moves.Body body) {
-      List<class_2338> blocked = new ArrayList(4);
+   public static String overJump(Level level, BlockPos from, BlockPos to, Moves.Body body) {
+      List<BlockPos> blocked = new ArrayList(4);
       Moves.corridor(level, from, to, body.height(), body.width(), blocked);
       if (blocked.isEmpty()) {
          return "   коридор чист";
@@ -137,20 +137,20 @@ public final class Slice {
          double price = Moves.clearing(level, from, to, body);
          StringBuilder sb = new StringBuilder();
 
-         for(class_2338 cell : blocked) {
-            sb.append(sb.length() == 0 ? "" : " · ").append(level.method_8320(cell).method_26204().method_9518().getString()).append(' ').append(cell.method_23854());
+         for(BlockPos cell : blocked) {
+            sb.append(sb.length() == 0 ? "" : " · ").append(level.getBlockState(cell).getBlock().getName().getString()).append(' ').append(cell.toShortString());
          }
 
          return String.format("   коридор: %d помех, убрать %s — %s", blocked.size(), price >= (double)1000000.0F ? "НЕЛЬЗЯ (не ломается или не дотянуться)" : String.format("%.1f тиков", price), sb);
       }
    }
 
-   private static String side(class_2350 look) {
+   private static String side(Direction look) {
       String var10000;
       switch (look) {
-         case field_11043 -> var10000 = "север";
-         case field_11035 -> var10000 = "юг";
-         case field_11039 -> var10000 = "запад";
+         case NORTH -> var10000 = "север";
+         case SOUTH -> var10000 = "юг";
+         case WEST -> var10000 = "запад";
          default -> var10000 = "восток";
       }
 

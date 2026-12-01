@@ -1,18 +1,19 @@
 package net.donila.friend.task;
 
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+
+
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1297;
-import net.minecraft.class_1304;
-import net.minecraft.class_1542;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_243;
-import net.minecraft.class_2960;
-import net.minecraft.class_3489;
-import net.minecraft.class_3532;
-
 public final class Цветок implements Task {
    static final int RANK = 11;
    static final int СМОТРЕТЬ = 10;
@@ -22,10 +23,10 @@ public final class Цветок implements Task {
    static final int НЕ_ВОЗВРАЩАТЬСЯ = 40;
    private static final float ВЫПАДЕТ = 0.085F;
    private Шаг шаг;
-   private class_1542 цветок;
-   private class_1657 ты;
-   private class_243 рука;
-   private class_243 тыБыл;
+   private ItemEntity цветок;
+   private Player ты;
+   private Vec3 рука;
+   private Vec3 тыБыл;
    private int с;
    private final Посылка посылка;
    private int взялВ;
@@ -59,25 +60,25 @@ public final class Цветок implements Task {
    }
 
    public boolean claims(BoryaEntity who) {
-      if (who.цветы().ждёт(who.method_37908().method_8510())) {
+      if (who.цветы().ждёт(who.level().getGameTime())) {
          return Цветы.свободен(who) && !who.bubble().говорит();
       } else {
-         return who.field_6012 >= this.неИдтиДо && Follow.стоитСТобой(who) && лежит(who) != null;
+         return who.tickCount >= this.неИдтиДо && Follow.стоитСТобой(who) && лежит(who) != null;
       }
    }
 
-   private static class_1542 лежит(BoryaEntity who) {
-      class_1542 e = who.брошеноМне((s) -> Цветы.вид(s) != null);
-      return e != null && Цветы.вид(e.method_6983()) != null && !who.цветокМусор(e) && Pickup.лежит(e) && !Pickup.достаёт(who, e) && (double)e.method_5739(who) <= (double)8.0F ? e : null;
+   private static ItemEntity лежит(BoryaEntity who) {
+      ItemEntity e = who.брошеноМне((s) -> Цветы.вид(s) != null);
+      return e != null && Цветы.вид(e.getItem()) != null && !who.цветокМусор(e) && Pickup.лежит(e) && !Pickup.достаёт(who, e) && (double)e.distanceTo(who) <= (double)8.0F ? e : null;
    }
 
    public void begin(BoryaEntity who) {
-      this.с = who.field_6012;
+      this.с = who.tickCount;
       this.кончил = false;
       this.ты = null;
       this.рука = null;
       this.тыБыл = null;
-      if (who.цветы().ждёт(who.method_37908().method_8510())) {
+      if (who.цветы().ждёт(who.level().getGameTime())) {
          this.смотреть(who);
       } else {
          this.шаг = Шаг.ИДЁТ;
@@ -96,36 +97,36 @@ public final class Цветок implements Task {
             break;
          case 2:
             if (this.ты != null) {
-               Gaze.глазами(who, (class_1297)this.ты);
+               Gaze.глазами(who, (Entity)this.ты);
             }
       }
 
    }
 
    private void идёт(BoryaEntity who) {
-      if (who.цветы().ждёт(who.method_37908().method_8510())) {
+      if (who.цветы().ждёт(who.level().getGameTime())) {
          this.смотреть(who);
-      } else if (this.цветок != null && this.цветок.method_5805()) {
+      } else if (this.цветок != null && this.цветок.isAlive()) {
          if (this.тыПошёл(who)) {
-            this.неИдтиДо = who.field_6012 + 40;
+            this.неИдтиДо = who.tickCount + 40;
             this.кончил = true;
          } else {
-            Gaze.глазами(who, (class_1297)this.цветок);
+            Gaze.глазами(who, (Entity)this.цветок);
             if (Pickup.достаёт(who, this.цветок)) {
                who.stop();
             } else {
-               this.посылка.к(who, this.цветок.method_24515(), this.цветок.method_19538(), (double)1.5F);
+               this.посылка.к(who, this.цветок.blockPosition(), this.цветок.position(), (double)1.5F);
             }
          }
       }
    }
 
    private boolean тыПошёл(BoryaEntity who) {
-      class_1297 var3 = this.цветок.method_24921();
-      if (var3 instanceof class_1657 бросил) {
-         if ((who.field_6012 - this.с) % 10 == 0) {
-            class_243 где = бросил.method_19538();
-            boolean пошёл = this.тыБыл != null && где.method_1022(this.тыБыл) > (double)0.5F;
+      Entity var3 = this.цветок.getOwner();
+      if (var3 instanceof Player бросил) {
+         if ((who.tickCount - this.с) % 10 == 0) {
+            Vec3 где = бросил.position();
+            boolean пошёл = this.тыБыл != null && где.distanceTo(this.тыБыл) > (double)0.5F;
             this.тыБыл = где;
             return пошёл;
          }
@@ -139,35 +140,35 @@ public final class Цветок implements Task {
       Цветы.Подарок первый = who.цветы().первый();
       this.шаг = Шаг.СМОТРИТ;
       this.ты = первый.от();
-      this.взялВ = who.field_6012;
+      this.взялВ = who.tickCount;
       this.смотритС = -1;
       this.вРуку(who, первый.что());
       this.рука = гдеРука(who);
       who.eyes().смотреть(this.рука, false);
    }
 
-   private void вРуку(BoryaEntity who, class_1799 что) {
-      who.method_5673(class_1304.field_6171, что.method_46651(1));
-      who.method_5946(class_1304.field_6171, 0.0F);
+   private void вРуку(BoryaEntity who, ItemStack что) {
+      who.setItemSlot(EquipmentSlot.OFFHAND, что.copyWithCount(1));
+      who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
    }
 
-   private static class_243 гдеРука(BoryaEntity who) {
-      float угол = who.field_6283 * ((float)Math.PI / 180F);
+   private static Vec3 гдеРука(BoryaEntity who) {
+      float угол = who.yBodyRot * ((float)Math.PI / 180F);
       double вперёд = 0.55;
       double влево = 0.3;
-      return new class_243(who.method_23317() - (double)class_3532.method_15374(угол) * вперёд + (double)class_3532.method_15362(угол) * влево, who.method_23318() + (double)who.method_17682() * 0.58, who.method_23321() + (double)class_3532.method_15362(угол) * вперёд + (double)class_3532.method_15374(угол) * влево);
+      return new Vec3(who.getX() - (double)Mth.sin(угол) * вперёд + (double)Mth.cos(угол) * влево, who.getY() + (double)who.getBbHeight() * 0.58, who.getZ() + (double)Mth.cos(угол) * вперёд + (double)Mth.sin(угол) * влево);
    }
 
    private void смотрит(BoryaEntity who) {
       if (this.смотритС < 0) {
-         if (!who.eyes().наЦели() && who.field_6012 - this.взялВ < 12) {
+         if (!who.eyes().наЦели() && who.tickCount - this.взялВ < 12) {
             return;
          }
 
-         this.смотритС = who.field_6012;
+         this.смотритС = who.tickCount;
       }
 
-      if (who.field_6012 - this.смотритС >= 10) {
+      if (who.tickCount - this.смотритС >= 10) {
          this.сказать(who);
       }
 
@@ -175,10 +176,10 @@ public final class Цветок implements Task {
 
    private void сказать(BoryaEntity who) {
       Цветы цветы = who.цветы();
-      if (!цветы.ждёт(who.method_37908().method_8510())) {
+      if (!цветы.ждёт(who.level().getGameTime())) {
          this.кончил = true;
       } else {
-         class_2960 запасное = цветы.первый().вид();
+         ResourceLocation запасное = цветы.первый().вид();
          Цветы.Выбор выбор = цветы.выбрать(who);
          if (выбор == null) {
             this.лицо(who, запасное);
@@ -189,7 +190,7 @@ public final class Цветок implements Task {
             }
 
             if (!Remark.сказать(who, выбор.вид(), this, выбор.есть())) {
-               McFriend.LOGGER.info("Боря: цветок, сказать не вышло: {}", выбор.вид().method_12832());
+               McFriend.LOGGER.info("Боря: цветок, сказать не вышло: {}", выбор.вид().getPath());
                this.лицо(who, запасное);
             } else {
                цветы.сказал(who, выбор);
@@ -199,7 +200,7 @@ public final class Цветок implements Task {
       }
    }
 
-   private void лицо(BoryaEntity who, class_2960 вид) {
+   private void лицо(BoryaEntity who, ResourceLocation вид) {
       who.цветы().забыть();
       who.eyes().выходка(Цветы.лицо(вид), 1.5F);
       this.кончил = true;
@@ -211,7 +212,7 @@ public final class Цветок implements Task {
       } else {
          boolean var10000;
          switch (this.шаг.ordinal()) {
-            case 0 -> var10000 = !who.цветы().ждёт(who.method_37908().method_8510()) && (this.цветок == null || !this.цветок.method_5805() || who.field_6012 - this.с > 200 || (double)this.цветок.method_5739(who) > (double)12.0F);
+            case 0 -> var10000 = !who.цветы().ждёт(who.level().getGameTime()) && (this.цветок == null || !this.цветок.isAlive() || who.tickCount - this.с > 200 || (double)this.цветок.distanceTo(who) > (double)12.0F);
             case 1 -> var10000 = false;
             case 2 -> var10000 = !who.bubble().моя(this);
             default -> throw new MatchException((String)null, (Throwable)null);
@@ -237,9 +238,9 @@ public final class Цветок implements Task {
    }
 
    public static void убратьИзРуки(BoryaEntity who) {
-      if (who.method_6079().method_31573(class_3489.field_20344)) {
-         who.method_5673(class_1304.field_6171, class_1799.field_8037);
-         who.method_5946(class_1304.field_6171, 0.085F);
+      if (who.getOffhandItem().is(ItemTags.FLOWERS)) {
+         who.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+         who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
       }
 
    }

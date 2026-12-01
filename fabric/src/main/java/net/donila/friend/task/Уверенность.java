@@ -1,22 +1,23 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.MagmaCube;
+import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+
+
 import java.util.HashSet;
 import java.util.Set;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.skills.OpenSkills;
-import net.minecraft.class_1299;
-import net.minecraft.class_1308;
-import net.minecraft.class_1548;
-import net.minecraft.class_1551;
-import net.minecraft.class_1589;
-import net.minecraft.class_1621;
-import net.minecraft.class_1642;
-import net.minecraft.class_1657;
-import net.minecraft.class_1802;
-import net.minecraft.class_1937;
-import net.minecraft.class_3218;
-
 final class Уверенность {
    static final double ЗАПАС = (double)10.0F;
    static final double СЧИТАЕТ = (double)16.0F;
@@ -30,36 +31,36 @@ final class Уверенность {
    static final double НЕЙТРАЛЬНЫЙ_ОТ = (double)5.0F;
    static final double УВЕРЕННЫЙ_ОТ = (double)10.0F;
 
-   static double вес(class_1308 м, boolean незеритВесь) {
-      class_1299<?> т = м.method_5864();
-      if (т != class_1299.field_20346 && т != class_1299.field_38095 && т != class_1299.field_6119 && т != class_1299.field_6116 && т != class_1299.field_6086 && т != class_1299.field_6078) {
-         if (м instanceof class_1621) {
-            class_1621 слизень = (class_1621)м;
-            if (!(м instanceof class_1589)) {
-               return слизень.method_7152() >= 4 ? (double)8.0F : (double)2.0F;
+   static double вес(Mob м, boolean незеритВесь) {
+      EntityType<?> т = м.getType();
+      if (т != EntityType.BEE && т != EntityType.WARDEN && т != EntityType.WITHER && т != EntityType.ENDER_DRAGON && т != EntityType.ELDER_GUARDIAN && т != EntityType.PHANTOM) {
+         if (м instanceof Slime) {
+            Slime слизень = (Slime)м;
+            if (!(м instanceof MagmaCube)) {
+               return слизень.getSize() >= 4 ? (double)8.0F : (double)2.0F;
             }
          }
 
-         if (т != class_1299.field_6125 && т != class_1299.field_6128 && т != class_1299.field_30052) {
-            if (т != class_1299.field_6079 && т != class_1299.field_6055) {
-               if (т != class_1299.field_6137 && т != class_1299.field_6098 && т != class_1299.field_49148 && т != class_1299.field_6105) {
-                  if (т == class_1299.field_6123 && м.method_6047().method_31574(class_1802.field_8547)) {
+         if (т != EntityType.SILVERFISH && т != EntityType.ENDERMITE && т != EntityType.GOAT) {
+            if (т != EntityType.SPIDER && т != EntityType.WOLF) {
+               if (т != EntityType.SKELETON && т != EntityType.STRAY && т != EntityType.BOGGED && т != EntityType.PILLAGER) {
+                  if (т == EntityType.DROWNED && м.getMainHandItem().is(Items.TRIDENT)) {
                      return незеритВесь ? (double)15.0F : (double)1000.0F;
-                  } else if (т == class_1299.field_6046) {
+                  } else if (т == EntityType.CREEPER) {
                      return Снаряжение.навыкКрипера() ? (double)12.0F : (double)1000.0F;
-                  } else if (т != class_1299.field_6051 && т != class_1299.field_6071 && т != class_1299.field_6054 && т != class_1299.field_6123) {
-                     if (т == class_1299.field_6084) {
+                  } else if (т != EntityType.ZOMBIE && т != EntityType.HUSK && т != EntityType.ZOMBIE_VILLAGER && т != EntityType.DROWNED) {
+                     if (т == EntityType.CAVE_SPIDER) {
                         return (double)8.0F;
-                     } else if (т != class_1299.field_6145 && т != class_1299.field_6042 && т != class_1299.field_6118 && т != class_1299.field_6050 && т != class_1299.field_6059) {
-                        return т != class_1299.field_6117 && т != class_1299.field_6091 && т != class_1299.field_6090 ? (double)50.0F : (double)30.0F;
+                     } else if (т != EntityType.WITCH && т != EntityType.POLAR_BEAR && т != EntityType.GUARDIAN && т != EntityType.ZOMBIFIED_PIGLIN && т != EntityType.VEX) {
+                        return т != EntityType.VINDICATOR && т != EntityType.ENDERMAN && т != EntityType.EVOKER ? (double)50.0F : (double)30.0F;
                      } else {
                         return (double)16.0F;
                      }
                   } else {
                      double var10000;
-                     if (м instanceof class_1642) {
-                        class_1642 зомби = (class_1642)м;
-                        if (зомби.method_6109()) {
+                     if (м instanceof Zombie) {
+                        Zombie зомби = (Zombie)м;
+                        if (зомби.isBaby()) {
                            var10000 = (double)8.0F;
                            return var10000;
                         }
@@ -82,28 +83,28 @@ final class Уверенность {
       }
    }
 
-   static boolean вплотную(class_1308 м) {
-      class_1299<?> т = м.method_5864();
-      return !Enemies.стрелок(м) && т != class_1299.field_6145 && т != class_1299.field_6046 && т != class_1299.field_6118 && т != class_1299.field_6090 && (т != class_1299.field_6123 || !м.method_6047().method_31574(class_1802.field_8547));
+   static boolean вплотную(Mob м) {
+      EntityType<?> т = м.getType();
+      return !Enemies.стрелок(м) && т != EntityType.WITCH && т != EntityType.CREEPER && т != EntityType.GUARDIAN && т != EntityType.EVOKER && (т != EntityType.DROWNED || !м.getMainHandItem().is(Items.TRIDENT));
    }
 
    static double запас(BoryaEntity who) {
-      return запас(who, false, (class_1308)null);
+      return запас(who, false, (Mob)null);
    }
 
-   static double запас(BoryaEntity who, boolean стрелки, class_1308 цель) {
-      float доля = who.method_6032() / who.method_6063();
+   static double запас(BoryaEntity who, boolean стрелки, Mob цель) {
+      float доля = who.getHealth() / who.getMaxHealth();
       return ((double)10.0F + Снаряжение.бонус(who, стрелки, цель)) * (double)(доля > 0.75F ? 1.0F : доля);
    }
 
-   static boolean стрелкиВСчёте(BoryaEntity who, class_1308 цель) {
+   static boolean стрелкиВСчёте(BoryaEntity who, Mob цель) {
       if (цель != null && Enemies.стрелок(цель)) {
          return true;
       } else {
          Enemies враги = who.враги();
 
-         for(class_1308 м : враги.злые()) {
-            if (м.method_5805() && (double)м.method_5739(who) <= (double)16.0F && враги.знает(м) && Enemies.стрелок(м)) {
+         for(Mob м : враги.злые()) {
+            if (м.isAlive() && (double)м.distanceTo(who) <= (double)16.0F && враги.знает(м) && Enemies.стрелок(м)) {
                return true;
             }
          }
@@ -112,13 +113,13 @@ final class Уверенность {
       }
    }
 
-   static double сумма(BoryaEntity who, class_1308 цель) {
+   static double сумма(BoryaEntity who, Mob цель) {
       double сумма = (double)0.0F;
       double самый = цель == null ? (double)0.0F : сколько(who, цель);
       Enemies враги = who.враги();
 
-      for(class_1308 м : враги.злые()) {
-         if (м.method_5805() && м != цель && !((double)м.method_5739(who) > (double)16.0F) && враги.знает(м)) {
+      for(Mob м : враги.злые()) {
+         if (м.isAlive() && м != цель && !((double)м.distanceTo(who) > (double)16.0F) && враги.знает(м)) {
             сумма += сколько(who, м);
             самый = Math.max(самый, сколько(who, м));
          }
@@ -128,25 +129,25 @@ final class Уверенность {
       return Снаряжение.умеетРазмах(who) ? самый + (сумма - самый) * 0.6666666666666666 : сумма;
    }
 
-   private static double сколько(BoryaEntity who, class_1308 м) {
+   private static double сколько(BoryaEntity who, Mob м) {
       double вес = вес(м, Снаряжение.незеритВесь(who));
-      return Threat.наКого(м) instanceof class_1657 && вплотную(м) ? вес / (вес == (double)50.0F ? (double)2.0F : (double)5.0F) : вес;
+      return Threat.наКого(м) instanceof Player && вплотную(м) ? вес / (вес == (double)50.0F ? (double)2.0F : (double)5.0F) : вес;
    }
 
-   static boolean осилит(BoryaEntity who, class_1308 цель) {
+   static boolean осилит(BoryaEntity who, Mob цель) {
       return сумма(who, цель) <= запас(who, стрелкиВСчёте(who, цель), цель);
    }
 
-   static Set<String> метки(BoryaEntity who, class_1308 цель) {
+   static Set<String> метки(BoryaEntity who, Mob цель) {
       Set<String> метки = new HashSet(Enemies.про(цель));
       Enemies враги = who.враги();
       int ещё = 0;
       boolean разные = false;
 
-      for(class_1308 м : враги.злые()) {
-         if (м.method_5805() && м != цель && (double)м.method_5739(who) <= (double)16.0F && враги.знает(м)) {
+      for(Mob м : враги.злые()) {
+         if (м.isAlive() && м != цель && (double)м.distanceTo(who) <= (double)16.0F && враги.знает(м)) {
             ++ещё;
-            разные |= м.method_5864() != цель.method_5864();
+            разные |= м.getType() != цель.getType();
          }
       }
 
@@ -158,31 +159,31 @@ final class Уверенность {
          метки.add("разные");
       }
 
-      if (цель instanceof class_1551) {
-         метки.add(цель.method_5799() ? "в воде" : "на суше");
+      if (цель instanceof Drowned) {
+         метки.add(цель.isInWater() ? "в воде" : "на суше");
       }
 
-      class_1937 var10 = who.method_37908();
-      if (var10 instanceof class_3218 мир) {
-         if (мир.method_19500(who.method_24515())) {
+      Level var10 = who.level();
+      if (var10 instanceof ServerLevel мир) {
+         if (мир.isVillage(who.blockPosition())) {
             метки.add("в деревне");
          }
       }
 
       HomeMemory.Дом дом = who.дом().дом();
-      if (цель instanceof class_1548 && дом != null && Math.hypot(цель.method_23317() - дом.x(), цель.method_23321() - дом.z()) <= (double)12.0F) {
+      if (цель instanceof Creeper && дом != null && Math.hypot(цель.getX() - дом.x(), цель.getZ() - дом.z()) <= (double)12.0F) {
          метки.add("у дома");
       }
 
       метки.add(тон(сильнее(who, цель)));
-      if (who.method_6047().method_7960()) {
+      if (who.getMainHandItem().isEmpty()) {
          метки.add("кулаки");
       }
 
       return метки;
    }
 
-   static double сильнее(BoryaEntity who, class_1308 цель) {
+   static double сильнее(BoryaEntity who, Mob цель) {
       return запас(who, стрелкиВСчёте(who, цель), цель) - сумма(who, цель);
    }
 
@@ -190,8 +191,8 @@ final class Уверенность {
       return сильнее >= (double)10.0F ? "уверенный" : (сильнее >= (double)5.0F ? "нейтральный" : "неуверенный");
    }
 
-   static String тонДоДраки(BoryaEntity who, class_1308 цель) {
-      boolean дерётся = (Fight.всегда || OpenSkills.бой()) && !who.method_5752().contains("mcfriend.без_драки");
+   static String тонДоДраки(BoryaEntity who, Mob цель) {
+      boolean дерётся = (Fight.всегда || OpenSkills.бой()) && !who.getTags().contains("mcfriend.без_драки");
       return дерётся ? тон(сильнее(who, цель)) : "неуверенный";
    }
 

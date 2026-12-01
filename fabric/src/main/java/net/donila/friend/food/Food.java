@@ -1,9 +1,10 @@
 package net.donila.friend.food;
 
-import net.minecraft.class_1263;
-import net.minecraft.class_1799;
-import net.minecraft.class_4174;
-import net.minecraft.class_9334;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.Container;
+
 
 public final class Food {
    public static final double SCALE = (double)2.0F;
@@ -11,21 +12,21 @@ public final class Food {
    private Food() {
    }
 
-   public static boolean edible(class_1799 stack) {
-      return !stack.method_7960() && stack.method_57826(class_9334.field_50075);
+   public static boolean edible(ItemStack stack) {
+      return !stack.isEmpty() && stack.has(DataComponents.FOOD);
    }
 
-   public static double restores(class_1799 stack) {
-      class_4174 food = (class_4174)stack.method_57824(class_9334.field_50075);
-      return food == null ? (double)0.0F : (double)food.comp_2491() / (double)2.0F;
+   public static double restores(ItemStack stack) {
+      FoodProperties food = (FoodProperties)stack.get(DataComponents.FOOD);
+      return food == null ? (double)0.0F : (double)food.nutrition() / (double)2.0F;
    }
 
-   public static class_1799 best(class_1263 bag, double room) {
-      class_1799 best = class_1799.field_8037;
+   public static ItemStack best(Container bag, double room) {
+      ItemStack best = ItemStack.EMPTY;
       double most = (double)0.0F;
       if (bag != null && !(room <= (double)0.0F)) {
-         for(int slot = 0; slot < bag.method_5439(); ++slot) {
-            class_1799 stack = bag.method_5438(slot);
+         for(int slot = 0; slot < bag.getContainerSize(); ++slot) {
+            ItemStack stack = bag.getItem(slot);
             if (edible(stack)) {
                double gives = restores(stack);
                if (gives <= room && gives > most) {
@@ -41,12 +42,12 @@ public final class Food {
       }
    }
 
-   public static class_1799 modest(class_1263 bag, double room) {
-      class_1799 best = class_1799.field_8037;
+   public static ItemStack modest(Container bag, double room) {
+      ItemStack best = ItemStack.EMPTY;
       double least = Double.MAX_VALUE;
       if (bag != null && !(room <= (double)0.0F)) {
-         for(int slot = 0; slot < bag.method_5439(); ++slot) {
-            class_1799 stack = bag.method_5438(slot);
+         for(int slot = 0; slot < bag.getContainerSize(); ++slot) {
+            ItemStack stack = bag.getItem(slot);
             if (edible(stack)) {
                double gives = restores(stack);
                if (gives <= room && gives < least) {
@@ -62,14 +63,14 @@ public final class Food {
       }
    }
 
-   public static class_1799 smallest(class_1263 bag) {
-      class_1799 best = class_1799.field_8037;
+   public static ItemStack smallest(Container bag) {
+      ItemStack best = ItemStack.EMPTY;
       double least = Double.MAX_VALUE;
       if (bag == null) {
          return best;
       } else {
-         for(int slot = 0; slot < bag.method_5439(); ++slot) {
-            class_1799 stack = bag.method_5438(slot);
+         for(int slot = 0; slot < bag.getContainerSize(); ++slot) {
+            ItemStack stack = bag.getItem(slot);
             if (edible(stack)) {
                double gives = restores(stack);
                if (gives < least) {
@@ -83,24 +84,24 @@ public final class Food {
       }
    }
 
-   public static int chewTicks(class_1799 stack) {
-      class_4174 food = (class_4174)stack.method_57824(class_9334.field_50075);
-      return food == null ? 0 : Math.max(1, Math.round(food.comp_2494() * 20.0F));
+   public static int chewTicks(ItemStack stack) {
+      FoodProperties food = (FoodProperties)stack.get(DataComponents.FOOD);
+      return food == null ? 0 : Math.max(1, Math.round(food.eatSeconds() * 20.0F));
    }
 
-   public static double eat(class_1263 bag, class_1799 stack) {
+   public static double eat(Container bag, ItemStack stack) {
       if (bag != null && edible(stack)) {
          double gives = restores(stack);
-         stack.method_7934(1);
+         stack.shrink(1);
 
-         for(int slot = 0; slot < bag.method_5439(); ++slot) {
-            if (bag.method_5438(slot) == stack && stack.method_7960()) {
-               bag.method_5447(slot, class_1799.field_8037);
+         for(int slot = 0; slot < bag.getContainerSize(); ++slot) {
+            if (bag.getItem(slot) == stack && stack.isEmpty()) {
+               bag.setItem(slot, ItemStack.EMPTY);
                break;
             }
          }
 
-         bag.method_5431();
+         bag.setChanged();
          return gives;
       } else {
          return (double)0.0F;

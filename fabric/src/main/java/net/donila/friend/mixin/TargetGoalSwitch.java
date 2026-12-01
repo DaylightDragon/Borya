@@ -1,9 +1,11 @@
 package net.donila.friend.mixin;
 
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.target.TargetGoal;
+
+
 import net.donila.friend.task.Enemies;
-import net.minecraft.class_1308;
-import net.minecraft.class_1309;
-import net.minecraft.class_1405;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -12,25 +14,25 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin({class_1405.class})
+@Mixin({TargetGoal.class})
 public abstract class TargetGoalSwitch {
    @Shadow
    @Final
-   protected class_1308 field_6660;
+   protected Mob mob;
    @Unique
    private int mcfriend$проверял = -1073741824;
 
    @Inject(
-      method = {"method_6266"},
+      method = {"canContinueToUse"},
       at = {@At("HEAD")},
       cancellable = true
    )
    private void mcfriend$кБлижнему(CallbackInfoReturnable<Boolean> info) {
       if (this instanceof Enemies.Цель цель) {
-         if (цель.mcfriend$наИгрока() && !this.field_6660.method_37908().field_9236 && this.field_6660.field_6012 - this.mcfriend$проверял >= 10) {
-            this.mcfriend$проверял = this.field_6660.field_6012;
-            class_1309 сейчас = this.field_6660.method_5968();
-            if (сейчас != null && Enemies.ближеДругой(this.field_6660, сейчас, цель.mcfriend$условия())) {
+         if (цель.mcfriend$наИгрока() && !this.mob.level().isClientSide && this.mob.tickCount - this.mcfriend$проверял >= 10) {
+            this.mcfriend$проверял = this.mob.tickCount;
+            LivingEntity сейчас = this.mob.getTarget();
+            if (сейчас != null && Enemies.ближеДругой(this.mob, сейчас, цель.mcfriend$условия())) {
                info.setReturnValue(false);
             }
 

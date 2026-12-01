@@ -1,5 +1,24 @@
 package net.donila.friend.client.okno;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.client.multiplayer.ClientLevel;
+
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.util.ArrayDeque;
@@ -15,27 +34,9 @@ import net.donila.friend.okno.ОкноБориСущества;
 import net.donila.friend.okno.ОкноБориФигура;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1268;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1303;
-import net.minecraft.class_1304;
-import net.minecraft.class_1309;
-import net.minecraft.class_1530;
-import net.minecraft.class_1540;
-import net.minecraft.class_1542;
-import net.minecraft.class_1799;
-import net.minecraft.class_2248;
-import net.minecraft.class_2350;
-import net.minecraft.class_2945;
-import net.minecraft.class_310;
-import net.minecraft.class_638;
-import net.minecraft.class_745;
-import net.minecraft.class_7923;
-
 @Environment(EnvType.CLIENT)
 public final class СуществаВОкне {
-   private static final Int2ObjectOpenHashMap<class_1297> КОПИИ = new Int2ObjectOpenHashMap();
+   private static final Int2ObjectOpenHashMap<Entity> КОПИИ = new Int2ObjectOpenHashMap();
    private static List<ОкноБориСущества.Существо> последние = List.of();
    private static final ArrayDeque<ОкноБориСущества> ЖДУТ = new ArrayDeque();
 
@@ -60,16 +61,16 @@ public final class СуществаВОкне {
    }
 
    private static void применитьПакет(ОкноБориСущества пакет) {
-      class_310 игра = class_310.method_1551();
-      if (игра.field_1687 != null && игра.field_1755 instanceof ОкноБориScreen) {
+      Minecraft игра = Minecraft.getInstance();
+      if (игра.level != null && игра.screen instanceof ОкноБориScreen) {
          IntOpenHashSet есть = new IntOpenHashSet();
 
          for(ОкноБориСущества.Существо с : пакет.кто()) {
             есть.add(с.номер());
-            class_1297 копия = (class_1297)КОПИИ.get(с.номер());
-            boolean новая = копия == null || копия.method_37908() != игра.field_1687 || !class_7923.field_41177.method_10221(копия.method_5864()).equals(с.вид());
+            Entity копия = (Entity)КОПИИ.get(с.номер());
+            boolean новая = копия == null || копия.level() != игра.level || !BuiltInRegistries.ENTITY_TYPE.getKey(копия.getType()).equals(с.вид());
             if (новая) {
-               копия = сделать(с, игра.field_1687);
+               копия = сделать(с, игра.level);
                if (копия == null) {
                   КОПИИ.remove(с.номер());
                   continue;
@@ -86,19 +87,19 @@ public final class СуществаВОкне {
       }
    }
 
-   private static class_1297 сделать(ОкноБориСущества.Существо с, class_638 мир) {
+   private static Entity сделать(ОкноБориСущества.Существо с, ClientLevel мир) {
       if (с.профиль() != null) {
-         return new class_745(мир, с.профиль());
+         return new RemotePlayer(мир, с.профиль());
       } else {
-         class_1299<?> вид = (class_1299)class_7923.field_41177.method_10223(с.вид());
+         EntityType<?> вид = (EntityType)BuiltInRegistries.ENTITY_TYPE.get(с.вид());
 
          try {
-            class_1297 копия = вид.method_5883(мир);
-            if (копия instanceof class_1540) {
-               ((FallingBlockAccess)копия).mcfriend$блок(class_2248.method_9531(с.особое()));
-            } else if (копия instanceof class_1530) {
-               ((HangingAccess)копия).mcfriend$сторона(class_2350.method_10143(с.особое()));
-            } else if (копия instanceof class_1303) {
+            Entity копия = вид.create(мир);
+            if (копия instanceof FallingBlockEntity) {
+               ((FallingBlockAccess)копия).mcfriend$блок(Block.stateById(с.особое()));
+            } else if (копия instanceof HangingEntity) {
+               ((HangingAccess)копия).mcfriend$сторона(Direction.from3DDataValue(с.особое()));
+            } else if (копия instanceof ExperienceOrb) {
                ((OrbAccess)копия).mcfriend$опыт(с.особое());
             }
 
@@ -109,81 +110,81 @@ public final class СуществаВОкне {
       }
    }
 
-   private static void применить(class_1297 копия, ОкноБориСущества.Существо с, boolean новая) {
-      if (копия instanceof class_1309 живое) {
+   private static void применить(Entity копия, ОкноБориСущества.Существо с, boolean новая) {
+      if (копия instanceof LivingEntity живое) {
          for(int i = 0; i < ОкноБориФигура.МЕСТА.size() && i < с.вещи().size(); ++i) {
-            class_1304 место = (class_1304)ОкноБориФигура.МЕСТА.get(i);
-            class_1799 пришла = (class_1799)с.вещи().get(i);
-            if (!class_1799.method_7973(живое.method_6118(место), пришла)) {
-               живое.method_5673(место, пришла.method_7972());
+            EquipmentSlot место = (EquipmentSlot)ОкноБориФигура.МЕСТА.get(i);
+            ItemStack пришла = (ItemStack)с.вещи().get(i);
+            if (!ItemStack.matches(живое.getItemBySlot(место), пришла)) {
+               живое.setItemSlot(место, пришла.copy());
             }
          }
       }
 
-      class_2945.class_2946<?>[] мои = ((SynchedEntityDataAccess)копия.method_5841()).mcfriend$все();
-      List<class_2945.class_7834<?>> новые = new ArrayList();
+      SynchedEntityData.DataItem<?>[] мои = ((SynchedEntityDataAccess)копия.getEntityData()).mcfriend$все();
+      List<SynchedEntityData.DataValue<?>> новые = new ArrayList();
 
-      for(class_2945.class_7834<?> ч : с.числа()) {
-         class_2945.class_2946<?> моё = ч.comp_1115() >= 0 && ч.comp_1115() < мои.length ? мои[ч.comp_1115()] : null;
-         if (моё != null && моё.method_12797().comp_2328() == ч.comp_1116() && !равны(моё.method_12794(), ч.comp_1117())) {
+      for(SynchedEntityData.DataValue<?> ч : с.числа()) {
+         SynchedEntityData.DataItem<?> моё = ч.id() >= 0 && ч.id() < мои.length ? мои[ч.id()] : null;
+         if (моё != null && моё.getAccessor().serializer() == ч.serializer() && !равны(моё.getValue(), ч.value())) {
             новые.add(ч);
          }
       }
 
       if (!новые.isEmpty()) {
-         копия.method_5841().method_12779(новые);
+         копия.getEntityData().assignValues(новые);
       }
 
-      копия.field_6014 = новая ? с.x() : копия.method_23317();
-      копия.field_6036 = новая ? с.y() : копия.method_23318();
-      копия.field_5969 = новая ? с.z() : копия.method_23321();
-      копия.field_5982 = новая ? с.поворот() : копия.method_36454();
-      копия.field_6004 = новая ? с.наклон() : копия.method_36455();
-      копия.method_5814(с.x(), с.y(), с.z());
-      копия.method_36456(с.поворот());
-      копия.method_36457(с.наклон());
-      копия.field_6012 = с.тик();
-      if (копия instanceof class_1542 предмет) {
+      копия.xo = новая ? с.x() : копия.getX();
+      копия.yo = новая ? с.y() : копия.getY();
+      копия.zo = новая ? с.z() : копия.getZ();
+      копия.yRotO = новая ? с.поворот() : копия.getYRot();
+      копия.xRotO = новая ? с.наклон() : копия.getXRot();
+      копия.setPos(с.x(), с.y(), с.z());
+      копия.setYRot(с.поворот());
+      копия.setXRot(с.наклон());
+      копия.tickCount = с.тик();
+      if (копия instanceof ItemEntity предмет) {
          ((ItemAgeAccess)предмет).mcfriend$возраст(с.тик());
       }
 
-      if (копия instanceof class_1309 живое) {
-         живое.field_6220 = новая ? с.тело() : живое.field_6283;
-         живое.field_6259 = новая ? с.голова() : живое.field_6241;
-         живое.field_6283 = с.тело();
-         живое.field_6241 = с.голова();
-         живое.method_29242(false);
-         живое.field_6229 = новая ? с.замах() : живое.field_6251;
-         живое.field_6251 = с.замах();
-         живое.field_6266 = с.правой() ? class_1268.field_5808 : class_1268.field_5810;
-         живое.field_6235 = с.боль();
-         живое.field_6213 = с.смерть();
+      if (копия instanceof LivingEntity живое) {
+         живое.yBodyRotO = новая ? с.тело() : живое.yBodyRot;
+         живое.yHeadRotO = новая ? с.голова() : живое.yHeadRot;
+         живое.yBodyRot = с.тело();
+         живое.yHeadRot = с.голова();
+         живое.calculateEntityAnimation(false);
+         живое.oAttackAnim = новая ? с.замах() : живое.attackAnim;
+         живое.attackAnim = с.замах();
+         живое.swingingArm = с.правой() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+         живое.hurtTime = с.боль();
+         живое.deathTime = с.смерть();
       }
 
    }
 
    private static boolean равны(Object было, Object пришло) {
-      if (было instanceof class_1799 а) {
-         if (пришло instanceof class_1799 б) {
-            return class_1799.method_7973(а, б);
+      if (было instanceof ItemStack а) {
+         if (пришло instanceof ItemStack б) {
+            return ItemStack.matches(а, б);
          }
       }
 
       return Objects.equals(было, пришло);
    }
 
-   static List<class_1297> кого() {
-      class_310 игра = class_310.method_1551();
-      List<class_1297> кого = new ArrayList();
-      if (игра.field_1687 == null) {
+   static List<Entity> кого() {
+      Minecraft игра = Minecraft.getInstance();
+      List<Entity> кого = new ArrayList();
+      if (игра.level == null) {
          return кого;
       } else {
          for(ОкноБориСущества.Существо с : последние) {
-            class_1297 само = игра.field_1687.method_8469(с.номер());
-            if (само != null && class_7923.field_41177.method_10221(само.method_5864()).equals(с.вид())) {
+            Entity само = игра.level.getEntity(с.номер());
+            if (само != null && BuiltInRegistries.ENTITY_TYPE.getKey(само.getType()).equals(с.вид())) {
                кого.add(само);
             } else if (КОПИИ.get(с.номер()) != null) {
-               кого.add((class_1297)КОПИИ.get(с.номер()));
+               кого.add((Entity)КОПИИ.get(с.номер()));
             }
          }
 

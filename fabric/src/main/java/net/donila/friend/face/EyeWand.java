@@ -1,36 +1,37 @@
 package net.donila.friend.face;
 
-import net.minecraft.class_124;
-import net.minecraft.class_1268;
-import net.minecraft.class_1269;
-import net.minecraft.class_1271;
-import net.minecraft.class_1297;
-import net.minecraft.class_1309;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1838;
-import net.minecraft.class_1937;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_5321;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.InteractionResultHolder;
 
-public class EyeWand extends class_1792 {
-   private static volatile class_243 target;
-   private static volatile class_5321<class_1937> where;
-   private static volatile class_1297 живое;
 
-   public EyeWand(class_1792.class_1793 properties) {
+public class EyeWand extends Item {
+   private static volatile Vec3 target;
+   private static volatile ResourceKey<Level> where;
+   private static volatile Entity живое;
+
+   public EyeWand(Item.Properties properties) {
       super(properties);
    }
 
-   public static class_243 target(class_1937 level) {
-      class_5321<class_1937> мир = where;
-      if (мир != null && мир.equals(level.method_27983())) {
-         class_1297 кто = живое;
+   public static Vec3 target(Level level) {
+      ResourceKey<Level> мир = where;
+      if (мир != null && мир.equals(level.dimension())) {
+         Entity кто = живое;
          if (кто != null) {
-            if (!кто.method_31481() && кто.method_37908() == level) {
-               return кто.method_33571();
+            if (!кто.isRemoved() && кто.level() == level) {
+               return кто.getEyePosition();
             }
 
             живое = null;
@@ -43,8 +44,8 @@ public class EyeWand extends class_1792 {
    }
 
    public static boolean alive() {
-      class_1297 кто = живое;
-      return кто != null && !кто.method_31481();
+      Entity кто = живое;
+      return кто != null && !кто.isRemoved();
    }
 
    public static void forget() {
@@ -53,49 +54,49 @@ public class EyeWand extends class_1792 {
       живое = null;
    }
 
-   public class_1269 method_7884(class_1838 context) {
-      class_1937 level = context.method_8045();
-      if (level.field_9236) {
-         return class_1269.field_5812;
+   public InteractionResult useOn(UseOnContext context) {
+      Level level = context.getLevel();
+      if (level.isClientSide) {
+         return InteractionResult.SUCCESS;
       } else {
-         target = context.method_17698();
-         where = level.method_27983();
+         target = context.getClickLocation();
+         where = level.dimension();
          живое = null;
-         сказать(context.method_8036(), String.format("[глаза] смотрит сюда: %.1f %.1f %.1f", target.field_1352, target.field_1351, target.field_1350));
-         return class_1269.field_21466;
+         сказать(context.getPlayer(), String.format("[глаза] смотрит сюда: %.1f %.1f %.1f", target.x, target.y, target.z));
+         return InteractionResult.CONSUME;
       }
    }
 
-   public class_1269 method_7847(class_1799 stack, class_1657 player, class_1309 кто, class_1268 hand) {
-      class_1937 level = player.method_37908();
-      if (level.field_9236) {
-         return class_1269.field_5812;
+   public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity кто, InteractionHand hand) {
+      Level level = player.level();
+      if (level.isClientSide) {
+         return InteractionResult.SUCCESS;
       } else {
          живое = кто;
-         target = кто.method_33571();
-         where = level.method_27983();
-         сказать(player, "[глаза] смотрит на " + кто.method_5477().getString() + " — цель живая, плавание слабее");
-         return class_1269.field_21466;
+         target = кто.getEyePosition();
+         where = level.dimension();
+         сказать(player, "[глаза] смотрит на " + кто.getName().getString() + " — цель живая, плавание слабее");
+         return InteractionResult.CONSUME;
       }
    }
 
-   public class_1271<class_1799> method_7836(class_1937 level, class_1657 player, class_1268 hand) {
-      if (!level.field_9236) {
+   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+      if (!level.isClientSide) {
          forget();
          сказать(player, "[глаза] отпустил, взгляд снова по ползункам");
       }
 
-      return class_1271.method_29237(player.method_5998(hand), level.field_9236);
+      return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
    }
 
-   private static void сказать(class_1657 кому, String что) {
+   private static void сказать(Player кому, String что) {
       if (кому != null) {
-         кому.method_7353(class_2561.method_43470(что).method_27692(class_124.field_1080), true);
+         кому.displayClientMessage(Component.literal(что).withStyle(ChatFormatting.GRAY), true);
       }
 
    }
 
-   public static float[] aim(class_243 eye, class_243 at, float headYaw, float headPitch, float sweep) {
-      return Aim.pupil(eye.field_1352, eye.field_1351, eye.field_1350, at.field_1352, at.field_1351, at.field_1350, headYaw, headPitch, sweep);
+   public static float[] aim(Vec3 eye, Vec3 at, float headYaw, float headPitch, float sweep) {
+      return Aim.pupil(eye.x, eye.y, eye.z, at.x, at.y, at.z, headYaw, headPitch, sweep);
    }
 }

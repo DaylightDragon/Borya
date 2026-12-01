@@ -1,12 +1,13 @@
 package net.donila.friend.client.skills;
 
+import net.minecraft.sounds.SoundEvents;
+
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_3417;
-
 @Environment(EnvType.CLIENT)
 final class SkillOpening {
    static final long БОРЯ_МС = 270L;
@@ -57,7 +58,7 @@ final class SkillOpening {
 
       if (!this.звукБори) {
          this.звукБори = true;
-         SkillSounds.звук(class_3417.field_15197, 0.15, 0.8);
+         SkillSounds.звук(SoundEvents.ITEM_PICKUP, 0.15, 0.8);
       }
 
       long t = now - this.t0;
@@ -65,7 +66,7 @@ final class SkillOpening {
       for(int i = 0; i < this.вылетел.length; ++i) {
          if (!this.вылетел[i] && t >= 180L + (long)i * 85L) {
             this.вылетел[i] = true;
-            SkillSounds.звук(class_3417.field_15197, 0.05, (double)1.0F + 0.1 * (double)i);
+            SkillSounds.звук(SoundEvents.ITEM_PICKUP, 0.05, (double)1.0F + 0.1 * (double)i);
          }
       }
 

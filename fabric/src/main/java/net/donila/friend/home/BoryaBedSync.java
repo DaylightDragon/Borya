@@ -1,5 +1,11 @@
 package net.donila.friend.home;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerLevel;
+
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -7,10 +13,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.donila.friend.entity.ModEntities;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_1309;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaBedSync {
@@ -21,16 +23,16 @@ public final class BoryaBedSync {
    }
 
    public static void тик(MinecraftServer server) {
-      if (server.method_3780() % 20 == 0) {
-         for(class_3218 мир : server.method_3738()) {
-            List<class_3222> игроки = мир.method_18456();
+      if (server.getTickCount() % 20 == 0) {
+         for(ServerLevel мир : server.getAllLevels()) {
+            List<ServerPlayer> игроки = мир.players();
             if (!игроки.isEmpty()) {
                long[] кровати = кровати(мир);
 
-               for(class_3222 игрок : игроки) {
-                  if (!Arrays.equals((long[])ПОСЛАНО.get(игрок.method_5667()), кровати) && ServerPlayNetworking.canSend(игрок, BoryaBeds.TYPE)) {
+               for(ServerPlayer игрок : игроки) {
+                  if (!Arrays.equals((long[])ПОСЛАНО.get(игрок.getUUID()), кровати) && ServerPlayNetworking.canSend(игрок, BoryaBeds.TYPE)) {
                      ServerPlayNetworking.send(игрок, new BoryaBeds(кровати));
-                     ПОСЛАНО.put(игрок.method_5667(), кровати);
+                     ПОСЛАНО.put(игрок.getUUID(), кровати);
                   }
                }
             }
@@ -39,11 +41,11 @@ public final class BoryaBedSync {
       }
    }
 
-   public static void забыть(class_3222 игрок) {
-      ПОСЛАНО.remove(игрок.method_5667());
+   public static void забыть(ServerPlayer игрок) {
+      ПОСЛАНО.remove(игрок.getUUID());
    }
 
-   public static long[] кровати(class_3218 мир) {
-      return мир.method_18198(ModEntities.BORYA, class_1309::method_5805).stream().map((боря) -> боря.кровать().где()).filter((где) -> где != null && мир.method_8477(где) && BoryaBed.изголовье(мир, где)).mapToLong(class_2338::method_10063).sorted().distinct().toArray();
+   public static long[] кровати(ServerLevel мир) {
+      return мир.getEntities(ModEntities.BORYA, LivingEntity::isAlive).stream().map((боря) -> боря.кровать().где()).filter((где) -> где != null && мир.isLoaded(где) && BoryaBed.изголовье(мир, где)).mapToLong(BlockPos::asLong).sorted().distinct().toArray();
    }
 }

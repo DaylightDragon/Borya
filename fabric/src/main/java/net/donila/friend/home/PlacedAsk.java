@@ -1,23 +1,24 @@
 package net.donila.friend.home;
 
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+
+
 import net.donila.friend.McFriend;
-import net.minecraft.class_2540;
-import net.minecraft.class_8710;
-import net.minecraft.class_9139;
+public record PlacedAsk(int radius) implements CustomPacketPayload {
+   public static final CustomPacketPayload.Type<PlacedAsk> TYPE = new CustomPacketPayload.Type(McFriend.id("placed_ask"));
+   public static final StreamCodec<FriendlyByteBuf, PlacedAsk> CODEC = CustomPacketPayload.codec(PlacedAsk::write, PlacedAsk::read);
 
-public record PlacedAsk(int radius) implements class_8710 {
-   public static final class_8710.class_9154<PlacedAsk> TYPE = new class_8710.class_9154(McFriend.id("placed_ask"));
-   public static final class_9139<class_2540, PlacedAsk> CODEC = class_8710.method_56484(PlacedAsk::write, PlacedAsk::read);
-
-   public class_8710.class_9154<? extends class_8710> method_56479() {
+   public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
       return TYPE;
    }
 
-   private void write(class_2540 buf) {
-      buf.method_10804(this.radius);
+   private void write(FriendlyByteBuf buf) {
+      buf.writeVarInt(this.radius);
    }
 
-   private static PlacedAsk read(class_2540 buf) {
-      return new PlacedAsk(buf.method_10816());
+   private static PlacedAsk read(FriendlyByteBuf buf) {
+      return new PlacedAsk(buf.readVarInt());
    }
 }

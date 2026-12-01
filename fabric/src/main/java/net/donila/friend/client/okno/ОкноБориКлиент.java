@@ -1,5 +1,12 @@
 package net.donila.friend.client.okno;
 
+import net.minecraft.client.gui.screens.MenuScreens;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+
+
 import net.donila.friend.McFriend;
 import net.donila.friend.okno.ОкноБори;
 import net.donila.friend.okno.ОкноБориМир;
@@ -13,44 +20,38 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
-import net.minecraft.class_290;
-import net.minecraft.class_304;
-import net.minecraft.class_310;
-import net.minecraft.class_3675;
-import net.minecraft.class_3929;
-import net.minecraft.class_3675.class_307;
 import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public final class ОкноБориКлиент {
-   static class_304 клавиша;
+   static KeyMapping клавиша;
    static boolean зажатаБыла;
 
    private ОкноБориКлиент() {
    }
 
-   static boolean зажата(class_310 игра) {
-      class_3675.class_306 кнопка = KeyBindingHelper.getBoundKeyOf(клавиша);
-      long окно = игра.method_22683().method_4490();
-      if (кнопка.method_1442() == class_307.field_1672) {
-         return GLFW.glfwGetMouseButton(окно, кнопка.method_1444()) == 1;
+   static boolean зажата(Minecraft игра) {
+      InputConstants.Key кнопка = KeyBindingHelper.getBoundKeyOf(клавиша);
+      long окно = игра.getWindow().getWindow();
+      if (кнопка.getType() == InputConstants.Type.MOUSE) {
+         return GLFW.glfwGetMouseButton(окно, кнопка.getValue()) == 1;
       } else {
-         return кнопка.method_1444() != class_3675.field_16237.method_1444() && class_3675.method_15987(окно, кнопка.method_1444());
+         return кнопка.getValue() != InputConstants.UNKNOWN.getValue() && InputConstants.isKeyDown(окно, кнопка.getValue());
       }
    }
 
    public static void register() {
-      class_3929.method_17542(ОкноБори.ТИП, ОкноБориScreen::new);
-      клавиша = KeyBindingHelper.registerKeyBinding(new class_304("key.mcfriend.borya_window", class_307.field_1668, 72, "category.mcfriend"));
+      MenuScreens.register(ОкноБори.ТИП, ОкноБориScreen::new);
+      клавиша = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.mcfriend.borya_window", InputConstants.Type.KEYSYM, 72, "category.mcfriend"));
       ClientTickEvents.END_CLIENT_TICK.register((ClientTickEvents.EndTick)(client) -> {
          boolean было = зажатаБыла;
          зажатаБыла = зажата(client);
 
          boolean щёлкнули;
-         for(щёлкнули = false; клавиша.method_1436(); щёлкнули = true) {
+         for(щёлкнули = false; клавиша.consumeClick(); щёлкнули = true) {
          }
 
-         if (щёлкнули && !было && client.field_1755 == null && client.field_1724 != null) {
+         if (щёлкнули && !было && client.screen == null && client.player != null) {
             ClientPlayNetworking.send(new ОкноБориОткрыть());
          }
 
@@ -59,6 +60,6 @@ public final class ОкноБориКлиент {
       ClientPlayNetworking.registerGlobalReceiver(ОкноБориФигура.TYPE, (фигура, context) -> context.client().execute(() -> ОкноБориScreen.фигура(фигура)));
       ClientPlayNetworking.registerGlobalReceiver(ОкноБориМир.TYPE, (мир, context) -> context.client().execute(() -> МирКопия.принять(мир)));
       ClientPlayNetworking.registerGlobalReceiver(ОкноБориСущества.TYPE, (кто, context) -> context.client().execute(() -> СуществаВОкне.принять(кто)));
-      CoreShaderRegistrationCallback.EVENT.register((CoreShaderRegistrationCallback)(контекст) -> контекст.register(McFriend.id("okno_mir"), class_290.field_1590, (шейдер) -> КамераБори.шейдер = шейдер));
+      CoreShaderRegistrationCallback.EVENT.register((CoreShaderRegistrationCallback)(контекст) -> контекст.register(McFriend.id("okno_mir"), DefaultVertexFormat.BLOCK, (шейдер) -> КамераБори.шейдер = шейдер));
    }
 }

@@ -1,5 +1,14 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.core.Direction;
+
+
 import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
@@ -8,15 +17,6 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.List;
 import java.util.Set;
 import net.donila.friend.move.Terrain;
-import net.minecraft.class_2323;
-import net.minecraft.class_2338;
-import net.minecraft.class_2349;
-import net.minecraft.class_2350;
-import net.minecraft.class_2680;
-import net.minecraft.class_2756;
-import net.minecraft.class_3218;
-import net.minecraft.class_2350.class_2353;
-
 public final class Breach {
    static final double РОСТ = 1.95;
    static final double ШИРИНА = 0.6;
@@ -28,9 +28,9 @@ public final class Breach {
    private Breach() {
    }
 
-   public static Итог найти(class_3218 мир, class_2338 боря, Set<class_2338> дом, List<class_2338> злые, int падение, Set<class_2338> мимо) {
+   public static Итог найти(ServerLevel мир, BlockPos боря, Set<BlockPos> дом, List<BlockPos> злые, int падение, Set<BlockPos> мимо) {
       if (дом.isEmpty()) {
-         return new Итог(Вид.ЗАКРЫТО, (class_2338)null, (class_2338)null, 0);
+         return new Итог(Вид.ЗАКРЫТО, (BlockPos)null, (BlockPos)null, 0);
       } else {
          int x0 = Integer.MAX_VALUE;
          int x1 = Integer.MIN_VALUE;
@@ -39,13 +39,13 @@ public final class Breach {
          int z0 = Integer.MAX_VALUE;
          int z1 = Integer.MIN_VALUE;
 
-         for(class_2338 п : дом) {
-            x0 = Math.min(x0, п.method_10263());
-            x1 = Math.max(x1, п.method_10263());
-            y0 = Math.min(y0, п.method_10264());
-            y1 = Math.max(y1, п.method_10264());
-            z0 = Math.min(z0, п.method_10260());
-            z1 = Math.max(z1, п.method_10260());
+         for(BlockPos п : дом) {
+            x0 = Math.min(x0, п.getX());
+            x1 = Math.max(x1, п.getX());
+            y0 = Math.min(y0, п.getY());
+            y1 = Math.max(y1, п.getY());
+            z0 = Math.min(z0, п.getZ());
+            z1 = Math.max(z1, п.getZ());
          }
 
          int[] пределы = new int[]{x0 - 8, x1 + 8, y0 - 8, y1 + 8, z0 - 8, z1 + 8};
@@ -55,7 +55,7 @@ public final class Breach {
          Long2DoubleOpenHashMap ноги = new Long2DoubleOpenHashMap();
          LongOpenHashSet готово = new LongOpenHashSet();
          LongArrayFIFOQueue очередь = new LongArrayFIFOQueue();
-         long старт = боря.method_10063();
+         long старт = боря.asLong();
          цена.put(старт, 0);
          ноги.put(старт, Terrain.footHeight(мир, боря));
          очередь.enqueue(старт);
@@ -63,7 +63,7 @@ public final class Breach {
          while(!очередь.isEmpty()) {
             long к = очередь.dequeueLong();
             if (готово.add(к)) {
-               class_2338 сюда = class_2338.method_10092(к);
+               BlockPos сюда = BlockPos.of(к);
                int ц = цена.get(к);
                if (готово.size() > 20000 || улица(мир, сюда, пределы, злые)) {
                   return итог(мир, к, ц, откуда, дом, готово.size(), цена);
@@ -71,13 +71,13 @@ public final class Breach {
 
                double ногиСюда = ноги.get(к);
 
-               for(class_2350 ход : class_2353.field_11062) {
+               for(Direction ход : Direction.Plane.HORIZONTAL) {
                   if (!дверьМешает(мир, сюда, ход, true)) {
-                     class_2338 колонна = сюда.method_10093(ход.method_10153());
+                     BlockPos колонна = сюда.relative(ход.getOpposite());
 
-                     for(int dy = -1; dy <= падение + 1 && (dy < 2 || Terrain.clearBand(мир, сюда, ногиСюда, (double)(сюда.method_10264() + dy) + 1.95)); ++dy) {
-                        class_2338 оттуда = колонна.method_10086(dy);
-                        long о = оттуда.method_10063();
+                     for(int dy = -1; dy <= падение + 1 && (dy < 2 || Terrain.clearBand(мир, сюда, ногиСюда, (double)(сюда.getY() + dy) + 1.95)); ++dy) {
+                        BlockPos оттуда = колонна.above(dy);
+                        long о = оттуда.asLong();
                         if (!готово.contains(о) && !мимо.contains(оттуда)) {
                            double ногиОттуда;
                            if (ноги.containsKey(о)) {
@@ -109,34 +109,34 @@ public final class Breach {
             }
          }
 
-         return new Итог(Вид.ЗАКРЫТО, (class_2338)null, (class_2338)null, готово.size());
+         return new Итог(Вид.ЗАКРЫТО, (BlockPos)null, (BlockPos)null, готово.size());
       }
    }
 
-   private static Итог итог(class_3218 мир, long конец, int цена, Long2LongOpenHashMap откуда, Set<class_2338> дом, int клеток, Long2IntOpenHashMap цены) {
+   private static Итог итог(ServerLevel мир, long конец, int цена, Long2LongOpenHashMap откуда, Set<BlockPos> дом, int клеток, Long2IntOpenHashMap цены) {
       if (цена == 0) {
-         return new Итог(Вид.ДЫРЯВЫЙ, (class_2338)null, (class_2338)null, клеток);
+         return new Итог(Вид.ДЫРЯВЫЙ, (BlockPos)null, (BlockPos)null, клеток);
       } else {
          for(long к = конец; откуда.containsKey(к); к = откуда.get(к)) {
-            class_2338 где = class_2338.method_10092(к);
-            class_2338 изнутри = дверьДома(мир, где, дом) ? изнутри(мир, где, дом, цены) : null;
+            BlockPos где = BlockPos.of(к);
+            BlockPos изнутри = дверьДома(мир, где, дом) ? изнутри(мир, где, дом, цены) : null;
             if (изнутри != null) {
                return new Итог(Вид.ДВЕРЬ, где, изнутри, клеток);
             }
          }
 
-         return new Итог(Вид.ДЫРЯВЫЙ, (class_2338)null, (class_2338)null, клеток);
+         return new Итог(Вид.ДЫРЯВЫЙ, (BlockPos)null, (BlockPos)null, клеток);
       }
    }
 
-   private static class_2338 изнутри(class_3218 мир, class_2338 дверь, Set<class_2338> дом, Long2IntOpenHashMap цены) {
-      class_2350 вдоль = (class_2350)мир.method_8320(дверь).method_11654(class_2323.field_10938);
-      int своя = цены.get(дверь.method_10063());
-      class_2338 лучшая = null;
+   private static BlockPos изнутри(ServerLevel мир, BlockPos дверь, Set<BlockPos> дом, Long2IntOpenHashMap цены) {
+      Direction вдоль = (Direction)мир.getBlockState(дверь).getValue(DoorBlock.FACING);
+      int своя = цены.get(дверь.asLong());
+      BlockPos лучшая = null;
       int дешевле = своя;
 
-      for(class_2338 рядом : new class_2338[]{дверь.method_10093(вдоль), дверь.method_10093(вдоль.method_10153())}) {
-         int ц = цены.get(рядом.method_10063());
+      for(BlockPos рядом : new BlockPos[]{дверь.relative(вдоль), дверь.relative(вдоль.getOpposite())}) {
+         int ц = цены.get(рядом.asLong());
          if (дом.contains(рядом) && ц < дешевле) {
             дешевле = ц;
             лучшая = рядом;
@@ -146,19 +146,19 @@ public final class Breach {
       return лучшая;
    }
 
-   private static boolean улица(class_3218 мир, class_2338 где, int[] пределы, List<class_2338> злые) {
-      int x = где.method_10263();
-      int y = где.method_10264();
-      int z = где.method_10260();
+   private static boolean улица(ServerLevel мир, BlockPos где, int[] пределы, List<BlockPos> злые) {
+      int x = где.getX();
+      int y = где.getY();
+      int z = где.getZ();
       if (x >= пределы[0] && x <= пределы[1] && y >= пределы[2] && y <= пределы[3] && z >= пределы[4] && z <= пределы[5]) {
-         for(class_2338 з : злые) {
-            if (Math.abs(x - з.method_10263()) <= 1 && Math.abs(z - з.method_10260()) <= 1 && Math.abs(y - з.method_10264()) <= 2) {
+         for(BlockPos з : злые) {
+            if (Math.abs(x - з.getX()) <= 1 && Math.abs(z - з.getZ()) <= 1 && Math.abs(y - з.getY()) <= 2) {
                return true;
             }
          }
 
-         for(class_2350 к : class_2353.field_11062) {
-            if (мир.method_14178().method_21730(x + к.method_10148() >> 4, z + к.method_10165() >> 4) == null) {
+         for(Direction к : Direction.Plane.HORIZONTAL) {
+            if (мир.getChunkSource().getChunkNow(x + к.getStepX() >> 4, z + к.getStepZ() >> 4) == null) {
                return true;
             }
          }
@@ -169,29 +169,29 @@ public final class Breach {
       }
    }
 
-   private static double ноги(class_3218 мир, class_2338 где) {
-      class_2680 s = мир.method_8320(где);
-      if (!закрытаяКалитка(s) && !закрытаяКалитка(мир.method_8320(где.method_10084())) && (!(s.method_26204() instanceof class_2323) || s.method_11654(class_2323.field_10946) != class_2756.field_12609) && !(мир.method_8320(где.method_10074()).method_26204() instanceof class_2323)) {
-         boolean можно = Terrain.wet(s) ? !Terrain.wet(мир, где.method_10084()) && Terrain.fits(мир, где, 1.95, s) : Terrain.fits(мир, где, 1.95, s) && Terrain.supported(мир, где, s);
+   private static double ноги(ServerLevel мир, BlockPos где) {
+      BlockState s = мир.getBlockState(где);
+      if (!закрытаяКалитка(s) && !закрытаяКалитка(мир.getBlockState(где.above())) && (!(s.getBlock() instanceof DoorBlock) || s.getValue(DoorBlock.HALF) != DoubleBlockHalf.UPPER) && !(мир.getBlockState(где.below()).getBlock() instanceof DoorBlock)) {
+         boolean можно = Terrain.wet(s) ? !Terrain.wet(мир, где.above()) && Terrain.fits(мир, где, 1.95, s) : Terrain.fits(мир, где, 1.95, s) && Terrain.supported(мир, где, s);
          return можно ? Terrain.footHeight(мир, где, s) : Double.NaN;
       } else {
          return Double.NaN;
       }
    }
 
-   private static boolean закрытаяКалитка(class_2680 s) {
-      return s.method_26204() instanceof class_2349 && !(Boolean)s.method_11654(class_2349.field_11026);
+   private static boolean закрытаяКалитка(BlockState s) {
+      return s.getBlock() instanceof FenceGateBlock && !(Boolean)s.getValue(FenceGateBlock.OPEN);
    }
 
-   private static boolean дверьМешает(class_3218 мир, class_2338 клетка, class_2350 ход, boolean входит) {
-      return Terrain.doorBars(мир, клетка, ход, входит, 0.6) || Terrain.doorBars(мир, клетка.method_10084(), ход, входит, 0.6);
+   private static boolean дверьМешает(ServerLevel мир, BlockPos клетка, Direction ход, boolean входит) {
+      return Terrain.doorBars(мир, клетка, ход, входит, 0.6) || Terrain.doorBars(мир, клетка.above(), ход, входит, 0.6);
    }
 
-   static boolean дверьДома(class_3218 мир, class_2338 где, Set<class_2338> дом) {
-      class_2680 s = мир.method_8320(где);
-      if (Terrain.openableDoor(s) && s.method_11654(class_2323.field_10946) == class_2756.field_12607 && (Boolean)s.method_11654(class_2323.field_10945)) {
-         class_2350 вдоль = (class_2350)s.method_11654(class_2323.field_10938);
-         return дом.contains(где.method_10093(вдоль)) || дом.contains(где.method_10093(вдоль.method_10153()));
+   static boolean дверьДома(ServerLevel мир, BlockPos где, Set<BlockPos> дом) {
+      BlockState s = мир.getBlockState(где);
+      if (Terrain.openableDoor(s) && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER && (Boolean)s.getValue(DoorBlock.OPEN)) {
+         Direction вдоль = (Direction)s.getValue(DoorBlock.FACING);
+         return дом.contains(где.relative(вдоль)) || дом.contains(где.relative(вдоль.getOpposite()));
       } else {
          return false;
       }
@@ -208,6 +208,6 @@ public final class Breach {
       }
    }
 
-   public static record Итог(Вид вид, class_2338 дверь, class_2338 изнутри, int клеток) {
+   public static record Итог(Вид вид, BlockPos дверь, BlockPos изнутри, int клеток) {
    }
 }

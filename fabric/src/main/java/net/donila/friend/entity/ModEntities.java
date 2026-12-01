@@ -1,17 +1,17 @@
 package net.donila.friend.entity;
 
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.Registry;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.core.registries.BuiltInRegistries;
+
+
 import net.donila.friend.McFriend;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.minecraft.class_1299;
-import net.minecraft.class_1311;
-import net.minecraft.class_2378;
-import net.minecraft.class_7923;
-import net.minecraft.class_1299.class_1300;
-
 public class ModEntities {
-   public static final class_1299<FriendEntity> FRIEND;
-   public static final class_1299<WalkerEntity> WALKER;
-   public static final class_1299<BoryaEntity> BORYA;
+   public static final EntityType<FriendEntity> FRIEND;
+   public static final EntityType<WalkerEntity> WALKER;
+   public static final EntityType<BoryaEntity> BORYA;
 
    public static void register() {
       FabricDefaultAttributeRegistry.register(FRIEND, FriendEntity.createAttributes());
@@ -20,8 +20,8 @@ public class ModEntities {
    }
 
    static {
-      FRIEND = (class_1299)class_2378.method_10230(class_7923.field_41177, McFriend.id("friend"), class_1300.method_5903(FriendEntity::new, class_1311.field_6294).method_17687(0.6F, 1.8F).method_5905("friend"));
-      WALKER = (class_1299)class_2378.method_10230(class_7923.field_41177, McFriend.id("walker"), class_1300.method_5903(WalkerEntity::new, class_1311.field_6294).method_17687(0.6F, 1.8F).method_5905("walker"));
-      BORYA = (class_1299)class_2378.method_10230(class_7923.field_41177, McFriend.id("borya"), class_1300.method_5903(BoryaEntity::new, class_1311.field_6294).method_17687(0.6F, 1.8F).method_27299(10).method_5905("borya"));
+      FRIEND = (EntityType)Registry.register(BuiltInRegistries.ENTITY_TYPE, McFriend.id("friend"), EntityType.Builder.of(FriendEntity::new, MobCategory.CREATURE).sized(0.6F, 1.8F).build("friend"));
+      WALKER = (EntityType)Registry.register(BuiltInRegistries.ENTITY_TYPE, McFriend.id("walker"), EntityType.Builder.of(WalkerEntity::new, MobCategory.CREATURE).sized(0.6F, 1.8F).build("walker"));
+      BORYA = (EntityType)Registry.register(BuiltInRegistries.ENTITY_TYPE, McFriend.id("borya"), EntityType.Builder.of(BoryaEntity::new, MobCategory.CREATURE).sized(0.6F, 1.8F).clientTrackingRange(10).build("borya"));
    }
 }

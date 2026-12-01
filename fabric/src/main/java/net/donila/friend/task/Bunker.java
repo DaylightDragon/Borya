@@ -1,5 +1,20 @@
 package net.donila.friend.task;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.Direction;
+
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -8,21 +23,6 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Breaking;
 import net.donila.friend.move.Terrain;
-import net.minecraft.class_1268;
-import net.minecraft.class_1297;
-import net.minecraft.class_1308;
-import net.minecraft.class_1309;
-import net.minecraft.class_1799;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3417;
-import net.minecraft.class_3532;
-import net.minecraft.class_2350.class_2353;
-
 final class Bunker {
    static final int СТАВИТЬ = 4;
    static final int СТАВИТЬ_ВПЛОТНУЮ = 2;
@@ -31,10 +31,10 @@ final class Bunker {
    static final int ОТТОЛКНУТЬ_РАЗ = 2;
    static final int ОТТОЛКНУТЬ_КАЖДЫЕ = 12;
    static final double НА_МЕСТЕ = 0.8;
-   final class_2338 низ;
-   private final List<class_2338> надо = new ArrayList();
-   final List<class_2338> поставлено = new ArrayList();
-   private final List<class_2350> стороны = new ArrayList();
+   final BlockPos низ;
+   private final List<BlockPos> надо = new ArrayList();
+   final List<BlockPos> поставлено = new ArrayList();
+   private final List<Direction> стороны = new ArrayList();
    private int верх;
    private long ставитьВ;
    private int ждал;
@@ -42,19 +42,19 @@ final class Bunker {
    int толкнул;
    private long толкнутьВ;
 
-   private Bunker(class_2338 низ) {
-      this.низ = низ.method_10062();
+   private Bunker(BlockPos низ) {
+      this.низ = низ.immutable();
    }
 
-   static Bunker вокруг(BoryaEntity who, class_3218 мир, class_1308 от) {
-      if (!who.method_5799() && !who.method_5771()) {
-         class_2338 низ = who.method_24515();
+   static Bunker вокруг(BoryaEntity who, ServerLevel мир, Mob от) {
+      if (!who.isInWater() && !who.isInLava()) {
+         BlockPos низ = who.blockPosition();
 
-         for(int i = 0; i < 3 && пусто(мир, низ.method_10074()); ++i) {
-            низ = низ.method_10074();
+         for(int i = 0; i < 3 && пусто(мир, низ.below()); ++i) {
+            низ = низ.below();
          }
 
-         if (!пусто(мир, низ.method_10074()) && (низ.equals(who.method_24515()) || мир.method_8316(низ).method_15769())) {
+         if (!пусто(мир, низ.below()) && (низ.equals(who.blockPosition()) || мир.getFluidState(низ).isEmpty())) {
             Bunker коробка = new Bunker(низ);
             return коробка.расчёт(who, мир, от) && !коробка.надо.isEmpty() && Burrow.блоков(who) >= коробка.надо.size() ? коробка : null;
          } else {
@@ -65,40 +65,40 @@ final class Bunker {
       }
    }
 
-   private static boolean пусто(class_3218 мир, class_2338 где) {
-      return мир.method_8320(где).method_26220(мир, где).method_1110();
+   private static boolean пусто(ServerLevel мир, BlockPos где) {
+      return мир.getBlockState(где).getCollisionShape(мир, где).isEmpty();
    }
 
-   private boolean расчёт(BoryaEntity who, class_3218 мир, class_1308 от) {
+   private boolean расчёт(BoryaEntity who, ServerLevel мир, Mob от) {
       this.надо.clear();
       this.стороны.clear();
-      double ноги = who.method_24828() && this.низ.equals(who.method_24515()) ? who.method_23318() : Terrain.footHeight(мир, this.низ);
-      this.верх = class_3532.method_15357(ноги + (double)who.method_17682() - 0.001);
-      this.стороны.addAll(class_2353.field_11062.method_29716().toList());
+      double ноги = who.onGround() && this.низ.equals(who.blockPosition()) ? who.getY() : Terrain.footHeight(мир, this.низ);
+      this.верх = Mth.floor(ноги + (double)who.getBbHeight() - 0.001);
+      this.стороны.addAll(Direction.Plane.HORIZONTAL.stream().toList());
       if (от != null) {
-         double dx = от.method_23317() - ((double)this.низ.method_10263() + (double)0.5F);
-         double dz = от.method_23321() - ((double)this.низ.method_10260() + (double)0.5F);
-         this.стороны.sort(Comparator.comparingDouble((к) -> -((double)к.method_10148() * dx + (double)к.method_10165() * dz)));
+         double dx = от.getX() - ((double)this.низ.getX() + (double)0.5F);
+         double dz = от.getZ() - ((double)this.низ.getZ() + (double)0.5F);
+         this.стороны.sort(Comparator.comparingDouble((к) -> -((double)к.getStepX() * dx + (double)к.getStepZ() * dz)));
       }
 
-      for(class_2350 сторона : this.стороны) {
-         class_2338 рядом = this.низ.method_10093(сторона);
+      for(Direction сторона : this.стороны) {
+         BlockPos рядом = this.низ.relative(сторона);
 
-         for(int y = this.низ.method_10264(); y <= this.верх; ++y) {
-            if (!this.учесть(мир, new class_2338(рядом.method_10263(), y, рядом.method_10260()))) {
+         for(int y = this.низ.getY(); y <= this.верх; ++y) {
+            if (!this.учесть(мир, new BlockPos(рядом.getX(), y, рядом.getZ()))) {
                return false;
             }
          }
       }
 
-      return this.учесть(мир, new class_2338(this.низ.method_10263(), this.верх + 1, this.низ.method_10260()));
+      return this.учесть(мир, new BlockPos(this.низ.getX(), this.верх + 1, this.низ.getZ()));
    }
 
-   private boolean учесть(class_3218 мир, class_2338 где) {
-      class_2680 s = мир.method_8320(где);
-      if (s.method_26234(мир, где)) {
+   private boolean учесть(ServerLevel мир, BlockPos где) {
+      BlockState s = мир.getBlockState(где);
+      if (s.isCollisionShapeFullBlock(мир, где)) {
          return true;
-      } else if (!s.method_26215() && !s.method_45474()) {
+      } else if (!s.isAir() && !s.canBeReplaced()) {
          return false;
       } else {
          this.надо.add(где);
@@ -115,36 +115,36 @@ final class Bunker {
    }
 
    boolean наМесте(BoryaEntity who) {
-      double dx = who.method_23317() - ((double)this.низ.method_10263() + (double)0.5F);
-      double dz = who.method_23321() - ((double)this.низ.method_10260() + (double)0.5F);
-      double dy = who.method_23318() - (double)this.низ.method_10264();
+      double dx = who.getX() - ((double)this.низ.getX() + (double)0.5F);
+      double dz = who.getZ() - ((double)this.низ.getZ() + (double)0.5F);
+      double dy = who.getY() - (double)this.низ.getY();
       return dx * dx + dz * dz <= 0.6400000000000001 && dy >= (double)-1.5F && dy <= (double)3.5F;
    }
 
    void держать(BoryaEntity who) {
-      class_243 v = who.method_18798();
-      who.method_18800((double)0.0F, v.field_1351, (double)0.0F);
-      who.method_5808((double)this.низ.method_10263() + (double)0.5F, who.method_23318(), (double)this.низ.method_10260() + (double)0.5F, who.method_36454(), who.method_36455());
+      Vec3 v = who.getDeltaMovement();
+      who.setDeltaMovement((double)0.0F, v.y, (double)0.0F);
+      who.moveTo((double)this.низ.getX() + (double)0.5F, who.getY(), (double)this.низ.getZ() + (double)0.5F, who.getYRot(), who.getXRot());
    }
 
-   boolean строить(BoryaEntity who, class_3218 мир) {
-      long сейчас = мир.method_8510();
+   boolean строить(BoryaEntity who, ServerLevel мир) {
+      long сейчас = мир.getGameTime();
       this.держать(who);
       if (сейчас < this.ставитьВ) {
          return true;
       } else {
-         this.надо.removeIf((гдеx) -> мир.method_8320(гдеx).method_26234(мир, гдеx));
+         this.надо.removeIf((гдеx) -> мир.getBlockState(гдеx).isCollisionShapeFullBlock(мир, гдеx));
          if (this.надо.isEmpty()) {
             return true;
          } else {
-            class_1308 злой = who.враги().нацелился(who);
-            class_2338 куда = null;
+            Mob злой = who.враги().нацелился(who);
+            BlockPos куда = null;
             double ближе = Double.MAX_VALUE;
 
-            for(class_2338 где : this.надо) {
+            for(BlockPos где : this.надо) {
                if (!занята(who, мир, где)) {
-                  boolean крыша = где.method_10263() == this.низ.method_10263() && где.method_10260() == this.низ.method_10260();
-                  double даль = злой != null && !крыша ? злой.method_5707(class_243.method_24953(где)) : 8.988465674311579E307;
+                  boolean крыша = где.getX() == this.низ.getX() && где.getZ() == this.низ.getZ();
+                  double даль = злой != null && !крыша ? злой.distanceToSqr(Vec3.atCenterOf(где)) : 8.988465674311579E307;
                   if (куда == null || даль < ближе) {
                      куда = где;
                      ближе = даль;
@@ -155,7 +155,7 @@ final class Bunker {
             if (куда == null) {
                this.оттолкнуть(who, мир, сейчас);
                return ++this.ждал < 20;
-            } else if (!who.method_24828() && куда.method_10263() == this.низ.method_10263() && куда.method_10260() == this.низ.method_10260() && this.неНаЗемле++ < 20) {
+            } else if (!who.onGround() && куда.getX() == this.низ.getX() && куда.getZ() == this.низ.getZ() && this.неНаЗемле++ < 20) {
                return true;
             } else {
                this.ждал = 0;
@@ -172,12 +172,12 @@ final class Bunker {
       }
    }
 
-   private void оттолкнуть(BoryaEntity who, class_3218 мир, long сейчас) {
+   private void оттолкнуть(BoryaEntity who, ServerLevel мир, long сейчас) {
       if (this.толкнул < 2 && сейчас >= this.толкнутьВ) {
-         for(class_2338 где : this.надо) {
-            Iterator var7 = мир.method_8390(class_1308.class, new class_238(где), (кто) -> кто.method_5805() && Enemies.злой(кто)).iterator();
+         for(BlockPos где : this.надо) {
+            Iterator var7 = мир.getEntitiesOfClass(Mob.class, new AABB(где), (кто) -> кто.isAlive() && Enemies.злой(кто)).iterator();
             if (var7.hasNext()) {
-               class_1308 злой = (class_1308)var7.next();
+               Mob злой = (Mob)var7.next();
                ++this.толкнул;
                this.толкнутьВ = сейчас + 12L;
                оттолкнуть(who, злой);
@@ -188,27 +188,27 @@ final class Bunker {
       }
    }
 
-   static void оттолкнуть(BoryaEntity who, class_1308 злой) {
-      who.method_6104(class_1268.field_5808);
-      who.method_5783(class_3417.field_14625, 1.0F, 1.0F);
-      Gaze.глазами(who, (class_1297)злой);
-      злой.method_5643(who.method_48923().method_48812(who), 2.0F);
-      McFriend.LOGGER.info("Боря: {} мешает спрятаться — ударил, чтобы отлетел", злой.method_5864().method_5897().getString());
+   static void оттолкнуть(BoryaEntity who, Mob злой) {
+      who.swing(InteractionHand.MAIN_HAND);
+      who.playSound(SoundEvents.PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
+      Gaze.глазами(who, (Entity)злой);
+      злой.hurt(who.damageSources().mobAttack(who), 2.0F);
+      McFriend.LOGGER.info("Боря: {} мешает спрятаться — ударил, чтобы отлетел", злой.getType().getDescription().getString());
    }
 
-   private static boolean занята(BoryaEntity who, class_3218 мир, class_2338 где) {
-      return !мир.method_8390(class_1309.class, new class_238(где), (кто) -> кто.method_5805() && !кто.method_7325()).isEmpty();
+   private static boolean занята(BoryaEntity who, ServerLevel мир, BlockPos где) {
+      return !мир.getEntitiesOfClass(LivingEntity.class, new AABB(где), (кто) -> кто.isAlive() && !кто.isSpectator()).isEmpty();
    }
 
-   List<class_2338> чтоЛомать(BoryaEntity who, class_3218 мир) {
-      List<class_2338> выход = new ArrayList();
+   List<BlockPos> чтоЛомать(BoryaEntity who, ServerLevel мир) {
+      List<BlockPos> выход = new ArrayList();
 
       for(int i = this.стороны.size() - 1; i >= 0 && выход.isEmpty(); --i) {
-         class_2338 рядом = this.низ.method_10093((class_2350)this.стороны.get(i));
-         List<class_2338> сторона = new ArrayList();
+         BlockPos рядом = this.низ.relative((Direction)this.стороны.get(i));
+         List<BlockPos> сторона = new ArrayList();
 
-         for(int y = this.верх; y >= this.низ.method_10264(); --y) {
-            сторона.add(new class_2338(рядом.method_10263(), y, рядом.method_10260()));
+         for(int y = this.верх; y >= this.низ.getY(); --y) {
+            сторона.add(new BlockPos(рядом.getX(), y, рядом.getZ()));
          }
 
          if (this.поставлено.containsAll(сторона)) {
@@ -216,15 +216,15 @@ final class Bunker {
          }
       }
 
-      List<class_2338> что = new ArrayList(выход);
+      List<BlockPos> что = new ArrayList(выход);
 
-      for(class_2338 где : this.поставлено) {
-         class_2680 s = мир.method_8320(где);
-         if (!что.contains(где) && Breaking.ticks(мир, где, s, (class_1799)Burrow.лучшийДля(who, s)) <= (double)60.0F) {
+      for(BlockPos где : this.поставлено) {
+         BlockState s = мир.getBlockState(где);
+         if (!что.contains(где) && Breaking.ticks(мир, где, s, (ItemStack)Burrow.лучшийДля(who, s)) <= (double)60.0F) {
             что.add(где);
          }
       }
 
-      return (List<class_2338>)(что.isEmpty() ? new ArrayList(this.поставлено) : что);
+      return (List<BlockPos>)(что.isEmpty() ? new ArrayList(this.поставлено) : что);
    }
 }

@@ -1,19 +1,19 @@
 package net.donila.friend.perception;
 
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1937;
-import net.minecraft.class_1959;
-import net.minecraft.class_2338;
-import net.minecraft.class_2397;
-import net.minecraft.class_2680;
-import net.minecraft.class_1959.class_1963;
-import net.minecraft.class_2902.class_2903;
-
 public final class Weather {
-   public static volatile class_1959.class_1963 навязано;
+   public static volatile Biome.Precipitation навязано;
    public static final int ДАЛЬ = 32;
    static final int ОСМОТР = 20;
    private Сводка сейчас;
@@ -25,8 +25,8 @@ public final class Weather {
    }
 
    public void tick(BoryaEntity who) {
-      class_1937 мир = who.method_37908();
-      class_2338 ноги = who.method_24515();
+      Level мир = who.level();
+      BlockPos ноги = who.blockPosition();
       if (--this.доОсмотра <= 0) {
          this.доОсмотра = 20;
          this.вокруг = ближний(мир, ноги);
@@ -54,28 +54,28 @@ public final class Weather {
       return this.вУкрытии() || (что == Осадки.ДОЖДЬ || что == Осадки.ГРОЗА) && this.сейчас.где() == Где.РЯДОМ;
    }
 
-   public static class_2338 голова(BoryaEntity who) {
-      class_2338 ноги = who.method_24515();
-      return class_2338.method_49637((double)ноги.method_10263(), who.method_5829().field_1325, (double)ноги.method_10260());
+   public static BlockPos голова(BoryaEntity who) {
+      BlockPos ноги = who.blockPosition();
+      return BlockPos.containing((double)ноги.getX(), who.getBoundingBox().maxY, (double)ноги.getZ());
    }
 
-   public static Сводка оценить(class_1937 мир, class_2338 ноги, class_2338 голова) {
+   public static Сводка оценить(Level мир, BlockPos ноги, BlockPos голова) {
       return оценить(мир, ноги, голова, ближний(мир, ноги));
    }
 
-   private static Сводка оценить(class_1937 мир, class_2338 ноги, class_2338 голова, Столб вокруг) {
-      if (бываетПогода(мир) && мир.method_8419()) {
-         class_1959.class_1963 наНогах = падает(мир, ноги);
-         class_1959.class_1963 наГолове = падает(мир, голова);
-         class_1959.class_1963 наНём = наНогах != class_1963.field_9382 && наГолове != class_1963.field_9382 ? (наНогах != class_1963.field_9384 ? наНогах : наГолове) : class_1963.field_9382;
-         if (наНём != class_1963.field_9384) {
+   private static Сводка оценить(Level мир, BlockPos ноги, BlockPos голова, Столб вокруг) {
+      if (бываетПогода(мир) && мир.isRaining()) {
+         Biome.Precipitation наНогах = падает(мир, ноги);
+         Biome.Precipitation наГолове = падает(мир, голова);
+         Biome.Precipitation наНём = наНогах != Biome.Precipitation.RAIN && наГолове != Biome.Precipitation.RAIN ? (наНогах != Biome.Precipitation.NONE ? наНогах : наГолове) : Biome.Precipitation.RAIN;
+         if (наНём != Biome.Precipitation.NONE) {
             return new Сводка(осадки(мир, наНём), Где.НА_НЁМ, Крыша.НЕТ, (double)0.0F);
          } else {
-            class_2338 верх = мир.method_8598(class_2903.field_13197, ноги);
-            class_1959.class_1963 тут = верх.method_10264() > ноги.method_10264() ? ((class_1959)мир.method_23753(верх).comp_349()).method_48162(верх) : class_1963.field_9384;
-            double доВерха = (double)(верх.method_10264() - ноги.method_10264());
-            if (тут == class_1963.field_9384 || !(доВерха <= (double)32.0F) && вокруг == null) {
-               return тут == class_1963.field_9384 && вокруг != null ? new Сводка(осадки(мир, вокруг.осадки()), Где.РЯДОМ, Крыша.НЕТ, вокруг.даль()) : Сводка.ЯСНО;
+            BlockPos верх = мир.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, ноги);
+            Biome.Precipitation тут = верх.getY() > ноги.getY() ? ((Biome)мир.getBiome(верх).value()).getPrecipitationAt(верх) : Biome.Precipitation.NONE;
+            double доВерха = (double)(верх.getY() - ноги.getY());
+            if (тут == Biome.Precipitation.NONE || !(доВерха <= (double)32.0F) && вокруг == null) {
+               return тут == Biome.Precipitation.NONE && вокруг != null ? new Сводка(осадки(мир, вокруг.осадки()), Где.РЯДОМ, Крыша.НЕТ, вокруг.даль()) : Сводка.ЯСНО;
             } else {
                return new Сводка(осадки(мир, тут), Где.УКРЫТ, крыша(мир, ноги, голова, верх), доВерха);
             }
@@ -85,36 +85,36 @@ public final class Weather {
       }
    }
 
-   private static boolean бываетПогода(class_1937 мир) {
-      return мир.method_8597().comp_642() && !мир.method_8597().comp_643();
+   private static boolean бываетПогода(Level мир) {
+      return мир.dimensionType().hasSkyLight() && !мир.dimensionType().hasCeiling();
    }
 
-   public static class_1959.class_1963 падает(class_1937 мир, class_2338 где) {
-      return мир.method_8419() && мир.method_8311(где) && мир.method_8598(class_2903.field_13197, где).method_10264() <= где.method_10264() ? ((class_1959)мир.method_23753(где).comp_349()).method_48162(где) : class_1963.field_9384;
+   public static Biome.Precipitation падает(Level мир, BlockPos где) {
+      return мир.isRaining() && мир.canSeeSky(где) && мир.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, где).getY() <= где.getY() ? ((Biome)мир.getBiome(где).value()).getPrecipitationAt(где) : Biome.Precipitation.NONE;
    }
 
-   private static Осадки осадки(class_1937 мир, class_1959.class_1963 что) {
-      if (что == class_1963.field_9383) {
+   private static Осадки осадки(Level мир, Biome.Precipitation что) {
+      if (что == Biome.Precipitation.SNOW) {
          return Осадки.СНЕГ;
       } else {
-         return мир.method_8546() ? Осадки.ГРОЗА : Осадки.ДОЖДЬ;
+         return мир.isThundering() ? Осадки.ГРОЗА : Осадки.ДОЖДЬ;
       }
    }
 
-   private static Крыша крыша(class_1937 мир, class_2338 ноги, class_2338 голова, class_2338 верх) {
-      class_2338.class_2339 где = new class_2338.class_2339();
+   private static Крыша крыша(Level мир, BlockPos ноги, BlockPos голова, BlockPos верх) {
+      BlockPos.MutableBlockPos где = new BlockPos.MutableBlockPos();
 
-      for(int y = Math.max(ноги.method_10264() + 1, голова.method_10264()); y < верх.method_10264(); ++y) {
-         class_2680 блок = мир.method_8320(где.method_10103(ноги.method_10263(), y, ноги.method_10260()));
-         if (блок.method_26204() instanceof class_2397) {
+      for(int y = Math.max(ноги.getY() + 1, голова.getY()); y < верх.getY(); ++y) {
+         BlockState блок = мир.getBlockState(где.set(ноги.getX(), y, ноги.getZ()));
+         if (блок.getBlock() instanceof LeavesBlock) {
             return Крыша.ЛИСТВА;
          }
 
-         if (!блок.method_26227().method_15769()) {
+         if (!блок.getFluidState().isEmpty()) {
             return Крыша.ВОДА;
          }
 
-         if (блок.method_51366()) {
+         if (блок.blocksMotion()) {
             return Крыша.КРЫША;
          }
       }
@@ -122,26 +122,26 @@ public final class Weather {
       return Крыша.КРЫША;
    }
 
-   static Столб ближний(class_1937 мир, class_2338 ноги) {
-      if (бываетПогода(мир) && мир.method_8419()) {
+   static Столб ближний(Level мир, BlockPos ноги) {
+      if (бываетПогода(мир) && мир.isRaining()) {
          Столб лучший = null;
-         class_2338.class_2339 где = new class_2338.class_2339();
-         Map<Long, class_1959.class_1963> кусочки = new HashMap();
+         BlockPos.MutableBlockPos где = new BlockPos.MutableBlockPos();
+         Map<Long, Biome.Precipitation> кусочки = new HashMap();
 
          for(int dx = -32; dx <= 32; ++dx) {
             for(int dz = -32; dz <= 32; ++dz) {
                if (dx * dx + dz * dz <= 1024) {
-                  int x = ноги.method_10263() + dx;
-                  int z = ноги.method_10260() + dz;
-                  if (мир.method_8393(x >> 4, z >> 4)) {
-                     int y = мир.method_8624(class_2903.field_13197, x, z);
-                     int dy = y - ноги.method_10264();
+                  int x = ноги.getX() + dx;
+                  int z = ноги.getZ() + dz;
+                  if (мир.hasChunk(x >> 4, z >> 4)) {
+                     int y = мир.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+                     int dy = y - ноги.getY();
                      double даль = Math.sqrt((double)(dx * dx + dz * dz + dy * dy));
                      if (!(даль > (double)32.0F) && (лучший == null || !(даль >= лучший.даль()))) {
-                        где.method_10103(x, y, z);
-                        class_1959.class_1963 что = (class_1959.class_1963)кусочки.computeIfAbsent(class_2338.method_10064(x >> 2, y >> 2, z >> 2), (к) -> ((class_1959)мир.method_16359(x >> 2, y >> 2, z >> 2).comp_349()).method_48162(где));
-                        if (что != class_1963.field_9384) {
-                           лучший = new Столб(где.method_10062(), что, даль);
+                        где.set(x, y, z);
+                        Biome.Precipitation что = (Biome.Precipitation)кусочки.computeIfAbsent(BlockPos.asLong(x >> 2, y >> 2, z >> 2), (к) -> ((Biome)мир.getNoiseBiome(x >> 2, y >> 2, z >> 2).value()).getPrecipitationAt(где));
+                        if (что != Biome.Precipitation.NONE) {
+                           лучший = new Столб(где.immutable(), что, даль);
                         }
                      }
                   }
@@ -234,6 +234,6 @@ public final class Weather {
       }
    }
 
-   static record Столб(class_2338 верх, class_1959.class_1963 осадки, double даль) {
+   static record Столб(BlockPos верх, Biome.Precipitation осадки, double даль) {
    }
 }

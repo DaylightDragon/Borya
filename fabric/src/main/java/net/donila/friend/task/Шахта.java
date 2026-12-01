@@ -1,5 +1,15 @@
 package net.donila.friend.task;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+
+
 import java.util.Locale;
 import net.donila.friend.McFriend;
 import net.donila.friend.diary.Where;
@@ -9,15 +19,6 @@ import net.donila.friend.meter.Tiredness;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1301;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2487;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-
 public final class Шахта {
    private static final int КАЖДЫЕ = 10;
    private static final int СПУСТИЛСЯ_ЧЕРЕЗ = 2;
@@ -37,7 +38,7 @@ public final class Шахта {
    private boolean онПодЗемлёй;
    private boolean онГлубоко;
    private int подряд;
-   private class_2338 вход;
+   private BlockPos вход;
    private long спустилсяВ;
    private long ждатьДо = -1L;
    private boolean рядомПриСпуске;
@@ -96,18 +97,18 @@ public final class Шахта {
    }
 
    public boolean непросит(BoryaEntity who) {
-      return who.method_37908().method_8510() < this.непроситьДо;
+      return who.level().getGameTime() < this.непроситьДо;
    }
 
    public void недавноОтказал(BoryaEntity who) {
-      this.непроситьДо = who.method_37908().method_8510() + 6000L;
+      this.непроситьДо = who.level().getGameTime() + 6000L;
    }
 
    public void ответ(BoryaEntity who, boolean пошли) {
       if (this.сам.ждётОтветаВШахту()) {
          this.сам.ответ(who, пошли);
       } else if (this.ждётОтвета()) {
-         long сейчас = who.method_37908().method_8510();
+         long сейчас = who.level().getGameTime();
          this.просится = false;
          this.ждётОтвета = false;
          if (пошли) {
@@ -137,7 +138,7 @@ public final class Шахта {
 
    private void отказ(BoryaEntity who, String почему, String как) {
       if (this.просится) {
-         long сейчас = who.method_37908().method_8510();
+         long сейчас = who.level().getGameTime();
          this.просится = false;
          this.ждётОтвета = false;
          this.непроситьДо = сейчас + 6000L;
@@ -157,7 +158,7 @@ public final class Шахта {
          this.встретитьДо = -1L;
          this.прыгнутьДо = -1L;
          if (Lines.ШАХТА_ВЫШЕЛ.equals(who.скажуКогдаПодойдёшь())) {
-            who.скажуКогдаПодойдёшь((class_2960)null, (class_1657)null, 0L);
+            who.скажуКогдаПодойдёшь((ResourceLocation)null, (Player)null, 0L);
          }
 
          McFriend.LOGGER.info("Боря: ты позвал «Иди за мной», а ты уже под землёй — иду к тебе, кнопка заперта, пока оба не выйдем");
@@ -168,14 +169,14 @@ public final class Шахта {
       return this.нельзяЗаТобой() && !this.онГлубоко;
    }
 
-   public boolean можноТуда(BoryaEntity who, class_2338 куда) {
-      if (Теснота.подЗемлёй(who.method_37908(), who.method_24515()) && Теснота.подСталактитом(who.method_37908(), куда)) {
+   public boolean можноТуда(BoryaEntity who, BlockPos куда) {
+      if (Теснота.подЗемлёй(who.level(), who.blockPosition()) && Теснота.подСталактитом(who.level(), куда)) {
          return false;
       } else {
          if (!this.онГлубоко) {
-            class_1937 var4 = who.method_37908();
-            if (var4 instanceof class_3218) {
-               class_3218 мир = (class_3218)var4;
+            Level var4 = who.level();
+            if (var4 instanceof ServerLevel) {
+               ServerLevel мир = (ServerLevel)var4;
                if (Where.вШахте(мир, куда)) {
                   if (!this.вместе && !this.просится) {
                      return this.онПодЗемлёй && !this.ниже(куда);
@@ -191,9 +192,9 @@ public final class Шахта {
    }
 
    public boolean глубоко(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
-         class_2338 var4 = who.method_24515();
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
+         BlockPos var4 = who.blockPosition();
          if (!Where.вШахте(мир, var4)) {
             return false;
          } else {
@@ -204,25 +205,25 @@ public final class Шахта {
       }
    }
 
-   private boolean ниже(class_2338 где) {
+   private boolean ниже(BlockPos где) {
       return this.ниже(где, 15);
    }
 
-   private boolean ниже(class_2338 где, int порог) {
-      return this.вход != null && this.вход.method_10264() - где.method_10264() >= порог;
+   private boolean ниже(BlockPos где, int порог) {
+      return this.вход != null && this.вход.getY() - где.getY() >= порог;
    }
 
-   private static boolean наЗемле(class_3218 мир, class_1657 ты, class_2338 ноги) {
+   private static boolean наЗемле(ServerLevel мир, Player ты, BlockPos ноги) {
       int ниже = Where.нижеРельефа(мир, ноги);
-      return ты.method_24828() && ниже <= 3 && ниже >= -2 && !Where.подКрышей(мир, ноги);
+      return ты.onGround() && ниже <= 3 && ниже >= -2 && !Where.подКрышей(мир, ноги);
    }
 
-   public class_2338 вход() {
+   public BlockPos вход() {
       return this.вход;
    }
 
    public boolean можноПрыгнуть(BoryaEntity who) {
-      return this.прыгнутьДо >= 0L && !this.внизу && who.method_37908().method_8510() <= this.прыгнутьДо;
+      return this.прыгнутьДо >= 0L && !this.внизу && who.level().getGameTime() <= this.прыгнутьДо;
    }
 
    public boolean онГлубоко() {
@@ -230,7 +231,7 @@ public final class Шахта {
    }
 
    public boolean пораДомой(BoryaEntity who) {
-      return this.нельзяЗаТобой() && who.method_37908().method_8510() >= this.ждатьДо;
+      return this.нельзяЗаТобой() && who.level().getGameTime() >= this.ждатьДо;
    }
 
    public boolean ждётУВхода(BoryaEntity who) {
@@ -238,14 +239,14 @@ public final class Шахта {
    }
 
    public boolean встретить(BoryaEntity who) {
-      return this.встретитьДо >= 0L && !this.внизу && who.method_37908().method_8510() <= this.встретитьДо;
+      return this.встретитьДо >= 0L && !this.внизу && who.level().getGameTime() <= this.встретитьДо;
    }
 
    public void tick(BoryaEntity who) {
-      if (who.field_6012 % 10 == 0) {
-         class_1937 var3 = who.method_37908();
-         if (var3 instanceof class_3218) {
-            class_3218 мир = (class_3218)var3;
+      if (who.tickCount % 10 == 0) {
+         Level var3 = who.level();
+         if (var3 instanceof ServerLevel) {
+            ServerLevel мир = (ServerLevel)var3;
             this.сам.tick(who, this.вместе);
             if (!OpenSkills.шахта() && (this.вместе || this.просится)) {
                this.вместе = false;
@@ -253,14 +254,14 @@ public final class Шахта {
                this.ждётОтвета = false;
             }
 
-            class_1657 ты = мир.method_8604(who.method_23317(), who.method_23318(), who.method_23321(), (double)-1.0F, (кто) -> class_1301.field_6155.test(кто) && кто.method_5805());
+            Player ты = мир.getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)-1.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
             if (ты == null) {
                return;
             }
 
-            class_2338 ноги = ты.method_24515();
+            BlockPos ноги = ты.blockPosition();
             boolean подЗемлёй = Where.вШахте(мир, ноги) && !вДоме(who, ноги);
-            class_2338 я = who.method_24515();
+            BlockPos я = who.blockPosition();
             this.онПодЗемлёй = Where.вШахте(мир, я);
             this.онГлубоко = this.онПодЗемлёй && this.ниже(я);
             if (!подЗемлёй && наЗемле(мир, ты, ноги)) {
@@ -274,7 +275,7 @@ public final class Шахта {
                } else if (++this.подряд >= 6) {
                   this.подряд = 0;
                   this.вместе = false;
-                  who.заМнойОтсюда(ты.method_24515(), мир.method_8510());
+                  who.заМнойОтсюда(ты.blockPosition(), мир.getGameTime());
                   McFriend.LOGGER.info("Боря: мы оба вышли из-под земли — «Иди за мной» снова можно выключить");
                }
 
@@ -302,11 +303,11 @@ public final class Шахта {
                who.flip("ходить за мной", false);
             }
 
-            if (this.встретитьДо >= 0L && (мир.method_8510() > this.встретитьДо || (double)ты.method_5739(who) <= (double)5.0F)) {
+            if (this.встретитьДо >= 0L && (мир.getGameTime() > this.встретитьДо || (double)ты.distanceTo(who) <= (double)5.0F)) {
                this.встретитьДо = -1L;
             }
 
-            if (this.прыгнутьДо >= 0L && (мир.method_8510() > this.прыгнутьДо || (double)ты.method_5739(who) <= (double)60.0F)) {
+            if (this.прыгнутьДо >= 0L && (мир.getGameTime() > this.прыгнутьДо || (double)ты.distanceTo(who) <= (double)60.0F)) {
                this.прыгнутьДо = -1L;
             }
 
@@ -320,9 +321,9 @@ public final class Шахта {
       return who.switched("ходить за мной") || who.дрова() != null && who.дрова().заМной || who.найдиЕды() != null && who.найдиЕдыЗаМной();
    }
 
-   private static boolean вДоме(BoryaEntity who, class_2338 ноги) {
+   private static boolean вДоме(BoryaEntity who, BlockPos ноги) {
       HomeMemory.Дом дом = who.дом().дом();
-      if (дом != null && ноги.method_10264() >= дом.низ() - 2 && ноги.method_10264() <= дом.верх() + 2) {
+      if (дом != null && ноги.getY() >= дом.низ() - 2 && ноги.getY() <= дом.верх() + 2) {
          float[] х = дом.углыX();
          float[] з = дом.углыZ();
          if (х != null && з != null && х.length != 0 && з.length != 0) {
@@ -341,25 +342,25 @@ public final class Шахта {
                верх = Math.max(верх, к);
             }
 
-            return (float)ноги.method_10263() >= лево - 2.0F && (float)ноги.method_10263() <= право + 2.0F && (float)ноги.method_10260() >= низ - 2.0F && (float)ноги.method_10260() <= верх + 2.0F;
+            return (float)ноги.getX() >= лево - 2.0F && (float)ноги.getX() <= право + 2.0F && (float)ноги.getZ() >= низ - 2.0F && (float)ноги.getZ() <= верх + 2.0F;
          } else {
-            return Math.hypot((double)ноги.method_10263() - дом.x(), (double)ноги.method_10260() - дом.z()) <= (double)8.0F;
+            return Math.hypot((double)ноги.getX() - дом.x(), (double)ноги.getZ() - дом.z()) <= (double)8.0F;
          }
       } else {
          return false;
       }
    }
 
-   private void спустилсяВместе(class_1657 ты) {
+   private void спустилсяВместе(Player ты) {
       this.вместе = true;
       this.встретитьДо = -1L;
       this.прыгнутьДо = -1L;
-      McFriend.LOGGER.info("Боря: ты спустился под землю с «Иди за мной», {} — иду с тобой, кнопка заперта, пока оба не выйдем", ты.method_24515().method_23854());
+      McFriend.LOGGER.info("Боря: ты спустился под землю с «Иди за мной», {} — иду с тобой, кнопка заперта, пока оба не выйдем", ты.blockPosition().toShortString());
    }
 
-   private void спустился(BoryaEntity who, class_3218 мир, class_1657 ты) {
-      long сейчас = мир.method_8510();
-      double даль = (double)ты.method_5739(who);
+   private void спустился(BoryaEntity who, ServerLevel мир, Player ты) {
+      long сейчас = мир.getGameTime();
+      double даль = (double)ты.distanceTo(who);
       this.внизу = true;
       this.спустилсяВ = сейчас;
       this.встретитьДо = -1L;
@@ -367,7 +368,7 @@ public final class Шахта {
       this.рядомПриСпуске = даль <= (double)64.0F;
       this.прыгнутьДо = -1L;
       if (Lines.ШАХТА_ВЫШЕЛ.equals(who.скажуКогдаПодойдёшь())) {
-         who.скажуКогдаПодойдёшь((class_2960)null, (class_1657)null, 0L);
+         who.скажуКогдаПодойдёшь((ResourceLocation)null, (Player)null, 0L);
       }
 
       boolean домЕсть = who.дом().дом() != null;
@@ -376,30 +377,30 @@ public final class Шахта {
       this.занятПриСпуске = !свободен;
       if (OpenSkills.шахта()) {
          who.flip("ходить за мной", false);
-         if (свободен && даль <= (double)32.0F && !who.method_6113() && !who.вОбмороке() && !Tiredness.безСил(who) && !who.злится() && сейчас >= this.непроситьДо) {
+         if (свободен && даль <= (double)32.0F && !who.isSleeping() && !who.вОбмороке() && !Tiredness.безСил(who) && !who.злится() && сейчас >= this.непроситьДо) {
             this.просится = true;
             this.ждётОтвета = false;
-            McFriend.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навык шахты есть, кнопки нет: спускаюсь к тебе, попрошусь с тобой", ты.method_24515().method_23854(), String.format(Locale.ROOT, "%.0f", даль));
+            McFriend.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навык шахты есть, кнопки нет: спускаюсь к тебе, попрошусь с тобой", ты.blockPosition().toShortString(), String.format(Locale.ROOT, "%.0f", даль));
          } else {
-            McFriend.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навык шахты есть, кнопки нет: без тебя не иду, жду у входа {}", new Object[]{ты.method_24515().method_23854(), String.format(Locale.ROOT, "%.0f", даль), this.вход == null ? "?" : this.вход.method_23854()});
+            McFriend.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навык шахты есть, кнопки нет: без тебя не иду, жду у входа {}", new Object[]{ты.blockPosition().toShortString(), String.format(Locale.ROOT, "%.0f", даль), this.вход == null ? "?" : this.вход.toShortString()});
          }
       } else {
-         McFriend.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навыка шахты нет, не лезу: {}", new Object[]{ты.method_24515().method_23854(), String.format(Locale.ROOT, "%.0f", даль), домЕсть ? "домой" : "жду у входа " + (this.вход == null ? "?" : this.вход.method_23854())});
+         McFriend.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навыка шахты нет, не лезу: {}", new Object[]{ты.blockPosition().toShortString(), String.format(Locale.ROOT, "%.0f", даль), домЕсть ? "домой" : "жду у входа " + (this.вход == null ? "?" : this.вход.toShortString())});
          if (даль <= (double)64.0F && сейчас - this.оповестилВ >= 1200L) {
             this.оповестилВ = сейчас;
-            ты.method_7353(class_2561.method_43471(Wood.отдастКогдаВылезешь(who) ? "mcfriend.follow.mine.wood" : "mcfriend.follow.mine"), false);
+            ты.displayClientMessage(Component.translatable(Wood.отдастКогдаВылезешь(who) ? "mcfriend.follow.mine.wood" : "mcfriend.follow.mine"), false);
          }
 
          who.flip("ходить за мной", false);
-         if (свободен && даль <= (double)32.0F && !who.method_6113()) {
+         if (свободен && даль <= (double)32.0F && !who.isSleeping()) {
             Remark.сказать(who, домЕсть ? Lines.ШАХТА_ДОМОЙ : Lines.ШАХТА_НЕ_ПОЛЕЗУ, (Object)null);
          }
 
       }
    }
 
-   private void вышел(BoryaEntity who, class_3218 мир, class_1657 ты) {
-      long сейчас = мир.method_8510();
+   private void вышел(BoryaEntity who, ServerLevel мир, Player ты) {
+      long сейчас = мир.getGameTime();
       long пробыл = сейчас - this.спустилсяВ;
       this.внизу = false;
       this.прыгнутьДо = !this.рядомПриСпуске && !this.занятПриСпуске ? -1L : сейчас + 24000L;
@@ -410,7 +411,7 @@ public final class Шахта {
          McFriend.LOGGER.info("Боря: просился, а ты вышел, не ответив — как «Нет»; 5 минут не прошусь");
       }
 
-      McFriend.LOGGER.info("Боря: ты вышел из-под земли, {}, был внизу {} с, ты в {} бл", new Object[]{ты.method_24515().method_23854(), пробыл / 20L, String.format(Locale.ROOT, "%.0f", ты.method_5739(who))});
+      McFriend.LOGGER.info("Боря: ты вышел из-под земли, {}, был внизу {} с, ты в {} бл", new Object[]{ты.blockPosition().toShortString(), пробыл / 20L, String.format(Locale.ROOT, "%.0f", ты.distanceTo(who))});
       if (пробыл >= 600L) {
          this.встретитьДо = сейчас + 24000L;
          if (who.дрова() == null && !who.голод().ждалБы(who, сейчас)) {
@@ -420,38 +421,38 @@ public final class Шахта {
 
    }
 
-   public void save(class_2487 tag) {
-      tag.method_10556("ШахтаВнизу", this.внизу);
-      tag.method_10544("ШахтаСпустилсяВ", this.спустилсяВ);
-      tag.method_10544("ШахтаЖдатьДо", this.ждатьДо);
-      tag.method_10556("ШахтаРядомПриСпуске", this.рядомПриСпуске);
-      tag.method_10556("ШахтаЗанятПриСпуске", this.занятПриСпуске);
-      tag.method_10544("ШахтаПрыгнутьДо", this.прыгнутьДо);
-      tag.method_10544("ШахтаВстретитьДо", this.встретитьДо);
-      tag.method_10556("ШахтаВместе", this.вместе);
-      tag.method_10556("ШахтаПросится", this.просится);
-      tag.method_10556("ШахтаЖдётОтвета", this.ждётОтвета);
-      tag.method_10544("ШахтаНеПроситьДо", this.непроситьДо);
+   public void save(CompoundTag tag) {
+      tag.putBoolean("ШахтаВнизу", this.внизу);
+      tag.putLong("ШахтаСпустилсяВ", this.спустилсяВ);
+      tag.putLong("ШахтаЖдатьДо", this.ждатьДо);
+      tag.putBoolean("ШахтаРядомПриСпуске", this.рядомПриСпуске);
+      tag.putBoolean("ШахтаЗанятПриСпуске", this.занятПриСпуске);
+      tag.putLong("ШахтаПрыгнутьДо", this.прыгнутьДо);
+      tag.putLong("ШахтаВстретитьДо", this.встретитьДо);
+      tag.putBoolean("ШахтаВместе", this.вместе);
+      tag.putBoolean("ШахтаПросится", this.просится);
+      tag.putBoolean("ШахтаЖдётОтвета", this.ждётОтвета);
+      tag.putLong("ШахтаНеПроситьДо", this.непроситьДо);
       this.сам.save(tag);
       if (this.вход != null) {
-         tag.method_10544("ШахтаВход", this.вход.method_10063());
+         tag.putLong("ШахтаВход", this.вход.asLong());
       }
 
    }
 
-   public void load(class_2487 tag) {
-      this.внизу = tag.method_10577("ШахтаВнизу");
-      this.спустилсяВ = tag.method_10537("ШахтаСпустилсяВ");
-      this.ждатьДо = tag.method_10545("ШахтаЖдатьДо") ? tag.method_10537("ШахтаЖдатьДо") : -1L;
-      this.рядомПриСпуске = tag.method_10577("ШахтаРядомПриСпуске");
-      this.занятПриСпуске = tag.method_10577("ШахтаЗанятПриСпуске");
-      this.прыгнутьДо = tag.method_10545("ШахтаПрыгнутьДо") ? tag.method_10537("ШахтаПрыгнутьДо") : -1L;
-      this.встретитьДо = tag.method_10545("ШахтаВстретитьДо") ? tag.method_10537("ШахтаВстретитьДо") : -1L;
-      this.вместе = tag.method_10577("ШахтаВместе");
-      this.просится = tag.method_10577("ШахтаПросится");
-      this.ждётОтвета = tag.method_10577("ШахтаЖдётОтвета");
-      this.непроситьДо = tag.method_10545("ШахтаНеПроситьДо") ? tag.method_10537("ШахтаНеПроситьДо") : -1L;
+   public void load(CompoundTag tag) {
+      this.внизу = tag.getBoolean("ШахтаВнизу");
+      this.спустилсяВ = tag.getLong("ШахтаСпустилсяВ");
+      this.ждатьДо = tag.contains("ШахтаЖдатьДо") ? tag.getLong("ШахтаЖдатьДо") : -1L;
+      this.рядомПриСпуске = tag.getBoolean("ШахтаРядомПриСпуске");
+      this.занятПриСпуске = tag.getBoolean("ШахтаЗанятПриСпуске");
+      this.прыгнутьДо = tag.contains("ШахтаПрыгнутьДо") ? tag.getLong("ШахтаПрыгнутьДо") : -1L;
+      this.встретитьДо = tag.contains("ШахтаВстретитьДо") ? tag.getLong("ШахтаВстретитьДо") : -1L;
+      this.вместе = tag.getBoolean("ШахтаВместе");
+      this.просится = tag.getBoolean("ШахтаПросится");
+      this.ждётОтвета = tag.getBoolean("ШахтаЖдётОтвета");
+      this.непроситьДо = tag.contains("ШахтаНеПроситьДо") ? tag.getLong("ШахтаНеПроситьДо") : -1L;
       this.сам.load(tag);
-      this.вход = tag.method_10545("ШахтаВход") ? class_2338.method_10092(tag.method_10537("ШахтаВход")) : null;
+      this.вход = tag.contains("ШахтаВход") ? BlockPos.of(tag.getLong("ШахтаВход")) : null;
    }
 }

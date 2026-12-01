@@ -1,25 +1,26 @@
 package net.donila.friend.client;
 
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+
+
 import net.donila.friend.McFriend;
 import net.donila.friend.face.Peeper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2960;
-import net.minecraft.class_5602;
-import net.minecraft.class_5617;
-import net.minecraft.class_591;
-import net.minecraft.class_909;
-
 @Environment(EnvType.CLIENT)
-public class PeeperRenderer extends class_909<Peeper, class_591<Peeper>> {
-   private static final class_2960 SKIN = McFriend.id("textures/entity/borya2.png");
+public class PeeperRenderer extends HumanoidMobRenderer<Peeper, PlayerModel<Peeper>> {
+   private static final ResourceLocation SKIN = McFriend.id("textures/entity/borya2.png");
 
-   public PeeperRenderer(class_5617.class_5618 context) {
-      super(context, new class_591(context.method_32167(class_5602.field_27581), true), 0.5F);
-      this.method_4046(new FaceLayer(this));
+   public PeeperRenderer(EntityRendererProvider.Context context) {
+      super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true), 0.5F);
+      this.addLayer(new FaceLayer(this));
    }
 
-   public class_2960 getTextureLocation(Peeper peeper) {
+   public ResourceLocation getTextureLocation(Peeper peeper) {
       return SKIN;
    }
 }

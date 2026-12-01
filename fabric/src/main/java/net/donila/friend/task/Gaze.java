@@ -1,13 +1,14 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.util.Mth;
+
+
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
-import net.minecraft.class_1297;
-import net.minecraft.class_1308;
-import net.minecraft.class_243;
-import net.minecraft.class_3532;
-import net.minecraft.class_4050;
-
 public final class Gaze {
    public static final float HEAD_SLACK = 10.0F;
    static final float BODY_STEP = 9.0F;
@@ -17,46 +18,46 @@ public final class Gaze {
    private Gaze() {
    }
 
-   public static double вбокДо(class_1308 who, class_243 point) {
-      double dx = point.field_1352 - who.method_23317();
-      double dz = point.field_1350 - who.method_23321();
+   public static double вбокДо(Mob who, Vec3 point) {
+      double dx = point.x - who.getX();
+      double dz = point.z - who.getZ();
       if (dx * dx + dz * dz < 1.0E-6) {
          return (double)0.0F;
       } else {
-         float надо = (float)(class_3532.method_15349(dz, dx) * (180D / Math.PI)) - 90.0F;
-         return (double)Math.abs(class_3532.method_15393(надо - who.method_5791()));
+         float надо = (float)(Mth.atan2(dz, dx) * (180D / Math.PI)) - 90.0F;
+         return (double)Math.abs(Mth.wrapDegrees(надо - who.getYHeadRot()));
       }
    }
 
-   public static void глазами(BoryaEntity who, class_243 point) {
-      class_243 было = who.eyes().точка();
-      if (было == null || было.method_1025(point) > 1.0E-4) {
+   public static void глазами(BoryaEntity who, Vec3 point) {
+      Vec3 было = who.eyes().точка();
+      if (было == null || было.distanceToSqr(point) > 1.0E-4) {
          who.eyes().смотреть(point, false);
       }
 
    }
 
-   public static class_243 вПределахЗрачков(BoryaEntity who, class_243 point) {
-      class_243 глаза = who.method_33571();
-      double dx = point.field_1352 - глаза.field_1352;
-      double dz = point.field_1350 - глаза.field_1350;
+   public static Vec3 вПределахЗрачков(BoryaEntity who, Vec3 point) {
+      Vec3 глаза = who.getEyePosition();
+      double dx = point.x - глаза.x;
+      double dz = point.z - глаза.z;
       double даль = Math.hypot(dx, dz);
       if (даль < 0.001) {
          return point;
       } else {
-         float надо = (float)(class_3532.method_15349(dz, dx) * (180D / Math.PI)) - 90.0F;
-         float мимо = class_3532.method_15393(надо - who.method_5791());
+         float надо = (float)(Mth.atan2(dz, dx) * (180D / Math.PI)) - 90.0F;
+         float мимо = Mth.wrapDegrees(надо - who.getYHeadRot());
          float ход = who.eyes().ходЗрачков() * 0.9F;
          if (Math.abs(мимо) <= ход) {
             return point;
          } else {
-            double поворот = Math.toRadians((double)(who.method_5791() + Math.copySign(ход, мимо)));
-            return new class_243(глаза.field_1352 - Math.sin(поворот) * даль, point.field_1351, глаза.field_1350 + Math.cos(поворот) * даль);
+            double поворот = Math.toRadians((double)(who.getYHeadRot() + Math.copySign(ход, мимо)));
+            return new Vec3(глаза.x - Math.sin(поворот) * даль, point.y, глаза.z + Math.cos(поворот) * даль);
          }
       }
    }
 
-   public static void глазами(BoryaEntity who, class_1297 кто) {
+   public static void глазами(BoryaEntity who, Entity кто) {
       if (who.eyes().кто() != кто) {
          who.eyes().смотреть(кто);
       }
@@ -65,16 +66,16 @@ public final class Gaze {
 
    public static void отпустить(BoryaEntity who, Object куда) {
       if (куда != null) {
-         class_243 глаза = who.eyes().точка();
+         Vec3 глаза = who.eyes().точка();
          boolean var10000;
-         if (куда instanceof class_1297) {
-            class_1297 кто = (class_1297)куда;
+         if (куда instanceof Entity) {
+            Entity кто = (Entity)куда;
             var10000 = who.eyes().кто() == кто;
          } else {
             label26: {
-               if (куда instanceof class_243) {
-                  class_243 точка = (class_243)куда;
-                  if (глаза != null && глаза.method_1025(точка) <= 1.0E-4) {
+               if (куда instanceof Vec3) {
+                  Vec3 точка = (Vec3)куда;
+                  if (глаза != null && глаза.distanceToSqr(точка) <= 1.0E-4) {
                      var10000 = true;
                      break label26;
                   }
@@ -92,15 +93,15 @@ public final class Gaze {
       }
    }
 
-   public static void at(class_1308 who, class_243 point) {
-      if (!who.method_41328(class_4050.field_18078)) {
-         who.method_5988().method_20248(point.field_1352, point.field_1351, point.field_1350);
-         double dx = point.field_1352 - who.method_23317();
-         double dz = point.field_1350 - who.method_23321();
+   public static void at(Mob who, Vec3 point) {
+      if (!who.hasPose(Pose.SLEEPING)) {
+         who.getLookControl().setLookAt(point.x, point.y, point.z);
+         double dx = point.x - who.getX();
+         double dz = point.z - who.getZ();
          if (!(dx * dx + dz * dz < 1.0E-4)) {
-            float want = (float)(class_3532.method_15349(dz, dx) * (180D / Math.PI)) - 90.0F;
-            float off = class_3532.method_15393(want - who.field_6283);
-            float reach = (float)who.method_5986() - 10.0F;
+            float want = (float)(Mth.atan2(dz, dx) * (180D / Math.PI)) - 90.0F;
+            float off = Mth.wrapDegrees(want - who.yBodyRot);
+            float reach = (float)who.getMaxHeadYRot() - 10.0F;
             if (!(Math.abs(off) <= reach)) {
                if (ТЕЛО_У_НОГ && who instanceof WalkerEntity) {
                   WalkerEntity ходок = (WalkerEntity)who;
@@ -116,10 +117,10 @@ public final class Gaze {
                   }
                }
 
-               float turn = class_3532.method_15363(off - Math.copySign(reach, off), -9.0F, 9.0F);
-               float yaw = who.field_6283 + turn;
-               who.method_5636(yaw);
-               who.method_36456(yaw);
+               float turn = Mth.clamp(off - Math.copySign(reach, off), -9.0F, 9.0F);
+               float yaw = who.yBodyRot + turn;
+               who.setYBodyRot(yaw);
+               who.setYRot(yaw);
             }
          }
       }

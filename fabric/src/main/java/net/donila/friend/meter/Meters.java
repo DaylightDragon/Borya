@@ -1,13 +1,14 @@
 package net.donila.friend.meter;
 
+import net.minecraft.nbt.CompoundTag;
+
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.donila.friend.nodes.built.Belts;
-import net.minecraft.class_2487;
-
 public final class Meters {
    public static final String СЫТОСТЬ = "сытость";
    public static final String ОТНОШЕНИЯ = "отношения";
@@ -86,23 +87,23 @@ public final class Meters {
       return changes == null ? List.of() : changes;
    }
 
-   public void save(class_2487 tag) {
-      class_2487 mine = new class_2487();
+   public void save(CompoundTag tag) {
+      CompoundTag mine = new CompoundTag();
 
       for(Meter meter : this.all.values()) {
-         mine.method_10549(meter.name(), meter.value());
+         mine.putDouble(meter.name(), meter.value());
       }
 
-      tag.method_10566("Показатели", mine);
+      tag.put("Показатели", mine);
    }
 
-   public void load(class_2487 tag) {
-      if (tag.method_10545("Показатели")) {
-         class_2487 mine = tag.method_10562("Показатели");
+   public void load(CompoundTag tag) {
+      if (tag.contains("Показатели")) {
+         CompoundTag mine = tag.getCompound("Показатели");
 
          for(Meter meter : this.all.values()) {
-            if (mine.method_10545(meter.name())) {
-               meter.set(mine.method_10574(meter.name()));
+            if (mine.contains(meter.name())) {
+               meter.set(mine.getDouble(meter.name()));
             }
 
             this.wasLevel.put(meter.name(), meter.level());

@@ -1,8 +1,34 @@
 package net.donila.friend.client.skills;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import net.minecraft.client.renderer.GameRenderer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.math.Axis;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import net.minecraft.network.chat.Component;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import net.minecraft.Util;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.ResourceLocation;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+
+
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.GlStateManager.class_4534;
-import com.mojang.blaze3d.platform.GlStateManager.class_4535;
+import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
+import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,31 +48,6 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.skills.SkillTiers;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1041;
-import net.minecraft.class_1109;
-import net.minecraft.class_156;
-import net.minecraft.class_2561;
-import net.minecraft.class_276;
-import net.minecraft.class_286;
-import net.minecraft.class_287;
-import net.minecraft.class_289;
-import net.minecraft.class_290;
-import net.minecraft.class_2960;
-import net.minecraft.class_304;
-import net.minecraft.class_310;
-import net.minecraft.class_332;
-import net.minecraft.class_3417;
-import net.minecraft.class_3675;
-import net.minecraft.class_437;
-import net.minecraft.class_4587;
-import net.minecraft.class_490;
-import net.minecraft.class_5244;
-import net.minecraft.class_6367;
-import net.minecraft.class_757;
-import net.minecraft.class_7833;
-import net.minecraft.class_8251;
-import net.minecraft.class_293.class_5596;
-import net.minecraft.class_3675.class_307;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -54,21 +55,21 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 
 @Environment(EnvType.CLIENT)
-public class SkillsScreen extends class_437 {
+public class SkillsScreen extends Screen {
    private static final int R1 = 15;
    private static final int S = 48;
    private static final int C = 24;
    private static final int РОСТ = 33;
    private static final int СГЛАЖ = 3;
-   private static final class_2960 КНОПКА = class_2960.method_60656("widget/button");
-   private static final class_2960 КНОПКА_НАД = class_2960.method_60656("widget/button_highlighted");
-   private static final class_2960 КНОПКА_НЕЛЬЗЯ = class_2960.method_60656("widget/button_disabled");
+   private static final ResourceLocation КНОПКА = ResourceLocation.withDefaultNamespace("widget/button");
+   private static final ResourceLocation КНОПКА_НАД = ResourceLocation.withDefaultNamespace("widget/button_highlighted");
+   private static final ResourceLocation КНОПКА_НЕЛЬЗЯ = ResourceLocation.withDefaultNamespace("widget/button_disabled");
    private static final float РОСТ_ЗНАЧКА = 0.3F;
    private static final float ВИГЛ_СДВИГ = 1.2F;
    private static final double ВИГЛ_ПОВОРОТ = Math.toRadians((double)6.0F);
    private static final int ПОЛЕ = 8;
    private static final float[] ЗОЛОТОЙ_БЛЕСК = new float[]{1.25F, 1.05F, 0.5F};
-   public static class_304 клавиша;
+   public static KeyMapping клавиша;
    private static boolean ждётОтпускания;
    private boolean клавишаОтпущена;
    public static volatile boolean шахтуСразу;
@@ -88,7 +89,7 @@ public class SkillsScreen extends class_437 {
    private double f = (double)1.0F;
    private static final List<List<Точка>> КОЛЬЦА = List.of(кольцо(0), кольцо(1), кольцо(2));
    private static final long МУТНЕЕТ_МС = 300L;
-   private class_6367 резкий;
+   private TextureTarget резкий;
    private final Map<String, long[]> тряска = new HashMap();
    private final Map<String, Boolean> надЗапертой = new HashMap();
    private final Map<String, SkillArt.Картинка> мордочки = new HashMap();
@@ -105,39 +106,39 @@ public class SkillsScreen extends class_437 {
    private final Map<String, SkillArt.Текстура> блески = new HashMap();
    private final int[] пикселиБлеска = new int[1024];
    private int размерБлеска = 128;
-   private static final class_2960 ЗАМОК = class_2960.method_60656("container/cartography_table/locked");
+   private static final ResourceLocation ЗАМОК = ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
    private static final long ЛОМКА_МС = 900L;
    private final Map<String, SkillArt.Картинка> тусклые = new HashMap();
    private static final List<double[]> ОСКОЛКИ_ЗАМКА = new ArrayList();
    private static final List<double[]> ИСКРЫ_ЗАМКА = new ArrayList();
    private static final String[] ЗАМОК_КЛЕТКИ = new String[]{".###.", "#####", "##.##", "#####", "#####", "#####", "#####"};
    private BoryaEntity боря;
-   private class_6367 слой;
+   private TextureTarget слой;
    private boolean позади;
 
    public SkillsScreen() {
-      super(class_2561.method_43471("screen.mcfriend.skills"));
-      this.клавишаОтпущена = клавиша == null || !клавиша.method_1434();
+      super(Component.translatable("screen.mcfriend.skills"));
+      this.клавишаОтпущена = клавиша == null || !клавиша.isDown();
    }
 
-   private static boolean клавишаНажата(class_310 игра) {
+   private static boolean клавишаНажата(Minecraft игра) {
       if (клавиша == null) {
          return false;
       } else {
-         class_3675.class_306 к = class_3675.method_15981(клавиша.method_1428());
-         return к.method_1442() == class_307.field_1668 && к.method_1444() >= 0 && class_3675.method_15987(игра.method_22683().method_4490(), к.method_1444());
+         InputConstants.Key к = InputConstants.getKey(клавиша.saveString());
+         return к.getType() == InputConstants.Type.KEYSYM && к.getValue() >= 0 && InputConstants.isKeyDown(игра.getWindow().getWindow(), к.getValue());
       }
    }
 
    public void шахтуЕслиМожно() {
-      if (шахтуСразу && this.field_22787 != null && this.field_22787.field_1755 == this && this.появление != null && this.появление.встали(class_156.method_658()) && !this.заперто()) {
+      if (шахтуСразу && this.minecraft != null && this.minecraft.screen == this && this.появление != null && this.появление.встали(Util.getMillis()) && !this.заперто()) {
          шахтуСразу = false;
          this.позади = true;
-         this.field_22787.method_1507(new MineScreen(this));
+         this.minecraft.setScreen(new MineScreen(this));
       }
    }
 
-   public static boolean можноОткрыть(class_310 игра) {
+   public static boolean можноОткрыть(Minecraft игра) {
       if (ждётОтпускания && !клавишаНажата(игра)) {
          ждётОтпускания = false;
       }
@@ -145,32 +146,32 @@ public class SkillsScreen extends class_437 {
       return !ждётОтпускания;
    }
 
-   public boolean method_25404(int keyCode, int scanCode, int modifiers) {
-      if (клавиша != null && клавиша.method_1417(keyCode, scanCode)) {
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      if (клавиша != null && клавиша.matches(keyCode, scanCode)) {
          if (this.клавишаОтпущена && !this.заперто()) {
             ждётОтпускания = true;
-            this.method_25419();
+            this.onClose();
          }
 
          return true;
       } else {
-         return super.method_25404(keyCode, scanCode, modifiers);
+         return super.keyPressed(keyCode, scanCode, modifiers);
       }
    }
 
-   public boolean method_16803(int keyCode, int scanCode, int modifiers) {
-      if (клавиша != null && клавиша.method_1417(keyCode, scanCode)) {
+   public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+      if (клавиша != null && клавиша.matches(keyCode, scanCode)) {
          this.клавишаОтпущена = true;
       }
 
-      return super.method_16803(keyCode, scanCode, modifiers);
+      return super.keyReleased(keyCode, scanCode, modifiers);
    }
 
-   public boolean method_25421() {
+   public boolean isPauseScreen() {
       return this.повышения != null && this.повышения.занят();
    }
 
-   public boolean method_25422() {
+   public boolean shouldCloseOnEsc() {
       return !this.заперто();
    }
 
@@ -178,10 +179,10 @@ public class SkillsScreen extends class_437 {
       return this.повышения != null && this.повышения.занят();
    }
 
-   protected void method_25426() {
+   protected void init() {
       if (this.арт == null) {
          this.арт = new SkillArt();
-         this.клип = SkillClip.загрузить(this.field_22787.method_1478());
+         this.клип = SkillClip.загрузить(this.minecraft.getResourceManager());
 
          for(SkillBranches.Ветка в : SkillBranches.ВСЕ) {
             this.наведение.put(в.id(), new SkillHover(в));
@@ -245,7 +246,7 @@ public class SkillsScreen extends class_437 {
    }
 
    private SkillArt.Текстура предмет(String имя) {
-      return this.арт.текстура("пр_" + имя, this.арт.картинка(class_2960.method_60656("textures/item/" + имя + ".png")), 1, 0, false);
+      return this.арт.текстура("пр_" + имя, this.арт.картинка(ResourceLocation.withDefaultNamespace("textures/item/" + имя + ".png")), 1, 0, false);
    }
 
    private SkillArt.Текстура кубик(String имя) {
@@ -257,7 +258,7 @@ public class SkillsScreen extends class_437 {
    }
 
    private SkillArt.Картинка стадия(int i) {
-      return this.арт.картинка(class_2960.method_60656("textures/block/destroy_stage_" + i + ".png"));
+      return this.арт.картинка(ResourceLocation.withDefaultNamespace("textures/block/destroy_stage_" + i + ".png"));
    }
 
    private SkillArt.Текстура белая() {
@@ -273,13 +274,13 @@ public class SkillsScreen extends class_437 {
    }
 
    private SkillArt.Текстура частицаИгры(String имя) {
-      return this.арт.текстура("ч_" + имя, this.арт.картинка(class_2960.method_60656("textures/particle/" + имя + ".png")), 1, 0, false);
+      return this.арт.текстура("ч_" + имя, this.арт.картинка(ResourceLocation.withDefaultNamespace("textures/particle/" + имя + ".png")), 1, 0, false);
    }
 
    private void масштаб() {
-      class_1041 окно = this.field_22787.method_22683();
-      int PW = окно.method_4489();
-      int PH = окно.method_4506();
+      Window окно = this.minecraft.getWindow();
+      int PW = окно.getWidth();
+      int PH = окно.getHeight();
 
       int s;
       for(s = 1; PW / (s + 1) >= 420 && PH / (s + 1) >= 300; ++s) {
@@ -288,16 +289,16 @@ public class SkillsScreen extends class_437 {
       this.s = s;
       this.W = PW / s;
       this.H = PH / s;
-      this.f = (double)s / окно.method_4495();
+      this.f = (double)s / окно.getGuiScale();
    }
 
    private double[] мышь() {
       if (this.позади) {
          return new double[]{(double)-10000.0F, (double)-10000.0F};
       } else {
-         class_1041 окно = this.field_22787.method_22683();
-         double px = this.field_22787.field_1729.method_1603() * (double)окно.method_4489() / (double)Math.max(1, окно.method_4480());
-         double py = this.field_22787.field_1729.method_1604() * (double)окно.method_4506() / (double)Math.max(1, окно.method_4507());
+         Window окно = this.minecraft.getWindow();
+         double px = this.minecraft.mouseHandler.xpos() * (double)окно.getWidth() / (double)Math.max(1, окно.getScreenWidth());
+         double py = this.minecraft.mouseHandler.ypos() * (double)окно.getHeight() / (double)Math.max(1, окно.getScreenHeight());
          return new double[]{Math.floor(px / (double)this.s), Math.floor(py / (double)this.s)};
       }
    }
@@ -329,7 +330,7 @@ public class SkillsScreen extends class_437 {
 
    private boolean надВеткой(Место м, SkillHover h, double мx, double мy) {
       int з = h.былНад ? 3 : 0;
-      double пол = Math.max((double)this.field_22793.method_1727(м.ветка().название()) / (double)2.0F + (double)2.0F, (double)10.5F) + (double)з;
+      double пол = Math.max((double)this.font.width(м.ветка().название()) / (double)2.0F + (double)2.0F, (double)10.5F) + (double)з;
       return Math.hypot(мx - (double)м.x(), мy - (double)м.y()) <= (double)(19 + з) || Math.abs(мx - (double)м.x()) <= пол && мy >= (double)м.y() && мy <= (double)(м.y() + 15 + 16 + з);
    }
 
@@ -356,61 +357,61 @@ public class SkillsScreen extends class_437 {
       return список;
    }
 
-   public void method_25420(class_332 g, int mouseX, int mouseY, float partialTick) {
-      double q = this.открыт == Long.MIN_VALUE ? (double)1.0F : SkillHover.плавно(Math.max((double)0.0F, Math.min((double)1.0F, (double)(class_156.method_658() - this.открыт) / (double)300.0F)));
-      if (!(q >= (double)1.0F) && this.field_22787.field_1687 != null) {
-         class_276 мир = this.field_22787.method_1522();
-         if (this.резкий == null || this.резкий.field_1482 != мир.field_1482 || this.резкий.field_1481 != мир.field_1481) {
+   public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+      double q = this.открыт == Long.MIN_VALUE ? (double)1.0F : SkillHover.плавно(Math.max((double)0.0F, Math.min((double)1.0F, (double)(Util.getMillis() - this.открыт) / (double)300.0F)));
+      if (!(q >= (double)1.0F) && this.minecraft.level != null) {
+         RenderTarget мир = this.minecraft.getMainRenderTarget();
+         if (this.резкий == null || this.резкий.width != мир.width || this.резкий.height != мир.height) {
             if (this.резкий != null) {
-               this.резкий.method_1238();
+               this.резкий.destroyBuffers();
             }
 
-            this.резкий = new class_6367(мир.field_1482, мир.field_1481, false, class_310.field_1703);
+            this.резкий = new TextureTarget(мир.width, мир.height, false, Minecraft.ON_OSX);
          }
 
-         g.method_51452();
-         GlStateManager._glBindFramebuffer(36008, мир.field_1476);
-         GlStateManager._glBindFramebuffer(36009, this.резкий.field_1476);
-         GlStateManager._glBlitFrameBuffer(0, 0, мир.field_1482, мир.field_1481, 0, 0, мир.field_1482, мир.field_1481, 16384, 9728);
-         this.резкий.method_1235(false);
+         g.flush();
+         GlStateManager._glBindFramebuffer(36008, мир.frameBufferId);
+         GlStateManager._glBindFramebuffer(36009, this.резкий.frameBufferId);
+         GlStateManager._glBlitFrameBuffer(0, 0, мир.width, мир.height, 0, 0, мир.width, мир.height, 16384, 9728);
+         this.резкий.bindWrite(false);
          RenderSystem.colorMask(false, false, false, true);
          RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
-         RenderSystem.clear(16384, class_310.field_1703);
+         RenderSystem.clear(16384, Minecraft.ON_OSX);
          RenderSystem.colorMask(true, true, true, true);
-         this.field_22787.field_1773.method_57796(partialTick);
-         мир.method_1235(false);
+         this.minecraft.gameRenderer.processBlurEffect(partialTick);
+         мир.bindWrite(false);
          RenderSystem.enableBlend();
          RenderSystem.defaultBlendFunc();
-         RenderSystem.setShader(class_757::method_34543);
-         RenderSystem.setShaderTexture(0, this.резкий.method_30277());
-         Matrix4f м = g.method_51448().method_23760().method_23761();
+         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+         RenderSystem.setShaderTexture(0, this.резкий.getColorTextureId());
+         Matrix4f м = g.pose().last().pose();
          float a = (float)((double)1.0F - q);
-         class_287 bb = class_289.method_1348().method_60827(class_5596.field_27382, class_290.field_1575);
-         bb.method_22918(м, 0.0F, 0.0F, 0.0F).method_22913(0.0F, 1.0F).method_22915(1.0F, 1.0F, 1.0F, a);
-         bb.method_22918(м, 0.0F, (float)this.field_22790, 0.0F).method_22913(0.0F, 0.0F).method_22915(1.0F, 1.0F, 1.0F, a);
-         bb.method_22918(м, (float)this.field_22789, (float)this.field_22790, 0.0F).method_22913(1.0F, 0.0F).method_22915(1.0F, 1.0F, 1.0F, a);
-         bb.method_22918(м, (float)this.field_22789, 0.0F, 0.0F).method_22913(1.0F, 1.0F).method_22915(1.0F, 1.0F, 1.0F, a);
-         class_286.method_43433(bb.method_60800());
-         g.method_51422(1.0F, 1.0F, 1.0F, (float)q);
-         this.method_57735(g);
-         g.method_51422(1.0F, 1.0F, 1.0F, 1.0F);
+         BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+         bb.addVertex(м, 0.0F, 0.0F, 0.0F).setUv(0.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
+         bb.addVertex(м, 0.0F, (float)this.height, 0.0F).setUv(0.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
+         bb.addVertex(м, (float)this.width, (float)this.height, 0.0F).setUv(1.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
+         bb.addVertex(м, (float)this.width, 0.0F, 0.0F).setUv(1.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
+         BufferUploader.drawWithShader(bb.buildOrThrow());
+         g.setColor(1.0F, 1.0F, 1.0F, (float)q);
+         this.renderMenuBackground(g);
+         g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
       } else {
          if (this.резкий != null) {
-            this.резкий.method_1238();
+            this.резкий.destroyBuffers();
             this.резкий = null;
          }
 
-         super.method_25420(g, mouseX, mouseY, partialTick);
+         super.renderBackground(g, mouseX, mouseY, partialTick);
       }
    }
 
-   public void method_25394(class_332 g, int mouseX, int mouseY, float partialTick) {
-      long now = class_156.method_658();
+   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+      long now = Util.getMillis();
       if (this.открыт == Long.MIN_VALUE) {
          this.открыт = now;
       }
 
-      this.method_25420(g, mouseX, mouseY, partialTick);
+      this.renderBackground(g, mouseX, mouseY, partialTick);
       this.масштаб();
       Раскладка L = this.раскладка();
       double[] мышь = this.мышь();
@@ -433,7 +434,7 @@ public class SkillsScreen extends class_437 {
          if (заперта(м.ветка().id())) {
             if (над && !Boolean.TRUE.equals(this.надЗапертой.get(м.ветка().id()))) {
                h.дёрг = now;
-               SkillSounds.звук(class_3417.field_14731, 0.35, (double)1.0F);
+               SkillSounds.звук(SoundEvents.CHEST_LOCKED, 0.35, (double)1.0F);
             }
 
             this.надЗапертой.put(м.ветка().id(), над);
@@ -447,15 +448,15 @@ public class SkillsScreen extends class_437 {
       this.взгляд.кадр(now, мышь[0], мышь[1], (double)L.cx(), (double)L.footY(), L.K(), this.наведение.values(), this.кукла);
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
-      class_4587 pose = g.method_51448();
-      pose.method_22903();
-      pose.method_22905((float)this.f, (float)this.f, 1.0F);
+      PoseStack pose = g.pose();
+      pose.pushPose();
+      pose.scale((float)this.f, (float)this.f, 1.0F);
       int свет = (int)Math.round((double)46.0F * L.K());
-      g.method_52706(McFriend.id("skills/glow"), L.cx() - свет, (int)Math.round((double)L.footY() - (double)14.0F * L.K()) - свет, 2 * свет, 2 * свет);
+      g.blitSprite(McFriend.id("skills/glow"), L.cx() - свет, (int)Math.round((double)L.footY() - (double)14.0F * L.K()) - свет, 2 * свет, 2 * свет);
       int тw = (int)Math.round((double)20.0F * L.K() * ростБори);
       int тh = Math.max(2, (int)Math.round(4.4 * L.K() * ростБори));
       if (тw >= 2) {
-         g.method_52706(McFriend.id("skills/shadow"), L.cx() - тw / 2, L.footY() - тh / 2, тw, тh);
+         g.blitSprite(McFriend.id("skills/shadow"), L.cx() - тw / 2, L.footY() - тh / 2, тw, тh);
       }
 
       for(Место м : L.места()) {
@@ -466,7 +467,7 @@ public class SkillsScreen extends class_437 {
          this.кружок(g, м, now);
       }
 
-      g.method_51452();
+      g.flush();
 
       for(Место м : L.места()) {
          this.значок(pose, м, now, мышь);
@@ -480,28 +481,28 @@ public class SkillsScreen extends class_437 {
          this.сердцаИЗвёзды(pose, м, now);
       }
 
-      pose.method_22903();
-      pose.method_46416(0.0F, 0.0F, 300.0F);
+      pose.pushPose();
+      pose.translate(0.0F, 0.0F, 300.0F);
 
       for(Место м : L.места()) {
          this.надписи(g, м, now);
       }
 
-      g.method_27534(this.field_22793, this.field_22785, this.W / 2, 6, 16777215);
+      g.drawCenteredString(this.font, this.title, this.W / 2, 6, 16777215);
       int bx = (this.W - 200) / 2;
       int by = this.H - 27;
       boolean наКнопке = мышь[0] >= (double)bx && мышь[0] < (double)(bx + 200) && мышь[1] >= (double)by && мышь[1] < (double)(by + 20);
       boolean заперто = this.заперто();
-      g.method_52706(заперто ? КНОПКА_НЕЛЬЗЯ : (наКнопке ? КНОПКА_НАД : КНОПКА), bx, by, 200, 20);
-      g.method_27534(this.field_22793, class_5244.field_24334, bx + 100, by + 6, заперто ? 10526880 : 16777215);
-      pose.method_22909();
-      pose.method_22909();
+      g.blitSprite(заперто ? КНОПКА_НЕЛЬЗЯ : (наКнопке ? КНОПКА_НАД : КНОПКА), bx, by, 200, 20);
+      g.drawCenteredString(this.font, CommonComponents.GUI_DONE, bx + 100, by + 6, заперто ? 10526880 : 16777215);
+      pose.popPose();
+      pose.popPose();
       this.боря(g, L, ростБори);
       RenderSystem.defaultBlendFunc();
       RenderSystem.disableBlend();
    }
 
-   public boolean method_25402(double mouseX, double mouseY, int кнопка) {
+   public boolean mouseClicked(double mouseX, double mouseY, int кнопка) {
       if (кнопка == 0) {
          this.масштаб();
          double[] мышь = this.мышь();
@@ -512,34 +513,34 @@ public class SkillsScreen extends class_437 {
                return true;
             }
 
-            this.field_22787.method_1483().method_4873(class_1109.method_47978(class_3417.field_15015, 1.0F));
-            this.method_25419();
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.onClose();
             return true;
          }
 
          if (!this.заперто()) {
             if (Boolean.TRUE.equals(this.над.get("fight")) && OpenSkills.бой() && !this.тёмный((SkillHover)this.наведение.get("fight"))) {
                this.позади = true;
-               this.field_22787.method_1507(new FightScreen(this));
+               this.minecraft.setScreen(new FightScreen(this));
                return true;
             }
 
             if (Boolean.TRUE.equals(this.над.get("mine")) && !заперта("mine") && !this.тёмный((SkillHover)this.наведение.get("mine"))) {
                this.позади = true;
-               this.field_22787.method_1507(new MineScreen(this));
+               this.minecraft.setScreen(new MineScreen(this));
                return true;
             }
 
             Branches.Ветка окно = Boolean.TRUE.equals(this.над.get("borya")) ? Branches.БОРЯ : null;
             if (окно != null) {
-               this.field_22787.method_1483().method_4873(class_1109.method_47978(class_3417.field_15015, 1.0F));
-               this.field_22787.method_1507(new BranchScreen(this, окно));
+               this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+               this.minecraft.setScreen(new BranchScreen(this, окно));
                return true;
             }
          }
       }
 
-      return super.method_25402(mouseX, mouseY, кнопка);
+      return super.mouseClicked(mouseX, mouseY, кнопка);
    }
 
    private long[] тряска(SkillHover h, long now) {
@@ -560,17 +561,17 @@ public class SkillsScreen extends class_437 {
       return д != null && д[2] != (double)0.0F;
    }
 
-   private void кружок(class_332 g, Место м, long now) {
+   private void кружок(GuiGraphics g, Место м, long now) {
       if (!this.скрыт(м)) {
          double[] д = (double[])this.сдвиг.get(м.ветка().id());
-         g.method_51448().method_22903();
-         g.method_51448().method_46416(this.поТочкам((double)м.x() + д[0]) - (float)м.x(), this.поТочкам((double)м.y() + д[1]) - (float)м.y(), 0.0F);
+         g.pose().pushPose();
+         g.pose().translate(this.поТочкам((double)м.x() + д[0]) - (float)м.x(), this.поТочкам((double)м.y() + д[1]) - (float)м.y(), 0.0F);
          this.кружокНаМесте(g, м, now);
-         g.method_51448().method_22909();
+         g.pose().popPose();
       }
    }
 
-   private void кружокНаМесте(class_332 g, Место м, long now) {
+   private void кружокНаМесте(GuiGraphics g, Место м, long now) {
       SkillBranches.Ветка в = м.ветка();
       SkillHover h = (SkillHover)this.наведение.get(в.id());
       boolean над = (Boolean)this.над.get(в.id());
@@ -581,14 +582,14 @@ public class SkillsScreen extends class_437 {
 
       for(Точка т2 : (List)КОЛЬЦА.get(рост)) {
          int цвет = т2.край() ? (над ? -1 : -1728053248) : (т2.доля() < опыт(в) ? -16777216 | в.цвет() : 1795162112);
-         g.method_25294(x0 + т2.x(), y0 + т2.y(), x0 + т2.x() + 1, y0 + т2.y() + 1, цвет);
+         g.fill(x0 + т2.x(), y0 + т2.y(), x0 + т2.x() + 1, y0 + т2.y() + 1, цвет);
       }
 
       boolean тёмный = this.тёмный(h);
       String var10000 = в.id();
       String медальон = var10000 + "_" + h.видимая() + "_" + рост;
       if (!тёмный && !this.ломка(h, now)) {
-         g.method_52706(McFriend.id("skills/" + медальон), x0, y0, 48, 48);
+         g.blitSprite(McFriend.id("skills/" + медальон), x0, y0, 48, 48);
       } else {
          this.медальонБоя(g, медальон, x0, y0, тёмный, поп(h, now), бел(h, now));
       }
@@ -596,41 +597,41 @@ public class SkillsScreen extends class_437 {
       if (h.пов != null && !h.пов.разбит && now - h.пов.t0 < 690L) {
          SkillArt.Текстура тр = this.трещиныКруга(в.id(), h.пов.старая, рост, стадияТрещин(now - h.пов.t0));
          if (тр != null) {
-            SkillArt.квадУмножить(g.method_51448().method_23760().method_23761(), тр, (float)x0, (float)y0, (float)(x0 + 48), (float)(y0 + 48));
+            SkillArt.квадУмножить(g.pose().last().pose(), тр, (float)x0, (float)y0, (float)(x0 + 48), (float)(y0 + 48));
          }
       }
 
-      g.method_25300(this.field_22793, в.название(), м.x(), м.y() + 15 + 7, над ? 16777045 : (тёмный ? 9079434 : 16777215));
+      g.drawCenteredString(this.font, в.название(), м.x(), м.y() + 15 + 7, над ? 16777045 : (тёмный ? 9079434 : 16777215));
       if (заперта(в.id()) && Boolean.TRUE.equals(this.надЗапертой.get(в.id()))) {
-         g.method_25300(this.field_22793, "Откроется позже", м.x(), м.y() + 15 + 18, 11184810);
+         g.drawCenteredString(this.font, "Откроется позже", м.x(), м.y() + 15 + 18, 11184810);
       }
 
    }
 
-   private void надписи(class_332 g, Место м, long now) {
+   private void надписи(GuiGraphics g, Место м, long now) {
       if (!this.скрыт(м)) {
          double[] д = (double[])this.сдвиг.get(м.ветка().id());
-         g.method_51448().method_22903();
-         g.method_51448().method_46416(this.поТочкам((double)м.x() + д[0]) - (float)м.x(), this.поТочкам((double)м.y() + д[1]) - (float)м.y(), 0.0F);
+         g.pose().pushPose();
+         g.pose().translate(this.поТочкам((double)м.x() + д[0]) - (float)м.x(), this.поТочкам((double)м.y() + д[1]) - (float)м.y(), 0.0F);
          this.надписиНаМесте(g, м, now);
-         g.method_51448().method_22909();
+         g.pose().popPose();
       }
    }
 
-   private void надписиНаМесте(class_332 g, Место м, long now) {
+   private void надписиНаМесте(GuiGraphics g, Место м, long now) {
       SkillBranches.Ветка в = м.ветка();
       SkillHover h = (SkillHover)this.наведение.get(в.id());
       if (!заперта(в.id())) {
          String ls = String.valueOf(уровень(в));
-         int bw = this.field_22793.method_1727(ls) + 5;
+         int bw = this.font.width(ls) + 5;
          int bx = м.x() + 5;
          int by = м.y() + 6;
-         g.method_25294(bx - 1, by - 1, bx + bw + 1, by + 11, -16777216 | в.цвет());
-         g.method_25294(bx, by, bx + bw, by + 10, -15987698);
-         g.method_51433(this.field_22793, ls, bx + 3, by + 1, 8453920, true);
+         g.fill(bx - 1, by - 1, bx + bw + 1, by + 11, -16777216 | в.цвет());
+         g.fill(bx, by, bx + bw, by + 10, -15987698);
+         g.drawString(this.font, ls, bx + 3, by + 1, 8453920, true);
          if (очки(в) > 0) {
             int прыг = Math.sin((double)now / (double)260.0F) > (double)0.0F ? -1 : 0;
-            g.method_52706(McFriend.id("skills/plus"), м.x() - 4, м.y() - 15 - 13 - h.рост((Boolean)this.над.get(в.id())) + прыг, 8, 8);
+            g.blitSprite(McFriend.id("skills/plus"), м.x() - 4, м.y() - 15 - 13 - h.рост((Boolean)this.над.get(в.id())) + прыг, 8, 8);
          }
 
       }
@@ -692,7 +693,7 @@ public class SkillsScreen extends class_437 {
 
    private SkillArt.Картинка картинкаЗначка(SkillBranches.Ступень с, int ступень) {
       if (!с.спрайт()) {
-         return this.арт.картинка(class_2960.method_60656("textures/item/" + с.текстура() + ".png"));
+         return this.арт.картинка(ResourceLocation.withDefaultNamespace("textures/item/" + с.текстура() + ".png"));
       } else {
          return с.значок().startsWith("face_") ? this.мордочка(ступень, false) : this.арт.картинка(McFriend.id("textures/gui/sprites/skills/" + с.значок() + ".png"));
       }
@@ -713,26 +714,26 @@ public class SkillsScreen extends class_437 {
       return к == null ? null : this.арт.текстура(ключ + "|к", к, Math.max(1, 128 / к.w()), 8, true);
    }
 
-   private void значок(class_4587 pose, Место м, long now, double[] мышь) {
+   private void значок(PoseStack pose, Место м, long now, double[] мышь) {
       if (!this.скрыт(м)) {
          double[] д = (double[])this.сдвиг.get(м.ветка().id());
          this.значокДx = д[0];
          this.значокДy = д[1];
-         pose.method_22903();
-         pose.method_46416((float)д[0], (float)д[1], 0.0F);
+         pose.pushPose();
+         pose.translate((float)д[0], (float)д[1], 0.0F);
          double поп = поп((SkillHover)this.наведение.get(м.ветка().id()), now);
          if (поп != (double)1.0F) {
-            pose.method_46416((float)м.x(), (float)м.y(), 0.0F);
-            pose.method_22905((float)поп, (float)поп, 1.0F);
-            pose.method_46416((float)(-м.x()), (float)(-м.y()), 0.0F);
+            pose.translate((float)м.x(), (float)м.y(), 0.0F);
+            pose.scale((float)поп, (float)поп, 1.0F);
+            pose.translate((float)(-м.x()), (float)(-м.y()), 0.0F);
          }
 
          this.значокНаМесте(pose, м, now, мышь);
-         pose.method_22909();
+         pose.popPose();
       }
    }
 
-   private void значокНаМесте(class_4587 pose, Место м, long now, double[] мышь) {
+   private void значокНаМесте(PoseStack pose, Место м, long now, double[] мышь) {
       SkillBranches.Ветка в = м.ветка();
       SkillHover h = (SkillHover)this.наведение.get(в.id());
       boolean над = (Boolean)this.над.get(в.id());
@@ -817,7 +818,7 @@ public class SkillsScreen extends class_437 {
                float Y = this.поТочкам(cy);
                float Xт = this.поТочкам((double)м.x() + sx + (double)2.0F);
                float Yт = this.поТочкам((double)м.y() + sy + (double)2.0F);
-               Matrix4f база = pose.method_23760().method_23761();
+               Matrix4f база = pose.last().pose();
                SkillArt.квад(база, т, Xт - 16.0F, Yт - 16.0F, Xт + 16.0F, Yт + 16.0F, 0.0F, 0.0F, 0.0F, 0.6F, false);
                SkillArt.квад(база, т, X - 16.0F, Y - 16.0F, X + 16.0F, Y + 16.0F, 1.0F, 1.0F, 1.0F, 1.0F, false);
                if (с.блеск() && !this.тёмный(h)) {
@@ -835,11 +836,11 @@ public class SkillsScreen extends class_437 {
                   if (мордаПов) {
                      this.ошейникПовышения(pose, h, tп, X, Y, z, wr);
                   } else if (с.блеск() && !трещит && !this.тёмный(h)) {
-                     pose.method_22903();
-                     pose.method_46416((float)(X + ox), (float)(Y + oy), 0.0F);
-                     pose.method_22907(class_7833.field_40718.rotation((float)wr));
-                     this.блеск(pose.method_23760().method_23761(), h, с, ступень, (float)(-z / (double)2.0F - ox), (float)(-z / (double)2.0F - oy), (float)(z / (double)2.0F - ox), (float)(z / (double)2.0F - oy), now);
-                     pose.method_22909();
+                     pose.pushPose();
+                     pose.translate((float)(X + ox), (float)(Y + oy), 0.0F);
+                     pose.mulPose(Axis.ZP.rotation((float)wr));
+                     this.блеск(pose.last().pose(), h, с, ступень, (float)(-z / (double)2.0F - ox), (float)(-z / (double)2.0F - oy), (float)(z / (double)2.0F - ox), (float)(z / (double)2.0F - oy), now);
+                     pose.popPose();
                   }
                }
 
@@ -898,7 +899,7 @@ public class SkillsScreen extends class_437 {
       }
    }
 
-   private void ошейникПовышения(class_4587 pose, SkillHover h, long tп, double X, double Y, double z, double wr) {
+   private void ошейникПовышения(PoseStack pose, SkillHover h, long tп, double X, double Y, double z, double wr) {
       SkillHover.Повышение п = h.пов;
       double мас = (double)1.0F;
       SkillArt.Текстура т;
@@ -916,18 +917,18 @@ public class SkillsScreen extends class_437 {
       if (т != null) {
          double ox = (double)0.0F * z;
          double oy = (double)0.359375F * z;
-         pose.method_22903();
-         pose.method_46416((float)X, (float)Y, 0.0F);
-         pose.method_22907(class_7833.field_40718.rotation((float)wr));
-         pose.method_46416((float)ox, (float)oy, 0.0F);
-         pose.method_22905((float)мас, (float)мас, 1.0F);
-         SkillArt.квад(pose.method_23760().method_23761(), т, (float)(-z / (double)2.0F - ox), (float)(-z / (double)2.0F - oy), (float)(z / (double)2.0F - ox), (float)(z / (double)2.0F - oy), 1.0F, 1.0F, 1.0F, 1.0F, false);
-         pose.method_22909();
+         pose.pushPose();
+         pose.translate((float)X, (float)Y, 0.0F);
+         pose.mulPose(Axis.ZP.rotation((float)wr));
+         pose.translate((float)ox, (float)oy, 0.0F);
+         pose.scale((float)мас, (float)мас, 1.0F);
+         SkillArt.квад(pose.last().pose(), т, (float)(-z / (double)2.0F - ox), (float)(-z / (double)2.0F - oy), (float)(z / (double)2.0F - ox), (float)(z / (double)2.0F - oy), 1.0F, 1.0F, 1.0F, 1.0F, false);
+         pose.popPose();
       }
    }
 
-   private void осколкиИВспышка(class_4587 pose, Место м, SkillHover h, long now) {
-      Matrix4f база = pose.method_23760().method_23761();
+   private void осколкиИВспышка(PoseStack pose, Место м, SkillHover h, long now) {
+      Matrix4f база = pose.last().pose();
       if (h.пов != null && h.пов.разбит) {
          double t = (double)(now - h.пов.t0 - 690L);
          SkillArt.Текстура в = this.вспышка();
@@ -951,13 +952,13 @@ public class SkillsScreen extends class_437 {
 
    }
 
-   private void повёрнутый(class_4587 pose, SkillArt.Текстура т, double x, double y, double z, double угол, double ox, double oy, float r, float g, float b, float a) {
-      pose.method_22903();
-      pose.method_46416((float)(x + ox), (float)(y + oy), 0.0F);
-      pose.method_22907(class_7833.field_40718.rotation((float)угол));
+   private void повёрнутый(PoseStack pose, SkillArt.Текстура т, double x, double y, double z, double угол, double ox, double oy, float r, float g, float b, float a) {
+      pose.pushPose();
+      pose.translate((float)(x + ox), (float)(y + oy), 0.0F);
+      pose.mulPose(Axis.ZP.rotation((float)угол));
       float h = (float)(z / (double)2.0F);
-      SkillArt.квад(pose.method_23760().method_23761(), т, (float)((double)(-h) - ox), (float)((double)(-h) - oy), (float)((double)h - ox), (float)((double)h - oy), r * a, g * a, b * a, a, false);
-      pose.method_22909();
+      SkillArt.квад(pose.last().pose(), т, (float)((double)(-h) - ox), (float)((double)(-h) - oy), (float)((double)h - ox), (float)((double)h - oy), r * a, g * a, b * a, a, false);
+      pose.popPose();
    }
 
    private boolean живаяМордочка(int ступень, double[][] зр, double веко) {
@@ -985,7 +986,7 @@ public class SkillsScreen extends class_437 {
 
    private void блеск(Matrix4f м, SkillHover h, SkillBranches.Ступень с, int ступень, float x0, float y0, float x1, float y1, long now) {
       if (this.текстураБлеска == null) {
-         SkillArt.Картинка т = this.арт.картинка(class_2960.method_60656("textures/misc/enchanted_glint_item.png"));
+         SkillArt.Картинка т = this.арт.картинка(ResourceLocation.withDefaultNamespace("textures/misc/enchanted_glint_item.png"));
          if (т == null || т.w() != т.h()) {
             return;
          }
@@ -1025,7 +1026,7 @@ public class SkillsScreen extends class_437 {
       return (new Matrix4f(база)).mul(new Matrix4f((float)(т[2] - т[0]), (float)(т[3] - т[1]), 0.0F, 0.0F, (float)(т[4] - т[0]), (float)(т[5] - т[1]), 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, (float)(т[0] + dx), (float)(т[1] + dy), 0.0F, 1.0F));
    }
 
-   private boolean мечКлипом(class_4587 pose, Место м, SkillHover h, SkillBranches.Ступень с, int ступень, boolean над, long now) {
+   private boolean мечКлипом(PoseStack pose, Место м, SkillHover h, SkillBranches.Ступень с, int ступень, boolean над, long now) {
       SkillClip к = this.клип;
       SkillHover.МечКадр мк = h.мечКадр(над, now, к, (double)м.x(), (double)м.y(), покойМеча(м, с));
       if (мк == null) {
@@ -1041,7 +1042,7 @@ public class SkillsScreen extends class_437 {
          } else {
             double tн = мк.tн();
             double сд = (double)2.0F + (double)2.0F * tн;
-            Matrix4f база = pose.method_23760().method_23761();
+            Matrix4f база = pose.last().pose();
             float тень = (float)((0.6 - 0.15 * tн) * мк.прозр());
             float п = (float)мк.прозр();
             SkillArt.квад(поУглам(база, т, сд, сд), тк, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, тень, false);
@@ -1127,25 +1128,25 @@ public class SkillsScreen extends class_437 {
       }
    }
 
-   private void медальонБоя(class_332 g, String имя, int x0, int y0, boolean тёмный, double поп, double бел) {
+   private void медальонБоя(GuiGraphics g, String имя, int x0, int y0, boolean тёмный, double поп, double бел) {
       SkillArt.Картинка к = this.арт.картинка(McFriend.id("textures/gui/sprites/skills/" + имя + ".png"));
       if (к != null) {
          SkillArt.Текстура т = тёмный ? this.арт.текстура(имя + "|тёмный", (SkillArt.Картинка)this.тусклые.computeIfAbsent(имя, (и) -> SkillArt.тусклее(к, 0.45, 0.35)), 1, 0, false) : this.арт.текстура(имя + "|т", к, 1, 0, false);
-         class_4587 pose = g.method_51448();
-         pose.method_22903();
+         PoseStack pose = g.pose();
+         pose.pushPose();
          float cx = (float)x0 + 24.0F;
          float cy = (float)y0 + 24.0F;
-         pose.method_46416(cx, cy, 0.0F);
-         pose.method_22905((float)поп, (float)поп, 1.0F);
-         pose.method_46416(-cx, -cy, 0.0F);
-         SkillArt.квад(pose.method_23760().method_23761(), т, (float)x0, (float)y0, (float)(x0 + 48), (float)(y0 + 48), 1.0F, 1.0F, 1.0F, 1.0F, false);
+         pose.translate(cx, cy, 0.0F);
+         pose.scale((float)поп, (float)поп, 1.0F);
+         pose.translate(-cx, -cy, 0.0F);
+         SkillArt.квад(pose.last().pose(), т, (float)x0, (float)y0, (float)(x0 + 48), (float)(y0 + 48), 1.0F, 1.0F, 1.0F, 1.0F, false);
          if (бел > (double)0.0F) {
             SkillArt.Текстура б = this.арт.текстура(имя + "|белый", SkillArt.белая(к), 1, 0, false);
             float a = (float)бел;
-            SkillArt.квад(pose.method_23760().method_23761(), б, (float)x0, (float)y0, (float)(x0 + 48), (float)(y0 + 48), a, a, a, a, false);
+            SkillArt.квад(pose.last().pose(), б, (float)x0, (float)y0, (float)(x0 + 48), (float)(y0 + 48), a, a, a, a, false);
          }
 
-         pose.method_22909();
+         pose.popPose();
       }
    }
 
@@ -1154,18 +1155,18 @@ public class SkillsScreen extends class_437 {
       return к == null ? null : (SkillArt.Картинка)this.тусклые.computeIfAbsent("значок" + с.значок() + ступень, (и) -> SkillArt.тусклее(к, 0.45, 0.45));
    }
 
-   private void замокНаКружке(class_332 g, Место м, long now) {
+   private void замокНаКружке(GuiGraphics g, Место м, long now) {
       SkillHover h = (SkillHover)this.наведение.get(м.ветка().id());
       boolean замок = this.тёмный(h);
       boolean ломка = this.ломка(h, now);
       if ((замок || ломка) && !this.скрыт(м)) {
          double[] д = (double[])this.сдвиг.get(м.ветка().id());
-         class_4587 pose = g.method_51448();
-         pose.method_22903();
-         pose.method_46416(this.поТочкам((double)м.x() + д[0]) - (float)м.x(), this.поТочкам((double)м.y() + д[1]) - (float)м.y(), 0.0F);
+         PoseStack pose = g.pose();
+         pose.pushPose();
+         pose.translate(this.поТочкам((double)м.x() + д[0]) - (float)м.x(), this.поТочкам((double)м.y() + д[1]) - (float)м.y(), 0.0F);
          int cx = м.x();
          int cy = м.y();
-         g.method_51452();
+         g.flush();
          RenderSystem.enableBlend();
          RenderSystem.defaultBlendFunc();
          if (замок) {
@@ -1179,9 +1180,9 @@ public class SkillsScreen extends class_437 {
             }
 
             RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 0.7F);
-            g.method_52706(ЗАМОК, cx - 4 + dx, cy - 6 + dy, 10, 14);
+            g.blitSprite(ЗАМОК, cx - 4 + dx, cy - 6 + dy, 10, 14);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            g.method_52706(ЗАМОК, cx - 5 + dx, cy - 7 + dy, 10, 14);
+            g.blitSprite(ЗАМОК, cx - 5 + dx, cy - 7 + dy, 10, 14);
          }
 
          if (ломка) {
@@ -1190,10 +1191,10 @@ public class SkillsScreen extends class_437 {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)(τв < (double)600.0F ? (double)1.0F : Math.max((double)0.0F, (double)1.0F - (τв - (double)600.0F) / (double)300.0F)));
 
             for(double[] о : ОСКОЛКИ_ЗАМКА) {
-               pose.method_22903();
-               pose.method_46416(this.поТочкам((double)cx + о[2] + о[4] * τ), this.поТочкам((double)cy + о[3] + о[5] * τ + (double)450.0F * τ * τ), 0.0F);
-               g.method_52708(ЗАМОК, 10, 14, (int)о[0], (int)о[1], 0, 0, 2, 2);
-               pose.method_22909();
+               pose.pushPose();
+               pose.translate(this.поТочкам((double)cx + о[2] + о[4] * τ), this.поТочкам((double)cy + о[3] + о[5] * τ + (double)450.0F * τ * τ), 0.0F);
+               g.blitSprite(ЗАМОК, 10, 14, (int)о[0], (int)о[1], 0, 0, 2, 2);
+               pose.popPose();
             }
 
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -1206,18 +1207,18 @@ public class SkillsScreen extends class_437 {
                   float x = this.поТочкам((double)cx + и[0] + и[2] * τ);
                   float y = this.поТочкам((double)cy + и[1] + и[3] * τ + (double)450.0F * τ * τ);
                   int c = (int)и[6];
-                  SkillArt.квад(pose.method_23760().method_23761(), белая, x, y, x + (float)и[5], y + (float)и[5], (float)(c >> 16 & 255) / 255.0F * a, (float)(c >> 8 & 255) / 255.0F * a, (float)(c & 255) / 255.0F * a, a, false);
+                  SkillArt.квад(pose.last().pose(), белая, x, y, x + (float)и[5], y + (float)и[5], (float)(c >> 16 & 255) / 255.0F * a, (float)(c >> 8 & 255) / 255.0F * a, (float)(c & 255) / 255.0F * a, a, false);
                }
             }
          }
 
-         pose.method_22909();
+         pose.popPose();
       }
    }
 
-   private void частицы(class_4587 pose, Место м, long now) {
+   private void частицы(PoseStack pose, Место м, long now) {
       SkillHover h = (SkillHover)this.наведение.get(м.ветка().id());
-      Matrix4f база = pose.method_23760().method_23761();
+      Matrix4f база = pose.last().pose();
 
       for(SkillHover.Видна в : h.частицыКадр(now)) {
          SkillHover.Частица ч = в.ч();
@@ -1232,9 +1233,9 @@ public class SkillsScreen extends class_437 {
 
    }
 
-   private void сердцаИЗвёзды(class_4587 pose, Место м, long now) {
+   private void сердцаИЗвёзды(PoseStack pose, Место м, long now) {
       SkillHover h = (SkillHover)this.наведение.get(м.ветка().id());
-      Matrix4f база = pose.method_23760().method_23761();
+      Matrix4f база = pose.last().pose();
       List<double[]> сердца = h.сердцаКадр(now);
       if (!сердца.isEmpty()) {
          SkillArt.Текстура т = this.частицаИгры("heart");
@@ -1270,30 +1271,30 @@ public class SkillsScreen extends class_437 {
    }
 
    private BoryaEntity свойБоря() {
-      if (this.боря == null && this.field_22787.field_1687 != null) {
-         this.боря = (BoryaEntity)ModEntities.BORYA.method_5883(this.field_22787.field_1687);
+      if (this.боря == null && this.minecraft.level != null) {
+         this.боря = (BoryaEntity)ModEntities.BORYA.create(this.minecraft.level);
          if (this.боря != null) {
             this.боря.eyes().кукла(this.кукла);
          }
       }
 
       if (this.боря != null) {
-         this.боря.field_6012 = (int)(class_156.method_658() / 50L);
+         this.боря.tickCount = (int)(Util.getMillis() / 50L);
          float тело = (float)((double)180.0F - this.взгляд.тело());
          float голова = (float)((double)180.0F - this.взгляд.голова());
          float наклон = (float)(-this.взгляд.наклон());
-         this.боря.field_6283 = this.боря.field_6220 = тело;
-         this.боря.method_36456(тело);
-         this.боря.field_5982 = тело;
-         this.боря.field_6241 = this.боря.field_6259 = голова;
-         this.боря.method_36457(наклон);
-         this.боря.field_6004 = наклон;
+         this.боря.yBodyRot = this.боря.yBodyRotO = тело;
+         this.боря.setYRot(тело);
+         this.боря.yRotO = тело;
+         this.боря.yHeadRot = this.боря.yHeadRotO = голова;
+         this.боря.setXRot(наклон);
+         this.боря.xRotO = наклон;
       }
 
       return this.боря;
    }
 
-   private void боря(class_332 g, Раскладка L, double рост) {
+   private void боря(GuiGraphics g, Раскладка L, double рост) {
       BoryaEntity боря = this.свойБоря();
       if (боря != null && !(L.K() * рост * (double)this.s < 0.05)) {
          float K = (float)L.K();
@@ -1301,76 +1302,76 @@ public class SkillsScreen extends class_437 {
          float x1 = (float)((double)((float)L.cx() + 13.0F * K) * this.f);
          float y0 = (float)((double)((float)L.footY() - 37.0F * K) * this.f);
          float y1 = (float)((double)((float)L.footY() + 3.0F * K) * this.f);
-         double масштабИгры = this.field_22787.method_22683().method_4495();
+         double масштабИгры = this.minecraft.getWindow().getGuiScale();
          int tw = Math.max(1, (int)Math.ceil((double)(x1 - x0) * масштабИгры * (double)3.0F));
          int th = Math.max(1, (int)Math.ceil((double)(y1 - y0) * масштабИгры * (double)3.0F));
-         if (this.слой == null || this.слой.field_1482 != tw || this.слой.field_1481 != th) {
+         if (this.слой == null || this.слой.width != tw || this.слой.height != th) {
             if (this.слой != null) {
-               this.слой.method_1238();
+               this.слой.destroyBuffers();
             }
 
-            this.слой = new class_6367(tw, th, true, class_310.field_1703);
+            this.слой = new TextureTarget(tw, th, true, Minecraft.ON_OSX);
          }
 
-         g.method_51452();
+         g.flush();
          Matrix4f проекция = new Matrix4f(RenderSystem.getProjectionMatrix());
-         class_8251 сортировка = RenderSystem.getVertexSorting();
-         this.слой.method_1236(0.0F, 0.0F, 0.0F, 0.0F);
-         this.слой.method_1230(class_310.field_1703);
-         this.слой.method_1235(true);
-         RenderSystem.setProjectionMatrix((new Matrix4f()).setOrtho(x0, x1, y1, y0, 1000.0F, 21000.0F), class_8251.field_43361);
+         VertexSorting сортировка = RenderSystem.getVertexSorting();
+         this.слой.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+         this.слой.clear(Minecraft.ON_OSX);
+         this.слой.bindWrite(true);
+         RenderSystem.setProjectionMatrix((new Matrix4f()).setOrtho(x0, x1, y1, y0, 1000.0F, 21000.0F), VertexSorting.ORTHOGRAPHIC_Z);
          RenderSystem.defaultBlendFunc();
 
          try {
-            g.method_51448().method_22903();
-            g.method_51448().method_22905((float)this.f, (float)this.f, 1.0F);
-            class_490.method_48472(g, (float)L.cx(), (float)L.footY(), (float)((double)(16.0F * K) * рост), new Vector3f(), (new Quaternionf()).rotateZ((float)Math.PI), new Quaternionf(), боря);
-            g.method_51448().method_22909();
+            g.pose().pushPose();
+            g.pose().scale((float)this.f, (float)this.f, 1.0F);
+            InventoryScreen.renderEntityInInventory(g, (float)L.cx(), (float)L.footY(), (float)((double)(16.0F * K) * рост), new Vector3f(), (new Quaternionf()).rotateZ((float)Math.PI), new Quaternionf(), боря);
+            g.pose().popPose();
          } finally {
-            this.field_22787.method_1522().method_1235(true);
+            this.minecraft.getMainRenderTarget().bindWrite(true);
             RenderSystem.setProjectionMatrix(проекция, сортировка);
          }
 
-         RenderSystem.bindTexture(this.слой.method_30277());
+         RenderSystem.bindTexture(this.слой.getColorTextureId());
          GL30.glGenerateMipmap(3553);
          GL11.glTexParameteri(3553, 10241, 9987);
          GL11.glTexParameteri(3553, 10240, 9729);
          RenderSystem.enableBlend();
-         RenderSystem.blendFunc(class_4535.ONE, class_4534.ONE_MINUS_SRC_ALPHA);
-         RenderSystem.setShader(class_757::method_34542);
-         RenderSystem.setShaderTexture(0, this.слой.method_30277());
-         g.method_51448().method_22903();
-         g.method_51448().method_46416(0.0F, 0.0F, 400.0F);
-         Matrix4f м = g.method_51448().method_23760().method_23761();
-         class_287 bb = class_289.method_1348().method_60827(class_5596.field_27382, class_290.field_1585);
-         bb.method_22918(м, x0, y0, 0.0F).method_22913(0.0F, 1.0F);
-         bb.method_22918(м, x0, y1, 0.0F).method_22913(0.0F, 0.0F);
-         bb.method_22918(м, x1, y1, 0.0F).method_22913(1.0F, 0.0F);
-         bb.method_22918(м, x1, y0, 0.0F).method_22913(1.0F, 1.0F);
-         class_286.method_43433(bb.method_60800());
-         g.method_51448().method_22909();
+         RenderSystem.blendFunc(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA);
+         RenderSystem.setShader(GameRenderer::getPositionTexShader);
+         RenderSystem.setShaderTexture(0, this.слой.getColorTextureId());
+         g.pose().pushPose();
+         g.pose().translate(0.0F, 0.0F, 400.0F);
+         Matrix4f м = g.pose().last().pose();
+         BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+         bb.addVertex(м, x0, y0, 0.0F).setUv(0.0F, 1.0F);
+         bb.addVertex(м, x0, y1, 0.0F).setUv(0.0F, 0.0F);
+         bb.addVertex(м, x1, y1, 0.0F).setUv(1.0F, 0.0F);
+         bb.addVertex(м, x1, y0, 0.0F).setUv(1.0F, 1.0F);
+         BufferUploader.drawWithShader(bb.buildOrThrow());
+         g.pose().popPose();
          RenderSystem.defaultBlendFunc();
       }
    }
 
-   public void method_49589() {
+   public void added() {
       this.позади = false;
    }
 
    void отпустить() {
       this.позади = false;
-      this.method_25432();
+      this.removed();
    }
 
-   public void method_25432() {
+   public void removed() {
       if (!this.позади) {
          if (this.слой != null) {
-            this.слой.method_1238();
+            this.слой.destroyBuffers();
             this.слой = null;
          }
 
          if (this.резкий != null) {
-            this.резкий.method_1238();
+            this.резкий.destroyBuffers();
             this.резкий = null;
          }
 
@@ -1385,7 +1386,7 @@ public class SkillsScreen extends class_437 {
          this.трещины.clear();
          this.трещиныКруга.clear();
          this.трещиныКлюч.clear();
-         super.method_25432();
+         super.removed();
       }
    }
 

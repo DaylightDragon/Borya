@@ -1,17 +1,18 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.item.Items;
+
+
 import java.util.List;
 import net.donila.friend.McFriend;
-import net.minecraft.class_1299;
-import net.minecraft.class_1429;
-import net.minecraft.class_1576;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_3218;
-import net.minecraft.class_2902.class_2903;
-
 final class ПроверкаЛёжа {
    static final int X = -48;
    static final int Z = -240;
@@ -20,36 +21,36 @@ final class ПроверкаЛёжа {
    private ПроверкаЛёжа() {
    }
 
-   private static int земля(class_3218 мир, int x, int z) {
-      мир.method_8497(x >> 4, z >> 4);
-      return мир.method_8624(class_2903.field_13203, x, z);
+   private static int земля(ServerLevel мир, int x, int z) {
+      мир.getChunk(x >> 4, z >> 4);
+      return мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
    }
 
    private static Проверка.Сцена лёжа(Проверка.Сцена с) {
-      class_3218 мир = с.мир;
+      ServerLevel мир = с.мир;
       int y = земля(мир, -45, -240);
-      с.наМесте(new class_2338(-45, y, -240), 90.0F);
+      с.наМесте(new BlockPos(-45, y, -240), 90.0F);
 
-      for(class_1429 зверь : мир.method_18467(class_1429.class, new class_238((double)-72.0F, (double)(y - 16), (double)-264.0F, (double)-24.0F, (double)(y + 16), (double)-216.0F))) {
-         зверь.method_31472();
+      for(Animal зверь : мир.getEntitiesOfClass(Animal.class, new AABB((double)-72.0F, (double)(y - 16), (double)-264.0F, (double)-24.0F, (double)(y + 16), (double)-216.0F))) {
+         зверь.discard();
       }
 
-      с.ты.method_31548().method_5447(с.ты.method_31548().field_7545, new class_1799(class_1802.field_8477, 3));
-      с.ты.method_31548().method_7394(new class_1799(class_1802.field_8118, 16));
-      class_1576[] кадавры = new class_1576[]{null};
-      return с.потом((б) -> б.method_5859((double)-47.5F, (double)земля(мир, -48, -240), (double)-239.5F)).когда((б) -> кадавры[0] != null && !б.погиб(), (б) -> {
-         кадавры[0].method_31472();
+      с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.DIAMOND, 3));
+      с.ты.getInventory().add(new ItemStack(Items.OAK_PLANKS, 16));
+      Husk[] кадавры = new Husk[]{null};
+      return с.потом((б) -> б.teleportTo((double)-47.5F, (double)земля(мир, -48, -240), (double)-239.5F)).когда((б) -> кадавры[0] != null && !б.погиб(), (б) -> {
+         кадавры[0].discard();
          McFriend.LOGGER.info("ПРОВЕРКА | лёжа: очнулся — кадавр прочь");
       }).через(20, (б) -> {
-         class_1576 кадавр = (class_1576)class_1299.field_6071.method_5883(мир);
+         Husk кадавр = (Husk)EntityType.HUSK.create(мир);
          if (кадавр != null) {
             кадавры[0] = кадавр;
-            кадавр.method_5808((double)-57.5F, (double)земля(мир, -58, -240), (double)-239.5F, 270.0F, 0.0F);
-            кадавр.method_5977(true);
-            кадавр.method_5803(true);
-            мир.method_8649(кадавр);
-            б.method_6033(1.0F);
-            б.method_5643(б.method_48923().method_48812(кадавр), 100.0F);
+            кадавр.moveTo((double)-57.5F, (double)земля(мир, -58, -240), (double)-239.5F, 270.0F, 0.0F);
+            кадавр.setNoAi(true);
+            кадавр.setSilent(true);
+            мир.addFreshEntity(кадавр);
+            б.setHealth(1.0F);
+            б.hurt(б.damageSources().mobAttack(кадавр), 100.0F);
             McFriend.LOGGER.info("ПРОВЕРКА | лёжа: кадавр уложил Борю, без сознания {}", б.погиб());
          }
       });

@@ -1,5 +1,23 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -7,23 +25,6 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.talk.Lines;
-import net.minecraft.class_1297;
-import net.minecraft.class_1542;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_2487;
-import net.minecraft.class_2561;
-import net.minecraft.class_2609;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_7923;
-
 public final class ЗапасЖелеза {
    static final int СЧИТАТЬ = 20;
    static final int ВЕРНИ_ЖДЁТ = 200;
@@ -34,26 +35,26 @@ public final class ЗапасЖелеза {
    private boolean просил;
    private int просилНужно;
    private boolean просилКамень;
-   private class_2338 печка;
+   private BlockPos печка;
    private boolean уличная;
    boolean ставитПечку;
-   private class_2338 плавит;
+   private BlockPos плавит;
    private int положил;
    private int забрал;
    private int чужого;
-   private class_1792 топливо;
+   private Item топливо;
    private int былоРуды;
    private int былоСлитков;
    private int былоТоплива;
-   private class_1792 былоТопливо;
+   private Item былоТопливо;
    private boolean сказалУПечки;
    private int долг;
    private Что долгЧто;
    private UUID долгКто;
-   private class_1792 долгВещь;
+   private Item долгВещь;
    private int топливаЗабрали;
    private UUID топливоКто;
-   private class_2338 сломана;
+   private BlockPos сломана;
    private boolean сломанаСвоя;
    private UUID сломалКто;
    private int сЗемли;
@@ -62,16 +63,16 @@ public final class ЗапасЖелеза {
    private long виделДо;
 
    public ЗапасЖелеза() {
-      this.топливо = class_1802.field_8162;
+      this.топливо = Items.AIR;
       this.былоРуды = -1;
-      this.былоТопливо = class_1802.field_8162;
+      this.былоТопливо = Items.AIR;
       this.долгЧто = Что.СЛИТКИ;
-      this.долгВещь = class_1802.field_8162;
+      this.долгВещь = Items.AIR;
       this.виделДо = Long.MIN_VALUE;
    }
 
-   public ЖелезныеВещи.Расклад расклад(BoryaEntity who, class_3218 мир) {
-      long сейчас = мир.method_8510();
+   public ЖелезныеВещи.Расклад расклад(BoryaEntity who, ServerLevel мир) {
+      long сейчас = мир.getGameTime();
       if (сейчас - this.раскладВ >= 20L || сейчас < this.раскладВ) {
          this.раскладВ = сейчас;
          this.расклад = ЖелезныеВещи.посчитать(who, мир);
@@ -109,7 +110,7 @@ public final class ЗапасЖелеза {
       this.просилКамень = true;
    }
 
-   boolean каменьНаПечку(BoryaEntity who, class_3218 мир, BoryaEntity.Подобрал п) {
+   boolean каменьНаПечку(BoryaEntity who, ServerLevel мир, BoryaEntity.Подобрал п) {
       if (this.просилКамень && п != null && п.от() != null && ДеревянныеВещи.камень(п.что()) && !Печка.вМешке(who)) {
          if (ЗапасДерева.камняНеХватало(who, п, who.запасДерева().нужны())) {
             return false;
@@ -118,7 +119,7 @@ public final class ЗапасЖелеза {
 
             for(BoryaEntity.Подобрал д : who.подобрано()) {
                if (д.когда() == п.когда() && д.от() != null && ДеревянныеВещи.камень(д.что())) {
-                  разом += д.что().method_7947();
+                  разом += д.что().getCount();
                }
             }
 
@@ -129,21 +130,21 @@ public final class ЗапасЖелеза {
       }
    }
 
-   private boolean печкуДелать(BoryaEntity who, class_3218 мир) {
+   private boolean печкуДелать(BoryaEntity who, ServerLevel мир) {
       HomeMemory.Дом дом = who.дом().дом();
       if (дом == null) {
          return false;
       } else {
-         return ДелаетВещи.плавить(ЖелезныеВещи.посчитать(who, мир)) > 0 && Печка.выбрать(who, мир, class_2338.method_49637(дом.x(), (double)дом.низ(), дом.z())) == null;
+         return ДелаетВещи.плавить(ЖелезныеВещи.посчитать(who, мир)) > 0 && Печка.выбрать(who, мир, BlockPos.containing(дом.x(), (double)дом.низ(), дом.z())) == null;
       }
    }
 
-   public class_2338 печка() {
+   public BlockPos печка() {
       return this.печка;
    }
 
-   void печка(class_2338 где, boolean наУлице) {
-      this.печка = где == null ? null : где.method_10062();
+   void печка(BlockPos где, boolean наУлице) {
+      this.печка = где == null ? null : где.immutable();
       this.уличная = где != null && наУлице;
    }
 
@@ -151,7 +152,7 @@ public final class ЗапасЖелеза {
       return this.печка != null && this.уличная;
    }
 
-   public class_2338 плавит() {
+   public BlockPos плавит() {
       return this.плавит;
    }
 
@@ -167,29 +168,29 @@ public final class ЗапасЖелеза {
       this.сказалУПечки = да;
    }
 
-   void начать(class_3218 мир, class_2338 где) {
-      this.плавит = где.method_10062();
+   void начать(ServerLevel мир, BlockPos где) {
+      this.плавит = где.immutable();
       this.положил = 0;
       this.забрал = 0;
       this.чужого = 0;
       this.сказалУПечки = false;
       this.топливаЗабрали = 0;
       this.снять(мир);
-      McFriend.LOGGER.info("Боря: железо — плавлю в печке {}", где.method_23854());
+      McFriend.LOGGER.info("Боря: железо — плавлю в печке {}", где.toShortString());
    }
 
-   void положилРуды(class_3218 мир, int сколько) {
+   void положилРуды(ServerLevel мир, int сколько) {
       this.положил += сколько;
       this.снять(мир);
       this.пересчитать();
    }
 
-   void положилТопливо(class_3218 мир, class_1792 что) {
+   void положилТопливо(ServerLevel мир, Item что) {
       this.топливо = что;
       this.снять(мир);
    }
 
-   void забралСлитки(class_3218 мир, int сколько) {
+   void забралСлитки(ServerLevel мир, int сколько) {
       this.забрал += сколько;
       this.снять(мир);
       this.пересчитать();
@@ -201,7 +202,7 @@ public final class ЗапасЖелеза {
 
    void кончить() {
       if (this.плавит != null) {
-         McFriend.LOGGER.info("Боря: железо — плавка в {} кончена (положил {}, забрал {})", new Object[]{this.плавит.method_23854(), this.положил, this.забрал});
+         McFriend.LOGGER.info("Боря: железо — плавка в {} кончена (положил {}, забрал {})", new Object[]{this.плавит.toShortString(), this.положил, this.забрал});
       }
 
       this.плавит = null;
@@ -214,15 +215,15 @@ public final class ЗапасЖелеза {
       this.пересчитать();
    }
 
-   private void снять(class_3218 мир) {
-      class_2609 печь = this.плавит == null ? null : Печка.тут(мир, this.плавит);
+   private void снять(ServerLevel мир) {
+      AbstractFurnaceBlockEntity печь = this.плавит == null ? null : Печка.тут(мир, this.плавит);
       if (печь == null) {
          this.былоРуды = -1;
       } else {
          this.былоРуды = Печка.руды(печь);
          this.былоСлитков = Печка.слитков(печь);
-         this.былоТоплива = печь.method_5438(1).method_7947();
-         this.былоТопливо = печь.method_5438(1).method_7909();
+         this.былоТоплива = печь.getItem(1).getCount();
+         this.былоТопливо = печь.getItem(1).getItem();
       }
    }
 
@@ -234,12 +235,12 @@ public final class ЗапасЖелеза {
       return this.долгЧто;
    }
 
-   class_1657 должник(class_3218 мир) {
-      return this.долгКто == null ? null : мир.method_18470(this.долгКто);
+   Player должник(ServerLevel мир) {
+      return this.долгКто == null ? null : мир.getPlayerByUUID(this.долгКто);
    }
 
-   class_2960 фразаВерни() {
-      class_2960 var10000;
+   ResourceLocation фразаВерни() {
+      ResourceLocation var10000;
       switch (this.долгЧто.ordinal()) {
          case 0 -> var10000 = Lines.ПЕЧКА_ВЕРНИ_СЛИТКИ;
          case 1 -> var10000 = Lines.ПЕЧКА_ВЕРНИ_РУДУ;
@@ -250,11 +251,11 @@ public final class ЗапасЖелеза {
       return var10000;
    }
 
-   private boolean подходитДолгу(class_1799 s) {
+   private boolean подходитДолгу(ItemStack s) {
       if (this.долгЧто != Что.ТОПЛИВО) {
          return ЖелезныеВещи.железо(s);
       } else {
-         return s.method_31574(this.долгВещь) || class_2609.method_11195(s);
+         return s.is(this.долгВещь) || AbstractFurnaceBlockEntity.isFuel(s);
       }
    }
 
@@ -271,18 +272,18 @@ public final class ЗапасЖелеза {
          this.долг = this.топливаЗабрали;
          this.долгЧто = Что.ТОПЛИВО;
          this.долгКто = this.топливоКто;
-         this.долгВещь = this.былоТопливо != class_1802.field_8162 ? this.былоТопливо : this.топливо;
+         this.долгВещь = this.былоТопливо != Items.AIR ? this.былоТопливо : this.топливо;
          this.топливаЗабрали = 0;
          McFriend.LOGGER.info("Боря: железо — топить нечем, прошу вернуть топливо: {} шт.", this.долг);
       }
    }
 
-   class_2338 сломана() {
+   BlockPos сломана() {
       return this.сломана;
    }
 
-   class_1657 сломалКто(class_3218 мир) {
-      return this.сломалКто == null ? null : мир.method_18470(this.сломалКто);
+   Player сломалКто(ServerLevel мир) {
+      return this.сломалКто == null ? null : мир.getPlayerByUUID(this.сломалКто);
    }
 
    void сломануЗабыть() {
@@ -292,7 +293,7 @@ public final class ЗапасЖелеза {
       this.сломалКто = null;
    }
 
-   private void печкуСломали(BoryaEntity who, class_3218 мир) {
+   private void печкуСломали(BoryaEntity who, ServerLevel мир) {
       this.сломана = this.плавит;
       this.сЗемлиБыло = ЖелезныеВещи.слитковУНего(who) + ЖелезныеВещи.сырьяУНего(who);
       this.сломанаСвоя = this.плавит.equals(this.печка);
@@ -303,70 +304,70 @@ public final class ЗапасЖелеза {
          this.печка = null;
       }
 
-      McFriend.LOGGER.info("Боря: железо — печки {} больше нет ({}), моего было: железа {}, топлива {}; сломал {}", new Object[]{this.плавит.method_23854(), this.сломанаСвоя ? "моя" : "не моя", this.сЗемли, this.сЗемлиТоплива, this.сломалКто == null ? "не игрок" : "игрок"});
-      class_1792 чем = this.былоТопливо;
+      McFriend.LOGGER.info("Боря: железо — печки {} больше нет ({}), моего было: железа {}, топлива {}; сломал {}", new Object[]{this.плавит.toShortString(), this.сломанаСвоя ? "моя" : "не моя", this.сЗемли, this.сЗемлиТоплива, this.сломалКто == null ? "не игрок" : "игрок"});
+      Item чем = this.былоТопливо;
       this.кончить();
       this.былоТопливо = чем;
    }
 
-   void подобратьСЗемли(BoryaEntity who, class_3218 мир) {
+   void подобратьСЗемли(BoryaEntity who, ServerLevel мир) {
       if (this.сломана != null) {
-         List<class_1542> лежит = мир.method_8390(class_1542.class, (new class_238(this.сломана)).method_1014((double)5.0F), class_1297::method_5805);
+         List<ItemEntity> лежит = мир.getEntitiesOfClass(ItemEntity.class, (new AABB(this.сломана)).inflate((double)5.0F), Entity::isAlive);
          int сам = Math.max(0, ЖелезныеВещи.слитковУНего(who) + ЖелезныеВещи.сырьяУНего(who) - this.сЗемлиБыло);
          int железа = Math.max(0, this.сЗемли - сам);
          int топлива = this.сЗемлиТоплива;
          boolean печка = false;
 
-         for(class_1542 е : лежит) {
-            class_1799 s = е.method_6983();
+         for(ItemEntity е : лежит) {
+            ItemStack s = е.getItem();
             int беру = 0;
             if (железа > 0 && ЖелезныеВещи.железо(s)) {
-               беру = Math.min(железа, s.method_7947());
-            } else if (топлива > 0 && this.былоТопливо != class_1802.field_8162 && s.method_31574(this.былоТопливо)) {
-               беру = Math.min(топлива, s.method_7947());
-            } else if (this.сломанаСвоя && !печка && s.method_31574(class_1802.field_8732)) {
+               беру = Math.min(железа, s.getCount());
+            } else if (топлива > 0 && this.былоТопливо != Items.AIR && s.is(this.былоТопливо)) {
+               беру = Math.min(топлива, s.getCount());
+            } else if (this.сломанаСвоя && !печка && s.is(Items.FURNACE)) {
                беру = 1;
             }
 
             if (беру > 0) {
-               class_1799 взял = s.method_7971(беру);
-               class_1799 остаток = who.stow(взял.method_7972());
-               int легло = беру - остаток.method_7947();
-               if (!остаток.method_7960()) {
-                  s.method_7933(остаток.method_7947());
+               ItemStack взял = s.split(беру);
+               ItemStack остаток = who.stow(взял.copy());
+               int легло = беру - остаток.getCount();
+               if (!остаток.isEmpty()) {
+                  s.grow(остаток.getCount());
                }
 
                if (ЖелезныеВещи.железо(взял)) {
                   железа -= легло;
-               } else if (взял.method_31574(class_1802.field_8732)) {
+               } else if (взял.is(Items.FURNACE)) {
                   печка = легло > 0;
                } else {
                   топлива -= легло;
                }
 
-               if (s.method_7960()) {
-                  е.method_31472();
+               if (s.isEmpty()) {
+                  е.discard();
                } else {
-                  е.method_6979(s);
+                  е.setItem(s);
                }
             }
          }
 
          McFriend.LOGGER.info("Боря: железо — подобрал у сломанной печки: железа {} из {} (сам по дороге {}), топлива {} из {}, печку {}", new Object[]{this.сЗемли - железа, this.сЗемли, сам, this.сЗемлиТоплива - топлива, this.сЗемлиТоплива, печка});
-         class_1657 кто = this.сломалКто(мир);
-         if (железа > 0 && кто != null && кто.method_5805()) {
+         Player кто = this.сломалКто(мир);
+         if (железа > 0 && кто != null && кто.isAlive()) {
             this.долг = железа;
             this.долгЧто = Что.РУДА;
-            this.долгКто = кто.method_5667();
-            this.долгВещь = class_1802.field_33400;
+            this.долгКто = кто.getUUID();
+            this.долгВещь = Items.RAW_IRON;
             McFriend.LOGGER.info("Боря: железо — {} моего железа с земли подобрал ты: прошу вернуть", железа);
          }
 
          if (this.сломанаСвоя && Печка.вМешке(who)) {
-            class_2338 куда = ДеревянныеВещи.можноПоставить(мир, who, this.сломана) ? this.сломана : ДеревянныеВещи.гдеПоставить(мир, who, this.сломана);
+            BlockPos куда = ДеревянныеВещи.можноПоставить(мир, who, this.сломана) ? this.сломана : ДеревянныеВещи.гдеПоставить(мир, who, this.сломана);
             if (куда != null && Печка.поставить(who, мир, куда)) {
-               this.печка = куда.method_10062();
-               McFriend.LOGGER.info("Боря: железо — поставил свою печку снова {}", куда.method_23854());
+               this.печка = куда.immutable();
+               McFriend.LOGGER.info("Боря: железо — поставил свою печку снова {}", куда.toShortString());
             }
          }
 
@@ -375,7 +376,7 @@ public final class ЗапасЖелеза {
       }
    }
 
-   void наказать(BoryaEntity who, class_3218 мир, class_3222 кто) {
+   void наказать(BoryaEntity who, ServerLevel мир, ServerPlayer кто) {
       int отнял = кто == null ? 0 : Печка.отнять(кто, this.долгЧто, this.долгВещь, this.долг);
       int моё = this.моёВПечке();
       int слитков = моё + (this.долгЧто == Что.ТОПЛИВО ? 0 : this.долг);
@@ -388,9 +389,9 @@ public final class ЗапасЖелеза {
       int n;
       for(int осталось = слитков; осталось > 0; осталось -= n) {
          n = Math.min(осталось, 64);
-         class_1799 остаток = who.stow(new class_1799(class_1802.field_8620, n));
-         if (!остаток.method_7960()) {
-            who.method_5775(остаток);
+         ItemStack остаток = who.stow(new ItemStack(Items.IRON_INGOT, n));
+         if (!остаток.isEmpty()) {
+            who.spawnAtLocation(остаток);
          }
       }
 
@@ -398,15 +399,15 @@ public final class ЗапасЖелеза {
       this.долгКто = null;
       this.кончить();
       if (кто != null) {
-         кто.method_7353(class_2561.method_43471("mcfriend.furnace.jerk"), false);
-         long до = мир.method_8510() + 1200L;
+         кто.displayClientMessage(Component.translatable("mcfriend.furnace.jerk"), false);
+         long до = мир.getGameTime() + 1200L;
          who.дуться(кто, до);
          who.обиделсяЗаПечку(до);
       }
 
    }
 
-   public boolean просит(BoryaEntity who, class_1799 s) {
+   public boolean просит(BoryaEntity who, ItemStack s) {
       if (this.долг > 0 && this.подходитДолгу(s)) {
          return true;
       } else {
@@ -414,21 +415,21 @@ public final class ЗапасЖелеза {
       }
    }
 
-   private void подобрал(BoryaEntity who, class_3218 мир, List<BoryaEntity.Подобрал> новое) {
+   private void подобрал(BoryaEntity who, ServerLevel мир, List<BoryaEntity.Подобрал> новое) {
       int дали = 0;
-      class_1657 кто = null;
+      Player кто = null;
       BoryaEntity.Подобрал камень = null;
 
       for(BoryaEntity.Подобрал п : новое) {
-         class_1799 что = п.что();
+         ItemStack что = п.что();
          if (п.от() != null) {
-            if (this.долг > 0 && this.долгКто != null && this.долгКто.equals(п.от().method_5667()) && this.подходитДолгу(что)) {
-               int n = Math.min(this.долг, что.method_7947());
+            if (this.долг > 0 && this.долгКто != null && this.долгКто.equals(п.от().getUUID()) && this.подходитДолгу(что)) {
+               int n = Math.min(this.долг, что.getCount());
                this.долг -= n;
                this.пересчитать();
-               McFriend.LOGGER.info("Боря: железо — ты вернул броском {} {}, долг теперь {}", new Object[]{n, что.method_7909(), this.долг});
+               McFriend.LOGGER.info("Боря: железо — ты вернул броском {} {}, долг теперь {}", new Object[]{n, что.getItem(), this.долг});
             } else if (ЖелезныеВещи.делает() && ЖелезныеВещи.железо(что)) {
-               дали += что.method_7947();
+               дали += что.getCount();
                кто = п.от();
             } else if (ДеревянныеВещи.камень(что)) {
                камень = п;
@@ -455,8 +456,8 @@ public final class ЗапасЖелеза {
    }
 
    public void тик(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
          BoryaEntity.Подобрал последнее = who.подобрал();
          if (последнее != null && последнее.когда() > this.виделДо) {
             List<BoryaEntity.Подобрал> новое = new ArrayList();
@@ -471,7 +472,7 @@ public final class ЗапасЖелеза {
             this.подобрал(who, мир, новое);
          }
 
-         if (who.field_6012 % 20 == 0) {
+         if (who.tickCount % 20 == 0) {
             ЖелезныеВещи.Расклад р = this.расклад(who, мир);
             this.вОкне = ЖелезныеВещи.маска(р);
             if (р.неХватает() <= 0) {
@@ -487,13 +488,13 @@ public final class ЗапасЖелеза {
       }
    }
 
-   void проверить(BoryaEntity who, class_3218 мир) {
+   void проверить(BoryaEntity who, ServerLevel мир) {
       this.следить(who, мир);
    }
 
-   private void следить(BoryaEntity who, class_3218 мир) {
-      if (this.плавит != null && мир.method_8477(this.плавит)) {
-         class_2609 печь = Печка.тут(мир, this.плавит);
+   private void следить(BoryaEntity who, ServerLevel мир) {
+      if (this.плавит != null && мир.isLoaded(this.плавит)) {
+         AbstractFurnaceBlockEntity печь = Печка.тут(мир, this.плавит);
          if (печь == null) {
             this.печкуСломали(who, мир);
          } else if (this.былоРуды < 0) {
@@ -501,7 +502,7 @@ public final class ЗапасЖелеза {
          } else {
             int руды = Печка.руды(печь);
             int слитков = Печка.слитков(печь);
-            class_1799 вТопке = печь.method_5438(1);
+            ItemStack вТопке = печь.getItem(1);
             int дельта = руды + слитков - this.былоРуды - this.былоСлитков;
             if (дельта > 0) {
                int вернул = this.долг > 0 && this.долгЧто != Что.ТОПЛИВО ? Math.min(this.долг, дельта) : 0;
@@ -516,15 +517,15 @@ public final class ЗапасЖелеза {
                this.чужого -= твоё;
                ушло -= твоё;
                if (ушло > 0) {
-                  class_3222 кто = Печка.ктоУПечки(мир, this.плавит);
+                  ServerPlayer кто = Печка.ктоУПечки(мир, this.плавит);
                   ушло = Math.min(ушло, this.моёВПечке());
                   this.положил -= ушло;
                   if (кто != null && ушло > 0) {
                      boolean слитки = слитков < this.былоСлитков;
                      this.долг = (this.долгЧто == Что.ТОПЛИВО ? 0 : this.долг) + ушло;
                      this.долгЧто = слитки ? Что.СЛИТКИ : Что.РУДА;
-                     this.долгКто = кто.method_5667();
-                     this.долгВещь = слитки ? class_1802.field_8620 : class_1802.field_33400;
+                     this.долгКто = кто.getUUID();
+                     this.долгВещь = слитки ? Items.IRON_INGOT : Items.RAW_IRON;
                      McFriend.LOGGER.info("Боря: железо — ты забрал из моей печки {} {}, долг {}", new Object[]{ушло, this.долгЧто, this.долг});
                   } else {
                      McFriend.LOGGER.info("Боря: железо — из моей печки пропало {} железа, рядом никого", ушло);
@@ -534,30 +535,30 @@ public final class ЗапасЖелеза {
                }
             }
 
-            if (вТопке.method_7947() < this.былоТоплива) {
-               int ушло = this.былоТоплива - вТопке.method_7947();
-               int полный = (Integer)class_2609.method_11196().getOrDefault(this.былоТопливо, 0);
+            if (вТопке.getCount() < this.былоТоплива) {
+               int ушло = this.былоТоплива - вТопке.getCount();
+               int полный = (Integer)AbstractFurnaceBlockEntity.getFuel().getOrDefault(this.былоТопливо, 0);
                int горит = Печка.горит(мир, печь);
                if (полный > 0 && горит >= полный - 2) {
                   --ушло;
                }
 
-               class_3222 кто = ушло > 0 ? Печка.ктоУПечки(мир, this.плавит) : null;
+               ServerPlayer кто = ушло > 0 ? Печка.ктоУПечки(мир, this.плавит) : null;
                if (кто != null) {
                   this.топливаЗабрали += ушло;
-                  this.топливоКто = кто.method_5667();
+                  this.топливоКто = кто.getUUID();
                   McFriend.LOGGER.info("Боря: железо — ты забрал из моей печки топливо: {} шт.", ушло);
                }
-            } else if (вТопке.method_7947() > this.былоТоплива && this.долг > 0 && this.долгЧто == Что.ТОПЛИВО) {
-               this.долг = Math.max(0, this.долг - (вТопке.method_7947() - this.былоТоплива));
+            } else if (вТопке.getCount() > this.былоТоплива && this.долг > 0 && this.долгЧто == Что.ТОПЛИВО) {
+               this.долг = Math.max(0, this.долг - (вТопке.getCount() - this.былоТоплива));
                McFriend.LOGGER.info("Боря: железо — топливо вернули в печку, долг {}", this.долг);
             }
 
             this.былоРуды = руды;
             this.былоСлитков = слитков;
-            this.былоТоплива = вТопке.method_7947();
-            if (!вТопке.method_7960()) {
-               this.былоТопливо = вТопке.method_7909();
+            this.былоТоплива = вТопке.getCount();
+            if (!вТопке.isEmpty()) {
+               this.былоТопливо = вТопке.getItem();
             }
 
          }
@@ -580,75 +581,75 @@ public final class ЗапасЖелеза {
       this.пересчитать();
    }
 
-   public void назначитьПечку(class_2338 где) {
+   public void назначитьПечку(BlockPos где) {
       this.печка(где, false);
    }
 
-   public void сохранить(class_2487 t) {
-      t.method_10556("ЖелезоПросил", this.просил);
-      t.method_10569("ЖелезоПросилНужно", this.просилНужно);
-      t.method_10556("ЖелезоПросилКамень", this.просилКамень);
+   public void сохранить(CompoundTag t) {
+      t.putBoolean("ЖелезоПросил", this.просил);
+      t.putInt("ЖелезоПросилНужно", this.просилНужно);
+      t.putBoolean("ЖелезоПросилКамень", this.просилКамень);
       if (this.печка != null) {
-         t.method_10544("ЖелезоПечка", this.печка.method_10063());
-         t.method_10556("ЖелезоПечкаНаУлице", this.уличная);
+         t.putLong("ЖелезоПечка", this.печка.asLong());
+         t.putBoolean("ЖелезоПечкаНаУлице", this.уличная);
       }
 
       if (this.плавит != null) {
-         t.method_10544("ЖелезоПлавит", this.плавит.method_10063());
-         t.method_10569("ЖелезоПоложил", this.положил);
-         t.method_10569("ЖелезоЗабрал", this.забрал);
-         t.method_10569("ЖелезоЧужого", this.чужого);
-         t.method_10556("ЖелезоСказалУПечки", this.сказалУПечки);
+         t.putLong("ЖелезоПлавит", this.плавит.asLong());
+         t.putInt("ЖелезоПоложил", this.положил);
+         t.putInt("ЖелезоЗабрал", this.забрал);
+         t.putInt("ЖелезоЧужого", this.чужого);
+         t.putBoolean("ЖелезоСказалУПечки", this.сказалУПечки);
       }
 
       if (this.долг > 0 && this.долгКто != null) {
-         t.method_10569("ЖелезоДолг", this.долг);
-         t.method_10569("ЖелезоДолгЧто", this.долгЧто.ordinal());
-         t.method_25927("ЖелезоДолгКто", this.долгКто);
-         t.method_10582("ЖелезоДолгВещь", class_7923.field_41178.method_10221(this.долгВещь).toString());
+         t.putInt("ЖелезоДолг", this.долг);
+         t.putInt("ЖелезоДолгЧто", this.долгЧто.ordinal());
+         t.putUUID("ЖелезоДолгКто", this.долгКто);
+         t.putString("ЖелезоДолгВещь", BuiltInRegistries.ITEM.getKey(this.долгВещь).toString());
       }
 
       if (this.сломана != null) {
-         t.method_10544("ЖелезоСломана", this.сломана.method_10063());
-         t.method_10556("ЖелезоСломанаСвоя", this.сломанаСвоя);
-         t.method_10569("ЖелезоСЗемли", this.сЗемли);
-         t.method_10569("ЖелезоСЗемлиТоплива", this.сЗемлиТоплива);
-         t.method_10582("ЖелезоТопливо", class_7923.field_41178.method_10221(this.былоТопливо).toString());
+         t.putLong("ЖелезоСломана", this.сломана.asLong());
+         t.putBoolean("ЖелезоСломанаСвоя", this.сломанаСвоя);
+         t.putInt("ЖелезоСЗемли", this.сЗемли);
+         t.putInt("ЖелезоСЗемлиТоплива", this.сЗемлиТоплива);
+         t.putString("ЖелезоТопливо", BuiltInRegistries.ITEM.getKey(this.былоТопливо).toString());
          if (this.сломалКто != null) {
-            t.method_25927("ЖелезоСломалКто", this.сломалКто);
+            t.putUUID("ЖелезоСломалКто", this.сломалКто);
          }
       }
 
    }
 
-   public void прочитать(class_2487 t) {
-      this.просил = t.method_10577("ЖелезоПросил");
-      this.просилНужно = t.method_10550("ЖелезоПросилНужно");
-      this.просилКамень = t.method_10577("ЖелезоПросилКамень");
-      this.печка = t.method_10545("ЖелезоПечка") ? class_2338.method_10092(t.method_10537("ЖелезоПечка")) : null;
-      this.уличная = t.method_10577("ЖелезоПечкаНаУлице");
-      this.плавит = t.method_10545("ЖелезоПлавит") ? class_2338.method_10092(t.method_10537("ЖелезоПлавит")) : null;
-      this.положил = t.method_10550("ЖелезоПоложил");
-      this.забрал = t.method_10550("ЖелезоЗабрал");
-      this.чужого = t.method_10550("ЖелезоЧужого");
-      this.сказалУПечки = t.method_10577("ЖелезоСказалУПечки");
+   public void прочитать(CompoundTag t) {
+      this.просил = t.getBoolean("ЖелезоПросил");
+      this.просилНужно = t.getInt("ЖелезоПросилНужно");
+      this.просилКамень = t.getBoolean("ЖелезоПросилКамень");
+      this.печка = t.contains("ЖелезоПечка") ? BlockPos.of(t.getLong("ЖелезоПечка")) : null;
+      this.уличная = t.getBoolean("ЖелезоПечкаНаУлице");
+      this.плавит = t.contains("ЖелезоПлавит") ? BlockPos.of(t.getLong("ЖелезоПлавит")) : null;
+      this.положил = t.getInt("ЖелезоПоложил");
+      this.забрал = t.getInt("ЖелезоЗабрал");
+      this.чужого = t.getInt("ЖелезоЧужого");
+      this.сказалУПечки = t.getBoolean("ЖелезоСказалУПечки");
       this.былоРуды = -1;
-      this.долг = t.method_25928("ЖелезоДолгКто") ? t.method_10550("ЖелезоДолг") : 0;
-      this.долгЧто = Что.values()[Math.floorMod(t.method_10550("ЖелезоДолгЧто"), Что.values().length)];
-      this.долгКто = t.method_25928("ЖелезоДолгКто") ? t.method_25926("ЖелезоДолгКто") : null;
-      this.долгВещь = вещь(t.method_10558("ЖелезоДолгВещь"));
-      this.сломана = t.method_10545("ЖелезоСломана") ? class_2338.method_10092(t.method_10537("ЖелезоСломана")) : null;
-      this.сломанаСвоя = t.method_10577("ЖелезоСломанаСвоя");
-      this.сЗемли = t.method_10550("ЖелезоСЗемли");
-      this.сЗемлиТоплива = t.method_10550("ЖелезоСЗемлиТоплива");
-      this.былоТопливо = вещь(t.method_10558("ЖелезоТопливо"));
-      this.сломалКто = t.method_25928("ЖелезоСломалКто") ? t.method_25926("ЖелезоСломалКто") : null;
+      this.долг = t.hasUUID("ЖелезоДолгКто") ? t.getInt("ЖелезоДолг") : 0;
+      this.долгЧто = Что.values()[Math.floorMod(t.getInt("ЖелезоДолгЧто"), Что.values().length)];
+      this.долгКто = t.hasUUID("ЖелезоДолгКто") ? t.getUUID("ЖелезоДолгКто") : null;
+      this.долгВещь = вещь(t.getString("ЖелезоДолгВещь"));
+      this.сломана = t.contains("ЖелезоСломана") ? BlockPos.of(t.getLong("ЖелезоСломана")) : null;
+      this.сломанаСвоя = t.getBoolean("ЖелезоСломанаСвоя");
+      this.сЗемли = t.getInt("ЖелезоСЗемли");
+      this.сЗемлиТоплива = t.getInt("ЖелезоСЗемлиТоплива");
+      this.былоТопливо = вещь(t.getString("ЖелезоТопливо"));
+      this.сломалКто = t.hasUUID("ЖелезоСломалКто") ? t.getUUID("ЖелезоСломалКто") : null;
       this.пересчитать();
    }
 
-   private static class_1792 вещь(String имя) {
-      class_2960 id = имя.isEmpty() ? null : class_2960.method_12829(имя);
-      return id == null ? class_1802.field_8162 : (class_1792)class_7923.field_41178.method_10223(id);
+   private static Item вещь(String имя) {
+      ResourceLocation id = имя.isEmpty() ? null : ResourceLocation.tryParse(имя);
+      return id == null ? Items.AIR : (Item)BuiltInRegistries.ITEM.get(id);
    }
 
    public static enum Что {

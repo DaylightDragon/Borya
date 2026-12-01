@@ -1,70 +1,72 @@
 package net.donila.friend.home;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.util.datafix.DataFixTypes;
+
+
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.class_18;
-import net.minecraft.class_2338;
-import net.minecraft.class_2487;
-import net.minecraft.class_2495;
-import net.minecraft.class_2499;
-import net.minecraft.class_2501;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_4284;
-import net.minecraft.class_7225;
 import net.minecraft.server.MinecraftServer;
 
-public final class Presence extends class_18 {
+public final class Presence extends SavedData {
    private static final String ИМЯ = "mcfriend_presence";
-   public static final class_18.class_8645<Presence> FACTORY = new class_18.class_8645(Presence::new, Presence::load, (class_4284)null);
+   public static final SavedData.Factory<Presence> FACTORY = new SavedData.Factory(Presence::new, Presence::load, (DataFixTypes)null);
    public static final long ПОЛУРАСПАД = 120000L;
    private static final int РЯДОМ = 6;
    private static final int КЛЕТКА = 2;
    private static final double ЗАБЫТО = (double)1.0F;
    private final Map<UUID, Long2ObjectOpenHashMap<Копилка>> игроки = new HashMap();
 
-   public static Presence of(class_3218 level) {
-      return (Presence)level.method_17983().method_17924(FACTORY, "mcfriend_presence");
+   public static Presence of(ServerLevel level) {
+      return (Presence)level.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_presence");
    }
 
    public static void тик(MinecraftServer server) {
-      if (server.method_3780() % 20 == 0) {
-         for(class_3222 игрок : server.method_3760().method_14571()) {
-            if (!игрок.method_7325()) {
-               class_3218 level = игрок.method_51469();
-               class_2338 где = игрок.method_24515();
+      if (server.getTickCount() % 20 == 0) {
+         for(ServerPlayer игрок : server.getPlayerList().getPlayers()) {
+            if (!игрок.isSpectator()) {
+               ServerLevel level = игрок.serverLevel();
+               BlockPos где = игрок.blockPosition();
                if (Placed.of(level).естьРядом(где, 6)) {
-                  of(level).побыть(игрок.method_5667(), где, level.method_23886() ? (double)2.0F : (double)1.0F, level.method_8510());
+                  of(level).побыть(игрок.getUUID(), где, level.isNight() ? (double)2.0F : (double)1.0F, level.getGameTime());
                }
             }
          }
 
-         if (server.method_3780() % 1200 == 0) {
-            for(class_3218 level : server.method_3738()) {
-               of(level).подмести(level.method_8510());
+         if (server.getTickCount() % 1200 == 0) {
+            for(ServerLevel level : server.getAllLevels()) {
+               of(level).подмести(level.getGameTime());
             }
          }
 
       }
    }
 
-   private static long клетка(class_2338 где) {
-      return class_2338.method_10064(где.method_10263() >> 2, где.method_10264() >> 2, где.method_10260() >> 2);
+   private static long клетка(BlockPos где) {
+      return BlockPos.asLong(где.getX() >> 2, где.getY() >> 2, где.getZ() >> 2);
    }
 
    private static double тает(double секунд, long было, long сейчас) {
       return секунд * Math.pow((double)0.5F, (double)Math.max(0L, сейчас - было) / (double)120000.0F);
    }
 
-   public void побыть(UUID кто, class_2338 где, double секунд, long сейчас) {
+   public void побыть(UUID кто, BlockPos где, double секунд, long сейчас) {
       Копилка к = (Копилка)((Long2ObjectOpenHashMap)this.игроки.computeIfAbsent(кто, (u) -> new Long2ObjectOpenHashMap())).computeIfAbsent(клетка(где), (ключ) -> new Копилка());
       к.секунд = тает(к.секунд, к.тик, сейчас) + секунд;
       к.тик = сейчас;
-      this.method_80();
+      this.setDirty();
    }
 
    public double сколько(UUID кто, Zones.Зона зона, int запас, long сейчас) {
@@ -77,9 +79,9 @@ public final class Presence extends class_18 {
             while(var10.hasNext()) {
                Long2ObjectMap.Entry<Копилка> е = (Long2ObjectMap.Entry)var10.next();
                long ключ = е.getLongKey();
-               double cx = (double)(class_2338.method_10061(ключ) << 2) + (double)2.0F;
-               double cy = (double)(class_2338.method_10071(ключ) << 2) + (double)2.0F;
-               double cz = (double)(class_2338.method_10083(ключ) << 2) + (double)2.0F;
+               double cx = (double)(BlockPos.getX(ключ) << 2) + (double)2.0F;
+               double cy = (double)(BlockPos.getY(ключ) << 2) + (double)2.0F;
+               double cz = (double)(BlockPos.getZ(ключ) << 2) + (double)2.0F;
                if (!(cy < (double)(зона.низ() - запас)) && !(cy > (double)(зона.верх() + запас)) && HomeGuess.рядом(зона, cx, cz, запас)) {
                   сумма += тает(((Копилка)е.getValue()).секунд, ((Копилка)е.getValue()).тик, сейчас);
                }
@@ -101,9 +103,9 @@ public final class Presence extends class_18 {
          while(var13.hasNext()) {
             Long2ObjectMap.Entry<Копилка> е = (Long2ObjectMap.Entry)var13.next();
             long ключ = е.getLongKey();
-            double cx = (double)(class_2338.method_10061(ключ) << 2) + (double)2.0F;
-            double cy = (double)(class_2338.method_10071(ключ) << 2) + (double)2.0F;
-            double cz = (double)(class_2338.method_10083(ключ) << 2) + (double)2.0F;
+            double cx = (double)(BlockPos.getX(ключ) << 2) + (double)2.0F;
+            double cy = (double)(BlockPos.getY(ключ) << 2) + (double)2.0F;
+            double cz = (double)(BlockPos.getZ(ключ) << 2) + (double)2.0F;
             if (cy >= (double)низ - радиус && cy <= (double)верх + радиус && Math.hypot(cx - x, cz - z) <= радиус) {
                когда = Math.max(когда, ((Копилка)е.getValue()).тик);
             }
@@ -122,13 +124,13 @@ public final class Presence extends class_18 {
 
       this.игроки.values().removeIf(Map::isEmpty);
       if (было) {
-         this.method_80();
+         this.setDirty();
       }
 
    }
 
-   public class_2487 method_75(class_2487 tag, class_7225.class_7874 registries) {
-      class_2499 список = new class_2499();
+   public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+      ListTag список = new ListTag();
 
       for(Map.Entry<UUID, Long2ObjectOpenHashMap<Копилка>> игрок : this.игроки.entrySet()) {
          int n = ((Long2ObjectOpenHashMap)игрок.getValue()).size();
@@ -144,27 +146,27 @@ public final class Presence extends class_18 {
             тики[i] = ((Копилка)е.getValue()).тик;
          }
 
-         class_2487 один = new class_2487();
-         один.method_25927("player", (UUID)игрок.getKey());
-         один.method_10566("cells", new class_2501(ключи));
-         один.method_10566("seconds", new class_2495(секунды));
-         один.method_10566("ticks", new class_2501(тики));
+         CompoundTag один = new CompoundTag();
+         один.putUUID("player", (UUID)игрок.getKey());
+         один.put("cells", new LongArrayTag(ключи));
+         один.put("seconds", new IntArrayTag(секунды));
+         один.put("ticks", new LongArrayTag(тики));
          список.add(один);
       }
 
-      tag.method_10566("players", список);
+      tag.put("players", список);
       return tag;
    }
 
-   public static Presence load(class_2487 tag, class_7225.class_7874 registries) {
+   public static Presence load(CompoundTag tag, HolderLookup.Provider registries) {
       Presence p = new Presence();
-      class_2499 список = tag.method_10554("players", 10);
+      ListTag список = tag.getList("players", 10);
 
       for(int i = 0; i < список.size(); ++i) {
-         class_2487 один = список.method_10602(i);
-         long[] ключи = один.method_10565("cells");
-         int[] секунды = один.method_10561("seconds");
-         long[] тики = один.method_10565("ticks");
+         CompoundTag один = список.getCompound(i);
+         long[] ключи = один.getLongArray("cells");
+         int[] секунды = один.getIntArray("seconds");
+         long[] тики = один.getLongArray("ticks");
          Long2ObjectOpenHashMap<Копилка> клетки = new Long2ObjectOpenHashMap();
 
          for(int j = 0; j < Math.min(ключи.length, Math.min(секунды.length, тики.length)); ++j) {
@@ -175,7 +177,7 @@ public final class Presence extends class_18 {
          }
 
          if (!клетки.isEmpty()) {
-            p.игроки.put(один.method_25926("player"), клетки);
+            p.игроки.put(один.getUUID("player"), клетки);
          }
       }
 

@@ -1,22 +1,23 @@
 package net.donila.friend.entity;
 
-import net.minecraft.class_1308;
-import net.minecraft.class_1334;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.control.JumpControl;
 
-public final class Hop extends class_1334 {
-   public Hop(class_1308 mob) {
+
+public final class Hop extends JumpControl {
+   public Hop(Mob mob) {
       super(mob);
    }
 
    public boolean pressed() {
-      return this.field_6365;
+      return this.jump;
    }
 
    public void release() {
-      this.field_6365 = false;
+      this.jump = false;
    }
 
-   public static boolean needless(class_1308 mob, double wantedY) {
-      return mob.method_6101() && wantedY - mob.method_23318() <= (double)mob.method_49476();
+   public static boolean needless(Mob mob, double wantedY) {
+      return mob.onClimbable() && wantedY - mob.getY() <= (double)mob.maxUpStep();
    }
 }

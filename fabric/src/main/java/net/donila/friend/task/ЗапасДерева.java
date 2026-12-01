@@ -1,20 +1,21 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.Direction;
+
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_243;
-import net.minecraft.class_2487;
-import net.minecraft.class_3218;
-
 public final class ЗапасДерева {
    static final int СЧИТАТЬ = 20;
    static final long НЕТ_ДЕРЕВЬЕВ = 12000L;
@@ -24,44 +25,44 @@ public final class ЗапасДерева {
    private boolean камняПросил;
    private int копатьКамня;
    private boolean камняРядом;
-   private class_2338 лесенка;
-   private class_2350 лесенкаКуда;
+   private BlockPos лесенка;
+   private Direction лесенкаКуда;
    private int лесенкаГлубже;
-   final List<class_2338> безКамня;
-   private class_1657 тыСтоишь;
-   private class_243 тыГде;
+   final List<BlockPos> безКамня;
+   private Player тыСтоишь;
+   private Vec3 тыГде;
    private long тыСтоишьС;
-   private class_243 рядомПустоГде;
+   private Vec3 рядомПустоГде;
    private BoryaEntity.Подобрал видел;
    private long нетДеревьевДо;
    private boolean просилДерево;
-   private class_2338 уличныйВерстак;
+   private BlockPos уличныйВерстак;
    String вопрос;
    String ответ;
    public static final String ВЕРСТАК = "верстак";
    public static final String ПОКАЖУ = "покажу";
    public static final String ГДЕ_ХОЧЕШЬ = "где хочешь";
    private UUID показывает;
-   private class_2338 показано;
+   private BlockPos показано;
    private int вОкне;
    private int перемен;
    private boolean делатьРядом;
    private static final double ТЫ_РЯДОМ = (double)16.0F;
 
    public ЗапасДерева() {
-      this.лесенкаКуда = class_2350.field_11043;
+      this.лесенкаКуда = Direction.NORTH;
       this.безКамня = new ArrayList();
       this.нетДеревьевДо = -1L;
       this.вопрос = "";
       this.ответ = "";
    }
 
-   public boolean камняНет(class_3218 мир) {
-      return мир.method_8510() < this.камняНетДо;
+   public boolean камняНет(ServerLevel мир) {
+      return мир.getGameTime() < this.камняНетДо;
    }
 
-   public void камняНетРядом(class_3218 мир) {
-      this.камняНетДо = мир.method_8510() + 12000L;
+   public void камняНетРядом(ServerLevel мир) {
+      this.камняНетДо = мир.getGameTime() + 12000L;
       McFriend.LOGGER.info("Боря: добыча — камня до 64 блоков от дома нет, не ищу до {}", this.камняНетДо);
    }
 
@@ -94,15 +95,15 @@ public final class ЗапасДерева {
       this.камняРядом = false;
    }
 
-   class_1657 тыСтоишь() {
+   Player тыСтоишь() {
       return this.тыСтоишь;
    }
 
-   class_2338 лесенка() {
+   BlockPos лесенка() {
       return this.лесенка;
    }
 
-   class_2350 лесенкаКуда() {
+   Direction лесенкаКуда() {
       return this.лесенкаКуда;
    }
 
@@ -110,8 +111,8 @@ public final class ЗапасДерева {
       return this.лесенкаГлубже;
    }
 
-   void лесенка(class_2338 верх, class_2350 куда, int глубже) {
-      this.лесенка = верх == null ? null : верх.method_10062();
+   void лесенка(BlockPos верх, Direction куда, int глубже) {
+      this.лесенка = верх == null ? null : верх.immutable();
       this.лесенкаКуда = куда;
       this.лесенкаГлубже = глубже;
    }
@@ -129,11 +130,11 @@ public final class ЗапасДерева {
       this.показано = null;
    }
 
-   public void показал(class_2338 где) {
-      this.показано = где.method_10062();
+   public void показал(BlockPos где) {
+      this.показано = где.immutable();
    }
 
-   class_2338 показано() {
+   BlockPos показано() {
       return this.показано;
    }
 
@@ -179,7 +180,7 @@ public final class ЗапасДерева {
 
    }
 
-   public boolean просит(BoryaEntity who, class_1799 s) {
+   public boolean просит(BoryaEntity who, ItemStack s) {
       if (!this.нужны.isEmpty() && ДеревянныеВещи.добыча()) {
          for(ДеревянныеВещи.Заказ з : this.нужны) {
             if (ДеревянныеВещи.годна(з.вещь(), s) && (з.ступень() == ДеревянныеВещи.Ступень.ДЕРЕВО || !ДеревянныеВещи.хуже(з.вещь(), List.of(s), з.ступень()))) {
@@ -197,12 +198,12 @@ public final class ЗапасДерева {
       }
    }
 
-   boolean деревьевНет(class_3218 мир) {
-      return мир.method_8510() < this.нетДеревьевДо;
+   boolean деревьевНет(ServerLevel мир) {
+      return мир.getGameTime() < this.нетДеревьевДо;
    }
 
-   public void нетДеревьев(class_3218 мир) {
-      this.нетДеревьевДо = мир.method_8510() + 12000L;
+   public void нетДеревьев(ServerLevel мир) {
+      this.нетДеревьевДо = мир.getGameTime() + 12000L;
       McFriend.LOGGER.info("Боря: добыча — деревьев нет, в поход не раньше {}", this.нетДеревьевДо);
    }
 
@@ -214,18 +215,18 @@ public final class ЗапасДерева {
       this.просилДерево = true;
    }
 
-   class_2338 уличныйВерстак() {
+   BlockPos уличныйВерстак() {
       return this.уличныйВерстак;
    }
 
-   void уличныйВерстак(class_2338 где) {
-      this.уличныйВерстак = где == null ? null : где.method_10062();
+   void уличныйВерстак(BlockPos где) {
+      this.уличныйВерстак = где == null ? null : где.immutable();
    }
 
    public void тик(BoryaEntity who) {
-      class_1937 var3 = who.method_37908();
-      if (var3 instanceof class_3218 мир) {
-         List<ДеревянныеВещи.Заказ> теперь = who.field_6012 % 20 == 0 ? ДеревянныеВещи.нужныВсегда(who) : null;
+      Level var3 = who.level();
+      if (var3 instanceof ServerLevel мир) {
+         List<ДеревянныеВещи.Заказ> теперь = who.tickCount % 20 == 0 ? ДеревянныеВещи.нужныВсегда(who) : null;
          if (теперь != null) {
             this.вОкне = маска(теперь);
          }
@@ -273,14 +274,14 @@ public final class ЗапасДерева {
       return this.делатьРядом;
    }
 
-   private boolean считатьДелатьРядом(class_3218 мир, BoryaEntity who) {
-      if (who.дом().дом() == null && !this.нужны.isEmpty() && this.тыСтоишь != null && мир.method_8510() - this.тыСтоишьС >= 60L && !who.ordered() && !who.method_6113() && !who.method_5799() && !who.вОбмороке() && !who.злится() && !((double)who.method_5739(this.тыСтоишь) > (double)16.0F)) {
+   private boolean считатьДелатьРядом(ServerLevel мир, BoryaEntity who) {
+      if (who.дом().дом() == null && !this.нужны.isEmpty() && this.тыСтоишь != null && мир.getGameTime() - this.тыСтоишьС >= 60L && !who.ordered() && !who.isSleeping() && !who.isInWater() && !who.вОбмороке() && !who.злится() && !((double)who.distanceTo(this.тыСтоишь) > (double)16.0F)) {
          Task var4 = who.tasks().current();
          if (var4 instanceof Follow) {
             Follow за = (Follow)var4;
             if (за.стоитРядом(who)) {
                List<ДеревянныеВещи.Заказ> делать = ДеревянныеВещи.сделаетИз(who, мир, this.нужны, ДеревянныеВещи.камняУНего(who));
-               boolean верстак = ДеревянныеВещи.верстакВМешке(who) || ДеревянныеВещи.верстакРядом(мир, who.method_24515()) != null;
+               boolean верстак = ДеревянныеВещи.верстакВМешке(who) || ДеревянныеВещи.верстакРядом(мир, who.blockPosition()) != null;
                return !делать.isEmpty() && ДеревянныеВещи.хватит(ДеревянныеВещи.вМешке(who), делать, !верстак);
             }
          }
@@ -291,13 +292,13 @@ public final class ЗапасДерева {
       }
    }
 
-   private void тыСтоишь(class_3218 мир, BoryaEntity who) {
-      class_1657 ты = мир.method_18460(who, (double)16.0F);
-      if (ты != null && !ты.method_7325()) {
-         if (ты != this.тыСтоишь || this.тыГде == null || ты.method_19538().method_1022(this.тыГде) > (double)1.0F) {
+   private void тыСтоишь(ServerLevel мир, BoryaEntity who) {
+      Player ты = мир.getNearestPlayer(who, (double)16.0F);
+      if (ты != null && !ты.isSpectator()) {
+         if (ты != this.тыСтоишь || this.тыГде == null || ты.position().distanceTo(this.тыГде) > (double)1.0F) {
             this.тыСтоишь = ты;
-            this.тыГде = ты.method_19538();
-            this.тыСтоишьС = мир.method_8510();
+            this.тыГде = ты.position();
+            this.тыСтоишьС = мир.getGameTime();
          }
 
       } else {
@@ -306,10 +307,10 @@ public final class ЗапасДерева {
       }
    }
 
-   private boolean считатьКамняРядом(class_3218 мир, BoryaEntity who) {
-      if (who.дом().дом() == null && this.тыСтоишь != null && мир.method_8510() - this.тыСтоишьС >= 60L && this.тыГде != this.рядомПустоГде && !who.запасБлоков().отпущен()) {
-         if (!who.ordered() && !who.method_6113() && !who.method_5799() && !who.вОбмороке() && !who.злится() && !((double)who.method_5739(this.тыСтоишь) > (double)16.0F) && Кирка.ступеньКирки() >= 1 && who.естьКирка()) {
-            if (ЗапасБлоков.днём(мир) && !Sleep.тыЛёг(мир, who) && !(who.meters().value("энергия") < (double)5.0F) && (!мир.method_8419() || !мир.method_8520(this.тыСтоишь.method_24515().method_10084()))) {
+   private boolean считатьКамняРядом(ServerLevel мир, BoryaEntity who) {
+      if (who.дом().дом() == null && this.тыСтоишь != null && мир.getGameTime() - this.тыСтоишьС >= 60L && this.тыГде != this.рядомПустоГде && !who.запасБлоков().отпущен()) {
+         if (!who.ordered() && !who.isSleeping() && !who.isInWater() && !who.вОбмороке() && !who.злится() && !((double)who.distanceTo(this.тыСтоишь) > (double)16.0F) && Кирка.ступеньКирки() >= 1 && who.естьКирка()) {
+            if (ЗапасБлоков.днём(мир) && !Sleep.тыЛёг(мир, who) && !(who.meters().value("энергия") < (double)5.0F) && (!мир.isRaining() || !мир.isRainingAt(this.тыСтоишь.blockPosition().above()))) {
                Task дело = who.tasks().current();
                if (дело != null && !(дело instanceof NothingToDo) && !(дело instanceof КопаетКамень)) {
                   if (!(дело instanceof Follow)) {
@@ -341,7 +342,7 @@ public final class ЗапасДерева {
                who.ответить(Lines.КАМЕНЬ_СПАСИБО, п.от());
             }
 
-            McFriend.LOGGER.info("Боря: добыча — ты дал камня {} {}, у меня теперь {}", new Object[]{п.что().method_7947(), п.что().method_7909(), ДеревянныеВещи.камняУНего(who)});
+            McFriend.LOGGER.info("Боря: добыча — ты дал камня {} {}, у меня теперь {}", new Object[]{п.что().getCount(), п.что().getItem(), ДеревянныеВещи.камняУНего(who)});
          } else if (ДеревянныеВещи.дерево(п.что())) {
             ДеревянныеВещи.Дерево сейчас = ДеревянныеВещи.вМешке(who);
             int было = Math.max(0, сейчас.вДосках() - вДосках(п.что()));
@@ -349,53 +350,53 @@ public final class ЗапасДерева {
                who.ответить(Lines.ИНСТР_СПАСИБО, п.от());
             }
 
-            McFriend.LOGGER.info("Боря: добыча — ты дал {} {}, досок было {}", new Object[]{п.что().method_7947(), п.что().method_7909(), было});
+            McFriend.LOGGER.info("Боря: добыча — ты дал {} {}, досок было {}", new Object[]{п.что().getCount(), п.что().getItem(), было});
          }
       }
    }
 
    static boolean камняНеХватало(BoryaEntity who, BoryaEntity.Подобрал п, List<ДеревянныеВещи.Заказ> нужны) {
       if (ДеревянныеВещи.добыча() && ДеревянныеВещи.камень(п.что())) {
-         int было = Math.max(0, ДеревянныеВещи.камняУНего(who) - п.что().method_7947());
+         int было = Math.max(0, ДеревянныеВещи.камняУНего(who) - п.что().getCount());
          return было < ДеревянныеВещи.камняНа(ДеревянныеВещи.каменные(нужны));
       } else {
          return false;
       }
    }
 
-   private static int вДосках(class_1799 s) {
+   private static int вДосках(ItemStack s) {
       if (ДеревянныеВещи.бревно(s)) {
-         return s.method_7947() * 4;
+         return s.getCount() * 4;
       } else {
-         return ДеревянныеВещи.доска(s) ? s.method_7947() : 0;
+         return ДеревянныеВещи.доска(s) ? s.getCount() : 0;
       }
    }
 
-   public void сохранить(class_2487 t) {
-      t.method_10544("ДеревоНетДо", this.нетДеревьевДо);
-      t.method_10556("ДеревоПросил", this.просилДерево);
+   public void сохранить(CompoundTag t) {
+      t.putLong("ДеревоНетДо", this.нетДеревьевДо);
+      t.putBoolean("ДеревоПросил", this.просилДерево);
       if (this.уличныйВерстак != null) {
-         t.method_10544("ДеревоУличныйВерстак", this.уличныйВерстак.method_10063());
+         t.putLong("ДеревоУличныйВерстак", this.уличныйВерстак.asLong());
       }
 
-      t.method_10544("КаменьНетДо", this.камняНетДо);
-      t.method_10556("КаменьПросил", this.камняПросил);
+      t.putLong("КаменьНетДо", this.камняНетДо);
+      t.putBoolean("КаменьПросил", this.камняПросил);
       if (this.лесенка != null) {
-         t.method_10544("КаменьЛесенка", this.лесенка.method_10063());
-         t.method_10569("КаменьЛесенкаКуда", this.лесенкаКуда.method_10161());
-         t.method_10569("КаменьЛесенкаГлубже", this.лесенкаГлубже);
+         t.putLong("КаменьЛесенка", this.лесенка.asLong());
+         t.putInt("КаменьЛесенкаКуда", this.лесенкаКуда.get2DDataValue());
+         t.putInt("КаменьЛесенкаГлубже", this.лесенкаГлубже);
       }
 
    }
 
-   public void прочитать(class_2487 t, long сейчас) {
-      this.нетДеревьевДо = t.method_10545("ДеревоНетДо") ? Math.min(t.method_10537("ДеревоНетДо"), сейчас + 12000L) : -1L;
-      this.просилДерево = t.method_10577("ДеревоПросил");
-      this.уличныйВерстак = t.method_10545("ДеревоУличныйВерстак") ? class_2338.method_10092(t.method_10537("ДеревоУличныйВерстак")) : null;
-      this.камняНетДо = t.method_10545("КаменьНетДо") ? Math.min(t.method_10537("КаменьНетДо"), сейчас + 12000L) : -1L;
-      this.камняПросил = t.method_10577("КаменьПросил");
-      this.лесенка = t.method_10545("КаменьЛесенка") ? class_2338.method_10092(t.method_10537("КаменьЛесенка")) : null;
-      this.лесенкаКуда = class_2350.method_10139(t.method_10550("КаменьЛесенкаКуда"));
-      this.лесенкаГлубже = t.method_10550("КаменьЛесенкаГлубже");
+   public void прочитать(CompoundTag t, long сейчас) {
+      this.нетДеревьевДо = t.contains("ДеревоНетДо") ? Math.min(t.getLong("ДеревоНетДо"), сейчас + 12000L) : -1L;
+      this.просилДерево = t.getBoolean("ДеревоПросил");
+      this.уличныйВерстак = t.contains("ДеревоУличныйВерстак") ? BlockPos.of(t.getLong("ДеревоУличныйВерстак")) : null;
+      this.камняНетДо = t.contains("КаменьНетДо") ? Math.min(t.getLong("КаменьНетДо"), сейчас + 12000L) : -1L;
+      this.камняПросил = t.getBoolean("КаменьПросил");
+      this.лесенка = t.contains("КаменьЛесенка") ? BlockPos.of(t.getLong("КаменьЛесенка")) : null;
+      this.лесенкаКуда = Direction.from2DDataValue(t.getInt("КаменьЛесенкаКуда"));
+      this.лесенкаГлубже = t.getInt("КаменьЛесенкаГлубже");
    }
 }

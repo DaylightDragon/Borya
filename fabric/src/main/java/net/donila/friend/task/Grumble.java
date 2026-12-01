@@ -1,15 +1,16 @@
 package net.donila.friend.task;
 
-import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1297;
-import net.minecraft.class_1657;
-import net.minecraft.class_2338;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
 
+
+import net.donila.friend.entity.BoryaEntity;
 public final class Grumble implements Task {
    static final int RANK = 1;
-   private class_1657 кто;
+   private Player кто;
    private boolean догоняет;
-   private class_2338 куда;
+   private BlockPos куда;
    private int послалВ;
 
    public String name() {
@@ -21,7 +22,7 @@ public final class Grumble implements Task {
    }
 
    public boolean claims(BoryaEntity who) {
-      return (who.ворчитНа() != null || who.сдачиЖдут()) && !who.method_6113();
+      return (who.ворчитНа() != null || who.сдачиЖдут()) && !who.isSleeping();
    }
 
    public void begin(BoryaEntity who) {
@@ -30,20 +31,20 @@ public final class Grumble implements Task {
    }
 
    public void tick(BoryaEntity who) {
-      class_1657 ты = who.ворчитНа() != null ? who.ворчитНа() : who.сдачиКому();
+      Player ты = who.ворчитНа() != null ? who.ворчитНа() : who.сдачиКому();
       if (ты != null) {
          this.кто = ты;
-         Gaze.глазами(who, (class_1297)ты);
+         Gaze.глазами(who, (Entity)ты);
       }
 
       if (who.сдачиДогоняет() && ты != null && !who.шахта().нельзяЗаТобой()) {
-         class_2338 где = ты.method_24515();
-         if (!this.догоняет || who.field_6012 - this.послалВ >= 10 && где.method_10262(this.куда) > (double)2.25F) {
+         BlockPos где = ты.blockPosition();
+         if (!this.догоняет || who.tickCount - this.послалВ >= 10 && где.distSqr(this.куда) > (double)2.25F) {
             who.hurry(true);
             who.sendTo(где);
             this.догоняет = true;
             this.куда = где;
-            this.послалВ = who.field_6012;
+            this.послалВ = who.tickCount;
          }
       } else if (this.догоняет) {
          this.стоп(who);

@@ -1,64 +1,64 @@
 package net.donila.friend.entity;
 
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.ai.goal.Goal;
+
+
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
-import net.minecraft.class_1352;
-import net.minecraft.class_1542;
-import net.minecraft.class_238;
-import net.minecraft.class_1352.class_4134;
-
-public class PickUpGoal extends class_1352 {
+public class PickUpGoal extends Goal {
    private static final double SEARCH_RANGE = (double)10.0F;
    private static final double GRAB_RANGE = 3.2;
    private static final int GIVE_UP_TICKS = 100;
    private static final int CANDIDATES = 3;
    private final FriendEntity friend;
-   private class_1542 target;
+   private ItemEntity target;
    private int walkedTicks;
    private int failedMoves;
 
    public PickUpGoal(FriendEntity friend) {
       this.friend = friend;
-      this.method_6265(EnumSet.of(class_4134.field_18405, class_4134.field_18406));
+      this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
    }
 
-   public boolean method_6264() {
+   public boolean canUse() {
       this.target = this.nearest();
       return this.target != null;
    }
 
-   public boolean method_6266() {
-      return this.target != null && this.target.method_5805() && !this.target.method_31481() && this.walkedTicks < 100;
+   public boolean canContinueToUse() {
+      return this.target != null && this.target.isAlive() && !this.target.isRemoved() && this.walkedTicks < 100;
    }
 
-   public void method_6269() {
+   public void start() {
       this.walkedTicks = 0;
       this.failedMoves = 0;
    }
 
-   public void method_6270() {
+   public void stop() {
       this.target = null;
-      this.friend.method_5942().method_6340();
+      this.friend.getNavigation().stop();
    }
 
-   public boolean method_38846() {
+   public boolean requiresUpdateEveryTick() {
       return true;
    }
 
-   public void method_6268() {
+   public void tick() {
       if (this.target != null) {
-         this.friend.method_5988().method_6226(this.target, 30.0F, 30.0F);
-         if (this.friend.method_5858(this.target) <= 10.240000000000002) {
+         this.friend.getLookControl().setLookAt(this.target, 30.0F, 30.0F);
+         if (this.friend.distanceToSqr(this.target) <= 10.240000000000002) {
             this.friend.collect(this.target);
             this.target = null;
          } else {
             ++this.walkedTicks;
-            if (this.friend.method_5942().method_31267()) {
+            if (this.friend.getNavigation().isStuck()) {
                this.target = null;
-            } else if (this.friend.method_5942().method_6357()) {
-               if (!this.friend.method_5942().method_6335(this.target, 1.1) && ++this.failedMoves > 3) {
+            } else if (this.friend.getNavigation().isDone()) {
+               if (!this.friend.getNavigation().moveTo(this.target, 1.1) && ++this.failedMoves > 3) {
                   this.target = null;
                }
 
@@ -67,20 +67,20 @@ public class PickUpGoal extends class_1352 {
       }
    }
 
-   private class_1542 nearest() {
-      class_238 around = this.friend.method_5829().method_1009((double)10.0F, (double)4.0F, (double)10.0F);
-      List<class_1542> items = this.friend.method_37908().method_8390(class_1542.class, around, (itemx) -> itemx.method_5805() && !itemx.method_6977() && !itemx.method_6983().method_7960() && this.friend.method_20820(itemx.method_6983()));
+   private ItemEntity nearest() {
+      AABB around = this.friend.getBoundingBox().inflate((double)10.0F, (double)4.0F, (double)10.0F);
+      List<ItemEntity> items = this.friend.level().getEntitiesOfClass(ItemEntity.class, around, (itemx) -> itemx.isAlive() && !itemx.hasPickUpDelay() && !itemx.getItem().isEmpty() && this.friend.wantsToPickUp(itemx.getItem()));
       FriendEntity var10001 = this.friend;
       Objects.requireNonNull(var10001);
-      items.sort(Comparator.comparingDouble(var10001::method_5858));
+      items.sort(Comparator.comparingDouble(var10001::distanceToSqr));
       int checked = 0;
 
-      for(class_1542 item : items) {
+      for(ItemEntity item : items) {
          if (checked++ >= 3) {
             break;
          }
 
-         if (this.friend.canWalkTo(item.method_24515())) {
+         if (this.friend.canWalkTo(item.blockPosition())) {
             return item;
          }
       }

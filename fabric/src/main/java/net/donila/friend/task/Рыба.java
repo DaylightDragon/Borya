@@ -1,16 +1,17 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.nbt.CompoundTag;
+
+
 import java.util.Locale;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2487;
-
 public final class Рыба {
    public static final long МИНУТА = 1200L;
    static final long ЖДЁТ = 300L;
@@ -20,11 +21,11 @@ public final class Рыба {
    private UUID взялаОт;
 
    public boolean дело(BoryaEntity.Подобрал п) {
-      return рыба(п.что()) && п.от() != null && п.от().method_5667().equals(this.взялаОт) && п.когда() >= this.взялаВ && п.когда() - this.взялаВ <= 1200L;
+      return рыба(п.что()) && п.от() != null && п.от().getUUID().equals(this.взялаОт) && п.когда() >= this.взялаВ && п.когда() - this.взялаВ <= 1200L;
    }
 
-   public static boolean рыба(class_1799 что) {
-      return что.method_31574(class_1802.field_8429) || что.method_31574(class_1802.field_8373) || что.method_31574(class_1802.field_8209) || что.method_31574(class_1802.field_8509) || что.method_31574(class_1802.field_8846);
+   public static boolean рыба(ItemStack что) {
+      return что.is(Items.COD) || что.is(Items.COOKED_COD) || что.is(Items.SALMON) || что.is(Items.COOKED_SALMON) || что.is(Items.TROPICAL_FISH);
    }
 
    public static boolean проРыбу(Lines.Фраза фраза) {
@@ -33,7 +34,7 @@ public final class Рыба {
 
    public void сказал(BoryaEntity who, Lines.Фраза фраза) {
       if (проРыбу(фраза)) {
-         this.ждётДо = who.method_37908().method_8510() + (long)Math.round(фраза.длится() * 20.0F) + 1200L;
+         this.ждётДо = who.level().getGameTime() + (long)Math.round(фраза.длится() * 20.0F) + 1200L;
          this.подарок = null;
          McFriend.LOGGER.info("Боря: сказал про рыбу — минуту жду рыбу, до тика {}", this.ждётДо);
       }
@@ -44,11 +45,11 @@ public final class Рыба {
    }
 
    public void подобрал(BoryaEntity who, Drops.Taken взято) {
-      long сейчас = who.method_37908().method_8510();
+      long сейчас = who.level().getGameTime();
       if (this.ждёт(сейчас) && взято.from() != null && рыба(взято.what())) {
          this.ждётДо = -1L;
          this.взялаВ = сейчас;
-         this.взялаОт = взято.from().method_5667();
+         this.взялаОт = взято.from().getUUID();
          Task дело = who.tasks().current();
          if (дело instanceof Поесть) {
             Поесть еда = (Поесть)дело;
@@ -62,13 +63,13 @@ public final class Рыба {
             McFriend.LOGGER.info("Боря: рыба молча, беда: {}", дело == null ? "-" : дело.name());
          } else if (дело instanceof Follow && !Цветы.свободен(who)) {
             who.eyes().выходка(9, 1.5F);
-            this.подарок = new Подарок(взято.what().method_46651(1), взято.from(), сейчас + 200L);
+            this.подарок = new Подарок(взято.what().copyWithCount(1), взято.from(), сейчас + 200L);
             McFriend.LOGGER.info("Боря: рыба на ходу: улыбка, встанете за 10 с — «я в деле»");
          } else if (!Цветы.свободен(who) && !(дело instanceof Grumble) && !(дело instanceof Уступает)) {
             who.eyes().выходка(9, 1.5F);
             McFriend.LOGGER.info("Боря: рыба молча, занят: {}", дело == null ? "-" : дело.name());
          } else {
-            this.подарок = new Подарок(взято.what().method_46651(1), взято.from(), сейчас + 300L);
+            this.подарок = new Подарок(взято.what().copyWithCount(1), взято.from(), сейчас + 300L);
             McFriend.LOGGER.info("Боря: рыба — сейчас «я в деле»");
          }
       }
@@ -95,15 +96,15 @@ public final class Рыба {
       this.подарок = null;
    }
 
-   public void save(class_2487 tag) {
-      tag.method_10544("РыбаДо", this.ждётДо);
+   public void save(CompoundTag tag) {
+      tag.putLong("РыбаДо", this.ждётДо);
    }
 
-   public void load(class_2487 tag) {
-      this.ждётДо = tag.method_10545("РыбаДо") ? tag.method_10537("РыбаДо") : -1L;
+   public void load(CompoundTag tag) {
+      this.ждётДо = tag.contains("РыбаДо") ? tag.getLong("РыбаДо") : -1L;
       this.подарок = null;
    }
 
-   static record Подарок(class_1799 что, class_1657 от, long до) {
+   static record Подарок(ItemStack что, Player от, long до) {
    }
 }

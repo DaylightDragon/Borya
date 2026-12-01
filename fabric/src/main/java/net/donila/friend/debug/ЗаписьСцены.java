@@ -1,5 +1,13 @@
 package net.donila.friend.debug;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+
+
 import java.io.IOException;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
@@ -11,13 +19,6 @@ import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.СвояШахта;
-import net.minecraft.class_1308;
-import net.minecraft.class_1569;
-import net.minecraft.class_2338;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_7923;
-
 final class ЗаписьСцены {
    private static final int ВБОК_X = 18;
    private static final int ВБОК_Z = 14;
@@ -25,7 +26,7 @@ final class ЗаписьСцены {
    private static final int ВВЕРХ = 32;
    private static int сцен;
    private static Writer файл;
-   private static class_2338 угол;
+   private static BlockPos угол;
    private static int dx;
    private static int dy;
    private static int dz;
@@ -36,7 +37,7 @@ final class ЗаписьСцены {
    private ЗаписьСцены() {
    }
 
-   static void начать(class_3218 мир, BoryaEntity б) {
+   static void начать(ServerLevel мир, BoryaEntity б) {
       String путь = System.getenv("SAM_ZAPIS");
       if (путь != null && !путь.isBlank()) {
          закрыть();
@@ -55,17 +56,17 @@ final class ЗаписьСцены {
             return;
          }
 
-         class_2338 я = б.method_24515();
-         угол = new class_2338(я.method_10263() - 18, я.method_10264() - 6, я.method_10260() - 14);
+         BlockPos я = б.blockPosition();
+         угол = new BlockPos(я.getX() - 18, я.getY() - 6, я.getZ() - 14);
          dx = 37;
          dy = 39;
          dz = 29;
          было = new char[dx * dy * dz];
          запретовБыло = -1;
-         начало = мир.method_8510();
-         строка(String.format(Locale.ROOT, "{\"вид\":\"шапка\",\"угол\":[%d,%d,%d],\"размер\":[%d,%d,%d],\"z\":%d}", угол.method_10263(), угол.method_10264(), угол.method_10260(), dx, dy, dz, я.method_10260()));
+         начало = мир.getGameTime();
+         строка(String.format(Locale.ROOT, "{\"вид\":\"шапка\",\"угол\":[%d,%d,%d],\"размер\":[%d,%d,%d],\"z\":%d}", угол.getX(), угол.getY(), угол.getZ(), dx, dy, dz, я.getZ()));
          блоки(мир, б, true);
-         McFriend.LOGGER.info("ПРОВЕРКА | запись сцены {} начата: коробка от {} размером {}×{}×{}", new Object[]{сцен, угол.method_23854(), dx, dy, dz});
+         McFriend.LOGGER.info("ПРОВЕРКА | запись сцены {} начата: коробка от {} размером {}×{}×{}", new Object[]{сцен, угол.toShortString(), dx, dy, dz});
          Проверка.ждать((кто) -> {
             тик(мир, кто);
             return false;
@@ -74,9 +75,9 @@ final class ЗаписьСцены {
       }
    }
 
-   private static void тик(class_3218 мир, BoryaEntity б) {
+   private static void тик(ServerLevel мир, BoryaEntity б) {
       if (файл != null) {
-         long t = мир.method_8510() - начало;
+         long t = мир.getGameTime() - начало;
          if (t % 2L == 0L) {
             if (t % 4L == 0L) {
                блоки(мир, б, false);
@@ -84,11 +85,11 @@ final class ЗаписьСцены {
             }
 
             StringBuilder с = new StringBuilder(160);
-            с.append(String.format(Locale.ROOT, "{\"вид\":\"кадр\",\"t\":%d,\"б\":[%.2f,%.2f,%.2f],\"hp\":%.0f,\"дело\":\"%s\",\"злые\":[", t, б.method_23317(), б.method_23318(), б.method_23321(), б.method_6032(), б.tasks().now().replace("\\", "/").replace("\"", "'")));
+            с.append(String.format(Locale.ROOT, "{\"вид\":\"кадр\",\"t\":%d,\"б\":[%.2f,%.2f,%.2f],\"hp\":%.0f,\"дело\":\"%s\",\"злые\":[", t, б.getX(), б.getY(), б.getZ(), б.getHealth(), б.tasks().now().replace("\\", "/").replace("\"", "'")));
             boolean первый = true;
 
-            for(class_1308 м : мир.method_8390(class_1308.class, б.method_5829().method_1014((double)48.0F), (кто) -> кто instanceof class_1569 && кто.method_5805())) {
-               с.append(первый ? "" : ",").append(String.format(Locale.ROOT, "[%.2f,%.2f,%.2f,\"%s\"]", м.method_23317(), м.method_23318(), м.method_23321(), class_7923.field_41177.method_10221(м.method_5864()).method_12832()));
+            for(Mob м : мир.getEntitiesOfClass(Mob.class, б.getBoundingBox().inflate((double)48.0F), (кто) -> кто instanceof Enemy && кто.isAlive())) {
+               с.append(первый ? "" : ",").append(String.format(Locale.ROOT, "[%.2f,%.2f,%.2f,\"%s\"]", м.getX(), м.getY(), м.getZ(), BuiltInRegistries.ENTITY_TYPE.getKey(м.getType()).getPath()));
                первый = false;
             }
 
@@ -97,18 +98,18 @@ final class ЗаписьСцены {
       }
    }
 
-   private static void блоки(class_3218 мир, BoryaEntity б, boolean все) {
-      Set<class_2338> стены = new HashSet(б.свояШахта().стены());
+   private static void блоки(ServerLevel мир, BoryaEntity б, boolean все) {
+      Set<BlockPos> стены = new HashSet(б.свояШахта().стены());
       StringBuilder с = new StringBuilder();
-      class_2338.class_2339 к = new class_2338.class_2339();
+      BlockPos.MutableBlockPos к = new BlockPos.MutableBlockPos();
       int i = 0;
 
       for(int z = 0; z < dz; ++z) {
          for(int y = 0; y < dy; ++y) {
             for(int x = 0; x < dx; ++i) {
-               к.method_10103(угол.method_10263() + x, угол.method_10264() + y, угол.method_10260() + z);
-               class_2680 блок = мир.method_8320(к);
-               char знак = (char)(стены.contains(к) && !блок.method_26215() ? 87 : (!блок.method_26227().method_15769() ? 126 : (блок.method_26220(мир, к).method_1110() ? 46 : 35)));
+               к.set(угол.getX() + x, угол.getY() + y, угол.getZ() + z);
+               BlockState блок = мир.getBlockState(к);
+               char знак = (char)(стены.contains(к) && !блок.isAir() ? 87 : (!блок.getFluidState().isEmpty() ? 126 : (блок.getCollisionShape(мир, к).isEmpty() ? 46 : 35)));
                if (все) {
                   было[i] = знак;
                } else if (было[i] != знак) {
@@ -125,7 +126,7 @@ final class ЗаписьСцены {
          String var10000 = new String(было);
          строка("{\"вид\":\"блоки\",\"t\":0,\"все\":\"" + var10000 + "\"}");
       } else if (с.length() > 0) {
-         long var12 = мир.method_8510() - начало;
+         long var12 = мир.getGameTime() - начало;
          строка("{\"вид\":\"блоки\",\"t\":" + var12 + ",\"смена\":[" + String.valueOf(с) + "]}");
       }
 
@@ -138,10 +139,10 @@ final class ЗаписьСцены {
          запретовБыло = сейчас;
          StringBuilder с = new StringBuilder();
 
-         for(class_2338 к : ш.неКопать()) {
-            int x = к.method_10263() - угол.method_10263();
-            int y = к.method_10264() - угол.method_10264();
-            int z = к.method_10260() - угол.method_10260();
+         for(BlockPos к : ш.неКопать()) {
+            int x = к.getX() - угол.getX();
+            int y = к.getY() - угол.getY();
+            int z = к.getZ() - угол.getZ();
             if (x >= 0 && x < dx && y >= 0 && y < dy && z >= 0 && z < dz) {
                с.append(с.length() == 0 ? "" : ",").append(z * dx * dy + y * dx + x);
             }

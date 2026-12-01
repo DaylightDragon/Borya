@@ -1,5 +1,27 @@
 package net.donila.friend.debug;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.Items;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.Container;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+
+
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
@@ -14,27 +36,6 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.task.Замурован;
 import net.donila.friend.wood.Request;
-import net.minecraft.class_1263;
-import net.minecraft.class_1299;
-import net.minecraft.class_1304;
-import net.minecraft.class_1439;
-import net.minecraft.class_1576;
-import net.minecraft.class_1661;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1934;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_2586;
-import net.minecraft.class_2595;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3730;
-import net.minecraft.class_2902.class_2903;
-
 public final class ПроверкаБета {
    private static final int X = 4650;
    private static final int Z = -3100;
@@ -43,31 +44,31 @@ public final class ПроверкаБета {
    private static final int СТОЛБ_X = 4730;
    private static final int СТОЛБ_Z = -3100;
    static final List<Проверка.Пункт> П14 = List.of(new Проверка.Пункт("Бета 14: мелкий кадавр и столб", "Ты в режиме наблюдателя: летаешь, Боря тебя не замечает и ведёт себя, будто тебя нет. Боря в 12 блоках, у него 16 земли, в драку он не лезет, пол под ним каменный. Через 5 секунд к нему пойдёт мелкий кадавр. Смотри сверху. Через 45 секунд кадавр пропадёт сам. Следующая сцена вернёт тебе выживание.", "Боря бежит, кадавр его догоняет, и Боря ставит столб из земли так, что его ноги на 3 блока выше земли вокруг (на кочке выше кочки). Пока он на столбе, кадавр прыгает внизу и до него не достаёт: здоровье не убывает (до столба кадавр может его задеть). Боря со столба не уходит. Кадавр пропал: Боря слезает и разбирает столб. Если он не встал на столб, а окопался (стенки из земли вокруг себя), нажми O ещё раз: так бывает примерно в половине раз.", (с) -> {
-      int y = Where.рельеф(с.мир, 4730, -3100, class_2903.field_13195);
+      int y = Where.рельеф(с.мир, 4730, -3100, Heightmap.Types.OCEAN_FLOOR_WG);
 
       for(int dx = -40; dx <= 4; ++dx) {
          for(int dz = -6; dz <= 6; ++dz) {
             for(int h = y - 3; h < y; ++h) {
-               с.мир.method_8652(new class_2338(4730 + dx, h, -3100 + dz), class_2246.field_10340.method_9564(), 3);
+               с.мир.setBlock(new BlockPos(4730 + dx, h, -3100 + dz), Blocks.STONE.defaultBlockState(), 3);
             }
 
             for(int h = y; h <= y + 8; ++h) {
-               с.мир.method_8652(new class_2338(4730 + dx, h, -3100 + dz), class_2246.field_10124.method_9564(), 3);
+               с.мир.setBlock(new BlockPos(4730 + dx, h, -3100 + dz), Blocks.AIR.defaultBlockState(), 3);
             }
          }
       }
 
-      с.наМесте(new class_2338(4730, y + 8, -3100), 90.0F).потом((б) -> {
+      с.наМесте(new BlockPos(4730, y + 8, -3100), 90.0F).потом((б) -> {
          наЗемлю(б, 4718, -3100);
-         б.method_5780("mcfriend.без_драки");
-         б.bag().method_5447(0, new class_1799(class_1802.field_8831, 16));
+         б.addTag("mcfriend.без_драки");
+         б.bag().setItem(0, new ItemStack(Items.DIRT, 16));
       });
-      с.ты.method_7336(class_1934.field_9219);
-      class_1576[] кадавр = new class_1576[]{null};
+      с.ты.setGameMode(GameType.SPECTATOR);
+      Husk[] кадавр = new Husk[]{null};
       с.через(100, (б) -> кадавр[0] = мелкий(б, -9, 0));
       с.через(900, (б) -> {
          if (кадавр[0] != null) {
-            кадавр[0].method_31472();
+            кадавр[0].discard();
          }
 
       });
@@ -93,18 +94,18 @@ public final class ПроверкаБета {
       ПроверкаДеревня.Деревня д = ПроверкаДеревня.деревня(с.мир);
       if (д != null) {
          убратьТвоё(с.мир, д.ты(), 40);
-         с.наМесте(д.ты(), д.смотреть()).потом((б) -> б.method_5859((double)д.боря().method_10263() + (double)0.5F, (double)д.боря().method_10264(), (double)д.боря().method_10260() + (double)0.5F));
-         тебе(с, new class_1799(class_1802.field_8118, 64), new class_1799(class_1802.field_8118, 64), new class_1799(class_1802.field_8691), new class_1799(class_1802.field_8106), new class_1799(class_1802.field_8810, 4));
+         с.наМесте(д.ты(), д.смотреть()).потом((б) -> б.teleportTo((double)д.боря().getX() + (double)0.5F, (double)д.боря().getY(), (double)д.боря().getZ() + (double)0.5F));
+         тебе(с, new ItemStack(Items.OAK_PLANKS, 64), new ItemStack(Items.OAK_PLANKS, 64), new ItemStack(Items.OAK_DOOR), new ItemStack(Items.CHEST), new ItemStack(Items.TORCH, 4));
       }
    }), new Проверка.Пункт("Бета 5: дом жителя", "Ты в деревне, Боря рядом. У тебя сундук и ковёр. Зайди в ближний дом жителя и поставь внутри у стены сундук, рядом ковёр.", "Боря говорит про чужой дом, как раньше (например про то, что это дом жителей). Фраз про свой дом в деревне нет.", (с) -> {
       ПроверкаДеревня.Деревня д = ПроверкаДеревня.деревня(с.мир);
       if (д != null) {
          убратьТвоё(с.мир, д.ты(), 40);
-         с.наМесте(д.ты(), д.смотреть()).потом((б) -> б.method_5859((double)д.боря().method_10263() + (double)0.5F, (double)д.боря().method_10264(), (double)д.боря().method_10260() + (double)0.5F));
-         тебе(с, new class_1799(class_1802.field_8106), new class_1799(class_1802.field_8482, 4));
+         с.наМесте(д.ты(), д.смотреть()).потом((б) -> б.teleportTo((double)д.боря().getX() + (double)0.5F, (double)д.боря().getY(), (double)д.боря().getZ() + (double)0.5F));
+         тебе(с, new ItemStack(Items.CHEST), new ItemStack(Items.RED_CARPET, 4));
       }
    }));
-   static final List<Проверка.Пункт> П10 = List.of(new Проверка.Пункт("Бета 10: алмаз", "Он сыт и ничем не занят. У тебя алмазы. Встань в 2–3 блоках, повернись к нему и кинь один алмаз (Q).", "Подбирает, берёт алмаз в руку, смотрит на него, говорит про алмаз с восхищённым лицом, смотрит на тебя и оставляет алмаз себе.", (с) -> ценное(с, new class_1799(class_1802.field_8477, 4))), new Проверка.Пункт("Бета 10: все ценные по очереди", "Он сыт. У тебя изумруд, незеритовый слиток, элитры, зачарованное золотое яблоко, тотем. Кидай по одной, глядя на него; следующую, когда он договорит.", "Про каждую вещь своя фраза: в руке держит её, лицо восхищения. У элитр лицо вопроса. Все вещи оставляет себе.", (с) -> ценное(с, new class_1799(class_1802.field_8687), new class_1799(class_1802.field_22020), new class_1799(class_1802.field_8833), new class_1799(class_1802.field_8367), new class_1799(class_1802.field_8288))), new Проверка.Пункт("Бета 10: второй алмаз сразу", "Он сыт. У тебя алмазы. Кинь ему алмаз, дождись фразы. Потом, не дольше чем через минуту, кинь второй.", "Про первый говорит. Второй берёт молча и улыбается: про алмаз он говорит не чаще раза в минуту.", (с) -> ценное(с, new class_1799(class_1802.field_8477, 4))), new Проверка.Пункт("Бета 10: золотое яблоко", "Он сыт и ни о чём не просит. Кинь ему золотое яблоко (обычное, не зачарованное), глядя на него.", "Берёт яблоко в руку, смотрит на него и говорит про золотое яблоко, смотрит на тебя, оставляет себе.", (с) -> ценное(с, new class_1799(class_1802.field_8463, 2))));
+   static final List<Проверка.Пункт> П10 = List.of(new Проверка.Пункт("Бета 10: алмаз", "Он сыт и ничем не занят. У тебя алмазы. Встань в 2–3 блоках, повернись к нему и кинь один алмаз (Q).", "Подбирает, берёт алмаз в руку, смотрит на него, говорит про алмаз с восхищённым лицом, смотрит на тебя и оставляет алмаз себе.", (с) -> ценное(с, new ItemStack(Items.DIAMOND, 4))), new Проверка.Пункт("Бета 10: все ценные по очереди", "Он сыт. У тебя изумруд, незеритовый слиток, элитры, зачарованное золотое яблоко, тотем. Кидай по одной, глядя на него; следующую, когда он договорит.", "Про каждую вещь своя фраза: в руке держит её, лицо восхищения. У элитр лицо вопроса. Все вещи оставляет себе.", (с) -> ценное(с, new ItemStack(Items.EMERALD), new ItemStack(Items.NETHERITE_INGOT), new ItemStack(Items.ELYTRA), new ItemStack(Items.ENCHANTED_GOLDEN_APPLE), new ItemStack(Items.TOTEM_OF_UNDYING))), new Проверка.Пункт("Бета 10: второй алмаз сразу", "Он сыт. У тебя алмазы. Кинь ему алмаз, дождись фразы. Потом, не дольше чем через минуту, кинь второй.", "Про первый говорит. Второй берёт молча и улыбается: про алмаз он говорит не чаще раза в минуту.", (с) -> ценное(с, new ItemStack(Items.DIAMOND, 4))), new Проверка.Пункт("Бета 10: золотое яблоко", "Он сыт и ни о чём не просит. Кинь ему золотое яблоко (обычное, не зачарованное), глядя на него.", "Берёт яблоко в руку, смотрит на него и говорит про золотое яблоко, смотрит на тебя, оставляет себе.", (с) -> ценное(с, new ItemStack(Items.GOLDEN_APPLE, 2))));
    static final List<Проверка.Пункт> П8 = List.of(new Проверка.Пункт("Бета 8: ударил у воды", "Боря стоит на берегу озера, ты за ним, вода впереди. Ударь его (ЛКМ), чтобы он упал в воду.", "В воде «ай» и злое лицо. Вылез: говорит тебе, что ты его столкнул, и всю фразу смотрит на тебя, поворачивается за тобой. Потом минуту злится: сам молчит, вена, а между фразами на тебя не смотрит.", (с) -> уВоды(с)), new Проверка.Пункт("Бета 8: толкнул в воду", "Боря стоит на берегу озера, ты за ним, вода впереди. Не бей: иди прямо в него и толкай, пока он не упадёт в воду.", "Так же, как от удара: в воде «ай», вылез, говорит тебе, глядя на тебя, что ты его столкнул, потом минуту злится и между фразами на тебя не смотрит.", (с) -> уВоды(с)), new Проверка.Пункт("Бета 8: Иди за мной, пока злится", "Ударь его в воду, как в 8.1. Когда вылезет и скажет тебе своё, нажми R, «Иди за мной». Потом открой колесо ещё раз.", "Отказывает своей фразой про воду, например «Не пойду. Ты меня в воду столкнул.», и пока говорит, смотрит на тебя. За тобой не идёт. Во второй раз кнопки серые: «Боря злится». Через минуту всё снова как обычно.", (с) -> уВоды(с)), new Проверка.Пункт("Бета 8: Добудь дерева, пока злится", "Ударь его в воду, как в 8.1. Когда вылезет и скажет тебе своё, нажми R, «Попросить», «Добудь дерева».", "Отказывает своей фразой про воду, например «Сам руби. Я сохну.», глядя на тебя, и дерево не рубит. Потом кнопки серые: «Боря злится».", (с) -> уВоды(с)), new Проверка.Пункт("Бета 8: Найди еды, пока злится", "Ударь его в воду, как в 8.1. Когда вылезет и скажет тебе своё, нажми R, «Попросить», «Найди еды».", "Отказывает своей фразой про воду, например «ты меня в воду столкнул. сам ищи еду.», глядя на тебя, и еду не ищет. Потом кнопки серые: «Боря злится».", (с) -> уВоды(с)));
    static final List<Проверка.Пункт> П6 = List.of(new Проверка.Пункт("Бета 6: значок инструментов", "Боря рядом. Открой окно навыков Бори (K) и посмотри на навык инструментов. Если ветка закрыта, посмотри на сам значок в окне.", "На значке топор, по бокам лопата и мотыга, кирки нет. Окно открывается и анимации идут, как раньше.", (с) -> ПроверкаГолод.голодный(с, (double)9.5F, (б) -> {
       })));
@@ -115,9 +116,9 @@ public final class ПроверкаБета {
             OpenSkills.открыть("borya", id);
          }
 
-         class_3222 var10000 = с.ты;
+         ServerPlayer var10000 = с.ты;
          int var10001 = BoryaProgress.очки();
-         var10000.method_7353(class_2561.method_43470("Очков ветки Бори: " + var10001 + ", брать нечего: " + !BoryaProgress.естьЧтоВзять()), false);
+         var10000.displayClientMessage(Component.literal("Очков ветки Бори: " + var10001 + ", брать нечего: " + !BoryaProgress.естьЧтоВзять()), false);
       })), new Проверка.Пункт("Бета 4: строка пропадает, когда взял последний", "В ветке Бори взяты все навыки за очко, кроме незеритовых инструментов, очков боя нет. Сколько у Бори очков, написано в чате. Постой рядом 10 секунд и посмотри над полоской. Потом открой окно навыков (Л), возьми незеритовые инструменты, закрой окно и постой ещё 10 секунд.", "Пока незеритовые не взяты, над полоской раз в 2 секунды строка «У Бори есть неиспользованные очки навыков». Взял их: строка больше не появляется, хотя очки остались. Если очков 0, проверить нечем: скажи мне.", (с) -> ПроверкаГолод.голодный(с, (double)9.5F, (б) -> {
          FightProgress.сброс();
 
@@ -129,19 +130,19 @@ public final class ПроверкаБета {
             OpenSkills.переключить("borya", "и5");
          }
 
-         class_3222 var10000 = с.ты;
+         ServerPlayer var10000 = с.ты;
          int var10001 = BoryaProgress.очки();
-         var10000.method_7353(class_2561.method_43470("Очков ветки Бори: " + var10001 + ", взять можно: " + BoryaProgress.естьЧтоВзять()), false);
+         var10000.displayClientMessage(Component.literal("Очков ветки Бори: " + var10001 + ", взять можно: " + BoryaProgress.естьЧтоВзять()), false);
       })));
    public static final List<Проверка.Пункт> УХОД = List.of(new Проверка.Пункт("Уход 1: замуровал, он тебя не видит", "Боря в земляной коробке, ты у дырки, в руке земля. Заложи дырку и сразу отойди за угол коробки, чтобы он тебя не видел.", "Сразу, через стену, говорит тебе «зачем», например «Зачем ты меня закопал?!». Не через 5 секунд и не тогда, когда откроешь.", (с) -> коробка(с, (ничего) -> {
       })), new Проверка.Пункт("Уход 2: уходит навсегда", "Заложи дырку. Когда он выломает её, сразу заложи снова: будет предупреждение. Пока он его говорит, закладывай дыру каждый раз, как он выломает. Когда договорит, дождись, пока выломает, и заложи ещё раз. Потом набери в чате /summon mcfriend:borya.", "Пока говорит предупреждение, не уходит. Договорил, ты заложил: останавливается, говорит «Ну, раз тебе настолько не нравится моя компания, оставайся один.» и, только договорив, исчезает с частицами и звуком эндермена, в его место бьёт молния, в чате красная строка «Ты переступил черту. Боря ушёл от тебя навсегда.». /summon его не возвращает. Следующая сцена O вернёт его: мир мусорный.", (с) -> коробка(с, (ничего) -> {
-      })), new Проверка.Пункт("Уход 3: ты запрыгнул к нему", "Заложи дырку. Когда он скажет «зачем», сцена сама поставит тебя к нему внутрь: как будто ты запрыгнул к нему в укрытие. Стой там.", "Говорит фразу про укрытие, например «А, так это укрытие! Так бы сразу и сказал.». Больше не злится, стену не ломает. Ни предупреждения, ни ухода.", (с) -> коробка(с, (б) -> Проверка.ждать((кто) -> кто.met().встреч(Lines.ЗАМУРОВАН_ЗАЧЕМ) > 0, (кто) -> Проверка.через(40, (к) -> с.ты.method_14251(с.мир, (double)4649.5F, Math.floor(к.method_23318()), (double)-3100.5F, 90.0F, 0.0F))))), new Проверка.Пункт("Уход 4: зомби рядом", "Заложи дырку. Он начнёт ломать. Рядом стоит кадавр (не двигается). Когда Боря выломает блок, заложи дыру снова.", "Предупреждения нет: ты закрывал дыру от злого. Боря ломает дальше и выходит.", (с) -> коробка(с, (б) -> {
-         class_3218 мир = (class_3218)б.method_37908();
-         class_2338 где = б.method_24515().method_10069(6, 0, 6);
-         class_1576 кадавр = (class_1576)class_1299.field_6071.method_47821(мир, new class_2338(где.method_10263(), мир.method_8624(class_2903.field_13203, где.method_10263(), где.method_10260()), где.method_10260()), class_3730.field_16462);
+      })), new Проверка.Пункт("Уход 3: ты запрыгнул к нему", "Заложи дырку. Когда он скажет «зачем», сцена сама поставит тебя к нему внутрь: как будто ты запрыгнул к нему в укрытие. Стой там.", "Говорит фразу про укрытие, например «А, так это укрытие! Так бы сразу и сказал.». Больше не злится, стену не ломает. Ни предупреждения, ни ухода.", (с) -> коробка(с, (б) -> Проверка.ждать((кто) -> кто.met().встреч(Lines.ЗАМУРОВАН_ЗАЧЕМ) > 0, (кто) -> Проверка.через(40, (к) -> с.ты.teleportTo(с.мир, (double)4649.5F, Math.floor(к.getY()), (double)-3100.5F, 90.0F, 0.0F))))), new Проверка.Пункт("Уход 4: зомби рядом", "Заложи дырку. Он начнёт ломать. Рядом стоит кадавр (не двигается). Когда Боря выломает блок, заложи дыру снова.", "Предупреждения нет: ты закрывал дыру от злого. Боря ломает дальше и выходит.", (с) -> коробка(с, (б) -> {
+         ServerLevel мир = (ServerLevel)б.level();
+         BlockPos где = б.blockPosition().offset(6, 0, 6);
+         Husk кадавр = (Husk)EntityType.HUSK.spawn(мир, new BlockPos(где.getX(), мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, где.getX(), где.getZ()), где.getZ()), MobSpawnType.COMMAND);
          if (кадавр != null) {
-            кадавр.method_5977(true);
-            кадавр.method_5971();
+            кадавр.setNoAi(true);
+            кадавр.setPersistenceRequired();
          }
 
       })), new Проверка.Пункт("Уход 5: строишь рядом", "Заложи дырку. Пока он ломает, ставь землю вокруг коробки, но не в его дыру и не за ней.", "Предупреждения нет: в проход ты не ставил. Он ломает и выходит.", (с) -> коробка(с, (б) -> {
@@ -153,62 +154,62 @@ public final class ПроверкаБета {
    private ПроверкаБета() {
    }
 
-   static void убратьТвоё(class_3218 мир, class_2338 центр, int радиус) {
+   static void убратьТвоё(ServerLevel мир, BlockPos центр, int радиус) {
       Placed отметки = Placed.of(мир);
       long[] твои = отметки.рядом(центр, радиус);
       int убрано = 0;
 
       for(int проход = 0; проход < 2; ++проход) {
          for(long к : твои) {
-            class_2338 p = class_2338.method_10092(к);
-            class_2680 что = мир.method_8320(p);
-            if (!что.method_26215() && проход == 0 != что.method_26234(мир, p)) {
-               class_2586 var15 = мир.method_8321(p);
-               if (var15 instanceof class_1263) {
-                  class_1263 ящик = (class_1263)var15;
-                  ящик.method_5448();
+            BlockPos p = BlockPos.of(к);
+            BlockState что = мир.getBlockState(p);
+            if (!что.isAir() && проход == 0 != что.isCollisionShapeFullBlock(мир, p)) {
+               BlockEntity var15 = мир.getBlockEntity(p);
+               if (var15 instanceof Container) {
+                  Container ящик = (Container)var15;
+                  ящик.clearContent();
                }
 
-               мир.method_8652(p, class_2246.field_10124.method_9564(), 3);
+               мир.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                ++убрано;
             }
          }
       }
 
       for(long к : твои) {
-         отметки.снять(class_2338.method_10092(к));
+         отметки.снять(BlockPos.of(к));
       }
 
       McFriend.LOGGER.info("ПРОВЕРКА | у деревни убрал твоих блоков прошлых сцен: {}", убрано);
    }
 
    private static void наЗемлю(BoryaEntity б, int x, int z) {
-      class_3218 мир = (class_3218)б.method_37908();
-      б.method_5859((double)x + (double)0.5F, (double)мир.method_8624(class_2903.field_13203, x, z), (double)z + (double)0.5F);
+      ServerLevel мир = (ServerLevel)б.level();
+      б.teleportTo((double)x + (double)0.5F, (double)мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), (double)z + (double)0.5F);
    }
 
-   private static class_1576 мелкий(BoryaEntity б, int dx, int dz) {
-      class_3218 мир = (class_3218)б.method_37908();
-      int x = б.method_31477() + dx;
-      int z = б.method_31479() + dz;
-      class_1576 кадавр = (class_1576)class_1299.field_6071.method_5883(мир);
+   private static Husk мелкий(BoryaEntity б, int dx, int dz) {
+      ServerLevel мир = (ServerLevel)б.level();
+      int x = б.getBlockX() + dx;
+      int z = б.getBlockZ() + dz;
+      Husk кадавр = (Husk)EntityType.HUSK.create(мир);
       if (кадавр == null) {
          return null;
       } else {
-         кадавр.method_7217(true);
-         кадавр.method_5808((double)x + (double)0.5F, (double)мир.method_8624(class_2903.field_13203, x, z), (double)z + (double)0.5F, 0.0F, 0.0F);
-         кадавр.method_5971();
-         кадавр.method_5980(б);
-         мир.method_8649(кадавр);
+         кадавр.setBaby(true);
+         кадавр.moveTo((double)x + (double)0.5F, (double)мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), (double)z + (double)0.5F, 0.0F, 0.0F);
+         кадавр.setPersistenceRequired();
+         кадавр.setTarget(б);
+         мир.addFreshEntity(кадавр);
          return кадавр;
       }
    }
 
    private static void корова(BoryaEntity б, int dx, int dz) {
-      class_3218 мир = (class_3218)б.method_37908();
-      int x = б.method_31477() + dx;
-      int z = б.method_31479() + dz;
-      class_1299.field_6085.method_47821(мир, new class_2338(x, мир.method_8624(class_2903.field_13203, x, z), z), class_3730.field_16462);
+      ServerLevel мир = (ServerLevel)б.level();
+      int x = б.getBlockX() + dx;
+      int z = б.getBlockZ() + dz;
+      EntityType.COW.spawn(мир, new BlockPos(x, мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z), MobSpawnType.COMMAND);
    }
 
    private static void коровы(BoryaEntity б) {
@@ -219,44 +220,44 @@ public final class ПроверкаБета {
       корова(б, -18, 4);
    }
 
-   private static void тебе(Проверка.Сцена с, class_1799... что) {
-      class_1661 инв = с.ты.method_31548();
+   private static void тебе(Проверка.Сцена с, ItemStack... что) {
+      Inventory инв = с.ты.getInventory();
 
       for(int i = 0; i < что.length; ++i) {
-         инв.method_5447((инв.field_7545 + i) % 9, что[i]);
+         инв.setItem((инв.selected + i) % 9, что[i]);
       }
 
    }
 
    private static void сундукСБрёвнами(Проверка.Сцена с, int брёвен) {
       ПроверкаГолод.голодный(с, (double)9.5F, (б) -> {
-         class_3218 мир = (class_3218)б.method_37908();
-         class_2338 ты = с.ты.method_24515();
-         int y = Where.рельеф(мир, ты.method_10263(), ты.method_10260() - 2, class_2903.field_13195);
+         ServerLevel мир = (ServerLevel)б.level();
+         BlockPos ты = с.ты.blockPosition();
+         int y = Where.рельеф(мир, ты.getX(), ты.getZ() - 2, Heightmap.Types.OCEAN_FLOOR_WG);
 
          for(int h = y; h <= y + 4; ++h) {
-            class_2338 p = new class_2338(ты.method_10263(), h, ты.method_10260() - 2);
-            class_2586 patt0$temp = мир.method_8321(p);
-            if (patt0$temp instanceof class_2595 старый) {
-               старый.method_5448();
+            BlockPos p = new BlockPos(ты.getX(), h, ты.getZ() - 2);
+            BlockEntity patt0$temp = мир.getBlockEntity(p);
+            if (patt0$temp instanceof ChestBlockEntity старый) {
+               старый.clearContent();
             }
 
-            мир.method_8652(p, class_2246.field_10124.method_9564(), 3);
+            мир.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
          }
 
-         class_2338 где = new class_2338(ты.method_10263(), y, ты.method_10260() - 2);
-         мир.method_8652(где, class_2246.field_10034.method_9564(), 3);
-         class_2586 patt0$temp = мир.method_8321(где);
-         if (patt0$temp instanceof class_2595 ящик) {
-            ящик.method_5448();
-            ящик.method_5447(0, new class_1799(class_1802.field_8583, брёвен));
+         BlockPos где = new BlockPos(ты.getX(), y, ты.getZ() - 2);
+         мир.setBlock(где, Blocks.CHEST.defaultBlockState(), 3);
+         BlockEntity patt0$temp = мир.getBlockEntity(где);
+         if (patt0$temp instanceof ChestBlockEntity ящик) {
+            ящик.clearContent();
+            ящик.setItem(0, new ItemStack(Items.OAK_LOG, брёвен));
          }
 
-         наЗемлю(б, ты.method_10263() - 14, ты.method_10260());
-         Request р = new Request(с.ты.method_5667(), ты);
+         наЗемлю(б, ты.getX() - 14, ты.getZ());
+         Request р = new Request(с.ты.getUUID(), ты);
          р.сколько = брёвен;
          р.нарублено = брёвен;
-         р.сундук = где.method_10062();
+         р.сундук = где.immutable();
          р.вСундуке = брёвен;
          р.шаг = Request.Шаг.ДОЛОЖИТЬ;
          б.дрова(р);
@@ -273,30 +274,30 @@ public final class ПроверкаБета {
       }
 
       ПроверкаГолод.голодный(с, (double)9.5F, (б) -> {
-         class_3218 мир = (class_3218)б.method_37908();
-         тебе(с, new class_1799(class_1802.field_8371));
+         ServerLevel мир = (ServerLevel)б.level();
+         тебе(с, new ItemStack(Items.IRON_SWORD));
          if (сильный) {
-            б.bag().method_5447(0, new class_1799(class_1802.field_8802));
-            б.method_5673(class_1304.field_6169, new class_1799(class_1802.field_8805));
-            б.method_5673(class_1304.field_6174, new class_1799(class_1802.field_8058));
-            б.method_5673(class_1304.field_6172, new class_1799(class_1802.field_8348));
-            б.method_5673(class_1304.field_6166, new class_1799(class_1802.field_8285));
+            б.bag().setItem(0, new ItemStack(Items.DIAMOND_SWORD));
+            б.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+            б.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+            б.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+            б.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
          }
 
-         class_2338 ты = с.ты.method_24515();
-         int x = ты.method_10263() - 6;
-         int z = ты.method_10260() + 3;
-         class_1439 голем = (class_1439)class_1299.field_6147.method_5883(мир);
+         BlockPos ты = с.ты.blockPosition();
+         int x = ты.getX() - 6;
+         int z = ты.getZ() + 3;
+         IronGolem голем = (IronGolem)EntityType.IRON_GOLEM.create(мир);
          if (голем != null) {
-            голем.method_5808((double)x + (double)0.5F, (double)мир.method_8624(class_2903.field_13203, x, z), (double)z + (double)0.5F, 0.0F, 0.0F);
-            голем.method_5971();
-            мир.method_8649(голем);
+            голем.moveTo((double)x + (double)0.5F, (double)мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), (double)z + (double)0.5F, 0.0F, 0.0F);
+            голем.setPersistenceRequired();
+            мир.addFreshEntity(голем);
          }
 
       });
    }
 
-   private static void ценное(Проверка.Сцена с, class_1799... что) {
+   private static void ценное(Проверка.Сцена с, ItemStack... что) {
       ПроверкаГолод.голодный(с, (double)9.5F, (б) -> {
          ПроверкаПодарки.мешок(б);
          б.ценности().безПерерыва();
@@ -306,18 +307,18 @@ public final class ПроверкаБета {
 
    private static void уВоды(Проверка.Сцена с) {
       с.уОзера(4600, -3150);
-      int y = с.мир.method_8624(class_2903.field_13203, 4603, -3171);
-      class_2338 берег = new class_2338(4603, y, -3169);
-      с.наМесте(new class_2338(4603, y, -3171), 0.0F).потом((б) -> {
-         б.method_5859((double)берег.method_10263() + (double)0.5F, (double)берег.method_10264(), (double)берег.method_10260() + (double)0.5F);
-         б.method_36456(0.0F);
-         б.method_5847(0.0F);
+      int y = с.мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 4603, -3171);
+      BlockPos берег = new BlockPos(4603, y, -3169);
+      с.наМесте(new BlockPos(4603, y, -3171), 0.0F).потом((б) -> {
+         б.teleportTo((double)берег.getX() + (double)0.5F, (double)берег.getY(), (double)берег.getZ() + (double)0.5F);
+         б.setYRot(0.0F);
+         б.setYHeadRot(0.0F);
       });
       Проверка.ждать((б) -> {
-         if (!б.method_5799() && б.field_6235 <= 0) {
-            if (б.method_19538().method_1022(class_243.method_24955(берег)) > (double)2.0F) {
+         if (!б.isInWater() && б.hurtTime <= 0) {
+            if (б.position().distanceTo(Vec3.atBottomCenterOf(берег)) > (double)2.0F) {
                б.stop();
-               б.method_5859((double)берег.method_10263() + (double)0.5F, (double)берег.method_10264(), (double)берег.method_10260() + (double)0.5F);
+               б.teleportTo((double)берег.getX() + (double)0.5F, (double)берег.getY(), (double)берег.getZ() + (double)0.5F);
             }
 
             return false;
@@ -329,16 +330,16 @@ public final class ПроверкаБета {
    }
 
    private static void коробка(Проверка.Сцена с, Consumer<BoryaEntity> ещё) {
-      class_3218 мир = с.мир;
-      int y = Where.рельеф(мир, 4650, -3100, class_2903.field_13195);
+      ServerLevel мир = с.мир;
+      int y = Where.рельеф(мир, 4650, -3100, Heightmap.Types.OCEAN_FLOOR_WG);
       Placed отметки = Placed.of(мир);
 
       for(int dx = -4; dx <= 8; ++dx) {
          for(int dz = -4; dz <= 4; ++dz) {
-            мир.method_8652(new class_2338(4650 + dx, y - 1, -3100 + dz), class_2246.field_10219.method_9564(), 3);
+            мир.setBlock(new BlockPos(4650 + dx, y - 1, -3100 + dz), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
 
             for(int h = y; h <= y + 5; ++h) {
-               мир.method_8652(new class_2338(4650 + dx, h, -3100 + dz), class_2246.field_10124.method_9564(), 3);
+               мир.setBlock(new BlockPos(4650 + dx, h, -3100 + dz), Blocks.AIR.defaultBlockState(), 3);
             }
          }
       }
@@ -349,20 +350,20 @@ public final class ПроверкаБета {
                boolean стена = Math.abs(dx) == 2 || Math.abs(dz) == 2;
                boolean дырка = dx == 2 && dz == 0 && h < y + 2;
                if ((h >= y + 3 || стена) && !дырка) {
-                  class_2338 где = new class_2338(4650 + dx, h, -3100 + dz);
-                  мир.method_8652(где, class_2246.field_10566.method_9564(), 3);
+                  BlockPos где = new BlockPos(4650 + dx, h, -3100 + dz);
+                  мир.setBlock(где, Blocks.DIRT.defaultBlockState(), 3);
                   отметки.отметить(где);
                }
             }
          }
       }
 
-      с.наМесте(new class_2338(4655, y, -3100), 90.0F).потом((б) -> {
-         б.method_5859((double)4650.5F, (double)y, (double)-3099.5F);
+      с.наМесте(new BlockPos(4655, y, -3100), 90.0F).потом((б) -> {
+         б.teleportTo((double)4650.5F, (double)y, (double)-3099.5F);
          Замурован.держать(б);
          ещё.accept(б);
       });
-      тебе(с, new class_1799(class_1802.field_8831, 64));
+      тебе(с, new ItemStack(Items.DIRT, 64));
    }
 
    static {

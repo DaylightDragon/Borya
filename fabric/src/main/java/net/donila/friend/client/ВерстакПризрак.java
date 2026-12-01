@@ -1,30 +1,30 @@
 package net.donila.friend.client;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.Direction;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.renderer.LevelRenderer;
+
+
 import net.donila.friend.entity.BoryaEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.minecraft.class_1087;
-import net.minecraft.class_1309;
-import net.minecraft.class_1657;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_239;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_310;
-import net.minecraft.class_3965;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4597;
-import net.minecraft.class_4608;
-import net.minecraft.class_4722;
-import net.minecraft.class_638;
-import net.minecraft.class_761;
-import net.minecraft.class_239.class_240;
-
 @Environment(EnvType.CLIENT)
 public final class ВерстакПризрак {
    private static final int АЛЬФА = 120;
@@ -45,27 +45,27 @@ public final class ВерстакПризрак {
 
    public static void render(WorldRenderContext context) {
       if (ждёт) {
-         class_310 mc = class_310.method_1551();
-         class_638 мир = context.world();
-         class_4597 буферы = context.consumers();
-         if (мир != null && буферы != null && mc.field_1724 != null) {
-            class_239 var5 = mc.field_1765;
-            if (var5 instanceof class_3965) {
-               class_3965 прицел = (class_3965)var5;
-               if (прицел.method_17783() == class_240.field_1332) {
-                  class_2338 клетка = мир.method_8320(прицел.method_17777()).method_45474() ? прицел.method_17777() : прицел.method_17777().method_10093(прицел.method_17780());
-                  class_2680 верстак = (печка ? class_2246.field_10181 : class_2246.field_9980).method_9564();
-                  class_1087 модель = mc.method_1541().method_3349(верстак);
-                  class_243 камера = context.camera().method_19326();
-                  class_4587 стопка = context.matrixStack();
-                  стопка.method_22903();
-                  стопка.method_22904((double)клетка.method_10263() - камера.field_1352, (double)клетка.method_10264() - камера.field_1351, (double)клетка.method_10260() - камера.field_1350);
-                  стопка.method_46416(0.5F, 0.5F, 0.5F);
-                  стопка.method_22905(0.996F, 0.996F, 0.996F);
-                  стопка.method_46416(-0.5F, -0.5F, -0.5F);
-                  class_4588 кисть = new Прозрачно(буферы.getBuffer(class_4722.method_24076()), можно(мир, клетка));
-                  mc.method_1541().method_3350().method_3367(стопка.method_23760(), кисть, верстак, модель, 1.0F, 1.0F, 1.0F, class_761.method_23794(мир, клетка), class_4608.field_21444);
-                  стопка.method_22909();
+         Minecraft mc = Minecraft.getInstance();
+         ClientLevel мир = context.world();
+         MultiBufferSource буферы = context.consumers();
+         if (мир != null && буферы != null && mc.player != null) {
+            HitResult var5 = mc.hitResult;
+            if (var5 instanceof BlockHitResult) {
+               BlockHitResult прицел = (BlockHitResult)var5;
+               if (прицел.getType() == HitResult.Type.BLOCK) {
+                  BlockPos клетка = мир.getBlockState(прицел.getBlockPos()).canBeReplaced() ? прицел.getBlockPos() : прицел.getBlockPos().relative(прицел.getDirection());
+                  BlockState верстак = (печка ? Blocks.FURNACE : Blocks.CRAFTING_TABLE).defaultBlockState();
+                  BakedModel модель = mc.getBlockRenderer().getBlockModel(верстак);
+                  Vec3 камера = context.camera().getPosition();
+                  PoseStack стопка = context.matrixStack();
+                  стопка.pushPose();
+                  стопка.translate((double)клетка.getX() - камера.x, (double)клетка.getY() - камера.y, (double)клетка.getZ() - камера.z);
+                  стопка.translate(0.5F, 0.5F, 0.5F);
+                  стопка.scale(0.996F, 0.996F, 0.996F);
+                  стопка.translate(-0.5F, -0.5F, -0.5F);
+                  VertexConsumer кисть = new Прозрачно(буферы.getBuffer(Sheets.translucentCullBlockSheet()), можно(мир, клетка));
+                  mc.getBlockRenderer().getModelRenderer().renderModel(стопка.last(), кисть, верстак, модель, 1.0F, 1.0F, 1.0F, LevelRenderer.getLightColor(мир, клетка), OverlayTexture.NO_OVERLAY);
+                  стопка.popPose();
                   return;
                }
             }
@@ -74,51 +74,51 @@ public final class ВерстакПризрак {
       }
    }
 
-   private static boolean можно(class_638 мир, class_2338 p) {
-      class_2680 там = мир.method_8320(p);
-      return там.method_45474() && там.method_26227().method_15769() && мир.method_8320(p.method_10074()).method_26206(мир, p.method_10074(), class_2350.field_11036) ? мир.method_8390(class_1309.class, new class_238(p), (e) -> e instanceof class_1657 || e instanceof BoryaEntity).isEmpty() : false;
+   private static boolean можно(ClientLevel мир, BlockPos p) {
+      BlockState там = мир.getBlockState(p);
+      return там.canBeReplaced() && там.getFluidState().isEmpty() && мир.getBlockState(p.below()).isFaceSturdy(мир, p.below(), Direction.UP) ? мир.getEntitiesOfClass(LivingEntity.class, new AABB(p), (e) -> e instanceof Player || e instanceof BoryaEntity).isEmpty() : false;
    }
 
    @Environment(EnvType.CLIENT)
-   private static record Прозрачно(class_4588 кисть, boolean можно) implements class_4588 {
+   private static record Прозрачно(VertexConsumer кисть, boolean можно) implements VertexConsumer {
       private int цвет(int a, int r, int g, int b) {
          int альфа = a * 120 / 255;
          return this.можно ? альфа << 24 | r << 16 | g << 8 | b : альфа << 24 | r << 16 | g * 2 / 5 << 8 | b * 2 / 5;
       }
 
-      public class_4588 method_22912(float x, float y, float z) {
-         this.кисть.method_22912(x, y, z);
+      public VertexConsumer addVertex(float x, float y, float z) {
+         this.кисть.addVertex(x, y, z);
          return this;
       }
 
-      public class_4588 method_1336(int r, int g, int b, int a) {
+      public VertexConsumer setColor(int r, int g, int b, int a) {
          int ц = this.цвет(a, r, g, b);
-         this.кисть.method_1336(ц >> 16 & 255, ц >> 8 & 255, ц & 255, ц >>> 24);
+         this.кисть.setColor(ц >> 16 & 255, ц >> 8 & 255, ц & 255, ц >>> 24);
          return this;
       }
 
-      public class_4588 method_22913(float u, float v) {
-         this.кисть.method_22913(u, v);
+      public VertexConsumer setUv(float u, float v) {
+         this.кисть.setUv(u, v);
          return this;
       }
 
-      public class_4588 method_60796(int u, int v) {
-         this.кисть.method_60796(u, v);
+      public VertexConsumer setUv1(int u, int v) {
+         this.кисть.setUv1(u, v);
          return this;
       }
 
-      public class_4588 method_22921(int u, int v) {
-         this.кисть.method_22921(u, v);
+      public VertexConsumer setUv2(int u, int v) {
+         this.кисть.setUv2(u, v);
          return this;
       }
 
-      public class_4588 method_22914(float x, float y, float z) {
-         this.кисть.method_22914(x, y, z);
+      public VertexConsumer setNormal(float x, float y, float z) {
+         this.кисть.setNormal(x, y, z);
          return this;
       }
 
-      public void method_23919(float x, float y, float z, int цвет, float u, float v, int overlay, int light, float nx, float ny, float nz) {
-         this.кисть.method_23919(x, y, z, this.цвет(цвет >>> 24, цвет >> 16 & 255, цвет >> 8 & 255, цвет & 255), u, v, overlay, light, nx, ny, nz);
+      public void addVertex(float x, float y, float z, int цвет, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+         this.кисть.addVertex(x, y, z, this.цвет(цвет >>> 24, цвет >> 16 & 255, цвет >> 8 & 255, цвет & 255), u, v, overlay, light, nx, ny, nz);
       }
    }
 }

@@ -1,15 +1,16 @@
 package net.donila.friend.okno;
 
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+
+
 import net.donila.friend.McFriend;
-import net.minecraft.class_8710;
-import net.minecraft.class_9129;
-import net.minecraft.class_9139;
+public record ОкноБориОткрыть() implements CustomPacketPayload {
+   public static final CustomPacketPayload.Type<ОкноБориОткрыть> TYPE = new CustomPacketPayload.Type(McFriend.id("borya_window_open"));
+   public static final StreamCodec<RegistryFriendlyByteBuf, ОкноБориОткрыть> CODEC = StreamCodec.unit(new ОкноБориОткрыть());
 
-public record ОкноБориОткрыть() implements class_8710 {
-   public static final class_8710.class_9154<ОкноБориОткрыть> TYPE = new class_8710.class_9154(McFriend.id("borya_window_open"));
-   public static final class_9139<class_9129, ОкноБориОткрыть> CODEC = class_9139.method_56431(new ОкноБориОткрыть());
-
-   public class_8710.class_9154<? extends class_8710> method_56479() {
+   public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
       return TYPE;
    }
 }

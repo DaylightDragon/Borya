@@ -1,5 +1,22 @@
 package net.donila.friend.okno;
 
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.lighting.LayerLightEventListener;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.PalettedContainer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.chunk.DataLayer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.util.Mth;
+import net.minecraft.core.SectionPos;
+import net.minecraft.network.FriendlyByteBuf;
+
+
 import io.netty.buffer.Unpooled;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -11,22 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1937;
-import net.minecraft.class_1944;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2540;
-import net.minecraft.class_2680;
-import net.minecraft.class_2804;
-import net.minecraft.class_2818;
-import net.minecraft.class_2826;
-import net.minecraft.class_2841;
-import net.minecraft.class_3218;
-import net.minecraft.class_3532;
-import net.minecraft.class_3562;
-import net.minecraft.class_4076;
-import net.minecraft.class_5321;
-
 public final class МирВокругБори {
    public static final int ВОКРУГ = 2;
    public static final int ВВЕРХ_ВНИЗ = 1;
@@ -39,29 +40,29 @@ public final class МирВокругБори {
    }
 
    public static boolean видноБоре(BoryaEntity боря, double x, double y, double z) {
-      Видно в = (Видно)ВИДНО.get(боря.method_5628());
-      return в == null || в.виден(class_3532.method_15357(x), class_3532.method_15357(y), class_3532.method_15357(z), false);
+      Видно в = (Видно)ВИДНО.get(боря.getId());
+      return в == null || в.виден(Mth.floor(x), Mth.floor(y), Mth.floor(z), false);
    }
 
-   static boolean открыт(class_3218 мир, class_2680 что, class_2338 где) {
-      return что.method_26215() || !что.method_26227().method_15769() || !что.method_26216(мир, где);
+   static boolean открыт(ServerLevel мир, BlockState что, BlockPos где) {
+      return что.isAir() || !что.getFluidState().isEmpty() || !что.isSolidRender(мир, где);
    }
 
-   static Видно залить(class_3218 мир, BoryaEntity боря, int sx, int sy, int sz) {
+   static Видно залить(ServerLevel мир, BoryaEntity боря, int sx, int sy, int sz) {
       int x0 = sx - 2 << 4;
       int y0 = sy - 1 << 4;
       int z0 = sz - 2 << 4;
       Видно в = new Видно(x0, y0, z0, 80, 48);
-      class_2826[] секции = new class_2826[75];
+      LevelChunkSection[] секции = new LevelChunkSection[75];
 
       for(int dx = 0; dx <= 4; ++dx) {
          for(int dz = 0; dz <= 4; ++dz) {
-            class_2818 чанк = мир.method_14178().method_21730(sx - 2 + dx, sz - 2 + dz);
+            LevelChunk чанк = мир.getChunkSource().getChunkNow(sx - 2 + dx, sz - 2 + dz);
 
             for(int dy = 0; dy <= 2; ++dy) {
                int y = sy - 1 + dy;
-               if (чанк != null && y >= мир.method_32891() && y < мир.method_31597()) {
-                  секции[(dx * 3 + dy) * 5 + dz] = чанк.method_38259(чанк.method_31603(y));
+               if (чанк != null && y >= мир.getMinSection() && y < мир.getMaxSection()) {
+                  секции[(dx * 3 + dy) * 5 + dz] = чанк.getSection(чанк.getSectionIndexFromSectionY(y));
                }
             }
          }
@@ -70,10 +71,10 @@ public final class МирВокругБори {
       int[] очередь = new int[в.шир * в.выс * в.шир];
       int голова = 0;
       int хвост = 0;
-      class_2338.class_2339 p = new class_2338.class_2339();
+      BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 
-      for(class_2338 с : List.of(боря.method_24515(), class_2338.method_49638(боря.method_33571()))) {
-         int i = в.где(с.method_10263(), с.method_10264(), с.method_10260());
+      for(BlockPos с : List.of(боря.blockPosition(), BlockPos.containing(боря.getEyePosition()))) {
+         int i = в.где(с.getX(), с.getY(), с.getZ());
          if (i >= 0 && !в.залито.get(i)) {
             в.залито.set(i);
             очередь[хвост++] = i;
@@ -95,10 +96,10 @@ public final class МирВокругБори {
             if (nx >= 0 && ny >= 0 && nz >= 0 && nx < в.шир && ny < в.выс && nz < в.шир) {
                int j = (nx * в.выс + ny) * в.шир + nz;
                if (!в.залито.get(j)) {
-                  class_2826 секция = секции[((nx >> 4) * 3 + (ny >> 4)) * 5 + (nz >> 4)];
+                  LevelChunkSection секция = секции[((nx >> 4) * 3 + (ny >> 4)) * 5 + (nz >> 4)];
                   if (секция != null) {
-                     class_2680 что = секция.method_12254(nx & 15, ny & 15, nz & 15);
-                     if (открыт(мир, что, p.method_10103(x0 + nx, y0 + ny, z0 + nz))) {
+                     BlockState что = секция.getBlockState(nx & 15, ny & 15, nz & 15);
+                     if (открыт(мир, что, p.set(x0 + nx, y0 + ny, z0 + nz))) {
                         в.залито.set(j);
                         очередь[хвост++] = j;
                      }
@@ -111,22 +112,22 @@ public final class МирВокругБори {
       return в;
    }
 
-   static boolean долить(class_3218 мир, Видно в, class_4076 sp) {
-      class_2338.class_2339 p = new class_2338.class_2339();
-      class_2338.class_2339 q = new class_2338.class_2339();
+   static boolean долить(ServerLevel мир, Видно в, SectionPos sp) {
+      BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+      BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
       ArrayDeque<int[]> очередь = new ArrayDeque();
       int долито = 0;
 
       for(int y = 0; y < 16; ++y) {
          for(int z = 0; z < 16; ++z) {
             for(int x = 0; x < 16; ++x) {
-               int bx = sp.method_19527() + x;
-               int by = sp.method_19528() + y;
-               int bz = sp.method_19529() + z;
+               int bx = sp.minBlockX() + x;
+               int by = sp.minBlockY() + y;
+               int bz = sp.minBlockZ() + z;
                int i = в.где(bx, by, bz);
                if (i >= 0 && !в.залито.get(i) && уЗалитого(в, bx, by, bz)) {
-                  class_2680 что = состояние(мир, q, bx, by, bz);
-                  if (что != null && открыт(мир, что, p.method_10103(bx, by, bz))) {
+                  BlockState что = состояние(мир, q, bx, by, bz);
+                  if (что != null && открыт(мир, что, p.set(bx, by, bz))) {
                      в.залито.set(i);
                      очередь.add(new int[]{bx, by, bz});
                      ++долито;
@@ -147,8 +148,8 @@ public final class МирВокругБори {
             int nz = к[2] + ст[2];
             int j = в.где(nx, ny, nz);
             if (j >= 0 && !в.залито.get(j)) {
-               class_2680 что = состояние(мир, q, nx, ny, nz);
-               if (что != null && открыт(мир, что, p.method_10103(nx, ny, nz))) {
+               BlockState что = состояние(мир, q, nx, ny, nz);
+               if (что != null && открыт(мир, что, p.set(nx, ny, nz))) {
                   в.залито.set(j);
                   очередь.add(new int[]{nx, ny, nz});
                   ++долито;
@@ -164,36 +165,36 @@ public final class МирВокругБори {
       return в.залит(x + 1, y, z) || в.залит(x - 1, y, z) || в.залит(x, y + 1, z) || в.залит(x, y - 1, z) || в.залит(x, y, z + 1) || в.залит(x, y, z - 1);
    }
 
-   private static class_2680 состояние(class_3218 мир, class_2338.class_2339 q, int x, int y, int z) {
-      if (y >= мир.method_31607() && y < мир.method_31600()) {
-         class_2818 чанк = мир.method_14178().method_21730(x >> 4, z >> 4);
-         return чанк == null ? null : чанк.method_8320(q.method_10103(x, y, z));
+   private static BlockState состояние(ServerLevel мир, BlockPos.MutableBlockPos q, int x, int y, int z) {
+      if (y >= мир.getMinBuildHeight() && y < мир.getMaxBuildHeight()) {
+         LevelChunk чанк = мир.getChunkSource().getChunkNow(x >> 4, z >> 4);
+         return чанк == null ? null : чанк.getBlockState(q.set(x, y, z));
       } else {
          return null;
       }
    }
 
-   static class_2826 скрыть(class_3218 мир, class_2826 было, class_4076 sp, Видно в) {
-      class_2826 стало = null;
-      class_2338.class_2339 p = new class_2338.class_2339();
-      class_2680 камень = class_2246.field_10340.method_9564();
-      class_2680 сланец = class_2246.field_28888.method_9564();
+   static LevelChunkSection скрыть(ServerLevel мир, LevelChunkSection было, SectionPos sp, Видно в) {
+      LevelChunkSection стало = null;
+      BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+      BlockState камень = Blocks.STONE.defaultBlockState();
+      BlockState сланец = Blocks.DEEPSLATE.defaultBlockState();
 
       for(int y = 0; y < 16; ++y) {
-         int by = sp.method_19528() + y;
-         class_2680 вместо = by < 0 ? сланец : камень;
+         int by = sp.minBlockY() + y;
+         BlockState вместо = by < 0 ? сланец : камень;
 
          for(int z = 0; z < 16; ++z) {
             for(int x = 0; x < 16; ++x) {
-               class_2680 что = было.method_12254(x, y, z);
-               int bx = sp.method_19527() + x;
-               int bz = sp.method_19529() + z;
-               if (что != вместо && !в.виден(bx, by, bz, открыт(мир, что, p.method_10103(bx, by, bz)))) {
+               BlockState что = было.getBlockState(x, y, z);
+               int bx = sp.minBlockX() + x;
+               int bz = sp.minBlockZ() + z;
+               if (что != вместо && !в.виден(bx, by, bz, открыт(мир, что, p.set(bx, by, bz)))) {
                   if (стало == null) {
-                     стало = new class_2826(своя(было.method_12265()), было.method_38294());
+                     стало = new LevelChunkSection(своя(было.getStates()), было.getBiomes());
                   }
 
-                  стало.method_12256(x, y, z, вместо, false);
+                  стало.setBlockState(x, y, z, вместо, false);
                }
             }
          }
@@ -202,42 +203,42 @@ public final class МирВокругБори {
       if (стало == null) {
          return было;
       } else {
-         стало.method_12253();
+         стало.recalcBlockCounts();
          return стало;
       }
    }
 
-   private static class_2841<class_2680> своя(class_2841<class_2680> было) {
-      class_2540 buf = new class_2540(Unpooled.buffer(было.method_12327()));
-      было.method_12325(buf);
-      class_2841<class_2680> стало = было.method_44350();
-      стало.method_12326(buf);
+   private static PalettedContainer<BlockState> своя(PalettedContainer<BlockState> было) {
+      FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer(было.getSerializedSize()));
+      было.write(buf);
+      PalettedContainer<BlockState> стало = было.recreate();
+      стало.read(buf);
       return стало;
    }
 
    public static ОкноБориМир что(Послано было, BoryaEntity боря) {
-      class_1937 var3 = боря.method_37908();
-      if (!(var3 instanceof class_3218 мир)) {
+      Level var3 = боря.level();
+      if (!(var3 instanceof ServerLevel мир)) {
          return null;
       } else {
-         if (было.боря != боря.method_5628() || было.мир != мир.method_27983()) {
+         if (было.боря != боря.getId() || было.мир != мир.dimension()) {
             было.куски.clear();
-            было.боря = боря.method_5628();
-            было.мир = мир.method_27983();
+            было.боря = боря.getId();
+            было.мир = мир.dimension();
          }
 
-         int sx = class_4076.method_18675(боря.method_31477());
-         int sy = class_4076.method_18675(боря.method_31478());
-         int sz = class_4076.method_18675(боря.method_31479());
-         long сейчас = мир.method_8510();
-         long стоит = боря.method_24515().method_10063();
+         int sx = SectionPos.blockToSectionCoord(боря.getBlockX());
+         int sy = SectionPos.blockToSectionCoord(боря.getBlockY());
+         int sz = SectionPos.blockToSectionCoord(боря.getBlockZ());
+         long сейчас = мир.getGameTime();
+         long стоит = боря.blockPosition().asLong();
          boolean залил = было.видно == null || было.видноГде != стоит || сейчас - было.видноВ >= 20L || сейчас < было.видноВ;
          if (залил) {
             было.видно = залить(мир, боря, sx, sy, sz);
             было.видноГде = стоит;
             было.видноВ = сейчас;
             ++было.видноНомер;
-            ВИДНО.put(боря.method_5628(), было.видно);
+            ВИДНО.put(боря.getId(), было.видно);
          }
 
          Map<Long, ОкноБориМир.Кусок> сырые = new HashMap();
@@ -245,17 +246,17 @@ public final class МирВокругБори {
 
          for(int dx = -2; dx <= 2; ++dx) {
             for(int dz = -2; dz <= 2; ++dz) {
-               class_2818 чанк = мир.method_14178().method_21730(sx + dx, sz + dz);
+               LevelChunk чанк = мир.getChunkSource().getChunkNow(sx + dx, sz + dz);
                if (чанк != null) {
                   for(int dy = -1; dy <= 1; ++dy) {
                      int y = sy + dy;
-                     if (y >= мир.method_32891() && y < мир.method_31597()) {
-                        long где = class_4076.method_18685(sx + dx, y, sz + dz);
-                        ОкноБориМир.Кусок как = снять(мир, где, чанк.method_38259(чанк.method_31603(y)));
+                     if (y >= мир.getMinSection() && y < мир.getMaxSection()) {
+                        long где = SectionPos.asLong(sx + dx, y, sz + dz);
+                        ОкноБориМир.Кусок как = снять(мир, где, чанк.getSection(чанк.getSectionIndexFromSectionY(y)));
                         сырые.put(где, как);
                         Снимок прежний = (Снимок)было.снимки.get(где);
                         if (!залил && было.видно != null && прежний != null && прежний.сырой() != отпечаток(как)) {
-                           долил |= долить(мир, было.видно, class_4076.method_18677(где));
+                           долил |= долить(мир, было.видно, SectionPos.of(где));
                         }
                      }
                   }
@@ -273,12 +274,12 @@ public final class МирВокругБори {
 
          for(int dx = -2; dx <= 2; ++dx) {
             for(int dz = -2; dz <= 2; ++dz) {
-               class_2818 чанк = мир.method_14178().method_21730(sx + dx, sz + dz);
+               LevelChunk чанк = мир.getChunkSource().getChunkNow(sx + dx, sz + dz);
                if (чанк != null) {
                   for(int dy = -1; dy <= 1; ++dy) {
                      int y = sy + dy;
-                     if (y >= мир.method_32891() && y < мир.method_31597()) {
-                        long где = class_4076.method_18685(sx + dx, y, sz + dz);
+                     if (y >= мир.getMinSection() && y < мир.getMaxSection()) {
+                        long где = SectionPos.asLong(sx + dx, y, sz + dz);
                         нужны.add(где);
                         ОкноБориМир.Кусок к = снятьДляОкна(мир, чанк, где, было, (ОкноБориМир.Кусок)сырые.get(где));
                         int отпечаток = отпечаток(к);
@@ -304,63 +305,63 @@ public final class МирВокругБори {
             было.снимки.remove(где);
          }
 
-         return куски.isEmpty() && убрать.length == 0 ? null : new ОкноБориМир(боря.method_5628(), куски, убрать);
+         return куски.isEmpty() && убрать.length == 0 ? null : new ОкноБориМир(боря.getId(), куски, убрать);
       }
    }
 
-   static ОкноБориМир.Кусок снятьДляОкна(class_3218 мир, class_2818 чанк, long где, Послано было) {
+   static ОкноБориМир.Кусок снятьДляОкна(ServerLevel мир, LevelChunk чанк, long где, Послано было) {
       return снятьДляОкна(мир, чанк, где, было, (ОкноБориМир.Кусок)null);
    }
 
-   static ОкноБориМир.Кусок снятьДляОкна(class_3218 мир, class_2818 чанк, long где, Послано было, ОкноБориМир.Кусок уже) {
-      class_2826 секция = чанк.method_38259(чанк.method_31603(class_4076.method_18689(где)));
+   static ОкноБориМир.Кусок снятьДляОкна(ServerLevel мир, LevelChunk чанк, long где, Послано было, ОкноБориМир.Кусок уже) {
+      LevelChunkSection секция = чанк.getSection(чанк.getSectionIndexFromSectionY(SectionPos.y(где)));
       ОкноБориМир.Кусок как = уже != null ? уже : снять(мир, где, секция);
       int сырой = отпечаток(как);
       Снимок прежний = (Снимок)было.снимки.get(где);
       if (прежний != null && прежний.сырой() == сырой && прежний.заливка() == было.видноНомер) {
          return прежний.кусок();
       } else {
-         class_2826 скрытый = было.видно == null ? секция : скрыть(мир, секция, class_4076.method_18677(где), было.видно);
+         LevelChunkSection скрытый = было.видно == null ? секция : скрыть(мир, секция, SectionPos.of(где), было.видно);
          ОкноБориМир.Кусок вОкно = скрытый == секция ? как : снять(мир, где, скрытый);
          было.снимки.put(где, new Снимок(сырой, было.видноНомер, вОкно));
          return вОкно;
       }
    }
 
-   public static ОкноБориМир.Кусок снять(class_3218 мир, class_2818 чанк, long где) {
-      return снять(мир, где, чанк.method_38259(чанк.method_31603(class_4076.method_18689(где))));
+   public static ОкноБориМир.Кусок снять(ServerLevel мир, LevelChunk чанк, long где) {
+      return снять(мир, где, чанк.getSection(чанк.getSectionIndexFromSectionY(SectionPos.y(где))));
    }
 
-   static ОкноБориМир.Кусок снять(class_3218 мир, long где, class_2826 секция) {
-      class_2540 buf = new class_2540(Unpooled.buffer(секция.method_12260()));
-      секция.method_12257(buf);
+   static ОкноБориМир.Кусок снять(ServerLevel мир, long где, LevelChunkSection секция) {
+      FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer(секция.getSerializedSize()));
+      секция.write(buf);
       byte[] блоки = new byte[buf.readableBytes()];
-      buf.method_52979(блоки);
-      class_4076 sp = class_4076.method_18677(где);
-      return new ОкноБориМир.Кусок(где, блоки, свет(мир, class_1944.field_9284, sp), свет(мир, class_1944.field_9282, sp));
+      buf.readBytes(блоки);
+      SectionPos sp = SectionPos.of(где);
+      return new ОкноБориМир.Кусок(где, блоки, свет(мир, LightLayer.SKY, sp), свет(мир, LightLayer.BLOCK, sp));
    }
 
-   static byte[] свет(class_3218 мир, class_1944 слой, class_4076 sp) {
-      class_3562 слушатель = мир.method_22336().method_15562(слой);
-      class_2804 данные = слушатель.method_15544(sp);
+   static byte[] свет(ServerLevel мир, LightLayer слой, SectionPos sp) {
+      LayerLightEventListener слушатель = мир.getLightEngine().getLayerListener(слой);
+      DataLayer данные = слушатель.getDataLayerData(sp);
       byte[] байты;
       if (данные != null) {
-         if (данные.method_51380()) {
-            return new byte[]{(byte)данные.method_12139(0, 0, 0)};
+         if (данные.isDefinitelyHomogenous()) {
+            return new byte[]{(byte)данные.get(0, 0, 0)};
          }
 
-         байты = данные.method_12144().method_12137();
+         байты = данные.copy().getData();
       } else {
-         if (слой == class_1944.field_9282) {
+         if (слой == LightLayer.BLOCK) {
             return new byte[]{0};
          }
 
          байты = new byte[2048];
-         class_2338.class_2339 p = new class_2338.class_2339();
+         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 
          for(int z = 0; z < 16; ++z) {
             for(int x = 0; x < 16; ++x) {
-               int v = слушатель.method_15543(p.method_10103(sp.method_19527() + x, sp.method_19528(), sp.method_19529() + z));
+               int v = слушатель.getLightValue(p.set(sp.minBlockX() + x, sp.minBlockY(), sp.minBlockZ() + z));
 
                for(int y = 0; y < 16; ++y) {
                   положить(байты, x, y, z, v);
@@ -395,7 +396,7 @@ public final class МирВокругБори {
 
    public static final class Послано {
       int боря = -1;
-      class_5321<class_1937> мир;
+      ResourceKey<Level> мир;
       final Map<Long, Integer> куски = new HashMap();
       Видно видно;
       long видноГде = Long.MIN_VALUE;

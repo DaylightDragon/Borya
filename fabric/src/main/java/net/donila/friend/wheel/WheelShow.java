@@ -1,18 +1,19 @@
 package net.donila.friend.wheel;
 
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.donila.friend.McFriend;
-import net.minecraft.class_2540;
-import net.minecraft.class_8710;
-import net.minecraft.class_9139;
-
-public record WheelShow(String вопрос, List<Ответ> ответы, long кровать) implements class_8710 {
+public record WheelShow(String вопрос, List<Ответ> ответы, long кровать) implements CustomPacketPayload {
    public static final String ПАПКА = "папка:";
-   public static final class_8710.class_9154<WheelShow> TYPE = new class_8710.class_9154(McFriend.id("wheel_show"));
-   public static final class_9139<class_2540, WheelShow> CODEC = class_8710.method_56484(WheelShow::write, WheelShow::read);
+   public static final CustomPacketPayload.Type<WheelShow> TYPE = new CustomPacketPayload.Type(McFriend.id("wheel_show"));
+   public static final StreamCodec<FriendlyByteBuf, WheelShow> CODEC = CustomPacketPayload.codec(WheelShow::write, WheelShow::read);
 
    public static List<Ответ> вПапке(List<Ответ> все, String папка) {
       List<Ответ> круг = new ArrayList();
@@ -43,32 +44,32 @@ public record WheelShow(String вопрос, List<Ответ> ответы, long
       return i < 0 ? "" : папка.substring(0, i);
    }
 
-   public class_8710.class_9154<? extends class_8710> method_56479() {
+   public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
       return TYPE;
    }
 
-   private void write(class_2540 buf) {
-      buf.method_10814(this.вопрос);
-      buf.method_10804(this.ответы.size());
+   private void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.вопрос);
+      buf.writeVarInt(this.ответы.size());
 
       for(Ответ о : this.ответы) {
-         buf.method_10814(о.id());
-         buf.method_10814(о.текст());
-         buf.method_52964(о.можно());
-         buf.method_10814(о.почему());
-         buf.method_10814(о.папка());
+         buf.writeUtf(о.id());
+         buf.writeUtf(о.текст());
+         buf.writeBoolean(о.можно());
+         buf.writeUtf(о.почему());
+         buf.writeUtf(о.папка());
       }
 
-      buf.method_52974(this.кровать);
+      buf.writeLong(this.кровать);
    }
 
-   private static WheelShow read(class_2540 buf) {
-      String вопрос = buf.method_19772();
-      int n = buf.method_10816();
+   private static WheelShow read(FriendlyByteBuf buf) {
+      String вопрос = buf.readUtf();
+      int n = buf.readVarInt();
       List<Ответ> ответы = new ArrayList(n);
 
       for(int i = 0; i < n; ++i) {
-         ответы.add(new Ответ(buf.method_19772(), buf.method_19772(), buf.readBoolean(), buf.method_19772(), buf.method_19772()));
+         ответы.add(new Ответ(buf.readUtf(), buf.readUtf(), buf.readBoolean(), buf.readUtf(), buf.readUtf()));
       }
 
       return new WheelShow(вопрос, ответы, buf.readLong());

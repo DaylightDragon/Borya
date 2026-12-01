@@ -1,5 +1,10 @@
 package net.donila.friend.task;
 
+import net.minecraft.util.Mth;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,10 +13,6 @@ import java.util.Map;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Tiredness;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_3532;
-
 final class Survey {
    static final int РАДИУС = 12;
    static final int ВЫСОТА = 6;
@@ -67,11 +68,11 @@ final class Survey {
    static final int ДАВНО = 900;
    static final double НОВОЕ_ВЕЩИ = (double)2.0F;
    static final double НОВОЕ_ВИДА = (double)1.5F;
-   private class_243 точка;
+   private Vec3 точка;
    private int left;
    private String что = "";
    private boolean щурится;
-   private final List<class_243> скан = new ArrayList();
+   private final List<Vec3> скан = new ArrayList();
    private int пауза;
    private int оглянуться;
    private final Map<Long, Integer> видел = new HashMap();
@@ -85,7 +86,7 @@ final class Survey {
    private int отворачиваетсяС;
    private List<Sights.Приметное> приметы = List.of();
    private int искатьСнова;
-   private class_2338 искалГде;
+   private BlockPos искалГде;
 
    void tick(BoryaEntity who) {
       if (this.точка != null && who.eyes().точка() != this.точка) {
@@ -103,13 +104,13 @@ final class Survey {
          }
 
          this.отворачивается = false;
-         this.держитДо = who.field_6012 + this.between(who, 40, 100);
+         this.держитДо = who.tickCount + this.between(who, 40, 100);
          this.досмотрел(who);
          this.пауза = this.between(who, 4, 10);
       }
 
       who.осматриваться();
-      if (who.field_6012 >= this.держитДо && !this.оглядывается) {
+      if (who.tickCount >= this.держитДо && !this.оглядывается) {
          if (this.отСтены(who)) {
             return;
          }
@@ -119,7 +120,7 @@ final class Survey {
             return;
          }
 
-         this.держитДо = who.field_6012 + this.between(who, 40, 100);
+         this.держитДо = who.tickCount + this.between(who, 40, 100);
       }
 
       if (this.пауза > 0) {
@@ -127,7 +128,7 @@ final class Survey {
       } else if (this.точка != null && this.left > 0) {
          if (--this.left <= 0) {
             if (!this.скан.isEmpty()) {
-               this.туда(who, (class_243)this.скан.remove(0), this.between(who, 8, 14), this.что, true);
+               this.туда(who, (Vec3)this.скан.remove(0), this.between(who, 8, 14), this.что, true);
             } else {
                this.досмотрел(who);
                this.пауза = this.between(who, 4, 10);
@@ -157,18 +158,18 @@ final class Survey {
       if (Tiredness.устал(who)) {
          this.подНоги(who);
       } else {
-         boolean ночь = who.method_37908().method_23886();
+         boolean ночь = who.level().isNight();
          if (this.оглянуться == 0) {
-            this.оглянуться = who.field_6012 + this.когдаОглянуться(who, ночь);
+            this.оглянуться = who.tickCount + this.когдаОглянуться(who, ночь);
          }
 
-         if (who.field_6012 >= this.оглянуться) {
-            this.оглянуться = who.field_6012 + this.когдаОглянуться(who, ночь);
+         if (who.tickCount >= this.оглянуться) {
+            this.оглянуться = who.tickCount + this.когдаОглянуться(who, ночь);
             this.черезПлечо(who);
          } else {
             Sights.Приметное вещь = this.приметное(who, ночь);
             double весПримет = вещь == null ? (double)0.0F : (double)5.0F * this.заметно(who, вещь.где()) * (this.давно(who, вещь.вид()) ? (double)1.5F : (double)1.0F);
-            double жребий = who.method_59922().method_43058() * (весПримет + (double)3.0F + (double)2.0F);
+            double жребий = who.getRandom().nextDouble() * (весПримет + (double)3.0F + (double)2.0F);
             if (жребий < весПримет) {
                this.наПриметное(who, вещь);
             } else if (!(жребий < весПримет + (double)3.0F) || who.враги().настороже() || !this.вдаль(who)) {
@@ -189,23 +190,23 @@ final class Survey {
          }
       }
 
-      double даль = (double)2.0F + who.method_59922().method_43058() * (double)2.0F;
+      double даль = (double)2.0F + who.getRandom().nextDouble() * (double)2.0F;
       double угол = Math.toRadians((double)поворот);
-      class_243 куда = who.method_19538().method_1031(-Math.sin(угол) * даль, 0.1, Math.cos(угол) * даль);
+      Vec3 куда = who.position().add(-Math.sin(угол) * даль, 0.1, Math.cos(угол) * даль);
       this.туда(who, куда, this.длина(who, 25, 50), "под ноги", true);
    }
 
    private boolean вдаль(BoryaEntity who) {
       for(int попытка = 0; попытка < 4; ++попытка) {
          float поворот = this.опора(who) + this.вбок(who);
-         float наклон = this.держитНаклон - who.method_59922().method_43057() * 4.0F;
-         class_243 сторона = class_243.method_1030(наклон, поворот);
+         float наклон = this.держитНаклон - who.getRandom().nextFloat() * 4.0F;
+         Vec3 сторона = Vec3.directionFromRotation(наклон, поворот);
          if (Sights.открыто(who, сторона, (double)12.0F)) {
             int всего;
-            if (who.method_59922().method_43057() < 0.35F) {
+            if (who.getRandom().nextFloat() < 0.35F) {
                int точек = this.between(who, 3, 5);
-               float шаг = 6.0F + who.method_59922().method_43057() * 3.0F;
-               if (who.method_59922().method_43056()) {
+               float шаг = 6.0F + who.getRandom().nextFloat() * 3.0F;
+               if (who.getRandom().nextBoolean()) {
                   шаг = -шаг;
                }
 
@@ -221,10 +222,10 @@ final class Survey {
                всего = первая + (точек - 1) * 14;
             } else {
                всего = this.длина(who, 50, 100);
-               this.туда(who, who.method_33571().method_1019(сторона.method_1021((double)32.0F)), всего, "вдаль", true);
+               this.туда(who, who.getEyePosition().add(сторона.scale((double)32.0F)), всего, "вдаль", true);
             }
 
-            if (who.method_59922().method_43057() < 0.3F) {
+            if (who.getRandom().nextFloat() < 0.3F) {
                this.прищуриться(who, всего);
             }
 
@@ -235,17 +236,17 @@ final class Survey {
       return false;
    }
 
-   private class_243 вдаль(BoryaEntity who, float наклон, float поворот) {
-      return who.method_33571().method_1019(class_243.method_1030(наклон, поворот).method_1021((double)32.0F));
+   private Vec3 вдаль(BoryaEntity who, float наклон, float поворот) {
+      return who.getEyePosition().add(Vec3.directionFromRotation(наклон, поворот).scale((double)32.0F));
    }
 
    private void черезПлечо(BoryaEntity who) {
       Sights.Приметное сзади = this.сзади(who);
       if (сзади != null) {
          int сколько = this.between(who, 20, 35) + 10;
-         this.видел.put(сзади.где().method_10063(), who.field_6012 + 600);
-         this.видПоследний.put(сзади.вид(), who.field_6012);
-         this.туда(who, class_243.method_24953(сзади.где()), сколько, "через плечо " + сзади.вид().словами, false);
+         this.видел.put(сзади.где().asLong(), who.tickCount + 600);
+         this.видПоследний.put(сзади.вид(), who.tickCount);
+         this.туда(who, Vec3.atCenterOf(сзади.где()), сколько, "через плечо " + сзади.вид().словами, false);
          this.оглядывается = true;
          if (сзади.вид() == Sights.Примета.ВОДА) {
             this.прищуриться(who, сколько);
@@ -253,9 +254,9 @@ final class Survey {
 
       } else {
          for(int попытка = 0; попытка < 4; ++попытка) {
-            float поворот = who.field_6283 + 180.0F + (who.method_59922().method_43057() * 2.0F - 1.0F) * 40.0F;
+            float поворот = who.yBodyRot + 180.0F + (who.getRandom().nextFloat() * 2.0F - 1.0F) * 40.0F;
             if (!(this.открыто(who, поворот) < (double)2.0F)) {
-               class_243 куда = who.method_33571().method_1019(class_243.method_1030(0.0F, поворот).method_1021((double)8.0F));
+               Vec3 куда = who.getEyePosition().add(Vec3.directionFromRotation(0.0F, поворот).scale((double)8.0F));
                this.туда(who, куда, this.between(who, 20, 35), "через плечо", false);
                this.оглядывается = true;
                return;
@@ -271,14 +272,14 @@ final class Survey {
       List<Sights.Приметное> можно = new ArrayList();
 
       for(Sights.Приметное вещь : this.приметы) {
-         Integer до = (Integer)this.видел.get(вещь.где().method_10063());
-         if ((до == null || до <= who.field_6012) && !(this.наВиду(who, вещь.где()) > 0.15) && вещь.вид() != Sights.Примета.ЛИСТВА) {
+         Integer до = (Integer)this.видел.get(вещь.где().asLong());
+         if ((до == null || до <= who.tickCount) && !(this.наВиду(who, вещь.где()) > 0.15) && вещь.вид() != Sights.Примета.ЛИСТВА) {
             можно.add(вещь);
          }
       }
 
       for(int попытка = 0; попытка < 6 && !можно.isEmpty(); ++попытка) {
-         Sights.Приметное вещь = (Sights.Приметное)можно.remove(who.method_59922().method_43048(можно.size()));
+         Sights.Приметное вещь = (Sights.Приметное)можно.remove(who.getRandom().nextInt(можно.size()));
          if (Sights.видноКлетку(who, вещь.где())) {
             return вещь;
          }
@@ -288,25 +289,25 @@ final class Survey {
    }
 
    private void наПриметное(BoryaEntity who, Sights.Приметное вещь) {
-      class_2338 где = вещь.где();
-      class_243 куда;
+      BlockPos где = вещь.где();
+      Vec3 куда;
       int сколько;
       switch (вещь.вид()) {
          case ВОДА:
-            куда = new class_243((double)где.method_10263() + (double)0.5F, (double)где.method_10264() + 0.9, (double)где.method_10260() + (double)0.5F);
+            куда = new Vec3((double)где.getX() + (double)0.5F, (double)где.getY() + 0.9, (double)где.getZ() + (double)0.5F);
             сколько = this.длина(who, 25, 50);
             break;
          case ЛИСТВА:
-            куда = new class_243((double)где.method_10263() + (double)0.5F, (double)где.method_10264(), (double)где.method_10260() + (double)0.5F);
+            куда = new Vec3((double)где.getX() + (double)0.5F, (double)где.getY(), (double)где.getZ() + (double)0.5F);
             сколько = this.длина(who, 25, 50);
             break;
          default:
-            куда = class_243.method_24953(где);
+            куда = Vec3.atCenterOf(где);
             сколько = this.длина(who, 25, 70);
       }
 
-      this.видел.put(где.method_10063(), who.field_6012 + 600);
-      this.видПоследний.put(вещь.вид(), who.field_6012);
+      this.видел.put(где.asLong(), who.tickCount + 600);
+      this.видПоследний.put(вещь.вид(), who.tickCount);
       this.туда(who, куда, сколько, вещь.вид().словами, true);
       if (вещь.вид() == Sights.Примета.ВОДА) {
          this.прищуриться(who, сколько);
@@ -318,12 +319,12 @@ final class Survey {
       this.искать(who);
       List<Sights.Приметное> можно = new ArrayList();
       List<Double> веса = new ArrayList();
-      double глазаВысота = who.method_23320();
+      double глазаВысота = who.getEyeY();
 
       for(Sights.Приметное вещь : this.приметы) {
-         Integer до = (Integer)this.видел.get(вещь.где().method_10063());
-         if ((до == null || до <= who.field_6012) && (вещь.вид() != Sights.Примета.ЛИСТВА || !((double)вещь.где().method_10264() < глазаВысота + (double)1.0F)) && (вещь.вид() != Sights.Примета.ВОДА || who.method_37908().method_8316(вещь.где().method_10084()).method_15769())) {
-            double даль = Math.sqrt(вещь.где().method_19770(who.method_33571()));
+         Integer до = (Integer)this.видел.get(вещь.где().asLong());
+         if ((до == null || до <= who.tickCount) && (вещь.вид() != Sights.Примета.ЛИСТВА || !((double)вещь.где().getY() < глазаВысота + (double)1.0F)) && (вещь.вид() != Sights.Примета.ВОДА || who.level().getFluidState(вещь.где().above()).isEmpty())) {
+            double даль = Math.sqrt(вещь.где().distToCenterSqr(who.getEyePosition()));
             можно.add(вещь);
             веса.add(this.вес(вещь.вид(), ночь) / ((double)1.0F + даль / (double)6.0F) * this.наВиду(who, вещь.где()) * (this.давно(who, вещь.вид()) ? (double)2.0F : (double)1.0F));
          }
@@ -341,11 +342,11 @@ final class Survey {
       return null;
    }
 
-   private double наВиду(BoryaEntity who, class_2338 где) {
-      double dx = (double)где.method_10263() + (double)0.5F - who.method_23317();
-      double dz = (double)где.method_10260() + (double)0.5F - who.method_23321();
+   private double наВиду(BoryaEntity who, BlockPos где) {
+      double dx = (double)где.getX() + (double)0.5F - who.getX();
+      double dz = (double)где.getZ() + (double)0.5F - who.getZ();
       float туда = (float)(Math.toDegrees(Math.atan2(dz, dx)) - (double)90.0F);
-      float угол = Math.abs(class_3532.method_15393(туда - this.опора(who)));
+      float угол = Math.abs(Mth.wrapDegrees(туда - this.опора(who)));
       if (угол <= 25.0F) {
          return (double)3.0F;
       } else {
@@ -355,10 +356,10 @@ final class Survey {
 
    private boolean давно(BoryaEntity who, Sights.Примета вид) {
       Integer когда = (Integer)this.видПоследний.get(вид);
-      return когда == null || who.field_6012 - когда > 900;
+      return когда == null || who.tickCount - когда > 900;
    }
 
-   private double заметно(BoryaEntity who, class_2338 где) {
+   private double заметно(BoryaEntity who, BlockPos где) {
       double наВиду = this.наВиду(who, где);
       return наВиду >= (double)3.0F ? (double)1.0F : (наВиду >= 0.6 ? 0.4 : 0.1);
    }
@@ -388,16 +389,16 @@ final class Survey {
    }
 
    private void искать(BoryaEntity who) {
-      class_2338 здесь = who.method_24515();
-      if (who.field_6012 >= this.искатьСнова || this.искалГде == null || здесь.method_19455(this.искалГде) > 2) {
-         this.приметы = Sights.приметное(who.method_37908(), who, 12, 6, who.method_59922());
-         this.искатьСнова = who.field_6012 + 40;
+      BlockPos здесь = who.blockPosition();
+      if (who.tickCount >= this.искатьСнова || this.искалГде == null || здесь.distManhattan(this.искалГде) > 2) {
+         this.приметы = Sights.приметное(who.level(), who, 12, 6, who.getRandom());
+         this.искатьСнова = who.tickCount + 40;
          this.искалГде = здесь;
-         this.видел.values().removeIf((до) -> до <= who.field_6012);
+         this.видел.values().removeIf((до) -> до <= who.tickCount);
       }
    }
 
-   private void туда(BoryaEntity who, class_243 куда, int тиков, String что, boolean глазами) {
+   private void туда(BoryaEntity who, Vec3 куда, int тиков, String что, boolean глазами) {
       this.точка = куда;
       this.left = Math.max(1, тиков);
       this.что = что;
@@ -448,7 +449,7 @@ final class Survey {
    }
 
    private float опора(BoryaEntity who) {
-      return who.field_6283 + this.держитВбок;
+      return who.yBodyRot + this.держитВбок;
    }
 
    private void новаяСторона(BoryaEntity who) {
@@ -458,9 +459,9 @@ final class Survey {
       double дальше = (double)-1.0F;
 
       for(int попытка = 0; попытка < 8; ++попытка) {
-         float угол = 20.0F + who.method_59922().method_43057() * 40.0F;
-         float можно = who.method_59922().method_43056() ? угол : -угол;
-         double даль = this.открыто(who, who.field_6283 + можно);
+         float угол = 20.0F + who.getRandom().nextFloat() * 40.0F;
+         float можно = who.getRandom().nextBoolean() ? угол : -угол;
+         double даль = this.открыто(who, who.yBodyRot + можно);
          if (даль >= (double)2.0F) {
             if (Math.abs(можно - this.держитВбок) >= 15.0F) {
                вбок = можно;
@@ -482,30 +483,30 @@ final class Survey {
          вбок = Float.isNaN(рядом) ? дальшеВбок : рядом;
       }
 
-      float r = who.method_59922().method_43057();
-      float наклон = 5.0F + who.method_59922().method_43057() * 15.0F;
+      float r = who.getRandom().nextFloat();
+      float наклон = 5.0F + who.getRandom().nextFloat() * 15.0F;
       this.держитВбок = вбок;
       this.держитНаклон = r < 0.3F ? -наклон : (r < 0.6F ? наклон : 0.0F);
-      this.держитДо = who.field_6012 + this.between(who, 40, 100);
+      this.держитДо = who.tickCount + this.between(who, 40, 100);
       this.досмотрел(who);
       this.пауза = 0;
-      class_243 куда = who.method_33571().method_1019(class_243.method_1030(this.держитНаклон, this.опора(who)).method_1021((double)8.0F));
+      Vec3 куда = who.getEyePosition().add(Vec3.directionFromRotation(this.держитНаклон, this.опора(who)).scale((double)8.0F));
       this.туда(who, куда, this.between(who, 20, 35), "по сторонам", false);
    }
 
    private double открыто(BoryaEntity who, float поворот) {
-      return Sights.открытоНа(who, class_243.method_1030(0.0F, поворот), (double)12.0F);
+      return Sights.открытоНа(who, Vec3.directionFromRotation(0.0F, поворот), (double)12.0F);
    }
 
    private boolean отСтены(BoryaEntity who) {
-      if (this.открыто(who, who.field_6283) >= (double)2.0F) {
+      if (this.открыто(who, who.yBodyRot) >= (double)2.0F) {
          return false;
       } else {
          double[] даль = new double[16];
          double дальше = (double)0.0F;
 
          for(int i = 1; i < 16; ++i) {
-            даль[i] = this.открыто(who, who.field_6283 + (float)i * 360.0F / 16.0F);
+            даль[i] = this.открыто(who, who.yBodyRot + (float)i * 360.0F / 16.0F);
             дальше = Math.max(дальше, даль[i]);
          }
 
@@ -520,36 +521,36 @@ final class Survey {
                }
             }
 
-            float поворот = who.field_6283 + (float)лучше * 360.0F / 16.0F;
-            class_243 куда = who.method_33571().method_1019(class_243.method_1030(0.0F, поворот).method_1021((double)8.0F));
+            float поворот = who.yBodyRot + (float)лучше * 360.0F / 16.0F;
+            Vec3 куда = who.getEyePosition().add(Vec3.directionFromRotation(0.0F, поворот).scale((double)8.0F));
             this.держитВбок = 0.0F;
             this.держитНаклон = 0.0F;
             this.отворачивается = true;
-            this.отворачиваетсяС = who.field_6012;
+            this.отворачиваетсяС = who.tickCount;
             this.туда(who, куда, 60, "отворачивается от стены", false);
-            McFriend.LOGGER.info("Боря: встал лицом к стене ({} бл) — поворачиваюсь на {}°, там открыто на {} бл", new Object[]{String.format(Locale.ROOT, "%.1f", this.открыто(who, who.field_6283)), Math.round(class_3532.method_15393((float)лучше * 360.0F / 16.0F)), String.format(Locale.ROOT, "%.0f", даль[лучше])});
+            McFriend.LOGGER.info("Боря: встал лицом к стене ({} бл) — поворачиваюсь на {}°, там открыто на {} бл", new Object[]{String.format(Locale.ROOT, "%.1f", this.открыто(who, who.yBodyRot)), Math.round(Mth.wrapDegrees((float)лучше * 360.0F / 16.0F)), String.format(Locale.ROOT, "%.0f", даль[лучше])});
             return true;
          }
       }
    }
 
    private boolean отвернулся(BoryaEntity who) {
-      if (this.точка != null && who.field_6012 - this.отворачиваетсяС < 60) {
-         return Gaze.вбокДо(who, this.точка) <= (double)10.0F && Math.abs(class_3532.method_15393(who.method_5791() - who.field_6283)) <= 10.0F;
+      if (this.точка != null && who.tickCount - this.отворачиваетсяС < 60) {
+         return Gaze.вбокДо(who, this.точка) <= (double)10.0F && Math.abs(Mth.wrapDegrees(who.getYHeadRot() - who.yBodyRot)) <= 10.0F;
       } else {
          return true;
       }
    }
 
    private float вбок(BoryaEntity who) {
-      float размах = who.method_59922().method_43057() < 0.8F ? 20.0F : 55.0F;
-      return (who.method_59922().method_43057() * 2.0F - 1.0F) * размах;
+      float размах = who.getRandom().nextFloat() < 0.8F ? 20.0F : 55.0F;
+      return (who.getRandom().nextFloat() * 2.0F - 1.0F) * размах;
    }
 
    private int длина(BoryaEntity who, int от, int до) {
-      double r = who.method_59922().method_43058();
+      double r = who.getRandom().nextDouble();
       int сколько = от + (int)Math.round((double)(до - от) * r * r);
-      return who.method_59922().method_43057() < 0.08F ? сколько * 2 : сколько;
+      return who.getRandom().nextFloat() < 0.08F ? сколько * 2 : сколько;
    }
 
    private int когдаОглянуться(BoryaEntity who, boolean ночь) {
@@ -564,7 +565,7 @@ final class Survey {
          всего += в;
       }
 
-      double r = who.method_59922().method_43058() * всего;
+      double r = who.getRandom().nextDouble() * всего;
 
       for(int i = 0; i < веса.size(); ++i) {
          r -= (Double)веса.get(i);
@@ -577,6 +578,6 @@ final class Survey {
    }
 
    private int between(BoryaEntity who, int least, int most) {
-      return least + who.method_59922().method_43048(most - least + 1);
+      return least + who.getRandom().nextInt(most - least + 1);
    }
 }

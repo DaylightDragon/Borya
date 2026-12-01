@@ -1,101 +1,101 @@
 package net.donila.friend.okno;
 
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.core.Direction;
+
+
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.mixin.SynchedEntityDataAccess;
-import net.minecraft.class_1268;
-import net.minecraft.class_1304;
-import net.minecraft.class_1799;
-import net.minecraft.class_2350;
-import net.minecraft.class_2945;
-import net.minecraft.class_8710;
-import net.minecraft.class_9129;
-import net.minecraft.class_9139;
-import net.minecraft.class_2945.class_7834;
-
-public record ОкноБориФигура(int боря, double x, double y, double z, int тик, List<class_2945.class_7834<?>> числа, List<class_1799> вещи, float замах, boolean правой, int боль, int смерть, float плавает, boolean вВоде, int тянет, int кровать, float поворот, float наклон, float тело, float голова) implements class_8710 {
-   public static final class_8710.class_9154<ОкноБориФигура> TYPE = new class_8710.class_9154(McFriend.id("borya_window_figure"));
-   public static final class_9139<class_9129, ОкноБориФигура> CODEC = class_9139.method_56437(ОкноБориФигура::записать, ОкноБориФигура::прочитать);
-   public static final List<class_1304> МЕСТА;
+public record ОкноБориФигура(int боря, double x, double y, double z, int тик, List<SynchedEntityData.DataValue<?>> числа, List<ItemStack> вещи, float замах, boolean правой, int боль, int смерть, float плавает, boolean вВоде, int тянет, int кровать, float поворот, float наклон, float тело, float голова) implements CustomPacketPayload {
+   public static final CustomPacketPayload.Type<ОкноБориФигура> TYPE = new CustomPacketPayload.Type(McFriend.id("borya_window_figure"));
+   public static final StreamCodec<RegistryFriendlyByteBuf, ОкноБориФигура> CODEC = StreamCodec.of(ОкноБориФигура::записать, ОкноБориФигура::прочитать);
+   public static final List<EquipmentSlot> МЕСТА;
    private static final int КОНЕЦ = 255;
 
    public static ОкноБориФигура из(BoryaEntity б) {
-      List<class_2945.class_7834<?>> числа = new ArrayList();
+      List<SynchedEntityData.DataValue<?>> числа = new ArrayList();
 
-      for(class_2945.class_2946<?> ч : ((SynchedEntityDataAccess)б.method_5841()).mcfriend$все()) {
+      for(SynchedEntityData.DataItem<?> ч : ((SynchedEntityDataAccess)б.getEntityData()).mcfriend$все()) {
          if (ч != null) {
-            числа.add(ч.method_46359());
+            числа.add(ч.value());
          }
       }
 
-      List<class_1799> вещи = new ArrayList(МЕСТА.size());
+      List<ItemStack> вещи = new ArrayList(МЕСТА.size());
 
-      for(class_1304 место : МЕСТА) {
-         вещи.add(б.method_6118(место).method_7972());
+      for(EquipmentSlot место : МЕСТА) {
+         вещи.add(б.getItemBySlot(место).copy());
       }
 
-      class_2350 кровать = б.method_18401();
-      return new ОкноБориФигура(б.method_5628(), б.method_23317(), б.method_23318(), б.method_23321(), б.field_6012, числа, вещи, б.field_6251, б.field_6266 != class_1268.field_5810, б.field_6235, б.field_6213, б.method_6024(1.0F), б.method_5799(), б.method_6014(), кровать == null ? -1 : кровать.method_10161(), б.method_36454(), б.method_36455(), б.field_6283, б.field_6241);
+      Direction кровать = б.getBedOrientation();
+      return new ОкноБориФигура(б.getId(), б.getX(), б.getY(), б.getZ(), б.tickCount, числа, вещи, б.attackAnim, б.swingingArm != InteractionHand.OFF_HAND, б.hurtTime, б.deathTime, б.getSwimAmount(1.0F), б.isInWater(), б.getUseItemRemainingTicks(), кровать == null ? -1 : кровать.get2DDataValue(), б.getYRot(), б.getXRot(), б.yBodyRot, б.yHeadRot);
    }
 
-   private static void записать(class_9129 buf, ОкноБориФигура ф) {
-      buf.method_10804(ф.боря);
-      buf.method_52940(ф.x);
-      buf.method_52940(ф.y);
-      buf.method_52940(ф.z);
-      buf.method_10804(ф.тик);
+   private static void записать(RegistryFriendlyByteBuf buf, ОкноБориФигура ф) {
+      buf.writeVarInt(ф.боря);
+      buf.writeDouble(ф.x);
+      buf.writeDouble(ф.y);
+      buf.writeDouble(ф.z);
+      buf.writeVarInt(ф.тик);
 
-      for(class_2945.class_7834<?> ч : ф.числа) {
-         ч.method_46361(buf);
+      for(SynchedEntityData.DataValue<?> ч : ф.числа) {
+         ч.write(buf);
       }
 
-      buf.method_52997(255);
+      buf.writeByte(255);
 
-      for(class_1799 вещь : ф.вещи) {
-         class_1799.field_49268.encode(buf, вещь);
+      for(ItemStack вещь : ф.вещи) {
+         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, вещь);
       }
 
-      buf.method_52941(ф.замах);
-      buf.method_52964(ф.правой);
-      buf.method_10804(ф.боль);
-      buf.method_10804(ф.смерть);
-      buf.method_52941(ф.плавает);
-      buf.method_52964(ф.вВоде);
-      buf.method_10804(ф.тянет);
-      buf.method_52997(ф.кровать + 1);
-      buf.method_52941(ф.поворот);
-      buf.method_52941(ф.наклон);
-      buf.method_52941(ф.тело);
-      buf.method_52941(ф.голова);
+      buf.writeFloat(ф.замах);
+      buf.writeBoolean(ф.правой);
+      buf.writeVarInt(ф.боль);
+      buf.writeVarInt(ф.смерть);
+      buf.writeFloat(ф.плавает);
+      buf.writeBoolean(ф.вВоде);
+      buf.writeVarInt(ф.тянет);
+      buf.writeByte(ф.кровать + 1);
+      buf.writeFloat(ф.поворот);
+      buf.writeFloat(ф.наклон);
+      buf.writeFloat(ф.тело);
+      buf.writeFloat(ф.голова);
    }
 
-   private static ОкноБориФигура прочитать(class_9129 buf) {
-      int боря = buf.method_10816();
+   private static ОкноБориФигура прочитать(RegistryFriendlyByteBuf buf) {
+      int боря = buf.readVarInt();
       double x = buf.readDouble();
       double y = buf.readDouble();
       double z = buf.readDouble();
-      int тик = buf.method_10816();
-      List<class_2945.class_7834<?>> числа = new ArrayList();
+      int тик = buf.readVarInt();
+      List<SynchedEntityData.DataValue<?>> числа = new ArrayList();
 
       for(int номер = buf.readUnsignedByte(); номер != 255; номер = buf.readUnsignedByte()) {
-         числа.add(class_7834.method_46362(buf, номер));
+         числа.add(SynchedEntityData.DataValue.read(buf, номер));
       }
 
-      List<class_1799> вещи = new ArrayList(МЕСТА.size());
+      List<ItemStack> вещи = new ArrayList(МЕСТА.size());
 
       for(int i = 0; i < МЕСТА.size(); ++i) {
-         вещи.add((class_1799)class_1799.field_49268.decode(buf));
+         вещи.add((ItemStack)ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
       }
 
       float замах = buf.readFloat();
       boolean правой = buf.readBoolean();
-      int боль = buf.method_10816();
-      int смерть = buf.method_10816();
+      int боль = buf.readVarInt();
+      int смерть = buf.readVarInt();
       float плавает = buf.readFloat();
       boolean вВоде = buf.readBoolean();
-      int тянет = buf.method_10816();
+      int тянет = buf.readVarInt();
       int кровать = buf.readByte() - 1;
       float поворот = buf.readFloat();
       float наклон = buf.readFloat();
@@ -104,11 +104,11 @@ public record ОкноБориФигура(int боря, double x, double y, dou
       return new ОкноБориФигура(боря, x, y, z, тик, числа, вещи, замах, правой, боль, смерть, плавает, вВоде, тянет, кровать, поворот, наклон, тело, голова);
    }
 
-   public class_8710.class_9154<? extends class_8710> method_56479() {
+   public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
       return TYPE;
    }
 
    static {
-      МЕСТА = List.of(class_1304.field_6173, class_1304.field_6171, class_1304.field_6166, class_1304.field_6172, class_1304.field_6174, class_1304.field_6169);
+      МЕСТА = List.of(EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD);
    }
 }

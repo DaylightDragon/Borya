@@ -1,13 +1,14 @@
 package net.donila.friend.move;
 
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+
+
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.donila.friend.McFriend;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-
 public final class Thinker {
    private static final ExecutorService POOL = Executors.newFixedThreadPool(Math.max(1, Integer.getInteger("mcfriend.thinkers", 1)), (job) -> {
       Thread thread = new Thread(job, "Ходок: поиск пути");
@@ -27,7 +28,7 @@ public final class Thinker {
    private static final int РАБОТА_КУСОК = 250;
    private final Router.Search search;
    private final Snapshot world;
-   private final class_2338 from;
+   private final BlockPos from;
    private final int chunks;
    private final double cap;
    private final boolean aiming;
@@ -39,7 +40,7 @@ public final class Thinker {
    private volatile String chose = "";
    private static final double STICKY = (double)0.5F;
 
-   private Thinker(Router.Search search, Snapshot world, class_2338 from, int chunks, double cap, boolean aiming) {
+   private Thinker(Router.Search search, Snapshot world, BlockPos from, int chunks, double cap, boolean aiming) {
       this.search = search;
       this.world = world;
       this.from = from;
@@ -48,23 +49,23 @@ public final class Thinker {
       this.aiming = aiming;
    }
 
-   public static Thinker start(class_1937 level, class_2338 from, class_2338 goal, Moves.Body body, double cap, boolean aiming) {
+   public static Thinker start(Level level, BlockPos from, BlockPos goal, Moves.Body body, double cap, boolean aiming) {
       return start(level, from, goal, body, cap, aiming, Set.of());
    }
 
-   public static Thinker start(class_1937 level, class_2338 from, class_2338 goal, Moves.Body body, double cap, boolean aiming, Set<class_2338> sticky) {
+   public static Thinker start(Level level, BlockPos from, BlockPos goal, Moves.Body body, double cap, boolean aiming, Set<BlockPos> sticky) {
       return start(level, from, goal, body, cap, aiming, sticky, Set.of());
    }
 
-   public static Thinker start(class_1937 level, class_2338 from, class_2338 goal, Moves.Body body, double cap, boolean aiming, Set<class_2338> sticky, Set<Router.Leap> banned) {
+   public static Thinker start(Level level, BlockPos from, BlockPos goal, Moves.Body body, double cap, boolean aiming, Set<BlockPos> sticky, Set<Router.Leap> banned) {
       return start(level, from, goal, body, cap, aiming, sticky, banned, Set.of(), Set.of());
    }
 
-   public static Thinker start(class_1937 level, class_2338 from, class_2338 goal, Moves.Body body, double cap, boolean aiming, Set<class_2338> sticky, Set<Router.Leap> banned, Set<class_2338> gone, Set<class_2338> put) {
+   public static Thinker start(Level level, BlockPos from, BlockPos goal, Moves.Body body, double cap, boolean aiming, Set<BlockPos> sticky, Set<Router.Leap> banned, Set<BlockPos> gone, Set<BlockPos> put) {
       return start(level, from, goal, body, cap, aiming, sticky, banned, gone, put, Set.of());
    }
 
-   public static Thinker start(class_1937 level, class_2338 from, class_2338 goal, Moves.Body body, double cap, boolean aiming, Set<class_2338> sticky, Set<Router.Leap> banned, Set<class_2338> gone, Set<class_2338> put, Set<class_2338> dry) {
+   public static Thinker start(Level level, BlockPos from, BlockPos goal, Moves.Body body, double cap, boolean aiming, Set<BlockPos> sticky, Set<Router.Leap> banned, Set<BlockPos> gone, Set<BlockPos> put, Set<BlockPos> dry) {
       Snapshot world = Snapshot.around(level, from, 160);
       Router.Search search = Router.begin(world, from, goal, body);
       if (!gone.isEmpty() || !put.isEmpty() || !dry.isEmpty()) {
@@ -183,7 +184,7 @@ public final class Thinker {
       return this.answer == null ? Route.NONE : this.answer;
    }
 
-   public class_2338 from() {
+   public BlockPos from() {
       return this.from;
    }
 

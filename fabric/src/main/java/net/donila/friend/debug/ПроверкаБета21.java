@@ -1,24 +1,25 @@
 package net.donila.friend.debug;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.item.Items;
+
+
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.skills.OpenSkills;
-import net.minecraft.class_1299;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
-import net.minecraft.class_3730;
-import net.minecraft.class_2902.class_2903;
-
 final class ПроверкаБета21 {
-   static final class_2338 ДОМИК = new class_2338(4423, 0, -3103);
+   static final BlockPos ДОМИК = new BlockPos(4423, 0, -3103);
    static final List<Проверка.Пункт> ЗМ = List.of(new Проверка.Пункт("Земля: в доме, места нет", "Ты в домике, Боря рядом. Земли у него нет, своего места для ямы он ещё не знает. Стой и смотри.", "Через несколько секунд говорит, что идёт за землёй, и сам выходит в дверь, не дожидаясь, пока случайно побредёт к ней. Идёт дальше 32 блоков от домика и копает там яму.", (с) -> вДоме(с, false)), new Проверка.Пункт("Земля: в доме, идёт дождь", "Ты в домике, Боря рядом. Земли у него нет, своего места он не знает. Идёт дождь, через 30 секунд кончится сам. Стой и смотри.", "Пока льёт, Боря в домике, за землёй не идёт. Дождь кончился: через несколько секунд говорит, что идёт за землёй, и выходит в дверь.", (с) -> вДоме(с, true)));
    static final List<Проверка.Пункт> МЧ = List.of(new Проверка.Пункт("Меч: с «Иди за мной» подошёл и кинул", "Нажата «Иди за мной», Боря стоит рядом. У тебя в руке каменный меч, а каменным Боря не умеет. Подойди к нему поближе и сразу кинь меч (Q).", "Берёт меч в левую руку, вытягивает руку и глядит на меч. Говорит, что таким не умеет, и на слове «Держи» кидает меч тебе. В чате: «Боря пока не умеет этим мечом».", (с) -> меч(с)));
    static final List<Проверка.Пункт> НЕ = List.of(new Проверка.Пункт("Найди еды: чуть голоден, своё не влезает", "Боря чуть голоден, в мешке у него жареная свинина, как у тебя в игре. Нажми R, «Попросить», «Найди еды». Смотри.", "Отвечает, что сходит, и сразу несёт тебе свинину из мешка: «держи, принёс.» На месте не стоит. Сам свинину не ест: она в него целиком не влезает.", (с) -> ПроверкаГолод.голодный(с, 6.4, (б) -> {
          силы(б, (double)10.0F);
-         б.bag().method_5447(0, new class_1799(class_1802.field_8261, 8));
+         б.bag().setItem(0, new ItemStack(Items.COOKED_PORKCHOP, 8));
       })), new Проверка.Пункт("Найди еды: без сил", "Боря сыт, но очень устал. Вокруг коровы. Нажми R, «Попросить», «Найди еды». Через минуту сцена вернёт ему силы, будто он отдохнул: открой колесо снова и нажми «Найди еды» ещё раз.", "Первый раз отказывает: сил нет (фраза про усталость, лицо грустное), и никуда не идёт. В колесе «Найди еды» серая: «Боря устал». Через минуту кнопка снова белая; нажал — отвечает, что сходит, и идёт охотиться.", (с) -> ПроверкаГолод.голодный(с, (double)8.0F, (б) -> {
          силы(б, (double)2.0F);
          коровы(б);
@@ -32,12 +33,12 @@ final class ПроверкаБета21 {
    }
 
    private static Проверка.Сцена вДоме(Проверка.Сцена с, boolean дождь) {
-      class_3218 мир = с.мир;
-      int x = ДОМИК.method_10263();
-      int z = ДОМИК.method_10260();
+      ServerLevel мир = с.мир;
+      int x = ДОМИК.getX();
+      int z = ДОМИК.getZ();
       int y = ПроверкаРоща.рельеф(мир, x, z);
       с.домик(ДОМИК);
-      с.наМесте(new class_2338(x - 1, y, z + 1), -135.0F);
+      с.наМесте(new BlockPos(x - 1, y, z + 1), -135.0F);
       if (дождь) {
          погода(мир, true);
       }
@@ -45,9 +46,9 @@ final class ПроверкаБета21 {
       return с.потом((б) -> {
          ПроверкаВторой.блоки(б, 0);
          ПроверкаГолод.сытость(б, (double)10.0F);
-         б.method_5859((double)x + (double)1.5F, (double)y, (double)z - (double)0.5F);
+         б.teleportTo((double)x + (double)1.5F, (double)y, (double)z - (double)0.5F);
          if (дождь) {
-            Проверка.через(600, (б2) -> погода((class_3218)б2.method_37908(), false));
+            Проверка.через(600, (б2) -> погода((ServerLevel)б2.level(), false));
          }
 
          McFriend.LOGGER.info("ПРОВЕРКА | б21: Боря в домике {} {} {}, земли нет{}", new Object[]{x + 1, y, z - 1, дождь ? ", дождь 30 с" : ""});
@@ -60,7 +61,7 @@ final class ПроверкаБета21 {
          McFriend.LOGGER.info("ПРОВЕРКА | б21: навык каменного меча (м2) закрыл");
       }
 
-      с.ты.method_31548().method_5447(с.ты.method_31548().field_7545, new class_1799(class_1802.field_8528));
+      с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.STONE_SWORD));
       return ПроверкаГолод.голодный(с, (double)10.0F, (б) -> силы(б, (double)10.0F)).заТобой();
    }
 
@@ -69,28 +70,28 @@ final class ПроверкаБета21 {
    }
 
    private static void коровы(BoryaEntity б) {
-      class_3218 мир = (class_3218)б.method_37908();
+      ServerLevel мир = (ServerLevel)б.level();
       int[][] где = new int[][]{{-10, 2}, {-12, -4}, {-14, 6}, {-9, -8}, {-16, 0}};
 
       for(int[] к : где) {
-         int x = б.method_31477() + к[0];
-         int z = б.method_31479() + к[1];
-         int y = мир.method_8624(class_2903.field_13203, x, z);
-         class_1299.field_6085.method_47821(мир, new class_2338(x, y, z), class_3730.field_16462);
+         int x = б.getBlockX() + к[0];
+         int z = б.getBlockZ() + к[1];
+         int y = мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+         EntityType.COW.spawn(мир, new BlockPos(x, y, z), MobSpawnType.COMMAND);
       }
 
    }
 
-   private static void погода(class_3218 мир, boolean льёт) {
-      class_3218 верх = мир.method_8503().method_30002();
+   private static void погода(ServerLevel мир, boolean льёт) {
+      ServerLevel верх = мир.getServer().overworld();
       if (льёт) {
-         верх.method_27910(0, 24000, true, false);
+         верх.setWeatherParameters(0, 24000, true, false);
       } else {
-         верх.method_27910(24000, 0, false, false);
-         верх.method_8519(0.0F);
+         верх.setWeatherParameters(24000, 0, false, false);
+         верх.setRainLevel(0.0F);
       }
 
-      Проверка.погодаТебе(мир.method_8503(), льёт);
+      Проверка.погодаТебе(мир.getServer(), льёт);
       McFriend.LOGGER.info("ПРОВЕРКА | б21: дождь {}", льёт ? "пошёл" : "кончился");
    }
 }

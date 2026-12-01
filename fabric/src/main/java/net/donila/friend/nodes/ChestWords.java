@@ -1,5 +1,13 @@
 package net.donila.friend.nodes;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.Container;
+
+
 import java.util.Set;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
@@ -8,13 +16,6 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.place.Book;
 import net.donila.friend.task.Gaze;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1799;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-
 final class ChestWords {
    static final String FULL = "полон";
    static final String UNREACHABLE = "не подойти";
@@ -31,12 +32,12 @@ final class ChestWords {
    private ChestWords() {
    }
 
-   private static class_243 centre(class_2338 chest) {
-      return class_243.method_24953(chest);
+   private static Vec3 centre(BlockPos chest) {
+      return Vec3.atCenterOf(chest);
    }
 
-   static class_2338 where(BoryaEntity who, class_3218 level, class_2338 chest) {
-      class_2338 best = null;
+   static BlockPos where(BoryaEntity who, ServerLevel level, BlockPos chest) {
+      BlockPos best = null;
       double closest = Double.MAX_VALUE;
 
       for(int dx = -2; dx <= 2; ++dx) {
@@ -44,11 +45,11 @@ final class ChestWords {
             int flat = dx * dx + dz * dz;
             if (flat >= 1 && flat <= 4) {
                for(int dy = -3; dy <= 3; ++dy) {
-                  class_2338 spot = chest.method_10069(dx, dy, dz);
-                  if (Terrain.standable(level, spot, (double)who.method_17682())) {
-                     class_243 eyes = new class_243((double)spot.method_10263() + (double)0.5F, (double)((float)spot.method_10264() + who.method_5751()), (double)spot.method_10260() + (double)0.5F);
+                  BlockPos spot = chest.offset(dx, dy, dz);
+                  if (Terrain.standable(level, spot, (double)who.getBbHeight())) {
+                     Vec3 eyes = new Vec3((double)spot.getX() + (double)0.5F, (double)((float)spot.getY() + who.getEyeHeight()), (double)spot.getZ() + (double)0.5F);
                      if (Box.visible(level, eyes, chest)) {
-                        double away = spot.method_10262(who.method_24515());
+                        double away = spot.distSqr(who.blockPosition());
                         if (away < closest) {
                            closest = away;
                            best = spot;
@@ -74,10 +75,10 @@ final class ChestWords {
          if (run.chest != null) {
             return "да";
          } else {
-            class_3218 level = run.level;
+            ServerLevel level = run.level;
             Book book = Book.of(level);
-            long now = level.method_8510();
-            run.chest = book.nearestOwn(run.who.method_24515(), this.within, (where) -> !book.found(where, "полон", now) && !book.found(where, "не подойти", now) && Box.at(level, where) != null);
+            long now = level.getGameTime();
+            run.chest = book.nearestOwn(run.who.blockPosition(), this.within, (where) -> !book.found(where, "полон", now) && !book.found(where, "не подойти", now) && Box.at(level, where) != null);
             return run.chest != null ? "да" : "нет";
          }
       }
@@ -87,7 +88,7 @@ final class ChestWords {
       private int trip = -1;
       private int walked;
       private boolean failed;
-      private class_243 взгляд;
+      private Vec3 взгляд;
 
       public Step start(Run run) {
          this.trip = -1;
@@ -126,17 +127,17 @@ final class ChestWords {
             Gaze.отпустить(run.who, this.взгляд);
             return Step.done("не дошёл");
          } else {
-            class_2338 chest = run.chest;
+            BlockPos chest = run.chest;
             BoryaEntity who = run.who;
-            class_3218 level = run.level;
+            ServerLevel level = run.level;
             if (chest == null) {
                Gaze.отпустить(who, this.взгляд);
                return Step.done("не дошёл");
             } else {
                Gaze.глазами(who, ChestWords.centre(chest));
                this.взгляд = who.eyes().точка();
-               boolean close = who.method_5707(ChestWords.centre(chest)) <= (double)12.25F;
-               if (close && Box.visible(level, who.method_33571(), chest)) {
+               boolean close = who.distanceToSqr(ChestWords.centre(chest)) <= (double)12.25F;
+               if (close && Box.visible(level, who.getEyePosition(), chest)) {
                   if (this.mine(who)) {
                      who.stop();
                   }
@@ -146,14 +147,14 @@ final class ChestWords {
                   if (++this.walked <= 1200) {
                      return Step.RUNNING;
                   } else {
-                     McFriend.LOGGER.info("Боря: до сундука в {} не дойти", chest.method_23854());
+                     McFriend.LOGGER.info("Боря: до сундука в {} не дойти", chest.toShortString());
                      this.skip(run, chest);
                      return Step.RUNNING;
                   }
                } else {
-                  class_2338 spot = ChestWords.where(who, level, chest);
+                  BlockPos spot = ChestWords.where(who, level, chest);
                   if (spot == null) {
-                     McFriend.LOGGER.info("Боря: к сундуку в {} не подойти так, чтобы достать", chest.method_23854());
+                     McFriend.LOGGER.info("Боря: к сундуку в {} не подойти так, чтобы достать", chest.toShortString());
                      this.skip(run, chest);
                      return Step.RUNNING;
                   } else {
@@ -167,22 +168,22 @@ final class ChestWords {
          }
       }
 
-      private void skip(Run run, class_2338 chest) {
-         Book.of(run.level).looked(chest, Set.of("не подойти"), run.level.method_8510());
+      private void skip(Run run, BlockPos chest) {
+         Book.of(run.level).looked(chest, Set.of("не подойти"), run.level.getGameTime());
          run.chest = null;
          this.failed = true;
       }
    }
 
    static final class Put implements Action {
-      private final Predicate<class_1799> rule;
+      private final Predicate<ItemStack> rule;
       private Phase phase;
-      private class_2338 chest;
+      private BlockPos chest;
       private int waited;
       private boolean lifted;
       private boolean over;
 
-      Put(Predicate<class_1799> rule) {
+      Put(Predicate<ItemStack> rule) {
          this.phase = Phase.OPEN;
          this.rule = rule;
       }
@@ -207,7 +208,7 @@ final class ChestWords {
             return Step.DONE;
          } else {
             BoryaEntity who = run.who;
-            class_3218 level = run.level;
+            ServerLevel level = run.level;
             switch (this.phase.ordinal()) {
                case 0:
                   Gaze.глазами(who, ChestWords.centre(this.chest));
@@ -217,7 +218,7 @@ final class ChestWords {
                   break;
                case 1:
                   Gaze.глазами(who, ChestWords.centre(this.chest));
-                  class_1263 box = Box.at(level, this.chest);
+                  Container box = Box.at(level, this.chest);
                   if (box == null) {
                      this.shut(level);
                      this.finish(run);
@@ -225,14 +226,14 @@ final class ChestWords {
                      this.waited = 0;
                      int put = Box.moveOne(who.bag(), box, this.rule);
                      if (put > 0) {
-                        who.method_6104(class_1268.field_5808);
-                        McFriend.LOGGER.info("Боря: убрал {} в сундук {}", put, this.chest.method_23854());
+                        who.swing(InteractionHand.MAIN_HAND);
+                        McFriend.LOGGER.info("Боря: убрал {} в сундук {}", put, this.chest.toShortString());
                         if (Box.has(who.bag(), this.rule)) {
                            break;
                         }
                      } else {
-                        McFriend.LOGGER.info("Боря: сундук {} полон", this.chest.method_23854());
-                        Book.of(level).looked(this.chest, Set.of("полон"), level.method_8510());
+                        McFriend.LOGGER.info("Боря: сундук {} полон", this.chest.toShortString());
+                        Book.of(level).looked(this.chest, Set.of("полон"), level.getGameTime());
                      }
 
                      this.waited = 0;
@@ -279,7 +280,7 @@ final class ChestWords {
          this.over = true;
       }
 
-      private void shut(class_3218 level) {
+      private void shut(ServerLevel level) {
          if (this.lifted && this.chest != null) {
             Box.close(level, this.chest);
             this.lifted = false;
