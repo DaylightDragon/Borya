@@ -47,11 +47,11 @@ public final class ОкноБориСервер {
    public static BoryaEntity чей(ServerPlayer игрок) {
       Stream var10000 = игрок.serverLevel().getEntities(ModEntities.BORYA, (б) -> б.isAlive()).stream();
       Objects.requireNonNull(игрок);
-      BoryaEntity тут = (BoryaEntity)var10000.min(Comparator.comparingDouble(игрок::distanceToSqr)).orElse((Object)null);
+      BoryaEntity тут = (BoryaEntity)var10000.min(Comparator.<BoryaEntity>comparingDouble(игрок::distanceToSqr)).orElse((Object)null);
       if (тут == null && !ДругойМир.верхний(игрок.serverLevel())) {
          for(ServerLevel мир : игрок.server.getAllLevels()) {
             if (тут == null && ДругойМир.верхний(мир)) {
-               тут = (BoryaEntity)мир.getEntities(ModEntities.BORYA, (б) -> б.isAlive()).stream().findFirst().orElse((Object)null);
+               тут = (BoryaEntity)мир.getEntities(ModEntities.BORYA, (б) -> б.isAlive()).stream().findFirst().orElse(null);
             }
          }
       }

@@ -689,21 +689,28 @@ public final class ЗлойВШахте {
    }
 
    public static void неДобежал(BoryaEntity who, BlockPos куда) {
-      long[] было = (long[])ОТСТУПАЛ.get(who.getUUID());
-      if (было != null && куда != null) {
-         BlockPos я = who.blockPosition();
-         boolean наМесте = я.closerThan(new BlockPos((int)было[1], (int)было[2], (int)было[3]), (double)1.5F);
-         if (!наМесте && куда.closerThan(я, (double)2.5F)) {
-            было[4] = 0L;
-         } else {
-            int var10002 = было[4]++;
-            if (наМесте || было[4] >= 3L) {
-               было[4] = 0L;
-               было[5] = (long)(who.tickCount + 200);
-               McFriend.LOGGER.info("Боря: своя шахта — отступить не вышло ({}), до точки {} далеко: не отступаю, коробка тут; я в {}", new Object[]{наМесте ? "дороги бегом нет" : "не дошёл который раз", куда.toShortString(), я.toShortString()});
-            }
+      long[] было = ОТСТУПАЛ.get(who.getUUID());
+      if (было == null || куда == null) {
+         return;
+      }
 
-         }
+      BlockPos я = who.blockPosition();
+      boolean наМесте = я.closerThan(new BlockPos((int) было[1], (int) было[2], (int) было[3]), 1.5D);
+      if (!наМесте && куда.closerThan(я, 2.5D)) {
+         было[4] = 0L;
+         return;
+      }
+
+      было[4]++;
+      if (наМесте || было[4] >= 3L) {
+         было[4] = 0L;
+         было[5] = who.tickCount + 200L;
+         McFriend.LOGGER.info(
+                 "Боря: своя шахта — отступить не вышло ({}), до точки {} далеко: не отступаю, коробка тут; я в {}",
+                 наМесте ? "дороги бегом нет" : "не дошёл который раз",
+                 куда.toShortString(),
+                 я.toShortString()
+         );
       }
    }
 

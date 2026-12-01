@@ -88,9 +88,9 @@ public final class Wheel {
    }
 
    public static BoryaEntity ближний(ServerPlayer игрок) {
-      Stream var10000 = игрок.serverLevel().getEntities(ModEntities.BORYA, (б) -> б.isAlive() && б.distanceToSqr(игрок) <= (double)16384.0F).stream();
+      Stream<BoryaEntity> var10000 = игрок.serverLevel().getEntities(ModEntities.BORYA, (б) -> б.isAlive() && б.distanceToSqr(игрок) <= (double)16384.0F).stream();
       Objects.requireNonNull(игрок);
-      return (BoryaEntity)var10000.min(Comparator.comparingDouble(игрок::distanceToSqr)).orElse((Object)null);
+      return (BoryaEntity)var10000.min(Comparator.comparingDouble(игрок::distanceToSqr)).orElse(null);
    }
 
    public static BlockPos кровать(ServerPlayer игрок, long смотрю) {
@@ -435,7 +435,7 @@ public final class Wheel {
          return false;
       } else {
          BlockPos кровать = выбор.кровать() == Long.MIN_VALUE ? null : кровать(игрок, выбор.кровать());
-         WheelShow.Ответ ответ = (WheelShow.Ответ)ответы(игрок, боря, кровать).stream().filter((о) -> о.id().equals(выбор.id())).findFirst().orElse((Object)null);
+         WheelShow.Ответ ответ = (WheelShow.Ответ)ответы(игрок, боря, кровать).stream().filter((о) -> о.id().equals(выбор.id())).findFirst().orElse(null);
          if (ответ != null && ответ.можно()) {
             switch (ответ.id()) {
                case "иди":

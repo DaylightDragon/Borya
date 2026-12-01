@@ -22,7 +22,7 @@ import net.minecraft.server.MinecraftServer;
 
 public final class OwnLoading extends SavedData {
    private static final String ИМЯ = "mcfriend_own_loading";
-   public static final SavedData.Factory<OwnLoading> FACTORY = new SavedData.Factory(OwnLoading::new, OwnLoading::load, (DataFixTypes)null);
+   public static final SavedData.Factory<OwnLoading> FACTORY = new SavedData.Factory<>(OwnLoading::new, OwnLoading::load, (DataFixTypes)null);
    public static final TicketType<ChunkPos> БИЛЕТ = TicketType.create("mcfriend_borya", Comparator.comparingLong(ChunkPos::toLong));
    private static final int БУДИТЬ = 1200;
    public static final TicketType<ChunkPos> БУДИЛЬНИК = TicketType.create("mcfriend_borya_wake", Comparator.comparingLong(ChunkPos::toLong), 1200);

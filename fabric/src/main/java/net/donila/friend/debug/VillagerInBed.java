@@ -45,9 +45,9 @@ public final class VillagerInBed {
       BlockPos кровать = подПрицелом(мир, ты);
       boolean смотришь = кровать != null;
       if (кровать == null) {
-         Stream var10000 = мир.getEntitiesOfClass(BoryaEntity.class, ты.getBoundingBox().inflate((double)64.0F), LivingEntity::isAlive).stream();
+         Stream var10000 = мир.getEntitiesOfClass(BoryaEntity.class, ты.getBoundingBox().inflate(64.0D), LivingEntity::isAlive).stream();
          Objects.requireNonNull(ты);
-         BoryaEntity боря = (BoryaEntity)var10000.min(Comparator.comparingDouble(ты::distanceToSqr)).orElse((Object)null);
+         BoryaEntity боря = (BoryaEntity) var10000.min(Comparator.<BoryaEntity>comparingDouble(ты::distanceToSqr)).orElse(null);
          if (боря == null) {
             откуда.sendFailure(Component.literal("Бори рядом нет (или посмотри на кровать)"));
             return 0;
@@ -61,24 +61,25 @@ public final class VillagerInBed {
       }
 
       BlockState s = мир.getBlockState(кровать);
-      if (s.getBlock() instanceof BedBlock && !(Boolean)s.getValue(BedBlock.OCCUPIED)) {
-         Villager житель = (Villager)EntityType.VILLAGER.create(мир);
+      if (s.getBlock() instanceof BedBlock && !(Boolean) s.getValue(BedBlock.OCCUPIED)) {
+         Villager житель = (Villager) EntityType.VILLAGER.create(мир);
          if (житель == null) {
             return 0;
-         } else {
-            житель.moveTo((double)кровать.getX() + (double)0.5F, (double)кровать.getY(), (double)кровать.getZ() + (double)0.5F, 0.0F, 0.0F);
-            мир.addFreshEntity(житель);
-            мир.getPoiManager().take((тип) -> тип.is(PoiTypes.HOME), (тип, где) -> где.equals(кровать), кровать, 1);
-            житель.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(мир.dimension(), кровать));
-            житель.startSleeping(кровать);
-            McFriend.LOGGER.info("Боря: /житель — житель лёг в {} {}", смотришь ? "кровать под прицелом" : "кровать Бори", кровать.toShortString());
-            откуда.sendSuccess(() -> Component.literal(смотришь ? "Житель лёг в эту кровать." : "Житель лёг в кровать Бори. Ночью Боря придёт и прогонит его."), false);
-            return 1;
          }
-      } else {
-         откуда.sendFailure(Component.literal(смотришь ? "Эта кровать занята" : "Кровать Бори занята или её нет"));
-         return 0;
+
+         final BlockPos цельКровать = кровать;
+         житель.moveTo((double) кровать.getX() + 0.5D, (double) кровать.getY(), (double) кровать.getZ() + 0.5D, 0.0F, 0.0F);
+         мир.addFreshEntity(житель);
+         мир.getPoiManager().take(тип -> тип.is(PoiTypes.HOME), (тип, где) -> где.equals(цельКровать), цельКровать, 1);
+         житель.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(мир.dimension(), кровать));
+         житель.startSleeping(кровать);
+         McFriend.LOGGER.info("Боря: /житель — житель лёг в {} {}", смотришь ? "кровать под прицелом" : "кровать Бори", кровать.toShortString());
+         откуда.sendSuccess(() -> Component.literal(смотришь ? "Житель лёг в эту кровать." : "Житель лёг в кровать Бори. Ночью Боря придёт и прогонит его."), false);
+         return 1;
       }
+
+      откуда.sendFailure(Component.literal(смотришь ? "Эта кровать занята" : "Кровать Бори занята или её нет"));
+      return 0;
    }
 
    private static BlockPos подПрицелом(ServerLevel мир, ServerPlayer ты) {

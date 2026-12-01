@@ -16,6 +16,8 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
+import net.minecraft.world.phys.AABB;
+
 public final class ЗаСаженцами implements Task {
    static final int RANK = 1;
    public static final String ИМЯ = "собирает саженцы";
@@ -105,7 +107,7 @@ public final class ЗаСаженцами implements Task {
          if (var3 instanceof ServerLevel) {
             ServerLevel мир = (ServerLevel)var3;
             who.роща().отпустить();
-            List var5 = this.цель.stream().map(Роща.Срубленное::рамка).toList();
+            List<AABB> var5 = this.цель.stream().map(Роща.Срубленное::рамка).toList();
             who.хочу("собирает саженцы", (e) -> var5.stream().anyMatch((р) -> р.contains(e.position())) && Wood.упавшееСДерева(e.getItem()) && !(e.getOwner() instanceof Player), мир.getGameTime() + (long)this.собирать + 200L);
             boolean ещёРаз = this.цель.stream().allMatch((с) -> с.заходов() > 0);
             McFriend.LOGGER.info("Боря: роща — иду за саженцами к деревьям ({}): {}{}{}", new Object[]{this.цель.size(), this.цель.stream().map((с) -> с.низ().toShortString()).collect(Collectors.joining("; ")), ещёРаз ? ", ещё раз: нападало после" : "", this.цель.stream().anyMatch(Роща.Срубленное::вРоще) ? " (есть в роще)" : ""});
@@ -139,7 +141,7 @@ public final class ЗаСаженцами implements Task {
                default:
                   List<ItemEntity> лежит = this.цель.stream().flatMap((с) -> Роща.лежит(мир, с).stream()).distinct().toList();
                   if (!лежит.isEmpty() && who.tickCount - this.начал <= this.собирать) {
-                     Stream var10000 = лежит.stream();
+                     Stream<ItemEntity> var10000 = лежит.stream();
                      Objects.requireNonNull(who);
                      ItemEntity ближе = (ItemEntity)var10000.min(Comparator.comparingDouble(who::distanceToSqr)).orElseThrow();
                      this.посылка.к(who, ближе.blockPosition(), ближе.position(), (double)1.5F);

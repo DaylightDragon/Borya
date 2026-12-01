@@ -197,75 +197,106 @@ public final class HomeEvents {
    private boolean пунктПервый(BoryaEntity who, ServerLevel мир, List<HomeGuess.Оценка> рядом, long сейчас) {
       if (сейчас - this.последнее < 12000L) {
          return false;
-      } else {
-         List<BlockPos> свежие = Placed.of(мир).свежие(who.blockPosition(), 32, сейчас - 2400L);
-         if (свежие.isEmpty()) {
-            return false;
-         } else {
-            Iterator var7 = свежие.iterator();
+      }
 
-            BlockState state;
-            HomeGuess.Оценка о;
-            float чужие;
-            float природа;
-            Structures.Постройка постройка;
-            Как как;
-            Set<String> метки;
-            while(true) {
-               if (!var7.hasNext()) {
-                  for(HomeGuess.Оценка о : рядом) {
-                     if (this.место(о) == null && !другойДом(who, о)) {
-                        int свежих = 0;
+      List<BlockPos> свежие = Placed.of(мир).свежие(who.blockPosition(), 32, сейчас - 2400L);
+      if (свежие.isEmpty()) {
+         return false;
+      }
 
-                        for(BlockPos p : свежие) {
-                           if (внутри(о, p)) {
-                              ++свежих;
-                           }
-                        }
+      HomeGuess.Оценка зонаБлока = null;
+      BlockState state = null;
+      float чужие = 0.0F;
+      float природа = 0.0F;
+      Structures.Постройка постройка = null;
+      Как как = null;
+      Set<String> метки = null;
 
-                        if (свежих >= 20 && свежих * 2 >= о.зона().клеток()) {
-                           this.событие(who, о, Как.СТРОИТ, своё(мир, о), сейчас, String.format(Locale.ROOT, "%d свежих из %d", свежих, о.зона().клеток()));
-                           return true;
-                        }
-                     }
-                  }
+      for (BlockPos p : свежие) {
+         state = мир.getBlockState(p);
+         if (!вещь(state)) {
+            continue;
+         }
 
-                  return false;
-               }
+         HomeGuess.Оценка найденная = зона(рядом, p);
+         if (найденная == null
+                 || !найденная.есть(HomeGuess.Улика.КОРОБКА)
+                 || найденная.вероятность() < 0.35
+                 || найденная.признаки().природные() < 0.5F
+                 || this.место(найденная) != null
+                 || другойДом(who, найденная)) {
+            continue;
+         }
 
-               BlockPos p = (BlockPos)var7.next();
-               state = мир.getBlockState(p);
-               if (вещь(state)) {
-                  о = зона(рядом, p);
-                  if (о != null && о.есть(HomeGuess.Улика.КОРОБКА) && !(о.вероятность() < 0.35) && !(о.признаки().природные() < 0.5F) && this.место(о) == null && !другойДом(who, о)) {
-                     чужие = о.признаки().чужие();
-                     природа = о.признаки().природные() - чужие;
-                     постройка = Structures.какая(мир, p);
-                     метки = new LinkedHashSet();
-                     if (постройка != null) {
-                        как = Как.ЧУЖОЙ;
-                        метки.addAll(постройка.метки());
-                        break;
-                     }
+         чужие = найденная.признаки().чужие();
+         природа = найденная.признаки().природные() - чужие;
+         постройка = Structures.какая(мир, p);
+         метки = new LinkedHashSet<>();
 
-                     if (природа >= 0.5F) {
-                        как = Как.ПЕЩЕРА;
-                        break;
-                     }
+         if (постройка != null) {
+            как = Как.ЧУЖОЙ;
+            метки.addAll(постройка.метки());
+            зонаБлока = найденная;
+            break;
+         }
 
-                     if (чужие >= 0.5F) {
-                        как = Как.ЧУЖОЙ;
-                        метки.add("чужая постройка");
-                        break;
-                     }
-                  }
+         if (природа >= 0.5F) {
+            как = Как.ПЕЩЕРА;
+            зонаБлока = найденная;
+            break;
+         }
+
+         if (чужие >= 0.5F) {
+            как = Как.ЧУЖОЙ;
+            метки.add("чужая постройка");
+            зонаБлока = найденная;
+            break;
+         }
+      }
+
+      if (зонаБлока != null) {
+         this.событие(
+                 who,
+                 зонаБлока,
+                 как,
+                 метки,
+                 сейчас,
+                 String.format(
+                         Locale.ROOT,
+                         "поставил %s%s; стены: природа %.0f%%, чужое %.0f%%",
+                         state.getBlock().getName().getString(),
+                         постройка != null && !постройка.часть().isEmpty() ? "; часть " + постройка.часть() : "",
+                         природа * 100.0F,
+                         чужие * 100.0F
+                 )
+         );
+         return true;
+      }
+
+      for (HomeGuess.Оценка о : рядом) {
+         if (this.место(о) == null && !другойДом(who, о)) {
+            int свежих = 0;
+            for (BlockPos p : свежие) {
+               if (внутри(о, p)) {
+                  ++свежих;
                }
             }
 
-            this.событие(who, о, как, метки, сейчас, String.format(Locale.ROOT, "поставил %s%s; стены: природа %.0f%%, чужое %.0f%%", state.getBlock().getName().getString(), постройка != null && !постройка.часть().isEmpty() ? "; часть " + постройка.часть() : "", природа * 100.0F, чужие * 100.0F));
-            return true;
+            if (свежих >= 20 && свежих * 2 >= о.зона().клеток()) {
+               this.событие(
+                       who,
+                       о,
+                       Как.СТРОИТ,
+                       своё(мир, о),
+                       сейчас,
+                       String.format(Locale.ROOT, "%d свежих из %d", свежих, о.зона().клеток())
+               );
+               return true;
+            }
          }
       }
+
+      return false;
    }
 
    private void пунктВторой(BoryaEntity who, ServerLevel мир, List<HomeGuess.Оценка> рядом, List<double[]> прошлые, long сейчас) {
@@ -485,7 +516,7 @@ public final class HomeEvents {
          return List.of();
       } else {
          Placed отметки = Placed.of(мир);
-         LinkedHashMap клетки = new LinkedHashMap();
+         LinkedHashMap<Long, BlockState> клетки = new LinkedHashMap<>();
          double x0 = Double.MAX_VALUE;
          double x1 = -Double.MAX_VALUE;
          double z0 = Double.MAX_VALUE;
@@ -516,8 +547,8 @@ public final class HomeEvents {
             }
          }
 
-         List<Вещь> вещи = new ArrayList();
-         Set<Long> взяты = new HashSet();
+         List<Вещь> вещи = new ArrayList<>();
+         Set<Long> взяты = new HashSet<>();
 
          for(Map.Entry<Long, BlockState> к : клетки.entrySet()) {
             if (взяты.add((Long)к.getKey())) {

@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 public final class Placed extends SavedData {
    private static final String ИМЯ = "mcfriend_placed";
-   public static final SavedData.Factory<Placed> FACTORY = new SavedData.Factory(Placed::new, Placed::load, (DataFixTypes)null);
+   public static final SavedData.Factory<Placed> FACTORY = new SavedData.Factory<>(Placed::new, Placed::load, (DataFixTypes)null);
    private static final int ПРЕДЕЛ = 16384;
    private final Long2ObjectOpenHashMap<LongOpenHashSet> куски = new Long2ObjectOpenHashMap();
    private static int ставит;

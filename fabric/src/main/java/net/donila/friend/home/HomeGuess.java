@@ -98,8 +98,8 @@ public final class HomeGuess {
    }
 
    public static String материалом(float[] доли) {
-      List<Материал> порядок = new ArrayList(List.of(Материал.values()));
-      порядок.sort(Comparator.comparingDouble((мx) -> (double)доли[мx.ordinal()]).reversed());
+      List<Материал> порядок = new ArrayList<>(List.of(Материал.values()));
+      порядок.sort(Comparator.<Материал>comparingDouble(мx -> доли[мx.ordinal()]).reversed());
       StringBuilder s = new StringBuilder();
 
       for(Материал м : порядок) {

@@ -354,8 +354,8 @@ public final class КамераБори {
          if (буферы == null) {
             буферы = new ByteBufferBuilder[слои.size()];
 
-            for(int i = 0; i < слои.size(); ++i) {
-               буферы[i] = new ByteBufferBuilder(((RenderType)слои.get(i)).bufferSize());
+            for (int i = 0; i < слои.size(); ++i) {
+               буферы[i] = new ByteBufferBuilder(слои.get(i).bufferSize());
             }
          }
 
@@ -366,13 +366,13 @@ public final class КамераБори {
          int oy = SectionPos.sectionToBlockCoord(SectionPos.y(где));
          int oz = SectionPos.sectionToBlockCoord(SectionPos.z(где));
          BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-         List<BlockEntity> вещи = new ArrayList();
+         List<BlockEntity> вещи = new ArrayList<>();
          ModelBlockRenderer.enableCaching();
 
          try {
-            for(int y = 0; y < 16; ++y) {
-               for(int z = 0; z < 16; ++z) {
-                  for(int x = 0; x < 16; ++x) {
+            for (int y = 0; y < 16; ++y) {
+               for (int z = 0; z < 16; ++z) {
+                  for (int x = 0; x < 16; ++x) {
                      BlockState блок = секция.getBlockState(x, y, z);
                      if (!блок.isAir()) {
                         p.set(ox + x, oy + y, oz + z);
@@ -386,17 +386,16 @@ public final class КамераБори {
                         if (форма == RenderShape.MODEL) {
                            int i = слой(слои, ItemBlockRenderTypes.getChunkRenderType(блок));
                            поза.pushPose();
-                           поза.translate((float)x, (float)y, (float)z);
+                           поза.translate((float) x, (float) y, (float) z);
                            блоки.renderBatched(блок, p, мир, поза, строитель(строят, i), true, случай);
                            поза.popPose();
                         } else if (форма == RenderShape.ENTITYBLOCK_ANIMATED) {
-                           Block вещь = блок.getBlock();
-                           if (вещь instanceof EntityBlock) {
-                              EntityBlock сущ = (EntityBlock)вещь;
-                              BlockEntity вещь = сущ.newBlockEntity(p.immutable(), блок);
-                              if (вещь != null) {
-                                 вещь.setLevel(игра.level);
-                                 вещи.add(вещь);
+                           Block типБлока = блок.getBlock();
+                           if (типБлока instanceof EntityBlock сущ) {
+                              BlockEntity сущностьБлока = сущ.newBlockEntity(p.immutable(), блок);
+                              if (сущностьБлока != null) {
+                                 сущностьБлока.setLevel(игра.level);
+                                 вещи.add(сущностьБлока);
                               }
                            }
                         }
@@ -410,11 +409,11 @@ public final class КамераБори {
 
          VertexBuffer[] var28 = new VertexBuffer[слои.size()];
 
-         for(int var29 = 0; var29 < слои.size(); ++var29) {
+         for (int var29 = 0; var29 < слои.size(); ++var29) {
             MeshData сетка = строят[var29] == null ? null : строят[var29].build();
             if (сетка != null) {
                if (слои.get(var29) == RenderType.translucent()) {
-                  сетка.sortQuads(буферы[var29], VertexSorting.byDistance((float)(камера.x - (double)ox), (float)(камера.y - (double)oy), (float)(камера.z - (double)oz)));
+                  сетка.sortQuads(буферы[var29], VertexSorting.byDistance((float) (камера.x - (double) ox), (float) (камера.y - (double) oy), (float) (камера.z - (double) oz)));
                }
 
                VertexBuffer vb = new VertexBuffer(VertexBuffer.Usage.STATIC);
@@ -426,7 +425,7 @@ public final class КамераБори {
 
          VertexBuffer.unbind();
 
-         for(ByteBufferBuilder б : буферы) {
+         for (ByteBufferBuilder б : буферы) {
             б.clear();
          }
 

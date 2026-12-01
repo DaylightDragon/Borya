@@ -104,7 +104,7 @@ public final class BedShelter {
    private void кольца(BoryaEntity who, ServerLevel мир) {
       for(int осталось = 400; осталось > 0; this.вКольце = 0) {
          if (this.кольцо > 50) {
-            this.кандидаты.sort(Comparator.comparing((мx) -> !мx.вДоме()).thenComparingDouble(Место::даль));
+            this.кандидаты.sort(Comparator.comparing((Место мx) -> !мx.вДоме()).thenComparingDouble(Место::даль));
             this.следующий(who);
             return;
          }

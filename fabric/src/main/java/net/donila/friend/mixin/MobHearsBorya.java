@@ -44,7 +44,7 @@ public abstract class MobHearsBorya implements Hears {
       at = {@At("TAIL")}
    )
    private void mcfriend$замечатьБорю(EntityType<? extends Mob> type, Level level, CallbackInfo info) {
-      Mob сам = (Mob)this;
+      Mob сам = (Mob)(Object)this;
       if (level != null && !level.isClientSide && Lines.знаем((Entity)сам)) {
          List<WrappedGoal> наИгрока = new ArrayList();
 
@@ -66,15 +66,15 @@ public abstract class MobHearsBorya implements Hears {
    public void mcfriend$слушать(BoryaEntity боря, long до) {
       this.mcfriend$боря = боря;
       this.mcfriend$до = до;
-      Brain<?> мозг = ((Mob)this).getBrain();
-      if (мозг.checkMemory(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED) && !Threat.занят((Mob)this)) {
+      Brain<?> мозг = ((Mob)(Object)this).getBrain();
+      if (мозг.checkMemory(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED) && !Threat.занят((Mob)(Object)this)) {
          мозг.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(боря, true));
       }
 
    }
 
    public BoryaEntity mcfriend$кого() {
-      Mob сам = (Mob)this;
+      Mob сам = (Mob)(Object)this;
       BoryaEntity боря = this.mcfriend$боря;
       if (боря != null && боря.isAlive() && боря.level() == сам.level() && сам.level().getGameTime() <= this.mcfriend$до) {
          return боря;

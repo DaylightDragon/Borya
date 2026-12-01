@@ -20,7 +20,7 @@ public final class WorldSkills extends SavedData {
    private static final String ИМЯ = "mcfriend_skills";
    private static final boolean СТЕНД = System.getProperty("fabric-api.gametest") != null;
    private static final List<String> ИНСТРУМЕНТЫ_НА_СТЕНДЕ = List.of("borya.и1", "borya.и2", "borya.и3", "borya.и4", "borya.и5");
-   private static final SavedData.Factory<WorldSkills> FACTORY = new SavedData.Factory(WorldSkills::новая, WorldSkills::load, (DataFixTypes)null);
+   private static final SavedData.Factory<WorldSkills> FACTORY = new SavedData.Factory<>(WorldSkills::новая, WorldSkills::load, (DataFixTypes)null);
    private static volatile WorldSkills сейчас = new WorldSkills();
    volatile List<String> открытые = List.of();
    volatile int очкиБоя;

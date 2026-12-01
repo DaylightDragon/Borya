@@ -67,7 +67,7 @@ public final class Threat {
 
    private static LivingEntity цель(Mob кто) {
       LivingEntity цель = кто.getTarget();
-      return цель != null && цель.isAlive() ? цель : (LivingEntity)память(кто.getBrain(), MemoryModuleType.ATTACK_TARGET).filter(LivingEntity::isAlive).orElse((Object)null);
+      return цель != null && цель.isAlive() ? цель : (LivingEntity)память(кто.getBrain(), MemoryModuleType.ATTACK_TARGET).filter(LivingEntity::isAlive).orElse(null);
    }
 
    private static <U> Optional<U> память(Brain<?> мозг, MemoryModuleType<U> какая) {

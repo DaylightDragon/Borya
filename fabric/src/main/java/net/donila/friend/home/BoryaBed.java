@@ -256,7 +256,7 @@ public final class BoryaBed {
 
    public void сказатьПроНовую(BoryaEntity who) {
       if (this.новуюСказать && this.где != null) {
-         if (!this.где.equals(who.getSleepingPos().orElse((Object)null)) && who.level().getGameTime() - this.новуюС <= 6000L) {
+         if (!this.где.equals(who.getSleepingPos().orElse(null)) && who.level().getGameTime() - this.новуюС <= 6000L) {
             if (!who.isSleeping() && !who.вОбмороке() && !who.bubble().говорит()) {
                Task дело = who.tasks().current();
                if (!who.злится() && !who.fleeing() && (дело == null || дело instanceof NothingToDo || дело instanceof Sleep || "ходить за мной".equals(дело.name()))) {
@@ -315,7 +315,7 @@ public final class BoryaBed {
          }
 
          Placed поставил = Placed.of(мир);
-         return (BlockPos)мир.getPoiManager().findAllClosestFirstWithType((тип) -> тип.is(PoiTypes.HOME), (где) -> !игроков.contains(где) && поставил.есть(где) && изголовье(мир, где) && вДоме(дом, где), от, 48, PoiManager.Occupancy.ANY).map((пара) -> (BlockPos)пара.getSecond()).findFirst().orElse((Object)null);
+         return (BlockPos)мир.getPoiManager().findAllClosestFirstWithType((тип) -> тип.is(PoiTypes.HOME), (где) -> !игроков.contains(где) && поставил.есть(где) && изголовье(мир, где) && вДоме(дом, где), от, 48, PoiManager.Occupancy.ANY).map((пара) -> (BlockPos)пара.getSecond()).findFirst().orElse(null);
       }
    }
 
@@ -339,12 +339,12 @@ public final class BoryaBed {
 
    public static String ктоВней(ServerLevel мир, BlockPos где) {
       for(ServerPlayer игрок : мир.players()) {
-         if (игрок.isSleeping() && где.equals(игрок.getSleepingPos().orElse((Object)null))) {
+         if (игрок.isSleeping() && где.equals(игрок.getSleepingPos().orElse(null))) {
             return "ты";
          }
       }
 
-      return (String)мир.getEntitiesOfClass(LivingEntity.class, (new AABB(где)).inflate((double)1.0F), (е) -> е.isSleeping() && где.equals(е.getSleepingPos().orElse((Object)null))).stream().map((е) -> е.getName().getString()).findFirst().orElse((Object)null);
+      return (String)мир.getEntitiesOfClass(LivingEntity.class, (new AABB(где)).inflate((double)1.0F), (е) -> е.isSleeping() && где.equals(е.getSleepingPos().orElse(null))).stream().map((е) -> е.getName().getString()).findFirst().orElse(null);
    }
 
    public static Set<BlockPos> кроватиИгроков(ServerLevel мир) {

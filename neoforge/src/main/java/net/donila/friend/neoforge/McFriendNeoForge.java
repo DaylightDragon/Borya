@@ -5,8 +5,8 @@ import net.neoforged.fml.common.Mod;
 import net.donila.friend.ExampleMod;
 
 @Mod(ExampleMod.MOD_ID)
-public final class ExampleModNeoForge {
-    public ExampleModNeoForge() {
+public final class McFriendNeoForge {
+    public McFriendNeoForge() {
         // Run our common setup.
         ExampleMod.init();
     }

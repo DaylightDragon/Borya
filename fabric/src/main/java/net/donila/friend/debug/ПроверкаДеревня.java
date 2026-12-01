@@ -76,7 +76,7 @@ public final class ПроверкаДеревня {
       if (была != null) {
          return была;
       } else {
-         HolderSet.Named<Structure> какие = (HolderSet.Named)мир.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(StructureTags.VILLAGE).orElse((Object)null);
+         HolderSet.Named<Structure> какие = (HolderSet.Named)мир.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(StructureTags.VILLAGE).orElse(null);
          if (какие == null) {
             return null;
          } else {

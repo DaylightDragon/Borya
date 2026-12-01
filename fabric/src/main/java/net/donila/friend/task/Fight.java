@@ -1408,24 +1408,19 @@ public final class Fight implements Task {
    private void размах(BoryaEntity who, Mob м, float сила) {
       boolean задел = false;
 
-      for(Mob другой : who.level().getEntitiesOfClass(Mob.class, м.getBoundingBox().inflate((double)1.0F, (double)0.25F, (double)1.0F), (д) -> д != м && д.isAlive() && Enemies.злой(д))) {
+      for (Mob другой : who.level().getEntitiesOfClass(
+              Mob.class,
+              м.getBoundingBox().inflate(1.0D, 0.25D, 1.0D),
+              д -> д != м && д.isAlive() && Enemies.злой(д)
+      )) {
          LivingEntity на = Threat.наКого(другой);
-         if ((на == who || на instanceof Player) && !(who.distanceToSqr(другой) > (double)9.0F)) {
+         if ((на == who || на instanceof Player) && who.distanceToSqr(другой) <= 9.0D) {
             float было = другой.getHealth();
             БОРЯ_БИЛ.put(другой.getUUID(), who);
-            LivingEntity var11 = Threat.наКого(другой);
-            Player var10000;
-            if (var11 instanceof Player) {
-               Player тот = (Player)var11;
-               var10000 = тот;
-            } else {
-               var10000 = null;
-            }
-
-            Player другойНа = var10000;
+            Player другойНа = на instanceof Player тот ? тот : null;
             if (другой.hurt(who.damageSources().mobAttack(who), сила / 2.0F)) {
                големНаТебе(другой, другойНа);
-               другой.knockback(0.4, who.getX() - другой.getX(), who.getZ() - другой.getZ());
+               другой.knockback(0.4D, who.getX() - другой.getX(), who.getZ() - другой.getZ());
                this.мойУрон.merge(другой.getUUID(), Math.max(0.0F, было - другой.getHealth()), Float::sum);
                this.побил(другой);
                задел = true;
@@ -1434,17 +1429,25 @@ public final class Fight implements Task {
       }
 
       if (задел) {
-         Level кудаX = who.level();
-         if (кудаX instanceof ServerLevel) {
-            ServerLevel мир = (ServerLevel)кудаX;
+         Level уровень = who.level();
+         if (уровень instanceof ServerLevel мир) {
             double кудаX = м.getX() - who.getX();
             double кудаZ = м.getZ() - who.getZ();
-            double даль = Math.max(0.01, Math.hypot(кудаX, кудаZ));
+            double даль = Math.max(0.01D, Math.hypot(кудаX, кудаZ));
             who.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.0F);
-            мир.sendParticles(ParticleTypes.SWEEP_ATTACK, who.getX() + кудаX / даль, who.getY((double)0.5F), who.getZ() + кудаZ / даль, 0, кудаX / даль, (double)0.0F, кудаZ / даль, (double)0.0F);
+            мир.sendParticles(
+                    ParticleTypes.SWEEP_ATTACK,
+                    who.getX() + кудаX / даль,
+                    who.getY(0.5D),
+                    who.getZ() + кудаZ / даль,
+                    0,
+                    кудаX / даль,
+                    0.0D,
+                    кудаZ / даль,
+                    0.0D
+            );
          }
       }
-
    }
 
    private boolean задел(BoryaEntity who, Mob м, long сейчас) {

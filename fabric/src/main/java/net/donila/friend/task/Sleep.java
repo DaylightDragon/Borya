@@ -373,12 +373,12 @@ public final class Sleep implements Task {
 
    static BlockPos ничьяРядом(ServerLevel мир, BoryaEntity who, long сейчас, int даль, boolean твоюМожно, boolean жителяМожно) {
       Set<BlockPos> игроков = твоюМожно ? Set.of() : BoryaBed.кроватиТвои(мир, who);
-      return (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> свободна(мир, где) && !игроков.contains(где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), who.blockPosition(), даль, жителяМожно ? PoiManager.Occupancy.ANY : PoiManager.Occupancy.HAS_SPACE).orElse((Object)null);
+      return (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> свободна(мир, где) && !игроков.contains(где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), who.blockPosition(), даль, жителяМожно ? PoiManager.Occupancy.ANY : PoiManager.Occupancy.HAS_SPACE).orElse(null);
    }
 
    static BlockPos сЖителемРядом(ServerLevel мир, BoryaEntity who, long сейчас, int даль) {
       Set<BlockPos> игроков = BoryaBed.кроватиТвои(мир, who);
-      return (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> занятаЖителем(мир, где) && !игроков.contains(где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), who.blockPosition(), даль, PoiManager.Occupancy.ANY).orElse((Object)null);
+      return (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> занятаЖителем(мир, где) && !игроков.contains(где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), who.blockPosition(), даль, PoiManager.Occupancy.ANY).orElse(null);
    }
 
    static boolean занятаЖителем(ServerLevel мир, BlockPos где) {
@@ -424,11 +424,11 @@ public final class Sleep implements Task {
          return пара;
       } else {
          long сейчас = мир.getGameTime();
-         BlockPos свободная = (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !где.equals(своя) && свободна(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), своя, 48, PoiManager.Occupancy.HAS_SPACE).orElse((Object)null);
+         BlockPos свободная = (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !где.equals(своя) && свободна(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), своя, 48, PoiManager.Occupancy.HAS_SPACE).orElse(null);
          if (свободная != null) {
             return свободная;
          } else {
-            return пара != null && занятаЖителем(мир, пара) ? пара : (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !где.equals(своя) && занятаЖителем(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), своя, 48, PoiManager.Occupancy.ANY).orElse((Object)null);
+            return пара != null && занятаЖителем(мир, пара) ? пара : (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !где.equals(своя) && занятаЖителем(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас), своя, 48, PoiManager.Occupancy.ANY).orElse(null);
          }
       }
    }
@@ -454,12 +454,12 @@ public final class Sleep implements Task {
 
    static LivingEntity занявший(ServerLevel мир, BlockPos где) {
       for(ServerPlayer игрок : мир.players()) {
-         if (игрок.isSleeping() && где.equals(игрок.getSleepingPos().orElse((Object)null))) {
+         if (игрок.isSleeping() && где.equals(игрок.getSleepingPos().orElse(null))) {
             return игрок;
          }
       }
 
-      return (LivingEntity)мир.getEntitiesOfClass(LivingEntity.class, (new AABB(где)).inflate((double)1.0F), (е) -> е.isSleeping() && где.equals(е.getSleepingPos().orElse((Object)null))).stream().findFirst().orElse((Object)null);
+      return (LivingEntity)мир.getEntitiesOfClass(LivingEntity.class, (new AABB(где)).inflate((double)1.0F), (е) -> е.isSleeping() && где.equals(е.getSleepingPos().orElse(null))).stream().findFirst().orElse(null);
    }
 
    public void begin(BoryaEntity who) {
@@ -488,7 +488,7 @@ public final class Sleep implements Task {
 
       this.лёг = who.isSleeping();
       if (this.лёг) {
-         this.кровать = (BlockPos)who.getSleepingPos().orElse((Object)null);
+         this.кровать = (BlockPos)who.getSleepingPos().orElse(null);
          this.лёгВ = who.level().getGameTime();
          this.лёгДнём = who.level().isDay();
          this.лёгВПути = вПутиДалеко(who);
@@ -938,9 +938,9 @@ public final class Sleep implements Task {
    }
 
    private Mob монстрУКровати(BoryaEntity who) {
-      Stream var10000 = who.level().getEntitiesOfClass(Mob.class, (new AABB(this.кровать)).inflate((double)8.0F, (double)5.0F, (double)8.0F), Enemies::злой).stream();
+      Stream<Mob> var10000 = who.level().getEntitiesOfClass(Mob.class, (new AABB(this.кровать)).inflate((double)8.0F, (double)5.0F, (double)8.0F), Enemies::злой).stream();
       Objects.requireNonNull(who);
-      return (Mob)var10000.min(Comparator.comparingDouble(who::distanceToSqr)).orElse((Object)null);
+      return (Mob)var10000.min(Comparator.comparingDouble(who::distanceToSqr)).orElse(null);
    }
 
    private void лечь(BoryaEntity who) {
@@ -1034,7 +1034,7 @@ public final class Sleep implements Task {
          boolean рядомНаДвойной = false;
 
          for(ServerPlayer игрок : мир.players()) {
-            if (пара != null && игрок.isSleeping() && пара.equals(игрок.getSleepingPos().orElse((Object)null))) {
+            if (пара != null && игрок.isSleeping() && пара.equals(игрок.getSleepingPos().orElse(null))) {
                var10 = игрок;
                рядомНаДвойной = true;
                break;
@@ -1172,7 +1172,7 @@ public final class Sleep implements Task {
    }
 
    public static boolean уступить(BoryaEntity who, BlockPos кровать, Player ты) {
-      if (who.isSleeping() && кровать.equals(who.getSleepingPos().orElse((Object)null))) {
+      if (who.isSleeping() && кровать.equals(who.getSleepingPos().orElse(null))) {
          Task var4 = who.tasks().current();
          if (var4 instanceof Sleep) {
             Sleep сон = (Sleep)var4;
@@ -1223,7 +1223,7 @@ public final class Sleep implements Task {
          this.уступилКому = null;
          this.уступил = null;
          this.неГлядеть(who);
-         BlockPos другая = (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !где.equals(была) && свободна(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас) && !this.плохие(мир).contains(где), была, 48, PoiManager.Occupancy.HAS_SPACE).orElse((Object)null);
+         BlockPos другая = (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !где.equals(была) && свободна(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас) && !this.плохие(мир).contains(где), была, 48, PoiManager.Occupancy.HAS_SPACE).orElse(null);
          McFriend.LOGGER.info("Боря: ты хочешь в кровать {}, где я сплю, — уступаю, {}", была.toShortString(), другая == null ? "другой нет, стою" : "иду в " + другая.toShortString());
          if (другая != null && who.sendTo(другая)) {
             this.кровать = другая;
@@ -1405,7 +1405,7 @@ public final class Sleep implements Task {
    BlockPos любаяРядом(ServerLevel мир, BoryaEntity who) {
       Set<BlockPos> игроков = BoryaBed.кроватиИгроков(мир);
       Set<BlockPos> не = this.плохие(мир);
-      return (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !игроков.contains(где) && !не.contains(где) && свободна(мир, где), who.blockPosition(), 48, PoiManager.Occupancy.HAS_SPACE).orElse((Object)null);
+      return (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !игроков.contains(где) && !не.contains(где) && свободна(мир, где), who.blockPosition(), 48, PoiManager.Occupancy.HAS_SPACE).orElse(null);
    }
 
    static boolean занятаИгроком(ServerLevel мир, BlockPos где) {

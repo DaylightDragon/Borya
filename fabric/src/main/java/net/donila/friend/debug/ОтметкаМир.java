@@ -79,7 +79,7 @@ public final class ОтметкаМир {
             ServerLevel мир = (ServerLevel)один.getKey();
             ListTag список = new ListTag();
 
-            for(ChunkPos p : (Set)один.getValue()) {
+            for(ChunkPos p : один.getValue()) {
                LevelChunk кусок = мир.getChunkSource().getChunkNow(p.x, p.z);
                if (кусок != null) {
                   список.add(ChunkSerializer.write(мир, кусок));
@@ -98,31 +98,13 @@ public final class ОтметкаМир {
          Path данные = сервер.getWorldPath(LevelResource.ROOT).resolve("data");
          Path данныеКуда = куда.resolve("данные");
          Files.createDirectories(данныеКуда);
-         if (Files.isDirectory(данные, new LinkOption[0])) {
-            Stream<Path> файлы = Files.list(данные);
-
-            try {
-               Objects.requireNonNull(файлы);
-
-               for(Path ф : файлы::iterator) {
+         if (Files.isDirectory(данные)) {
+            try (Stream<Path> файлы = Files.list(данные)) {
+               for (Path ф : файлы.toList()) {
                   if (ф.getFileName().toString().startsWith("mcfriend_")) {
                      Files.copy(ф, данныеКуда.resolve(ф.getFileName()));
                   }
                }
-            } catch (Throwable var20) {
-               if (файлы != null) {
-                  try {
-                     файлы.close();
-                  } catch (Throwable var18) {
-                     var20.addSuppressed(var18);
-                  }
-               }
-
-               throw var20;
-            }
-
-            if (файлы != null) {
-               файлы.close();
             }
          }
 

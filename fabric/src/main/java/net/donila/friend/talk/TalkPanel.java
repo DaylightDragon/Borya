@@ -43,12 +43,12 @@ public final class TalkPanel {
    }
 
    public static void take(BoryaEntity who) {
-      Boolean за = (Boolean)ЗА_МНОЙ.getAndSet((Object)null);
+      Boolean за = (Boolean)ЗА_МНОЙ.getAndSet(null);
       if (за != null) {
          who.flip("ходить за мной", за);
       }
 
-      String забыть = (String)ЗАБЫТЬ.getAndSet((Object)null);
+      String забыть = (String)ЗАБЫТЬ.getAndSet(null);
       if (забыть != null) {
          if ("всех".equals(забыть)) {
             who.said().забыть();
@@ -60,7 +60,7 @@ public final class TalkPanel {
          }
       }
 
-      String сбросить = (String)СБРОСИТЬ.getAndSet((Object)null);
+      String сбросить = (String)СБРОСИТЬ.getAndSet(null);
       if (сбросить != null) {
          ResourceLocation вид = ResourceLocation.tryParse(сбросить);
          if (вид != null) {
@@ -75,13 +75,13 @@ public final class TalkPanel {
          МОЛЧИТ = молчание(who);
       }
 
-      ResourceLocation кого = (ResourceLocation)ВНИМАНИЕ.getAndSet((Object)null);
+      ResourceLocation кого = (ResourceLocation)ВНИМАНИЕ.getAndSet(null);
       if (кого != null) {
          who.велеть(кого);
          McFriend.LOGGER.info("Внимание: велено посмотреть на «{}»", кого);
       }
 
-      String[] фраза = (String[])СКАЗАТЬ.getAndSet((Object)null);
+      String[] фраза = (String[])СКАЗАТЬ.getAndSet(null);
       if (фраза != null) {
          who.bubble().сказать(фраза[0], фраза[1]);
          McFriend.LOGGER.info("Речь: Боря {} говорит «{}» голосом «{}»", new Object[]{who.getId(), фраза[0], фраза[1]});

@@ -1460,7 +1460,7 @@ public final class Поесть implements Task {
             лежит = лежит.stream().filter(Entity::isAlive).toList();
          }
 
-         ItemEntity ближайшее = (ItemEntity)лежит.stream().min(Comparator.comparingDouble((ex) -> ex.distanceToSqr(who))).orElse((Object)null);
+         ItemEntity ближайшее = (ItemEntity)лежит.stream().min(Comparator.comparingDouble((ex) -> ex.distanceToSqr(who))).orElse(null);
          if (ближайшее != null && !Pickup.достаёт(who, ближайшее)) {
             double д = (double)ближайшее.distanceTo(who);
             if (д < this.ближеК - (double)0.5F) {
@@ -1973,55 +1973,50 @@ public final class Поесть implements Task {
    }
 
    private void попутно(BoryaEntity who, ServerLevel мир, double сыт) {
-      if (who.tickCount % 20 == 0) {
-         long сейчас = мир.getGameTime();
-         if (who.getHealth() < who.getMaxHealth() * 0.35F && сейчас >= this.золотоВ) {
-            for(int i = 0; i < who.bag().getContainerSize(); ++i) {
+      if (who.tickCount % 20 != 0) {
+         return;
+      }
+
+      long сейчас = мир.getGameTime();
+      if (who.getHealth() < who.getMaxHealth() * 0.35F && сейчас >= this.золотоВ) {
+         for (int i = 0; i < who.bag().getContainerSize(); ++i) {
+            ItemStack s = who.bag().getItem(i);
+            if (s.is(Items.GOLDEN_APPLE) || s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+               who.eat(мир, s.copyWithCount(1), s.get(DataComponents.FOOD));
+               s.shrink(1);
+               this.золотоВ = сейчас + 600L;
+               Remark.сказать(who, Lines.ЕДА_ЗОЛОТО_СЪЕЛ, null);
+               McFriend.LOGGER.info("Боря: съел золотое яблоко от беды, здоровье {}", who.getHealth());
+               return;
+            }
+         }
+      }
+
+      if (who.switched("ходить за мной") && сыт >= 5.0D && сыт < 7.0D && сейчас >= this.бурчитВ) {
+         if (this.бурчитВ != 0L) {
+            Remark.сказать(who, Lines.ЕДА_БУРЧИТ, null);
+         }
+
+         this.бурчитВ = сейчас + (this.бурчитВ == 0L ? 600 + who.getRandom().nextInt(600) : 2400 + who.getRandom().nextInt(1200));
+      }
+
+      if (мир.getNearestPlayer(who, 8.0D) instanceof ServerPlayer ты && !ты.isSpectator() && who.hasLineOfSight(ты)) {
+         if (ты.getFoodData().getFoodLevel() <= 6 && сейчас >= this.отдалСвоюВ && !who.злится()) {
+            for (int i = 0; i < who.bag().getContainerSize(); ++i) {
                ItemStack s = who.bag().getItem(i);
-               if (s.is(Items.GOLDEN_APPLE) || s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
-                  who.eat(мир, s.copyWithCount(1), (FoodProperties)s.get(DataComponents.FOOD));
-                  s.shrink(1);
-                  this.золотоВ = сейчас + 600L;
-                  Remark.сказать(who, Lines.ЕДА_ЗОЛОТО_СЪЕЛ, (Object)null);
-                  McFriend.LOGGER.info("Боря: съел золотое яблоко от беды, здоровье {}", who.getHealth());
+               if (s.has(DataComponents.FOOD) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+                  this.отдалСвоюВ = сейчас + 6000L;
+                  Remark.сказать(who, Lines.ЕДА_ОТДАЁТ_СВОЮ, null);
+                  this.отложить(1, ты, сейчас);
+                  McFriend.LOGGER.info("Боря: у тебя полоска еды почти пустая — отдал своё");
                   return;
                }
             }
          }
 
-         if (who.switched("ходить за мной") && сыт >= (double)5.0F && сыт < (double)7.0F && сейчас >= this.бурчитВ) {
-            if (this.бурчитВ != 0L) {
-               Remark.сказать(who, Lines.ЕДА_БУРЧИТ, (Object)null);
-            }
-
-            this.бурчитВ = сейчас + (long)(this.бурчитВ == 0L ? 600 + who.getRandom().nextInt(600) : 2400 + who.getRandom().nextInt(1200));
+         if (тыЕшь(ты) && просилБыКусочек(who, сыт) && who.голод().можноКусочек(сейчас) && Remark.сказать(who, Lines.ЕДА_ТЫ_ЕШЬ, null)) {
+            who.голод().кусочек(ты.getUUID(), сейчас);
          }
-
-         Player i = мир.getNearestPlayer(who, (double)8.0F);
-         if (i instanceof ServerPlayer) {
-            ServerPlayer ты = (ServerPlayer)i;
-            if (!ты.isSpectator() && who.hasLineOfSight(ты)) {
-               if (ты.getFoodData().getFoodLevel() <= 6 && сейчас >= this.отдалСвоюВ && !who.злится()) {
-                  for(int i = 0; i < who.bag().getContainerSize(); ++i) {
-                     ItemStack s = who.bag().getItem(i);
-                     if (s.has(DataComponents.FOOD) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
-                        this.отдалСвоюВ = сейчас + 6000L;
-                        Remark.сказать(who, Lines.ЕДА_ОТДАЁТ_СВОЮ, (Object)null);
-                        this.отложить(1, ты, сейчас);
-                        McFriend.LOGGER.info("Боря: у тебя полоска еды почти пустая — отдал своё");
-                        return;
-                     }
-                  }
-               }
-
-               if (тыЕшь(ты) && просилБыКусочек(who, сыт) && who.голод().можноКусочек(сейчас) && Remark.сказать(who, Lines.ЕДА_ТЫ_ЕШЬ, (Object)null)) {
-                  who.голод().кусочек(ты.getUUID(), сейчас);
-               }
-
-               return;
-            }
-         }
-
       }
    }
 

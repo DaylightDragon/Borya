@@ -1207,7 +1207,7 @@ public final class ПодЗемлёй {
    }
 
    public static boolean камень(ItemStack s) {
-      return s.is(Items.COBBLESTONE) || s.is(Items.STONE) || s.is(Items.DIORITE) || s.is(Items.ANDESITE) || s.is(Items.GRANITE) || s.is(Items.TUFF) || s.is(Items.COBBLED_DEEPSLATE) || s.is(Items.activePlayers) || s.is(Items.GRAVEL) || s.is(Items.DIRT);
+      return s.is(Items.COBBLESTONE) || s.is(Items.STONE) || s.is(Items.DIORITE) || s.is(Items.ANDESITE) || s.is(Items.GRANITE) || s.is(Items.TUFF) || s.is(Items.COBBLED_DEEPSLATE) || s.is(Items.DEEPSLATE) || s.is(Items.GRAVEL) || s.is(Items.DIRT);
    }
 
    public static boolean судитьКамень(ItemEntity e) {

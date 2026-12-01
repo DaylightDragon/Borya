@@ -624,17 +624,19 @@ public class NothingToDo implements Task {
    }
 
    private BlockPos гдеВстать(BoryaEntity who, BlockPos где, Entity зверь) {
-      Predicate<BlockPos> видно = зверь == null ? (клетка) -> true : (клетка) -> this.visibleFrom(who, клетка, зверь);
-      if (who.погода().вСухомУДождя()) {
-         Level var6 = who.level();
-         if (var6 instanceof ServerLevel) {
-            ServerLevel мир = (ServerLevel)var6;
-            видно = (клетка) -> Shelter.сухо(мир, клетка) && видно.test(клетка);
-         }
+      Predicate<BlockPos> видно = зверь == null
+              ? клетка -> true
+              : клетка -> this.visibleFrom(who, клетка, зверь);
+      Predicate<BlockPos> проверка = видно;
+
+      if (who.погода().вСухомУДождя() && who.level() instanceof ServerLevel мир) {
+         проверка = клетка -> Shelter.сухо(мир, клетка) && видно.test(клетка);
       }
 
-      BlockPos вплотную = Spots.near(who.level(), this.columns(who), где, 1, 2, 2, 1, who.blockPosition(), (double)who.getBbHeight(), видно);
-      return вплотную == null && зверь != null ? Spots.near(who.level(), this.columns(who), где, 3, 4, 2, 3, who.blockPosition(), (double)who.getBbHeight(), видно) : вплотную;
+      BlockPos вплотную = Spots.near(who.level(), this.columns(who), где, 1, 2, 2, 1, who.blockPosition(), who.getBbHeight(), проверка);
+      return вплотную == null && зверь != null
+              ? Spots.near(who.level(), this.columns(who), где, 3, 4, 2, 3, who.blockPosition(), who.getBbHeight(), проверка)
+              : вплотную;
    }
 
    private boolean сталУгрозой(BoryaEntity who) {
@@ -1469,71 +1471,48 @@ public class NothingToDo implements Task {
             BlockPos место = who.укрытие().спрятался();
             Vec3 вокруг = место == null ? who.position() : Vec3.atBottomCenterOf(место);
 
-            for(int попытка = 0; попытка < 6; ++попытка) {
-               BlockPos spot = Spots.wander(who.level(), this.columns(who), who, вокруг, (double)1.0F, (double)4.0F, (double)4.0F, 16, 6);
-               if (spot != null) {
-                  Level var13 = who.level();
-                  if (var13 instanceof ServerLevel) {
-                     ServerLevel мир = (ServerLevel)var13;
-                     if (Shelter.сухо(мир, spot)) {
-                        return spot;
-                     }
-                  }
+            for (int попытка = 0; попытка < 6; ++попытка) {
+               BlockPos spot = Spots.wander(who.level(), this.columns(who), who, вокруг, 1.0D, 4.0D, 4.0D, 16, 6);
+               if (spot != null && who.level() instanceof ServerLevel мир && Shelter.сухо(мир, spot)) {
+                  return spot;
                }
             }
 
             return null;
-         } else {
-            if (who.погода().вСухомУДождя()) {
-               Level попытка = who.level();
-               if (попытка instanceof ServerLevel) {
-                  ServerLevel мир = (ServerLevel)попытка;
-
-                  for(int попытка = 0; попытка < 6; ++попытка) {
-                     BlockPos spot = Spots.wander(who.level(), this.columns(who), who, якорь, least, most, this.room(), 16, 6);
-                     if (spot != null && Shelter.сухо(мир, spot)) {
-                        return spot;
-                     }
-                  }
-
-                  return null;
-               }
-            }
-
-            return Spots.wander(who.level(), this.columns(who), who, якорь, least, most, this.room(), 16, 6);
          }
-      } else {
-         boolean сухо = who.погода().вУкрытии() || who.погода().вСухомУДождя();
-         int попытка = 0;
 
-         BlockPos spot;
-         while(true) {
-            if (попытка >= 6) {
+         if (who.погода().вСухомУДождя()) {
+            Level уровень = who.level();
+            if (уровень instanceof ServerLevel мир) {
+               for (int попытка = 0; попытка < 6; ++попытка) {
+                  BlockPos spot = Spots.wander(who.level(), this.columns(who), who, якорь, least, most, this.room(), 16, 6);
+                  if (spot != null && Shelter.сухо(мир, spot)) {
+                     return spot;
+                  }
+               }
+
                return null;
             }
-
-            spot = Spots.wander(who.level(), this.columns(who), who, Vec3.atBottomCenterOf(кровать), (double)1.0F, Math.min(most, (double)16.0F), (double)16.0F, 16, 6);
-            if (spot != null) {
-               if (!сухо) {
-                  break;
-               }
-
-               Level var12 = who.level();
-               if (!(var12 instanceof ServerLevel)) {
-                  break;
-               }
-
-               ServerLevel мир = (ServerLevel)var12;
-               if (Shelter.сухо(мир, spot)) {
-                  break;
-               }
-            }
-
-            ++попытка;
          }
 
-         return spot;
+         return Spots.wander(who.level(), this.columns(who), who, якорь, least, most, this.room(), 16, 6);
       }
+
+      boolean сухо = who.погода().вУкрытии() || who.погода().вСухомУДождя();
+      for (int попытка = 0; попытка < 6; ++попытка) {
+         BlockPos spot = Spots.wander(who.level(), this.columns(who), who, Vec3.atBottomCenterOf(кровать), 1.0D, Math.min(most, 16.0D), 16.0D, 16, 6);
+         if (spot != null) {
+            if (!сухо) {
+               return spot;
+            }
+
+            if (!(who.level() instanceof ServerLevel мир) || Shelter.сухо(мир, spot)) {
+               return spot;
+            }
+         }
+      }
+
+      return null;
    }
 
    private Visit зверьРядом(BoryaEntity who, Vec3 якорь) {

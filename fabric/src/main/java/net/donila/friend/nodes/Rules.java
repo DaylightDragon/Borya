@@ -22,7 +22,7 @@ final class Rules {
    }
 
    static Predicate<ItemStack> of(String name) {
-      Predicate var10000;
+      Predicate<ItemStack> var10000;
       switch (name) {
          case "лишнее" -> var10000 = (stack) -> !mine(stack);
          case "еда" -> var10000 = (stack) -> stack.has(DataComponents.FOOD);

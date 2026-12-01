@@ -266,8 +266,8 @@ public final class Замурован implements Task {
    }
 
    private void ворчать(BoryaEntity who, ResourceLocation вид) {
-      Level ты = who.level();
-      if (ты instanceof ServerLevel мир) {
+      Level level = who.level();
+      if (level instanceof ServerLevel мир) {
          Player ты = кто(мир, who);
          if (ты instanceof Player) {
             who.ворчать(вид, Set.of(), ты);

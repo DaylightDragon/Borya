@@ -17,12 +17,12 @@ public abstract class SkipNightWithBorya {
       method = {"tick"},
       at = @At(
    value = "INVOKE",
-   target = "Lnet/minecraft/SleepStatus;areEnoughDeepSleeping(ILjava/util/List;)Z"
+   target = "Lnet/minecraft/server/players/SleepStatus;areEnoughDeepSleeping(ILjava/util/List;)Z"
 )
    )
    private boolean mcfriend$иБоряСпит(SleepStatus статус, int процент, List<ServerPlayer> игроки) {
       boolean игрокиСпят = статус.areEnoughDeepSleeping(процент, игроки);
-      boolean боряСпит = NightSkip.можно((ServerLevel)this);
+      boolean боряСпит = NightSkip.можно((ServerLevel)(Object)this);
       return игрокиСпят && боряСпит;
    }
 }

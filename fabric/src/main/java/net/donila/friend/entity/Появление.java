@@ -33,7 +33,7 @@ import net.minecraft.server.MinecraftServer;
 
 public final class Появление extends SavedData {
    private static final String ИМЯ = "mcfriend_borya_appeared";
-   private static final SavedData.Factory<Появление> FACTORY = new SavedData.Factory(Появление::new, Появление::load, (DataFixTypes)null);
+   private static final SavedData.Factory<Появление> FACTORY = new SavedData.Factory<>(Появление::new, Появление::load, (DataFixTypes)null);
    private static final long ПЕРВЫЕ_ДНИ = 1L;
    public static boolean первыеДниНаСтенде;
    private static final boolean СТЕНД = System.getProperty("fabric-api.gametest") != null;

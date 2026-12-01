@@ -37,11 +37,13 @@ public final class ЧастицыОкну {
    }
 
    private static boolean смотрит(ServerPlayer игрок, ServerLevel мир, double x, double y, double z, double играШлёт) {
-      AbstractContainerMenu боря = игрок.containerMenu;
-      if (боря instanceof ОкноБори окно) {
+      AbstractContainerMenu меню = игрок.containerMenu;
+      if (меню instanceof ОкноБори окно) {
          BoryaEntity боря = окно.чей();
-         if (боря instanceof BoryaEntity && боря.level() == мир) {
-            return боря.distanceToSqr(x, y, z) <= (double)900.0F && игрок.distanceToSqr(x, y, z) > играШлёт * играШлёт && МирВокругБори.видноБоре(боря, x, y, z);
+         if (боря != null && боря.level() == мир) {
+            return боря.distanceToSqr(x, y, z) <= 900.0D
+                    && игрок.distanceToSqr(x, y, z) > играШлёт * играШлёт
+                    && МирВокругБори.видноБоре(боря, x, y, z);
          }
       }
 

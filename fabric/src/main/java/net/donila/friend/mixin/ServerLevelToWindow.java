@@ -17,11 +17,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin({ServerLevel.class})
 public abstract class ServerLevelToWindow {
    @Inject(
-      method = {"sendParticles(Lnet/minecraft/ParticleOptions;DDDIDDDD)I"},
+      method = {"sendParticles(Lnet/minecraft/core/particles/ParticleOptions;DDDIDDDD)I"},
       at = {@At("HEAD")}
    )
    private void mcfriend$частицыОкну(ParticleOptions что, double x, double y, double z, int сколько, double dx, double dy, double dz, double скорость, CallbackInfoReturnable<Integer> ответ) {
-      ЧастицыОкну.частицы((ServerLevel)this, что, x, y, z, сколько, dx, dy, dz, скорость);
+      ЧастицыОкну.частицы((ServerLevel)(Object)this, что, x, y, z, сколько, dx, dy, dz, скорость);
    }
 
    @Inject(
@@ -29,6 +29,6 @@ public abstract class ServerLevelToWindow {
       at = {@At("HEAD")}
    )
    private void mcfriend$событиеОкну(@Nullable Player кто, int вид, BlockPos где, int данные, CallbackInfo ответ) {
-      ЧастицыОкну.событие((ServerLevel)this, вид, где, данные);
+      ЧастицыОкну.событие((ServerLevel)(Object)this, вид, где, данные);
    }
 }

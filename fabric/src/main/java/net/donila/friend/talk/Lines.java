@@ -675,7 +675,7 @@ public final class Lines {
          }
       }
 
-      for(ResourceLocation группа : new LinkedHashSet(ГРУППА.values())) {
+      for(ResourceLocation группа : new LinkedHashSet<>(ГРУППА.values())) {
          List<String> строки = прочитать(группа.getPath());
          if (строки == null) {
             McFriend.LOGGER.warn("Реплики: группы «{}» нет — файла {}{}.md не нашлось", new Object[]{группа.getPath(), "assets/mcfriend/lines/", группа.getPath()});
@@ -922,7 +922,7 @@ public final class Lines {
    }
 
    public static boolean сМетками(ResourceLocation вид, Set<String> метки) {
-      for(Реплика р : (List)ПРО.getOrDefault(вид, List.of())) {
+      for(Реплика р : ПРО.getOrDefault(вид, List.of())) {
          if (р.условия().containsAll(метки)) {
             return true;
          }
@@ -932,7 +932,7 @@ public final class Lines {
    }
 
    public static boolean сМеткой(ResourceLocation вид, String метка) {
-      for(Реплика р : (List)ПРО.getOrDefault(вид, List.of())) {
+      for(Реплика р : ПРО.getOrDefault(вид, List.of())) {
          if (р.условия().contains(метка)) {
             return true;
          }
@@ -956,7 +956,7 @@ public final class Lines {
    public static Фраза про(ResourceLocation вид, Entity кто, Met встречи, RandomSource жребий, Set<String> есть, Set<String> нужно) {
       List<Реплика> можно = new ArrayList();
 
-      for(Реплика р : (List)ПРО.getOrDefault(вид, List.of())) {
+      for(Реплика р : ПРО.getOrDefault(вид, List.of())) {
          if (р.условия().containsAll(нужно) && выполнено(р, вид, кто, встречи, есть)) {
             можно.add(р);
          }
@@ -1044,7 +1044,7 @@ public final class Lines {
    public static List<Фраза> все(ResourceLocation вид) {
       List<Фраза> все = new ArrayList();
 
-      for(Реплика р : (List)ПРО.getOrDefault(вид, List.of())) {
+      for(Реплика р : ПРО.getOrDefault(вид, List.of())) {
          все.add(собрать(р, вид));
       }
 
@@ -1074,7 +1074,7 @@ public final class Lines {
    public static Set<String> тексты(ResourceLocation вид, String условие) {
       Set<String> все = new HashSet();
 
-      for(Реплика р : (List)ПРО.getOrDefault(вид, List.of())) {
+      for(Реплика р : ПРО.getOrDefault(вид, List.of())) {
          if (р.условия().contains(условие)) {
             все.add(р.текст());
          }
@@ -1321,7 +1321,7 @@ public final class Lines {
    }
 
    public static EntityType<?> вид(ResourceLocation имя) {
-      return (EntityType)BuiltInRegistries.ENTITY_TYPE.getOptional(имя).orElse((Object)null);
+      return BuiltInRegistries.ENTITY_TYPE.getOptional(имя).orElse(null);
    }
 
    static {

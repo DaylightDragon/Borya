@@ -78,7 +78,7 @@ public final class Trees {
             }
          }
 
-         брёвна.sort(Comparator.comparingInt((бx) -> бx.getY()).thenComparingInt((бx) -> бx.getX()).thenComparingInt((бx) -> бx.getZ()));
+         брёвна.sort(Comparator.<BlockPos>comparingInt((бx) -> бx.getY()).thenComparingInt((бx) -> бx.getX()).thenComparingInt((бx) -> бx.getZ()));
          BlockPos низ = (BlockPos)брёвна.get(0);
          BlockState под = мир.getBlockState(низ.below());
          boolean висит = под.isAir() || под.getBlock() instanceof LiquidBlock;

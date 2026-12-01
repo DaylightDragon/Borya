@@ -149,7 +149,7 @@ public class Stamp extends Item {
          return null;
       } else {
          Optional<Block> found = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(block.get("id").getAsString()));
-         return (BlockState)found.map(Block::defaultBlockState).orElse((Object)null);
+         return (BlockState)found.map(Block::defaultBlockState).orElse(null);
       }
    }
 
@@ -170,13 +170,13 @@ public class Stamp extends Item {
    }
 
    private static List<Path> worlds(Player player) {
-      List<Path> out = new ArrayList();
+      List<Path> out = new ArrayList<>();
 
       try {
          Stream<Path> list = Files.list(FOLDER);
 
          try {
-            Stream var10000 = list.filter((each) -> {
+            Stream<Path> var10000 = list.filter((each) -> {
                String name = each.getFileName().toString();
                return name.startsWith("след-") && name.endsWith(".json");
             }).sorted();

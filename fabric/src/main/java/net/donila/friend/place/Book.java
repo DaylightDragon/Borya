@@ -218,7 +218,7 @@ public final class Book extends SavedData {
    }
 
    static {
-      FACTORY = new SavedData.Factory(Book::new, (tag, lookup) -> {
+      FACTORY = new SavedData.Factory<>(Book::new, (tag, lookup) -> {
          Book book = new Book();
          book.load(tag);
          return book;

@@ -44,6 +44,7 @@ final class ПроверкаДомИд {
    static final int[][] ЗАГОНЫ = new int[][]{{4642, -3100}, {4575, -3100}};
    static final int[][] КРОВАТИ = new int[][]{{4648, -3098}, {4646, -3098}, {4625, -3097}};
    private static BlockPos пруд;
+   static final BlockPos ЯМА_БЛОК = new BlockPos(4422, 65, -3109);
    static final List<Проверка.Пункт> ПУНКТЫ = List.of(new Проверка.Пункт("Иди домой: кнопка", "Нажми R.", "В колесе есть «Иди домой», кнопка не серая.", (с) -> далеко(с, 5)), new Проверка.Пункт("Иди домой: ты стоишь рядом", "Нажми R, потом «Иди домой». Стой на месте.", "Боря говорит фразу и уходит домой, хоть ты и рядом.", (с) -> далеко(с, 5)), new Проверка.Пункт("Иди домой: пешком, без переноса", "Нажми R, потом «Иди домой». Убеги на восток дальше 150 блоков и открой H.", "В окне H Боря идёт домой сам, не переносится.", (с) -> далеко(с, 5)), new Проверка.Пункт("Иди домой: снова с тобой", "Нажми R, потом «Иди домой». Жди. Сцена сама поставит тебя у него на дороге.", "Боря добегает до тебя на 20 блоков и дальше домой не идёт. Он снова с тобой.", (с) -> далеко(с, 5).через(20, ПроверкаДомИд::когдаУшёл)), new Проверка.Пункт("Иди домой: ночь, зомби", "Ночь. Нажми R, потом «Иди домой». Смотри издали.", "На дороге два зомби. Боря обходит их стороной и бежит домой.", (с) -> далеко(с, 5).ночью().через(20, послеКнопки(40, (б) -> {
          зверь(б, EntityType.ZOMBIE, -20, 0);
          зверь(б, EntityType.ZOMBIE, -24, 2);
@@ -109,7 +110,6 @@ final class ПроверкаДомИд {
          б.домой();
       });
    }));
-   static final BlockPos ЯМА_БЛОК = new BlockPos(4422, 65, -3109);
 
    private ПроверкаДомИд() {
    }
@@ -420,7 +420,7 @@ final class ПроверкаДомИд {
    private static void тыВпереди(BoryaEntity б) {
       ServerLevel мир = (ServerLevel)б.level();
       HomeMemory.Дом дом = б.дом().дом();
-      ServerPlayer ты = (ServerPlayer)мир.getServer().getPlayerList().getPlayers().stream().findFirst().orElse((Object)null);
+      ServerPlayer ты = (ServerPlayer)мир.getServer().getPlayerList().getPlayers().stream().findFirst().orElse(null);
       if (дом != null && ты != null && б.домойПоКнопке()) {
          double dx = дом.x() - б.getX();
          double dz = дом.z() - б.getZ();
@@ -452,7 +452,7 @@ final class ПроверкаДомИд {
 
    private static void когдаУшёл(BoryaEntity б) {
       if (б.isAlive()) {
-         ServerPlayer ты = (ServerPlayer)((ServerLevel)б.level()).getServer().getPlayerList().getPlayers().stream().findFirst().orElse((Object)null);
+         ServerPlayer ты = (ServerPlayer)((ServerLevel)б.level()).getServer().getPlayerList().getPlayers().stream().findFirst().orElse(null);
          if (б.домойПоКнопке() && ты != null && (double)б.distanceTo(ты) > (double)65.0F) {
             тыВпереди(б);
          } else {

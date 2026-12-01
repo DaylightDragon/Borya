@@ -302,8 +302,8 @@ final class SkillArt implements AutoCloseable {
                if (цвет != null) {
                   double y = (double)(к[0] + к[1] + к[2]) / (double)3.0F;
 
-                  for(int c = 0; c < 3; ++c) {
-                     к[c] = байт(y * (double)цвет[c]);
+                  for(int c1 = 0; c1 < 3; ++c1) {
+                     к[c1] = байт(y * (double)цвет[c1]);
                   }
                }
 

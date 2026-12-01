@@ -301,9 +301,9 @@ final class Разобрать implements Task {
    private List<BlockPos> что(BoryaEntity who, ServerLevel мир) {
       Постройка постройка = who.постройка();
       long сейчас = мир.getGameTime();
-      List<BlockPos> есть = new ArrayList();
+      List<BlockPos> есть = new ArrayList<>();
 
-      for(BlockPos б : new ArrayList(постройка.блоки())) {
+      for(BlockPos б : new ArrayList<>(постройка.блоки())) {
          if (мир.hasChunkAt(б)) {
             if (!Постройка.стоит(мир, б)) {
                постройка.забыть(б);

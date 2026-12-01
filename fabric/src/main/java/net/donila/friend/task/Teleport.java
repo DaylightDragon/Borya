@@ -71,129 +71,136 @@ public final class Teleport {
    }
 
    public static void tick(BoryaEntity who) {
-      if (who.tickCount % 20 == 0) {
-         Level var2 = who.level();
-         if (var2 instanceof ServerLevel) {
-            ServerLevel мир = (ServerLevel)var2;
-            if (!who.ordered() && !who.isSleeping() && !who.кровать().несёт() && !окноОткрыто(who)) {
-               if (Sleep.ночь(мир)) {
-                  who.кровать().проверить(who);
-               }
-
-               if (Sleep.пораСпать(who)) {
-                  return;
-               }
-
-               Player ты;
-               boolean var10000;
-               label149: {
-                  дело = who.tasks().current();
-                  ты = мир.getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)-1.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
-                  if (дело instanceof Follow) {
-                     Follow следом = (Follow)дело;
-                     if (следом.неДойти(who)) {
-                        var10000 = true;
-                        break label149;
-                     }
-                  }
-
-                  var10000 = false;
-               }
-
-               boolean неДойти = var10000;
-               boolean бежишь = ты != null && тыБежишь(who, мир, ты);
-               boolean наБегу = бежишь && !неДойти && держитсяРядом(who) && (double)who.distanceTo(ты) > (double)20.0F && (double)who.distanceTo(ты) <= (double)60.0F && наБегуМожно(who, мир, ты, дело instanceof Follow);
-               if (ты != null && (!((double)who.distanceTo(ты) <= (double)60.0F) || неДойти || наБегу)) {
-                  if (дело != null && !(дело instanceof NothingToDo) && !(дело instanceof Follow)) {
-                     отказ(who, мир, "занят делом «" + дело.name() + "»");
-                     return;
-                  }
-
-                  if (who.уДома()) {
-                     отказ(who, мир, "живёт у дома без тебя");
-                     return;
-                  }
-
-                  if (who.свояШахта().вПоходе()) {
-                     отказ(who, мир, "в походе в свою шахту");
-                     return;
-                  }
-
-                  if (who.шахта().нельзяЗаТобой()) {
-                     отказ(who, мир, "ты в шахте, ему туда нельзя — ждёт, пока выйдешь");
-                     return;
-                  }
-
-                  if (who.пешкомПослеСмерти()) {
-                     if (неДойти && !who.естьКирка() && Where.подЗемлёй(мир, who.blockPosition())) {
-                        int x = who.getBlockX();
-                        int z = who.getBlockZ();
-                        мир.getChunk(x >> 4, z >> 4);
-                        BlockPos над = new BlockPos(x, мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-                        if (наверх(who, над)) {
-                           who.tasks().прервать(who, "наверх после твоей смерти");
-                           McFriend.LOGGER.info("Боря: после твоей смерти под землёй дороги нет, кирки нет — наверх над собой, дальше пешком");
-                           return;
-                        }
-
-                        отказ(who, мир, "после смерти под землёй без кирки — наверху над ним места не нашлось");
-                        return;
-                     }
-
-                     отказ(who, мир, "после твоей смерти — пешком, пока не ближе 60");
-                     return;
-                  }
-
-                  if (who.погода().вУкрытии()) {
-                     отказ(who, мир, "в укрытии от дождя");
-                     return;
-                  }
-
-                  if (!who.былРядом() && !who.шахта().можноПрыгнуть(who)) {
-                     отказ(who, мир, "рядом с тобой не был — сперва дойдёт сам");
-                     return;
-                  }
-
-                  if (видишь(ты, who.position(), (double)who.getBbHeight())) {
-                     отказ(who, мир, "ты смотришь в его сторону");
-                     return;
-                  }
-
-                  boolean тыПодЗемлёй = Теснота.подЗемлёй(мир, ты.blockPosition());
-                  if (тыПодЗемлёй && !OpenSkills.шахта()) {
-                     отказ(who, мир, "ты под землёй, а навыка «Шахта» нет");
-                     return;
-                  }
-
-                  BlockPos куда = неДойти ? кТебе(мир, who, ты) : куда(мир, who, ты);
-                  if (куда == null && !неДойти && тыПодЗемлёй) {
-                     куда = кТебе(мир, who, ты);
-                  }
-
-                  if (куда == null) {
-                     отказ(who, мир, "места рядом с тобой, где ты не видишь, не нашлось");
-                     return;
-                  }
-
-                  double было = (double)who.distanceTo(ты);
-                  who.tasks().прервать(who, "телепорт к тебе");
-                  who.stop();
-                  who.teleportTo((double)куда.getX() + (double)0.5F, Terrain.footHeight(мир, куда), (double)куда.getZ() + (double)0.5F);
-                  who.setDeltaMovement(Vec3.ZERO);
-                  who.resetFallDistance();
-                  if (наБегу) {
-                     НА_БЕГУ_В.put(who.getUUID(), мир.getGameTime());
-                  }
-
-                  McFriend.LOGGER.info("Боря: {} — был в {} бл, стал в {} бл, {}", new Object[]{неДойти ? "дороги нет, телепорт к тебе" : (наБегу ? "ты бежишь, телепорт к тебе" : "телепорт к тебе"), String.format("%.0f", было), String.format("%.1f", who.distanceTo(ты)), куда.toShortString()});
-                  return;
-               }
-
-               return;
-            }
-         }
+      if (who.tickCount % 20 != 0) {
+         return;
       }
 
+      if (!(who.level() instanceof ServerLevel мир)) {
+         return;
+      }
+
+      if (who.ordered() || who.isSleeping() || who.кровать().несёт() || окноОткрыто(who)) {
+         return;
+      }
+
+      if (Sleep.ночь(мир)) {
+         who.кровать().проверить(who);
+      }
+
+      if (Sleep.пораСпать(who)) {
+         return;
+      }
+
+      var дело = who.tasks().current();
+      Player ты = мир.getNearestPlayer(
+              who.getX(),
+              who.getY(),
+              who.getZ(),
+              -1.0D,
+              кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive()
+      );
+
+      boolean неДойти = дело instanceof Follow следом && следом.неДойти(who);
+      boolean бежишь = ты != null && тыБежишь(who, мир, ты);
+      boolean наБегу = бежишь
+              && !неДойти
+              && держитсяРядом(who)
+              && who.distanceTo(ты) > 20.0D
+              && who.distanceTo(ты) <= 60.0D
+              && наБегуМожно(who, мир, ты, дело instanceof Follow);
+
+      if (ты == null || (who.distanceTo(ты) <= 60.0D && !неДойти && !наБегу)) {
+         return;
+      }
+
+      if (дело != null && !(дело instanceof NothingToDo) && !(дело instanceof Follow)) {
+         отказ(who, мир, "занят делом «" + дело.name() + "»");
+         return;
+      }
+
+      if (who.уДома()) {
+         отказ(who, мир, "живёт у дома без тебя");
+         return;
+      }
+
+      if (who.свояШахта().вПоходе()) {
+         отказ(who, мир, "в походе в свою шахту");
+         return;
+      }
+
+      if (who.шахта().нельзяЗаТобой()) {
+         отказ(who, мир, "ты в шахте, ему туда нельзя — ждёт, пока выйдешь");
+         return;
+      }
+
+      if (who.пешкомПослеСмерти()) {
+         if (неДойти && !who.естьКирка() && Where.подЗемлёй(мир, who.blockPosition())) {
+            int x = who.getBlockX();
+            int z = who.getBlockZ();
+            мир.getChunk(x >> 4, z >> 4);
+            BlockPos над = new BlockPos(x, мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            if (наверх(who, над)) {
+               who.tasks().прервать(who, "наверх после твоей смерти");
+               McFriend.LOGGER.info("Боря: после твоей смерти под землёй дороги нет, кирки нет — наверх над собой, дальше пешком");
+               return;
+            }
+
+            отказ(who, мир, "после смерти под землёй без кирки — наверху над ним места не нашлось");
+            return;
+         }
+
+         отказ(who, мир, "после твоей смерти — пешком, пока не ближе 60");
+         return;
+      }
+
+      if (who.погода().вУкрытии()) {
+         отказ(who, мир, "в укрытии от дождя");
+         return;
+      }
+
+      if (!who.былРядом() && !who.шахта().можноПрыгнуть(who)) {
+         отказ(who, мир, "рядом с тобой не был — сперва дойдёт сам");
+         return;
+      }
+
+      if (видишь(ты, who.position(), who.getBbHeight())) {
+         отказ(who, мир, "ты смотришь в его сторону");
+         return;
+      }
+
+      boolean тыПодЗемлёй = Теснота.подЗемлёй(мир, ты.blockPosition());
+      if (тыПодЗемлёй && !OpenSkills.шахта()) {
+         отказ(who, мир, "ты под землёй, а навыка «Шахта» нет");
+         return;
+      }
+
+      BlockPos куда = неДойти ? кТебе(мир, who, ты) : куда(мир, who, ты);
+      if (куда == null && !неДойти && тыПодЗемлёй) {
+         куда = кТебе(мир, who, ты);
+      }
+
+      if (куда == null) {
+         отказ(who, мир, "места рядом с тобой, где ты не видишь, не нашлось");
+         return;
+      }
+
+      double было = who.distanceTo(ты);
+      who.tasks().прервать(who, "телепорт к тебе");
+      who.stop();
+      who.teleportTo(куда.getX() + 0.5D, Terrain.footHeight(мир, куда), куда.getZ() + 0.5D);
+      who.setDeltaMovement(Vec3.ZERO);
+      who.resetFallDistance();
+      if (наБегу) {
+         НА_БЕГУ_В.put(who.getUUID(), мир.getGameTime());
+      }
+
+      McFriend.LOGGER.info(
+              "Боря: {} — был в {} бл, стал в {} бл, {}",
+              неДойти ? "дороги нет, телепорт к тебе" : (наБегу ? "ты бежишь, телепорт к тебе" : "телепорт к тебе"),
+              String.format("%.0f", было),
+              String.format("%.1f", who.distanceTo(ты)),
+              куда.toShortString()
+      );
    }
 
    public static boolean поближе(BoryaEntity who, Player ты) {

@@ -107,35 +107,52 @@ public final class HomePlots {
    private static int строить(CommandSourceStack кто, long зерно) throws CommandSyntaxException {
       ServerPlayer игрок = кто.getPlayerOrException();
       ServerLevel мир = игрок.serverLevel();
-      BlockPos начало = прежнее(мир, ДОМА[0]);
-      if (начало == null) {
+      BlockPos старт = прежнее(мир, ДОМА[0]);
+      if (старт == null) {
          int x = игрок.getBlockX() + 3;
          int z = игрок.getBlockZ() + 3;
-         начало = new BlockPos(x, мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+         старт = new BlockPos(x, мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
       }
 
-      int плохо = записать(кто, мир, ДОМА, начало, зерно, поле(мир, начало, 10, 10, зерно));
-      кто.sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "[калибровка] 100 участков от %d %d %d%s. На белый бетон у таблички — шерсть: зелёная — дом, красная — не дом, жёлтая — не знаю. F9 лучше выключить. Потом /калибровка итог", начало.getX(), начало.getY(), начало.getZ(), плохо == 0 ? "" : ", не встало блоков: " + плохо)), false);
+      final BlockPos начало = старт;
+      final int плохо = записать(кто, мир, ДОМА, начало, зерно, поле(мир, начало, 10, 10, зерно));
+      кто.sendSuccess(() -> Component.literal(String.format(
+              Locale.ROOT,
+              "[калибровка] 100 участков от %d %d %d%s. На белый бетон у таблички — шерсть: зелёная — дом, красная — не дом, жёлтая — не знаю. F9 лучше выключить. Потом /калибровка итог",
+              начало.getX(),
+              начало.getY(),
+              начало.getZ(),
+              плохо == 0 ? "" : ", не встало блоков: " + плохо
+      )), false);
       return 1;
    }
 
    private static int пещеры(CommandSourceStack кто, long зерно) throws CommandSyntaxException {
       ServerPlayer игрок = кто.getPlayerOrException();
       ServerLevel мир = игрок.serverLevel();
-      BlockPos начало = прежнее(мир, ПЕЩЕРЫ[0]);
+      BlockPos старт = прежнее(мир, ПЕЩЕРЫ[0]);
       BlockPos дома = прежнее(мир, ДОМА[0]);
-      if (начало == null && дома != null) {
-         начало = дома.offset(0, 0, -130);
+      if (старт == null && дома != null) {
+         старт = дома.offset(0, 0, -130);
       }
 
-      if (начало == null) {
+      if (старт == null) {
          int x = игрок.getBlockX() + 3;
          int z = игрок.getBlockZ() + 3;
-         начало = new BlockPos(x, мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+         старт = new BlockPos(x, мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
       }
 
-      int плохо = записать(кто, мир, ПЕЩЕРЫ, начало, зерно, поле(мир, начало, 6, 6, (угол, номер) -> CavePlots.построить(мир, угол, номер, зерно)));
-      кто.sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "[калибровка] %d пещерных участков от %d %d %d%s. Шерсть — так же. В этот раз можно заглядывать в сундуки. Потом /калибровка итог", 36, начало.getX(), начало.getY(), начало.getZ(), плохо == 0 ? "" : ", не встало блоков: " + плохо)), false);
+      final BlockPos начало = старт;
+      final int плохо = записать(кто, мир, ПЕЩЕРЫ, начало, зерно, поле(мир, начало, 6, 6, (угол, номер) -> CavePlots.построить(мир, угол, номер, зерно)));
+      кто.sendSuccess(() -> Component.literal(String.format(
+              Locale.ROOT,
+              "[калибровка] %d пещерных участков от %d %d %d%s. Шерсть — так же. В этот раз можно заглядывать в сундуки. Потом /калибровка итог",
+              36,
+              начало.getX(),
+              начало.getY(),
+              начало.getZ(),
+              плохо == 0 ? "" : ", не встало блоков: " + плохо
+      )), false);
       return 1;
    }
 
@@ -181,7 +198,7 @@ public final class HomePlots {
 
    private static void итог(CommandSourceStack кто, ServerLevel мир, String[] файлы, BlockPos начало, int ряд) {
       List<Строка> строки = итог(мир, начало, ряд, ряд);
-      Map<Integer, String> описания = new HashMap();
+      Map<Integer, String> описания = new HashMap<>();
       int да = 0;
       int нет = 0;
       int незнаю = 0;
@@ -189,8 +206,8 @@ public final class HomePlots {
       try {
          Path папка = папка();
          Path опись = папка.resolve(файлы[1]);
-         if (Files.exists(опись, new LinkOption[0])) {
-            for(String s : Files.readAllLines(опись, StandardCharsets.UTF_8)) {
+         if (Files.exists(опись)) {
+            for (String s : Files.readAllLines(опись, StandardCharsets.UTF_8)) {
                String[] ч = s.split("\t", 2);
                if (ч.length == 2 && ч[0].matches("\\d+")) {
                   описания.put(Integer.parseInt(ч[0]), ч[1]);
@@ -198,14 +215,14 @@ public final class HomePlots {
             }
          }
 
-         StringBuilder s = (new StringBuilder(шапка())).append('\n');
+         StringBuilder s = new StringBuilder(шапка()).append('\n');
 
-         for(Строка с : строки) {
-            s.append(строка(с, (String)описания.get(с.номер()))).append('\n');
+         for (Строка с : строки) {
+            s.append(строка(с, описания.get(с.номер()))).append('\n');
             if (с.ответ() != null) {
-               if (с.ответ() == (double)1.0F) {
+               if (с.ответ() == 1.0D) {
                   ++да;
-               } else if (с.ответ() == (double)0.0F) {
+               } else if (с.ответ() == 0.0D) {
                   ++нет;
                } else {
                   ++незнаю;
@@ -219,7 +236,21 @@ public final class HomePlots {
          return;
       }
 
-      кто.sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "[калибровка] %s: дом — %d, не дом — %d, не знаю — %d, без ответа — %d. Записано в run/mcfriend/калибровка/%s", файлы == ПЕЩЕРЫ ? "пещеры" : "дома", да, нет, незнаю, строки.size() - да - нет - незнаю, файлы[2])), false);
+      final int итогДа = да;
+      final int итогНет = нет;
+      final int итогНезнаю = незнаю;
+      final int безОтвета = строки.size() - да - нет - незнаю;
+
+      кто.sendSuccess(() -> Component.literal(String.format(
+              Locale.ROOT,
+              "[калибровка] %s: дом — %d, не дом — %d, не знаю — %d, без ответа — %d. Записано в run/mcfriend/калибровка/%s",
+              файлы == ПЕЩЕРЫ ? "пещеры" : "дома",
+              итогДа,
+              итогНет,
+              итогНезнаю,
+              безОтвета,
+              файлы[2]
+      )), false);
    }
 
    private static BlockPos прежнее(ServerLevel мир, String имя) {
@@ -412,107 +443,125 @@ public final class HomePlots {
    public static Проект проект(long зерно, int номер) {
       if (номер <= 15) {
          return якорь(номер);
-      } else {
-         Random r = new Random(зерно * 1000003L + (long)номер);
-         Проект п = new Проект();
-         п.цвет = r.nextInt(КОВРЫ.length);
-         п.фонарь = r.nextBoolean();
-         п.стена = материал(r, r.nextInt(МАТЕРИАЛЫ.length));
-         double к = r.nextDouble();
-         п.вид = к < 0.68 ? Вид.ДОМ : (к < 0.74 ? Вид.НАВЕС : (к < 0.78 ? Вид.СТЕНА : (к < 0.81 ? Вид.УГОЛ : (к < 0.84 ? Вид.ЗАГОН : (к < 0.86 ? Вид.СТОЛБ : (к < 0.91 ? Вид.ПЛОЩАДКА : (к < 0.94 ? Вид.БАШНЯ : (к < 0.97 ? Вид.СУНДУКИ : Вид.КРОВАТЬ))))))));
-         switch (п.вид.ordinal()) {
-            case 0:
-               double р = r.nextDouble();
-               int[] размер = р < 0.07 ? new int[]{1, 2} : (р < 0.32 ? new int[]{3, 3} : (р < 0.4 ? new int[]{3, 5} : (р < 0.47 ? new int[]{5, 3} : (р < 0.8 ? new int[]{5, 5} : (р < 0.92 ? new int[]{7, 5} : new int[]{7, 7})))));
-               п.ш = размер[0];
-               п.г = размер[1];
-               double h = r.nextDouble();
-               п.в = h < 0.3 ? 2 : (h < 0.85 ? 3 : 4);
-               if (r.nextDouble() < (double)0.25F) {
-                  if (r.nextBoolean()) {
-                     п.углы = r.nextBoolean() ? Blocks.OAK_LOG : Blocks.SPRUCE_LOG;
-                  } else {
-                     п.низ = r.nextBoolean() ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS;
-                  }
-               }
-
-               double кр = r.nextDouble();
-               п.крыша = кр < 0.2 ? null : (кр < 0.65 ? п.стена : (кр < 0.9 ? КРЫШИ[r.nextInt(КРЫШИ.length)] : Blocks.GLASS));
-               double вх = r.nextDouble();
-               п.вход = вх < 0.1 ? Вход.НЕТ : (вх < 0.4 ? Вход.ПРОЁМ : (вх < 0.9 ? Вход.ДВЕРЬ : Вход.ЖЕЛЕЗНАЯ));
-               double ок = r.nextDouble();
-               п.окна = ок < (double)0.5F ? Окна.НЕТ : (ок < (double)0.75F ? Окна.СТЕКЛО : Окна.ПАНЕЛИ);
-               double пл = r.nextDouble();
-               п.пол = пл < 0.6 ? null : (пл < 0.8 ? Blocks.OAK_PLANKS : (пл < 0.9 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS));
-               п.кровать = r.nextDouble() < (double)0.5F;
-               double сн = r.nextDouble();
-               п.сундук = сн < 0.45 ? -1 : (сн < 0.65 ? 0 : 1);
-               п.верстак = r.nextDouble() < 0.35;
-               п.печь = r.nextDouble() < 0.3;
-               п.свет = r.nextDouble() < 0.55;
-               п.ковры = r.nextDouble() < (double)0.25F;
-               п.горшки = r.nextDouble() < 0.2;
-               п.полки = r.nextDouble() < 0.15;
-               п.знамя = r.nextDouble() < 0.1;
-               п.свечи = r.nextDouble() < 0.1;
-               break;
-            case 1:
-               п.ш = r.nextBoolean() ? 3 : 5;
-               п.г = 3;
-               п.в = 2 + r.nextInt(2);
-               п.крыша = п.стена;
-               п.кровать = r.nextDouble() < (double)0.5F;
-               п.сундук = r.nextDouble() < (double)0.5F ? r.nextInt(2) : -1;
-               п.свет = r.nextDouble() < 0.4;
-               break;
-            case 2:
-               п.ш = 5 + r.nextInt(5);
-               п.в = 2 + r.nextInt(3);
-               break;
-            case 3:
-               п.в = 2 + r.nextInt(2);
-               п.кровать = r.nextDouble() < 0.4;
-               п.сундук = r.nextDouble() < 0.4 ? 1 : -1;
-               п.свет = r.nextDouble() < 0.3;
-               break;
-            case 4:
-               п.стена = Blocks.OAK_FENCE;
-               break;
-            case 5:
-               п.стена = материал(r, r.nextInt(2));
-               п.в = 4 + r.nextInt(5);
-               break;
-            case 6:
-               п.ш = 5;
-               п.г = 5;
-               double пл = r.nextDouble();
-               п.пол = пл < 0.3 ? null : (пл < 0.65 ? Blocks.OAK_PLANKS : (пл < 0.85 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS));
-               п.кровать = r.nextDouble() < 0.7;
-               п.сундук = r.nextDouble() < 0.6 ? r.nextInt(2) : -1;
-               п.верстак = r.nextDouble() < (double)0.5F;
-               п.печь = r.nextDouble() < 0.3;
-               п.свет = r.nextDouble() < (double)0.5F;
-               break;
-            case 7:
-               п.ш = 3;
-               п.г = 3;
-               п.в = 6 + r.nextInt(3);
-               п.крыша = п.стена;
-               п.окна = r.nextDouble() < 0.6 ? Окна.СТЕКЛО : Окна.НЕТ;
-               п.кровать = r.nextDouble() < 0.4;
-               п.сундук = r.nextDouble() < 0.4 ? 1 : -1;
-               п.свет = r.nextDouble() < (double)0.5F;
-               break;
-            case 8:
-               п.сундук = r.nextDouble() < 0.7 ? 1 : 0;
-               break;
-            case 9:
-               п.кровать = true;
-               п.свет = r.nextBoolean();
-         }
-
-         return п;
       }
+
+      Random r = new Random(зерно * 1000003L + (long) номер);
+      Проект п = new Проект();
+      п.цвет = r.nextInt(КОВРЫ.length);
+      п.фонарь = r.nextBoolean();
+      п.стена = материал(r, r.nextInt(МАТЕРИАЛЫ.length));
+
+      double к = r.nextDouble();
+      п.вид = к < 0.68 ? Вид.ДОМ
+              : (к < 0.74 ? Вид.НАВЕС
+              : (к < 0.78 ? Вид.СТЕНА
+              : (к < 0.81 ? Вид.УГОЛ
+              : (к < 0.84 ? Вид.ЗАГОН
+              : (к < 0.86 ? Вид.СТОЛБ
+              : (к < 0.91 ? Вид.ПЛОЩАДКА
+              : (к < 0.94 ? Вид.БАШНЯ
+              : (к < 0.97 ? Вид.СУНДУКИ : Вид.КРОВАТЬ))))))));
+
+      switch (п.вид) {
+         case ДОМ -> {
+            double р = r.nextDouble();
+            int[] размер = р < 0.07 ? new int[]{1, 2}
+                    : (р < 0.32 ? new int[]{3, 3}
+                    : (р < 0.4 ? new int[]{3, 5}
+                    : (р < 0.47 ? new int[]{5, 3}
+                    : (р < 0.8 ? new int[]{5, 5}
+                    : (р < 0.92 ? new int[]{7, 5} : new int[]{7, 7})))));
+            п.ш = размер[0];
+            п.г = размер[1];
+
+            double h = r.nextDouble();
+            п.в = h < 0.3 ? 2 : (h < 0.85 ? 3 : 4);
+
+            if (r.nextDouble() < 0.25D) {
+               if (r.nextBoolean()) {
+                  п.углы = r.nextBoolean() ? Blocks.OAK_LOG : Blocks.SPRUCE_LOG;
+               } else {
+                  п.низ = r.nextBoolean() ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS;
+               }
+            }
+
+            double кр = r.nextDouble();
+            п.крыша = кр < 0.2 ? null : (кр < 0.65 ? п.стена : (кр < 0.9 ? КРЫШИ[r.nextInt(КРЫШИ.length)] : Blocks.GLASS));
+
+            double вх = r.nextDouble();
+            п.вход = вх < 0.1 ? Вход.НЕТ : (вх < 0.4 ? Вход.ПРОЁМ : (вх < 0.9 ? Вход.ДВЕРЬ : Вход.ЖЕЛЕЗНАЯ));
+
+            double ок = r.nextDouble();
+            п.окна = ок < 0.5D ? Окна.НЕТ : (ок < 0.75D ? Окна.СТЕКЛО : Окна.ПАНЕЛИ);
+
+            double пл = r.nextDouble();
+            п.пол = пл < 0.6 ? null : (пл < 0.8 ? Blocks.OAK_PLANKS : (пл < 0.9 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS));
+
+            п.кровать = r.nextDouble() < 0.5D;
+            double сн = r.nextDouble();
+            п.сундук = сн < 0.45 ? -1 : (сн < 0.65 ? 0 : 1);
+            п.верстак = r.nextDouble() < 0.35;
+            п.печь = r.nextDouble() < 0.3;
+            п.свет = r.nextDouble() < 0.55;
+            п.ковры = r.nextDouble() < 0.25D;
+            п.горшки = r.nextDouble() < 0.2;
+            п.полки = r.nextDouble() < 0.15;
+            п.знамя = r.nextDouble() < 0.1;
+            п.свечи = r.nextDouble() < 0.1;
+         }
+         case НАВЕС -> {
+            п.ш = r.nextBoolean() ? 3 : 5;
+            п.г = 3;
+            п.в = 2 + r.nextInt(2);
+            п.крыша = п.стена;
+            п.кровать = r.nextDouble() < 0.5D;
+            п.сундук = r.nextDouble() < 0.5D ? r.nextInt(2) : -1;
+            п.свет = r.nextDouble() < 0.4;
+         }
+         case СТЕНА -> {
+            п.ш = 5 + r.nextInt(5);
+            п.в = 2 + r.nextInt(3);
+         }
+         case УГОЛ -> {
+            п.в = 2 + r.nextInt(2);
+            п.кровать = r.nextDouble() < 0.4;
+            п.сундук = r.nextDouble() < 0.4 ? 1 : -1;
+            п.свет = r.nextDouble() < 0.3;
+         }
+         case ЗАГОН -> п.стена = Blocks.OAK_FENCE;
+         case СТОЛБ -> {
+            п.стена = материал(r, r.nextInt(2));
+            п.в = 4 + r.nextInt(5);
+         }
+         case ПЛОЩАДКА -> {
+            п.ш = 5;
+            п.г = 5;
+            double пл = r.nextDouble();
+            п.пол = пл < 0.3 ? null : (пл < 0.65 ? Blocks.OAK_PLANKS : (пл < 0.85 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS));
+            п.кровать = r.nextDouble() < 0.7;
+            п.сундук = r.nextDouble() < 0.6 ? r.nextInt(2) : -1;
+            п.верстак = r.nextDouble() < 0.5D;
+            п.печь = r.nextDouble() < 0.3;
+            п.свет = r.nextDouble() < 0.5D;
+         }
+         case БАШНЯ -> {
+            п.ш = 3;
+            п.г = 3;
+            п.в = 6 + r.nextInt(3);
+            п.крыша = п.стена;
+            п.окна = r.nextDouble() < 0.6 ? Окна.СТЕКЛО : Окна.НЕТ;
+            п.кровать = r.nextDouble() < 0.4;
+            п.сундук = r.nextDouble() < 0.4 ? 1 : -1;
+            п.свет = r.nextDouble() < 0.5D;
+         }
+         case СУНДУКИ -> п.сундук = r.nextDouble() < 0.7 ? 1 : 0;
+         case КРОВАТЬ -> {
+            п.кровать = true;
+            п.свет = r.nextBoolean();
+         }
+      }
+
+      return п;
    }
 
    private static Block материал(Random r, int группа) {

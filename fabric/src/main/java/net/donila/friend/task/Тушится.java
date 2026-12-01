@@ -71,7 +71,7 @@ public final class Тушится implements Task {
       double рост = (double)who.getBbHeight();
       boolean дождь = мир.isRaining();
       BlockPos старт = who.blockPosition();
-      PriorityQueue<Путь> очередь = new PriorityQueue((а, б) -> Double.compare(а.блоков(), б.блоков()));
+      PriorityQueue<Путь> очередь = new PriorityQueue<>((а, б) -> Double.compare(а.блоков(), б.блоков()));
       Map<BlockPos, Double> лучше = new HashMap();
       очередь.add(new Путь(старт, (double)0.0F));
       лучше.put(старт, (double)0.0F);

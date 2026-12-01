@@ -431,52 +431,45 @@ public final class Words {
       String mode = how == null ? "" : how.trim();
       if (!"число".equals(mode) && !"сколько не хватает".equals(mode) && !"половину своего".equals(mode)) {
          throw new IllegalArgumentException("отдавать можно «число», «сколько не хватает» или «половину своего», а не «" + how + "»");
-      } else {
-         boolean var10000;
-         switch (which == null ? "" : which.trim()) {
-            case "скромное":
-            case "":
-               var10000 = true;
-               break;
-            case "сытное":
-               var10000 = false;
-               break;
-            default:
-               throw new IllegalArgumentException("отдавать можно «скромное» или «сытное», а не «" + which + "»");
+      }
+
+      boolean modest = switch (which == null ? "" : which.trim()) {
+         case "скромное", "" -> true;
+         case "сытное" -> false;
+         default -> throw new IllegalArgumentException("отдавать можно «скромное» или «сытное», а не «" + which + "»");
+      };
+
+      return instant(run -> {
+         Player to = run.player != null ? run.player : nearest(run.who, 64.0D);
+         if (to == null) {
+            McFriend.LOGGER.info("Боря: «отдать игроку» — а игрока рядом нет; иду дальше");
+            return;
          }
 
-         boolean modest = var10000;
-         return instant((run) -> {
-            Player to = run.player != null ? run.player : nearest(run.who, (double)64.0F);
-            if (to == null) {
-               McFriend.LOGGER.info("Боря: «отдать игроку» — а игрока рядом нет; иду дальше");
-            } else {
-               run.player = to;
-               Container bag = run.who.bag();
-               ItemStack pick = pickOut(bag, fits, modest);
-               if (pick.isEmpty()) {
-                  McFriend.LOGGER.info("Боря: «отдать игроку» — {} в мешке нет; иду дальше", rule);
-               } else {
-                  int var10000;
-                  switch (mode) {
-                     case "сколько не хватает" -> var10000 = toFill(to, pick);
-                     case "половину своего" -> var10000 = Math.max(1, sameCount(bag, pick) / 2);
-                     default -> var10000 = count;
-                  }
+         run.player = to;
+         Container bag = run.who.bag();
+         ItemStack pick = pickOut(bag, fits, modest);
+         if (pick.isEmpty()) {
+            McFriend.LOGGER.info("Боря: «отдать игроку» — {} в мешке нет; иду дальше", rule);
+            return;
+         }
 
-                  int want = var10000;
-                  ItemStack out = Toss.take(bag, pick, want);
-                  if (out.isEmpty()) {
-                     McFriend.LOGGER.info("Боря: «отдать игроку» — просил себя отдать {} шт., а отдавать нечего; иду дальше", want);
-                  } else {
-                     run.who.eyes().оглянуться(to.getEyePosition(), 30);
-                     Toss.toss(run.who, out, to.position().add((double)0.0F, (double)0.5F, (double)0.0F));
-                     McFriend.LOGGER.info("Боря: отдал {} человеку {}", Toss.name(out), to.getName().getString());
-                  }
-               }
-            }
-         });
-      }
+         int want = switch (mode) {
+            case "сколько не хватает" -> toFill(to, pick);
+            case "половину своего" -> Math.max(1, sameCount(bag, pick) / 2);
+            default -> count;
+         };
+
+         ItemStack out = Toss.take(bag, pick, want);
+         if (out.isEmpty()) {
+            McFriend.LOGGER.info("Боря: «отдать игроку» — просил себя отдать {} шт., а отдавать нечего; иду дальше", want);
+            return;
+         }
+
+         run.who.eyes().оглянуться(to.getEyePosition(), 30);
+         Toss.toss(run.who, out, to.position().add(0.0D, 0.5D, 0.0D));
+         McFriend.LOGGER.info("Боря: отдал {} человеку {}", Toss.name(out), to.getName().getString());
+      });
    }
 
    private static ItemStack pickOut(Container bag, Predicate<ItemStack> fits, boolean modest) {

@@ -120,7 +120,7 @@ public final class Chops {
    }
 
    public static final class Помнит extends SavedData {
-      static final SavedData.Factory<Помнит> FACTORY = new SavedData.Factory(Помнит::new, Помнит::load, (DataFixTypes)null);
+      static final SavedData.Factory<Помнит> FACTORY = new SavedData.Factory<>(Помнит::new, Помнит::load, (DataFixTypes)null);
       static final String ИМЯ = "mcfriend_chops";
       private final Map<UUID, Deque<ResourceLocation>> породы = new HashMap();
       private final Map<UUID, Deque<Рубка>> рубки = new HashMap();
@@ -182,34 +182,32 @@ public final class Chops {
       }
 
       public List<Block> породы(UUID кто) {
-         List<Block> всё = new ArrayList();
+         List<Block> всё = new ArrayList<>();
 
-         for(ResourceLocation имя : (Deque)this.породы.getOrDefault(кто, new ArrayDeque())) {
-            Optional var10000 = BuiltInRegistries.BLOCK.getOptional(имя);
-            Objects.requireNonNull(всё);
-            var10000.ifPresent(всё::add);
+         for (ResourceLocation имя : (Deque<ResourceLocation>) this.породы.getOrDefault(кто, new ArrayDeque<ResourceLocation>())) {
+            BuiltInRegistries.BLOCK.getOptional(имя).ifPresent(всё::add);
          }
 
          return всё;
       }
 
       public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-         for(Map.Entry<UUID, Deque<ResourceLocation>> е : this.породы.entrySet()) {
+         for (Map.Entry<UUID, Deque<ResourceLocation>> е : this.породы.entrySet()) {
             ListTag список = new ListTag();
 
-            for(ResourceLocation имя : (Deque)е.getValue()) {
+            for (ResourceLocation имя : (Deque<ResourceLocation>) е.getValue()) {
                список.add(StringTag.valueOf(имя.toString()));
             }
 
-            tag.put(((UUID)е.getKey()).toString(), список);
+            tag.put(е.getKey().toString(), список);
          }
 
          CompoundTag рубки = new CompoundTag();
 
-         for(Map.Entry<UUID, Deque<Рубка>> е : this.рубки.entrySet()) {
+         for (Map.Entry<UUID, Deque<Рубка>> е : this.рубки.entrySet()) {
             ListTag список = new ListTag();
 
-            for(Рубка р : (Deque)е.getValue()) {
+            for (Рубка р : (Deque<Рубка>) е.getValue()) {
                CompoundTag одна = new CompoundTag();
                одна.putLong("когда", р.когда());
                одна.putLong("где", р.где().asLong());
@@ -218,7 +216,7 @@ public final class Chops {
                список.add(одна);
             }
 
-            рубки.put(((UUID)е.getKey()).toString(), список);
+            рубки.put(е.getKey().toString(), список);
          }
 
          tag.put("рубки", рубки);
@@ -239,7 +237,7 @@ public final class Chops {
                for(Tag т : рубки.getList(кто, 10)) {
                   CompoundTag одна = (CompoundTag)т;
                   ResourceLocation имя = ResourceLocation.tryParse(одна.getString("порода"));
-                  Block порода = имя == null ? null : (Block)BuiltInRegistries.BLOCK.getOptional(имя).orElse((Object)null);
+                  Block порода = имя == null ? null : (Block)BuiltInRegistries.BLOCK.getOptional(имя).orElse(null);
                   if (порода != null) {
                      мои.addLast(new Рубка(одна.getLong("когда"), BlockPos.of(одна.getLong("где")), порода, одна.getInt("топор")));
                   }

@@ -29,7 +29,7 @@ public final class Уход extends SavedData {
    public static final boolean ВКЛЮЧЁН = true;
    static final int ЧАСТИЦ = 320;
    private static final String ИМЯ = "mcfriend_borya_left";
-   private static final SavedData.Factory<Уход> FACTORY = new SavedData.Factory(Уход::new, Уход::load, (DataFixTypes)null);
+   private static final SavedData.Factory<Уход> FACTORY = new SavedData.Factory<>(Уход::new, Уход::load, (DataFixTypes)null);
    private boolean ушёл;
 
    private Уход() {

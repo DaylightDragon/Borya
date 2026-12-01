@@ -372,7 +372,7 @@ public final class ПроверкаСам {
          BlockPos окноБыло = окно == null ? б.blockPosition() : окно.immutable();
          ЗаписьСцены.начать(с.мир, б);
 
-         for(BlockPos к : (List)места.get()) {
+         for(BlockPos к : места.get()) {
             дваЗомбиВ(с.мир, к);
          }
 
@@ -937,7 +937,7 @@ public final class ПроверкаСам {
    }
 
    public static final class Память extends SavedData {
-      private static final SavedData.Factory<Память> FACTORY = new SavedData.Factory(Память::new, Память::прочитать, (DataFixTypes)null);
+      private static final SavedData.Factory<Память> FACTORY = new SavedData.Factory<>(Память::new, Память::прочитать, (DataFixTypes)null);
       private CompoundTag шахта = new CompoundTag();
 
       private static Память прочитать(CompoundTag тег, HolderLookup.Provider реестры) {

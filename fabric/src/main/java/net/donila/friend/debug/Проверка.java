@@ -223,7 +223,7 @@ public final class Проверка {
    }
 
    public static void клавиша(MinecraftServer сервер, boolean дальше) {
-      ServerPlayer ты = (ServerPlayer)сервер.getPlayerList().getPlayers().stream().findFirst().orElse((Object)null);
+      ServerPlayer ты = (ServerPlayer)сервер.getPlayerList().getPlayers().stream().findFirst().orElse(null);
       if (ты != null) {
          ServerLevel мир = сервер.overworld();
          if (мир.getSeed() != 20261031L) {

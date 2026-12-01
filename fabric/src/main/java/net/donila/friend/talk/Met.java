@@ -89,7 +89,7 @@ public final class Met {
       for(Map.Entry<ResourceLocation, Set<String>> одна : this.колода.entrySet()) {
          ListTag сказано = new ListTag();
 
-         for(String текст : (Set)одна.getValue()) {
+         for(String текст : одна.getValue()) {
             сказано.add(StringTag.valueOf(текст));
          }
 

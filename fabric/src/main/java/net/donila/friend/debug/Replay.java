@@ -380,7 +380,7 @@ public final class Replay {
    private static void вокруг(Показ п) {
       Set<Integer> есть = new HashSet();
 
-      for(Злой з : (List)п.запись.злые.getOrDefault(п.тик(), List.of())) {
+      for(Злой з : п.запись.злые.getOrDefault(п.тик(), List.of())) {
          Mob кукла = (Mob)п.куклы.get(з.id());
          if (кукла == null || кукла.isRemoved()) {
             кукла = завестиКуклу(п, з);
@@ -428,7 +428,7 @@ public final class Replay {
    }
 
    private static Mob завестиКуклу(Показ п, Злой з) {
-      Object var3 = EntityType.byString(з.тип()).map((т) -> т.create(п.мир)).orElse((Object)null);
+      Object var3 = EntityType.byString(з.тип()).map((т) -> т.create(п.мир)).orElse(null);
       if (var3 instanceof Mob кукла) {
          кукла.addTag("mcfriend_povtor");
          кукла.setNoAi(true);

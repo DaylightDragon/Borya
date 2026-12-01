@@ -3681,17 +3681,20 @@ public class WalkerEntity extends PathfinderMob {
             if (сейчас < this.берегИскатьВ) {
                return false;
             } else {
-               final Hazard wet = Flood.wet(this.level());
+               Hazard wet = Flood.wet(this.level());
                final Danger злые = this.злыеРядом();
                Hazard простоВода = wet;
                if (злые.есть()) {
+                  final Hazard базоваяВода = wet;
                   wet = new Hazard() {
+                     @Override
                      public int body(BlockPos feet) {
-                        return wet.body(feet) >= 1 && злые.дальность(feet) >= (double)8.0F ? 1 : 0;
+                        return базоваяВода.body(feet) >= 1 && злые.дальность(feet) >= 8.0D ? 1 : 0;
                      }
 
+                     @Override
                      public double toll(BlockPos feet, double walkCost) {
-                        return wet.toll(feet, walkCost) + злые.toll(feet, walkCost);
+                        return базоваяВода.toll(feet, walkCost) + злые.toll(feet, walkCost);
                      }
                   };
                }

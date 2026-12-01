@@ -1322,11 +1322,11 @@ public final class Wood implements Task {
 
       Роща роща = who.роща();
       if (!р.помощь && Роща.уДома(who)) {
-         Stream var10000 = годные.stream();
+         Stream<Trees.Дерево> var10000 = годные.stream();
          Objects.requireNonNull(роща);
          List<Trees.Дерево> изРощи = var10000.filter(роща::своё).toList();
          if (!изРощи.isEmpty()) {
-            годные = new ArrayList(изРощи);
+            годные = new ArrayList<>(изРощи);
          }
       }
 
@@ -1344,7 +1344,7 @@ public final class Wood implements Task {
             Remark.сказать(who, Lines.ДРОВА_ДРУГАЯ_ПОРОДА, this);
          }
 
-         return (Trees.Дерево)выбор.stream().min(Comparator.comparingDouble((дx) -> дx.низ().distSqr(who.blockPosition()))).orElse((Object)null);
+         return (Trees.Дерево)выбор.stream().min(Comparator.comparingDouble((дx) -> дx.низ().distSqr(who.blockPosition()))).orElse(null);
       }
    }
 
@@ -1755,7 +1755,7 @@ public final class Wood implements Task {
 
          return д;
       } else {
-         List<BlockPos> стоят = new ArrayList();
+         List<BlockPos> стоят = new ArrayList<>();
          Block порода = null;
          LongListIterator var5 = р.брёвнаДерева.iterator();
 
@@ -1772,7 +1772,7 @@ public final class Wood implements Task {
          if (стоят.isEmpty()) {
             return null;
          } else {
-            стоят.sort(Comparator.comparingInt((бx) -> бx.getY()).thenComparingInt((бx) -> бx.getX()).thenComparingInt((бx) -> бx.getZ()));
+            стоят.sort(Comparator.comparingInt((BlockPos бx) -> бx.getY()).thenComparingInt((бx) -> бx.getX()).thenComparingInt((бx) -> бx.getZ()));
             return new Trees.Дерево((BlockPos)стоят.get(0), порода, List.copyOf(стоят), р.деревоГигант, р.деревоТвоё);
          }
       }
@@ -2454,7 +2454,7 @@ public final class Wood implements Task {
 
    private BlockPos достать(BoryaEntity who, List<BlockPos> что) {
       Vec3 глаза = who.getEyePosition();
-      return (BlockPos)что.stream().filter((б) -> глаза.distanceTo(Vec3.atCenterOf(б)) <= (double)4.5F).min(Comparator.comparingInt(Vec3i::getY)).orElse((Object)null);
+      return (BlockPos)что.stream().filter((б) -> глаза.distanceTo(Vec3.atCenterOf(б)) <= (double)4.5F).min(Comparator.comparingInt(Vec3i::getY)).orElse(null);
    }
 
    private static BlockPos рядомСНизом(ServerLevel мир, BlockPos низ, BoryaEntity who) {

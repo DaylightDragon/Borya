@@ -63,7 +63,7 @@ public final class EyesDebugRenderer {
                if (entity instanceof FriendEntity) {
                   FriendEntity friend = (FriendEntity)entity;
                   if (!(friend.distanceToSqr(camera) > (double)2304.0F)) {
-                     for(Eyes.Sighting sighting : (List)CACHE.computeIfAbsent(friend.getId(), (id) -> Eyes.inspect(friend))) {
+                     for(Eyes.Sighting sighting : CACHE.computeIfAbsent(friend.getId(), (id) -> Eyes.inspect(friend))) {
                         float[] rgb = colorOf(sighting.verdict());
                         AABB box = (new AABB(sighting.pos())).inflate(0.002);
                         DebugRenderer.renderFilledBox(stack, consumers, box, rgb[0], rgb[1], rgb[2], 0.35F);

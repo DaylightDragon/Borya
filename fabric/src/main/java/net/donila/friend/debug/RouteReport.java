@@ -49,17 +49,17 @@ public record RouteReport(int entityId, List<BlockPos> steps, List<Integer> kind
    private static RouteReport read(FriendlyByteBuf buf) {
       int id = buf.readVarInt();
       int stepCount = buf.readVarInt();
-      List<BlockPos> steps = new ArrayList(stepCount);
+      List<BlockPos> steps = new ArrayList<>(stepCount);
 
       for(int i = 0; i < stepCount; ++i) {
          steps.add(buf.readBlockPos());
       }
 
       int kindCount = buf.readVarInt();
-      List<Integer> kinds = new ArrayList(kindCount);
+      List<Integer> kinds = new ArrayList<>(kindCount);
 
-      for(int i = 0; i < kindCount; ++i) {
-         kinds.add(buf.readByte());
+      for (int i = 0; i < kindCount; ++i) {
+         kinds.add((int) buf.readByte());
       }
 
       int step = buf.readVarInt();

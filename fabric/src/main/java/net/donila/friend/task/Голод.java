@@ -127,9 +127,9 @@ public final class Голод {
 
    private void дали(BoryaEntity who, List<BoryaEntity.Подобрал> новое, long сейчас) {
       Player от = null;
-      List<BoryaEntity.Подобрал> еда = new ArrayList();
+      List<BoryaEntity.Подобрал> еда = new ArrayList<>();
 
-      for(BoryaEntity.Подобрал п : новое) {
+      for (BoryaEntity.Подобрал п : новое) {
          if (п.от() != null && !п.от().isSpectator() && Поесть.можноИзРук(п.что()) && (от == null || п.от() == от)) {
             if (who.рыба().дело(п)) {
                McFriend.LOGGER.info("Боря: {} — рыба в минуту после «сколько дашь рыбы», про еду молчу", п.что().getHoverName().getString());
@@ -141,39 +141,44 @@ public final class Голод {
       }
 
       if (!еда.isEmpty() && this.ждётОт == null) {
-         Task что = who.tasks().current();
-         if (что instanceof Поесть) {
-            Поесть поесть = (Поесть)что;
-            if (поесть.просит()) {
-               return;
-            }
+         Task задача = who.tasks().current();
+         if (задача instanceof Поесть поесть && поесть.просит()) {
+            return;
          }
 
-         BoryaEntity.Подобрал первая = (BoryaEntity.Подобрал)еда.get(0);
+         BoryaEntity.Подобрал первая = еда.get(0);
          if (this.кусочекОт != null && this.кусочекОт.equals(от.getUUID()) && первая.когда() - this.кусочекВ <= 600L) {
             this.кусочекОт = null;
             this.кусочекДали = первая;
             McFriend.LOGGER.info("Боря: ты дал {} на «дашь откусить?» — съем сразу и спасибо", первая.что().getHoverName().getString());
          } else {
             StringBuilder что = new StringBuilder();
-            double прибыло = (double)0.0F;
+            double прибыло = 0.0D;
 
-            for(BoryaEntity.Подобрал п : еда) {
-               что.append(что.isEmpty() ? "" : ", ").append(п.что().getCount()).append(' ').append(п.что().getHoverName().getString());
+            for (BoryaEntity.Подобрал п : еда) {
+               что.append(что.isEmpty() ? "" : ", ")
+                       .append(п.что().getCount())
+                       .append(' ')
+                       .append(п.что().getHoverName().getString());
                if (Поесть.можноСамому(п.что())) {
-                  прибыло += Food.restores(п.что()) * (double)п.что().getCount();
+                  прибыло += Food.restores(п.что()) * (double) п.что().getCount();
                }
             }
 
             if (!who.злится() && !who.isSleeping() && !who.вОбмороке() && !Foe.рядомОпасно(who)) {
                double было = Поесть.запас(who) - прибыло;
-               if (было < (double)10.0F) {
+               if (было < 10.0D) {
                   who.ответить(Lines.ЕДА_БЕЗ_ПРОСЬБЫ, от);
-               } else if (было >= (double)30.0F) {
+               } else if (было >= 30.0D) {
                   who.ответить(Lines.ЕДА_БЕЗ_ПРОСЬБЫ_МНОГО, от);
                }
 
-               McFriend.LOGGER.info("Боря: ты дал {} без просьбы, еды у меня было на {} — {}", new Object[]{что, String.format(Locale.ROOT, "%.1f", было), было < (double)10.0F ? "спасибо" : (было >= (double)30.0F ? "и так много" : "молча")});
+               McFriend.LOGGER.info(
+                       "Боря: ты дал {} без просьбы, еды у меня было на {} — {}",
+                       что,
+                       String.format(Locale.ROOT, "%.1f", было),
+                       было < 10.0D ? "спасибо" : (было >= 30.0D ? "и так много" : "молча")
+               );
             } else {
                McFriend.LOGGER.info("Боря: ты дал {} без просьбы — не до того, молча", что);
             }

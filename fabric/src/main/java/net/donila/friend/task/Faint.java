@@ -238,9 +238,9 @@ public final class Faint implements Task {
    }
 
    private static Mob угроза(BoryaEntity who) {
-      Stream var10000 = who.level().getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate((double)12.0F), Threat::угроза).stream();
+      Stream<Mob> var10000 = who.level().getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate((double)12.0F), Threat::угроза).stream();
       Objects.requireNonNull(who);
-      return (Mob)var10000.min(Comparator.comparingDouble(who::distanceToSqr)).orElse((Object)null);
+      return (Mob)var10000.min(Comparator.comparingDouble(who::distanceToSqr)).orElse(null);
    }
 
    public boolean done(BoryaEntity who) {

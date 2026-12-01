@@ -22,7 +22,7 @@ import net.minecraft.server.MinecraftServer;
 
 public final class Presence extends SavedData {
    private static final String ИМЯ = "mcfriend_presence";
-   public static final SavedData.Factory<Presence> FACTORY = new SavedData.Factory(Presence::new, Presence::load, (DataFixTypes)null);
+   public static final SavedData.Factory<Presence> FACTORY = new SavedData.Factory<>(Presence::new, Presence::load, (DataFixTypes)null);
    public static final long ПОЛУРАСПАД = 120000L;
    private static final int РЯДОМ = 6;
    private static final int КЛЕТКА = 2;

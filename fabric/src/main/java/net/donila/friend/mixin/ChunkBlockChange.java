@@ -22,7 +22,7 @@ public abstract class ChunkBlockChange {
    private void mcfriend$сменился(BlockPos pos, BlockState state, boolean moved, CallbackInfoReturnable<BlockState> cir) {
       BlockState было = (BlockState)cir.getReturnValue();
       if (было != null && было.getBlock() != state.getBlock()) {
-         Level var7 = ((LevelChunk)this).getLevel();
+         Level var7 = ((LevelChunk)(Object)this).getLevel();
          if (var7 instanceof ServerLevel) {
             ServerLevel server = (ServerLevel)var7;
             Placed.сменился(server, pos, было, state);

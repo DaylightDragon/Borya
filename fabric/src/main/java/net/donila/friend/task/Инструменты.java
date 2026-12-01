@@ -307,7 +307,7 @@ public final class Инструменты {
                   }
                }
             } else {
-               for(ItemStack s : (List)было.computeIfAbsent(п.род(), (р) -> есть(who, р))) {
+               for(ItemStack s : было.computeIfAbsent(п.род(), (р) -> есть(who, р))) {
                   if (!поднято.contains(s) && ItemStack.isSameItemSameComponents(s, п.что())) {
                      поднято.add(s);
                      чьё.put(п, s);

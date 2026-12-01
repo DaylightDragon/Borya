@@ -125,7 +125,7 @@ public final class WeatherPanel {
 
    private static void тик(MinecraftServer сервер) {
       ServerLevel верхний = сервер.overworld();
-      String кнопка = (String)КНОПКА.getAndSet((Object)null);
+      String кнопка = (String)КНОПКА.getAndSet(null);
       if (кнопка != null) {
          нажать(верхний, кнопка);
       }

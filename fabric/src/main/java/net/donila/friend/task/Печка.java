@@ -243,7 +243,7 @@ public final class Печка {
          }
       }
 
-      return (Item)счёт.entrySet().stream().max(Entry.comparingByValue()).map(Entry::getKey).orElse((Object)null);
+      return (Item)счёт.entrySet().stream().max(Entry.comparingByValue()).map(Entry::getKey).orElse(null);
    }
 
    static boolean топить(BoryaEntity who, ServerLevel мир, AbstractFurnaceBlockEntity печь, int руды) {
