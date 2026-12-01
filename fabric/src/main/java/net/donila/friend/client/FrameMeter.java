@@ -1,6 +1,6 @@
 package net.donila.friend.client;
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
@@ -26,12 +26,12 @@ public final class FrameMeter {
          if (ms >= (double)40.0F) {
             ++stalls;
             worst = Math.max(worst, ms);
-            McFriend.LOGGER.warn("КАДР ЗАСТРЯЛ: {} мс{}", String.format("%.0f", ms), ms >= (double)100.0F ? " — это уже видно невооружённым глазом" : "");
+            McFriendFabric.LOGGER.warn("КАДР ЗАСТРЯЛ: {} мс{}", String.format("%.0f", ms), ms >= (double)100.0F ? " — это уже видно невооружённым глазом" : "");
          }
 
          if (now - windowBegan >= 60000000000L) {
             if (stalls > 0) {
-               McFriend.LOGGER.warn("ЗА МИНУТУ: застреваний {}, самое долгое {} мс", stalls, String.format("%.0f", worst));
+               McFriendFabric.LOGGER.warn("ЗА МИНУТУ: застреваний {}, самое долгое {} мс", stalls, String.format("%.0f", worst));
             }
 
             windowBegan = now;

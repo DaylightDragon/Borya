@@ -19,7 +19,7 @@ import net.minecraft.world.entity.LightningBolt;
 
 
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -72,7 +72,7 @@ public final class Уход extends SavedData {
    public static void register() {
       ServerEntityEvents.ENTITY_LOAD.register((ServerEntityEvents.Load)(сущность, мир) -> {
          if (сущность instanceof BoryaEntity && ушёл(мир)) {
-            McFriend.LOGGER.info("Боря: он ушёл из этого мира навсегда — не появляется");
+            McFriendFabric.LOGGER.info("Боря: он ушёл из этого мира навсегда — не появляется");
             сущность.discard();
          }
 
@@ -80,7 +80,7 @@ public final class Уход extends SavedData {
    }
 
    static void предупредить(BoryaEntity who, Player ты) {
-      McFriend.LOGGER.info("Боря: замуровал — ты снова заложил проход: предупреждаю");
+      McFriendFabric.LOGGER.info("Боря: замуровал — ты снова заложил проход: предупреждаю");
       who.bubble().замолчать();
       if (ты != null) {
          who.ворчать(Lines.ЗАМУРОВАН_ПРЕДУПРЕЖДАЮ, Set.of(), ты);
@@ -119,7 +119,7 @@ public final class Уход extends SavedData {
          Уход у = of(мир.getServer());
          у.ушёл = true;
          у.setDirty();
-         McFriend.LOGGER.info("Боря: ушёл из этого мира навсегда, у {} {} {}", new Object[]{Math.round(где.x), Math.round(где.y), Math.round(где.z)});
+         McFriendFabric.LOGGER.info("Боря: ушёл из этого мира навсегда, у {} {} {}", new Object[]{Math.round(где.x), Math.round(где.y), Math.round(где.z)});
          who.discard();
       }
    }

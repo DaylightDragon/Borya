@@ -16,10 +16,10 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin({NaturalSpawner.class})
 public abstract class SpawnNearBorya {
    @Redirect(
-      method = {"spawnCategoryForPosition(Lnet/minecraft/MobCategory;Lnet/minecraft/ServerLevel;Lnet/minecraft/ChunkAccess;Lnet/minecraft/BlockPos;Lnet/minecraft/NaturalSpawner.SpawnPredicate;Lnet/minecraft/NaturalSpawner.AfterSpawnCallback;)V"},
+      method = {"spawnCategoryForPosition(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/NaturalSpawner$SpawnPredicate;Lnet/minecraft/world/level/NaturalSpawner$AfterSpawnCallback;)V"},
       at = @At(
    value = "INVOKE",
-   target = "Lnet/minecraft/Player;distanceToSqr(DDD)D"
+   target = "Lnet/minecraft/world/entity/player/Player;distanceToSqr(DDD)D"
 )
    )
    private static double mcfriend$иДоБори(Player игрок, double x, double y, double z) {

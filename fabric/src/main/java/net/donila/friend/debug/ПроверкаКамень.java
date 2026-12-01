@@ -29,7 +29,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
@@ -60,7 +60,7 @@ final class ПроверкаКамень {
 
             Files.delete(файл);
          } catch (IOException e) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | камень: навыки не вернул", e);
+            McFriendFabric.LOGGER.warn("ПРОВЕРКА | камень: навыки не вернул", e);
          }
       }
 
@@ -86,7 +86,7 @@ final class ПроверкаКамень {
       }
 
       if (!ВЫКОПАЛ.isEmpty()) {
-         McFriend.LOGGER.info("ПРОВЕРКА | камень: засыпал {} клеток лесенки", ВЫКОПАЛ.size());
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | камень: засыпал {} клеток лесенки", ВЫКОПАЛ.size());
       }
 
       ВЫКОПАЛ.clear();
@@ -115,7 +115,7 @@ final class ПроверкаКамень {
          try {
             Files.write(файлНавыков(мир), List.of(ветка + " " + узел), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
          } catch (IOException e) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | камень: навык {} не записал", узел, e);
+            McFriendFabric.LOGGER.warn("ПРОВЕРКА | камень: навык {} не записал", узел, e);
          }
 
       }
@@ -138,7 +138,7 @@ final class ПроверкаКамень {
       try {
          Files.write(файлНавыков(мир), открыл);
       } catch (IOException e) {
-         McFriend.LOGGER.warn("ПРОВЕРКА | камень: список навыков не записал", e);
+         McFriendFabric.LOGGER.warn("ПРОВЕРКА | камень: список навыков не записал", e);
       }
 
    }
@@ -162,7 +162,7 @@ final class ПроверкаКамень {
       for(ItemStack s : вещи) {
          ItemStack остаток = б.stow(s);
          if (!остаток.isEmpty()) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | камень: в инвентарь не влезло {}", остаток);
+            McFriendFabric.LOGGER.warn("ПРОВЕРКА | камень: в инвентарь не влезло {}", остаток);
          }
       }
 

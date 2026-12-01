@@ -89,7 +89,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class McFriend implements ModInitializer {
+public class McFriendFabric implements ModInitializer {
    public static final String MOD_ID = "mcfriend";
    public static final Logger LOGGER = LoggerFactory.getLogger("mcfriend");
 

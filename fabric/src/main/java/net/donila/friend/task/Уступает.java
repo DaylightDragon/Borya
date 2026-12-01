@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
 import net.donila.friend.move.Escape;
@@ -136,7 +136,7 @@ public final class Уступает implements Task {
 
       ++this.раз;
       this.разВ = сейчас;
-      McFriend.LOGGER.info("Боря: мешаю строить — {} {}, пятюсь, {}-й раз из {}", new Object[]{this.целился ? "ты целишься в мою клетку" : (this.клетка != null ? "ты сломал блок" : "твой блок"), this.новый.toShortString(), this.раз, this.нужноРаз});
+      McFriendFabric.LOGGER.info("Боря: мешаю строить — {} {}, пятюсь, {}-й раз из {}", new Object[]{this.целился ? "ты целишься в мою клетку" : (this.клетка != null ? "ты сломал блок" : "твой блок"), this.новый.toShortString(), this.раз, this.нужноРаз});
    }
 
    public void tick(BoryaEntity who) {
@@ -178,7 +178,7 @@ public final class Уступает implements Task {
 
    private void отошёл(BoryaEntity who, ServerLevel мир, Стройка стройка) {
       if (this.раз >= this.нужноРаз && !who.switched("ходить за мной") && !who.тесно() && this.пойти(who, мир, стройка, 8, Шаг.ПОДАЛЬШЕ)) {
-         McFriend.LOGGER.info("Боря: мешаю строить — пятился {} раз, ухожу подальше", this.раз);
+         McFriendFabric.LOGGER.info("Боря: мешаю строить — пятился {} раз, ухожу подальше", this.раз);
          this.раз = 0;
          this.нужноРаз = 0;
       } else {

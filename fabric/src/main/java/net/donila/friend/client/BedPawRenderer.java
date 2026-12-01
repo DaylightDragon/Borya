@@ -16,14 +16,14 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.core.Direction;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.home.BoryaBeds;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 @Environment(EnvType.CLIENT)
 public final class BedPawRenderer {
-   private static final ResourceLocation ЛАПКА = McFriend.id("textures/block/borya_paw.png");
+   private static final ResourceLocation ЛАПКА = McFriendFabric.id("textures/block/borya_paw.png");
    private static final float ПИКСЕЛЬ = 0.015625F;
    static final float ШИРЕ = 0.375F;
    static final float ДЛИНЕ = 0.328125F;

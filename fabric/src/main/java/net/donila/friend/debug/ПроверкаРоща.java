@@ -34,7 +34,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
@@ -85,7 +85,7 @@ final class ПроверкаРоща {
 
             Files.delete(файл);
          } catch (IOException e) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | роща: навыки не вернул", e);
+            McFriendFabric.LOGGER.warn("ПРОВЕРКА | роща: навыки не вернул", e);
          }
       }
 
@@ -143,7 +143,7 @@ final class ПроверкаРоща {
             e.discard();
          }
 
-         McFriend.LOGGER.info("ПРОВЕРКА | роща: уборка, снял {} блоков саженцев, брёвен и листвы", убрал);
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | роща: уборка, снял {} блоков саженцев, брёвен и листвы", убрал);
       }
    }
 
@@ -199,10 +199,10 @@ final class ПроверкаРоща {
          try {
             Files.delete(файл);
          } catch (IOException e) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | роща: роща-холмы.txt не стёр", e);
+            McFriendFabric.LOGGER.warn("ПРОВЕРКА | роща: роща-холмы.txt не стёр", e);
          }
 
-         McFriend.LOGGER.info("ПРОВЕРКА | роща: холмы, уборка, снял {} саженцев", снял);
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | роща: холмы, уборка, снял {} саженцев", снял);
       }
    }
 
@@ -232,7 +232,7 @@ final class ПроверкаРоща {
          Files.write(вМире(мир, "роща-навыки.txt"), поменял);
          Files.writeString(вМире(мир, "роща-была.txt"), "да");
       } catch (IOException e) {
-         McFriend.LOGGER.warn("ПРОВЕРКА | роща: список навыков не записал", e);
+         McFriendFabric.LOGGER.warn("ПРОВЕРКА | роща: список навыков не записал", e);
       }
 
    }
@@ -332,7 +332,7 @@ final class ПроверкаРоща {
    private static void вырастить(ServerLevel мир, ResourceKey<ConfiguredFeature<?, ?>> что, BlockPos низ) {
       мир.setBlock(низ, Blocks.AIR.defaultBlockState(), 2);
       boolean вышло = ((ConfiguredFeature)мир.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(что)).place(мир, мир.getChunkSource().getGenerator(), RandomSource.create(низ.asLong()), низ);
-      McFriend.LOGGER.info("ПРОВЕРКА | роща: {} у {} {}", new Object[]{что.location().getPath(), низ.toShortString(), вышло ? "выросло" : "НЕ выросло"});
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | роща: {} у {} {}", new Object[]{что.location().getPath(), низ.toShortString(), вышло ? "выросло" : "НЕ выросло"});
    }
 
    private static void роща(BoryaEntity б, Object... клеткиИДеревья) {
@@ -384,7 +384,7 @@ final class ПроверкаРоща {
       }
 
       Проверка.погодаТебе(сервер, льёт);
-      McFriend.LOGGER.info("ПРОВЕРКА | роща: дождь {}", льёт ? "пошёл" : "кончился");
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | роща: дождь {}", льёт ? "пошёл" : "кончился");
    }
 
    private static void тебеСаженцы(Проверка.Сцена с) {
@@ -399,7 +399,7 @@ final class ПроверкаРоща {
       try {
          Files.writeString(вМире(мир, "роща-холмы.txt"), "да");
       } catch (IOException e) {
-         McFriend.LOGGER.warn("ПРОВЕРКА | роща: роща-холмы.txt не записал", e);
+         McFriendFabric.LOGGER.warn("ПРОВЕРКА | роща: роща-холмы.txt не записал", e);
       }
 
    }

@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.home.HomeMemory;
@@ -60,17 +60,17 @@ public final class ЛогБеты {
 
    private static void вошёл(MinecraftServer сервер) {
       String версия = (String)FabricLoader.getInstance().getModContainer("mcfriend").map((м) -> м.getMetadata().getVersion().getFriendlyString()).orElse("?");
-      McFriend.LOGGER.info("ВЕРСИЯ | мод {}; сборка для ребят: {}", версия, сборка());
+      McFriendFabric.LOGGER.info("ВЕРСИЯ | мод {}; сборка для ребят: {}", версия, сборка());
       ServerLevel верх = сервер.overworld();
       long играли = верх.getGameTime();
-      McFriend.LOGGER.info("МИР | «{}», зерно {}; в нём уже играли {} мин (день {}); {}", new Object[]{сервер.getWorldData().getLevelName(), верх.getSeed(), играли / 1200L, верх.getDayTime() / 24000L + 1L, играли < 1200L ? "новый мир" : "старый мир"});
+      McFriendFabric.LOGGER.info("МИР | «{}», зерно {}; в нём уже играли {} мин (день {}); {}", new Object[]{сервер.getWorldData().getLevelName(), верх.getSeed(), играли / 1200L, верх.getDayTime() / 24000L + 1L, играли < 1200L ? "новый мир" : "старый мир"});
    }
 
    private static void тик(MinecraftServer сервер) {
       if (сервер.getTickCount() % 6000 == 0) {
          for(ServerLevel мир : сервер.getAllLevels()) {
             for(BoryaEntity боря : мир.getEntities(ModEntities.BORYA, (кто) -> true)) {
-               McFriend.LOGGER.info("СОСТОЯНИЕ | {}", строка(мир, боря));
+               McFriendFabric.LOGGER.info("СОСТОЯНИЕ | {}", строка(мир, боря));
             }
          }
 

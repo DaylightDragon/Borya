@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
@@ -368,7 +368,7 @@ public final class ДелаетВещи implements Task, Мастерит {
       this.паузаДо = 0L;
       Player тыТут = who.дом().дом() == null ? ДеревянныеВещи.тыРядом(who) : null;
       this.тыСтоял = тыТут == null ? null : тыТут.position();
-      McFriend.LOGGER.info("Боря: добыча — {} {}{}{}", new Object[]{this.шаг, this.делать, this.доспехи.isEmpty() ? "" : " " + String.valueOf(this.доспехи), this.шаг == Шаг.КАМЕНЬ ? " (камня взять " + this.камняНадо + ")" : ""});
+      McFriendFabric.LOGGER.info("Боря: добыча — {} {}{}{}", new Object[]{this.шаг, this.делать, this.доспехи.isEmpty() ? "" : " " + String.valueOf(this.доспехи), this.шаг == Шаг.КАМЕНЬ ? " (камня взять " + this.камняНадо + ")" : ""});
       if (this.шаг == Шаг.ДЕЛАЕТ && this.верстак != null) {
          this.мастерская = new Мастерская(this.верстак, this.очередь());
       }
@@ -474,12 +474,12 @@ public final class ДелаетВещи implements Task, Мастерит {
                   break;
                case 10:
                   boolean полон = ДеревянныеВещи.собратьНабор(who, мир);
-                  McFriend.LOGGER.info("Боря: добыча — набор с собой {}: верстак {}, палок {}, досок {}", new Object[]{полон ? "собран" : "собран не весь", ДеревянныеВещи.верстакВМешке(who), Box.count(who.bag(), ДеревянныеВещи::палка), Box.count(who.bag(), ДеревянныеВещи::доска)});
+                  McFriendFabric.LOGGER.info("Боря: добыча — набор с собой {}: верстак {}, палок {}, досок {}", new Object[]{полон ? "собран" : "собран не весь", ДеревянныеВещи.верстакВМешке(who), Box.count(who.bag(), ДеревянныеВещи::палка), Box.count(who.bag(), ДеревянныеВещи::доска)});
                   this.кончил = true;
                   break;
                case 11:
                   who.запасДерева().копатьКамня(this.камняНадо);
-                  McFriend.LOGGER.info("Боря: добыча — камня не хватает на {}: иду копать себе {} камня", ДеревянныеВещи.ждутКамня(ДеревянныеВещи.нужны(who), ДеревянныеВещи.камняУНего(who)), this.камняНадо);
+                  McFriendFabric.LOGGER.info("Боря: добыча — камня не хватает на {}: иду копать себе {} камня", ДеревянныеВещи.ждутКамня(ДеревянныеВещи.нужны(who), ДеревянныеВещи.камняУНего(who)), this.камняНадо);
                   this.кончил = true;
                   break;
                case 14:
@@ -527,7 +527,7 @@ public final class ДелаетВещи implements Task, Мастерит {
                this.паузаДо = сейчас + 10L;
             } else {
                if (сейчас - this.шагС > 1200L || this.неВышло >= 3) {
-                  McFriend.LOGGER.info("Боря: добыча — до сундука {} не дошёл", this.сундук.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: добыча — до сундука {} не дошёл", this.сундук.toShortString());
                   this.кончил = true;
                }
 
@@ -593,7 +593,7 @@ public final class ДелаетВещи implements Task, Мастерит {
          if (!остаток.isEmpty()) {
             готовая.grow(остаток.getCount());
          } else {
-            McFriend.LOGGER.info("Боря: добыча — взял из сундука {}", взял.getItem());
+            McFriendFabric.LOGGER.info("Боря: добыча — взял из сундука {}", взял.getItem());
          }
       }
    }
@@ -624,7 +624,7 @@ public final class ДелаетВещи implements Task, Мастерит {
          }
       }
 
-      McFriend.LOGGER.info("Боря: добыча — взял из сундука дерева {} шт., в мешке {}", взял, ДеревянныеВещи.вМешке(who));
+      McFriendFabric.LOGGER.info("Боря: добыча — взял из сундука дерева {} шт., в мешке {}", взял, ДеревянныеВещи.вМешке(who));
    }
 
    private void положитьДерево(BoryaEntity who, Container ящик) {
@@ -633,7 +633,7 @@ public final class ДелаетВещи implements Task, Мастерит {
       int сколько = Box.move(who.bag(), ящик, ДеревянныеВещи::бревно, Integer.MAX_VALUE);
       сколько += Box.move(who.bag(), ящик, ДеревянныеВещи::доска, Math.max(0, Box.count(who.bag(), ДеревянныеВещи::доска) - досокОставить));
       сколько += Box.move(who.bag(), ящик, ДеревянныеВещи::палка, Math.max(0, Box.count(who.bag(), ДеревянныеВещи::палка) - палокОставить));
-      McFriend.LOGGER.info("Боря: добыча — положил в сундук дерева {} шт.", сколько);
+      McFriendFabric.LOGGER.info("Боря: добыча — положил в сундук дерева {} шт.", сколько);
    }
 
    private void взятьКамень(BoryaEntity who, Container ящик) {
@@ -652,7 +652,7 @@ public final class ДелаетВещи implements Task, Мастерит {
          }
       }
 
-      McFriend.LOGGER.info("Боря: добыча — взял из сундука камня {} (нужно было {}), у меня {}", new Object[]{взял, this.камняНадо, ДеревянныеВещи.камняУНего(who)});
+      McFriendFabric.LOGGER.info("Боря: добыча — взял из сундука камня {} (нужно было {}), у меня {}", new Object[]{взял, this.камняНадо, ДеревянныеВещи.камняУНего(who)});
    }
 
    private void верстак(BoryaEntity who, ServerLevel мир, long сейчас) {
@@ -669,7 +669,7 @@ public final class ДелаетВещи implements Task, Мастерит {
                   break label267;
                }
 
-               McFriend.LOGGER.info("Боря: добыча — {}", this.ставитПечку ? "на печку не хватило булыжника" : "на верстак не хватило досок");
+               McFriendFabric.LOGGER.info("Боря: добыча — {}", this.ставитПечку ? "на печку не хватило булыжника" : "на верстак не хватило досок");
                this.кончил = true;
                return;
             }
@@ -691,7 +691,7 @@ public final class ДелаетВещи implements Task, Мастерит {
             }
 
             if (this.ставит != Ставит.К_ТЕБЕ && this.куда == null) {
-               McFriend.LOGGER.info("Боря: добыча — некуда поставить верстак");
+               McFriendFabric.LOGGER.info("Боря: добыча — некуда поставить верстак");
                this.кончил = true;
             }
             break;
@@ -711,7 +711,7 @@ public final class ДелаетВещи implements Task, Мастерит {
                з.ответ = "";
                this.ждётДо = сейчас + 1200L;
                Remark.сказать(who, this.ставитПечку ? Lines.ПЕЧКА_ГДЕ : Lines.ВЕРСТАК_ГДЕ, this);
-               McFriend.LOGGER.info("Боря: добыча — спрашиваю, где поставить {}", this.ставитПечку ? "печку" : "верстак");
+               McFriendFabric.LOGGER.info("Боря: добыча — спрашиваю, где поставить {}", this.ставитПечку ? "печку" : "верстак");
                this.ставит = Ставит.ЖДЁТ_ОТВЕТ;
                break;
             }
@@ -739,7 +739,7 @@ public final class ДелаетВещи implements Task, Мастерит {
                who.ответить(this.ставитПечку ? Lines.ПЕЧКА_ПОКАЖУ : Lines.ВЕРСТАК_ПОКАЖУ, this.ты);
                this.ты.displayClientMessage(Component.translatable(this.ставитПечку ? "mcfriend.furnace.show" : "mcfriend.table.show"), true);
                this.ставит = Ставит.ЖДЁТ_ПОКАЗ;
-               McFriend.LOGGER.info("Боря: добыча — «Сейчас покажу»: жду твой щелчок по блоку");
+               McFriendFabric.LOGGER.info("Боря: добыча — «Сейчас покажу»: жду твой щелчок по блоку");
                return;
             }
 
@@ -755,7 +755,7 @@ public final class ДелаетВещи implements Task, Мастерит {
                this.уТебя = this.ты != null;
                this.ставит = this.куда != null ? Ставит.ИДТИ : Ставит.РЕШИТЬ;
                this.шагС = сейчас;
-               McFriend.LOGGER.info("Боря: добыча — {}: ставлю у себя {}", где ? "«Ставь где хочешь»" : "ответа нет", this.куда);
+               McFriendFabric.LOGGER.info("Боря: добыча — {}: ставлю у себя {}", где ? "«Ставь где хочешь»" : "ответа нет", this.куда);
                if (this.куда == null) {
                   this.кончил = true;
                }
@@ -774,7 +774,7 @@ public final class ДелаетВещи implements Task, Мастерит {
                this.уТебя = true;
                this.ставит = Ставит.ИДТИ;
                this.шагС = сейчас;
-               McFriend.LOGGER.info("Боря: добыча — ты показал место верстаку {}", показано.toShortString());
+               McFriendFabric.LOGGER.info("Боря: добыча — ты показал место верстаку {}", показано.toShortString());
             } else if (сейчас > this.ждётДо) {
                з.показКончен();
                this.показ(this.ты, false);
@@ -793,7 +793,7 @@ public final class ДелаетВещи implements Task, Мастерит {
                this.trip = -1;
                this.ставит = Ставит.ПОСТАВИТЬ;
             } else if (сейчас - this.шагС > 1200L || this.неВышло >= 3) {
-               McFriend.LOGGER.info("Боря: добыча — до места верстака {} не дошёл", this.куда.toShortString());
+               McFriendFabric.LOGGER.info("Боря: добыча — до места верстака {} не дошёл", this.куда.toShortString());
                this.кончил = true;
             }
             break;
@@ -806,7 +806,7 @@ public final class ДелаетВещи implements Task, Мастерит {
             if (this.ставитПечку) {
                if (this.куда != null && Печка.поставить(who, мир, this.куда)) {
                   who.запасЖелеза().печка(this.куда, дом != null && !BoryaBed.вДоме(дом, this.куда));
-                  McFriend.LOGGER.info("Боря: добыча — поставил печку {}{}", this.куда.toShortString(), who.запасЖелеза().уличная() ? " на улице" : "");
+                  McFriendFabric.LOGGER.info("Боря: добыча — поставил печку {}{}", this.куда.toShortString(), who.запасЖелеза().уличная() ? " на улице" : "");
                   if (this.уТебя && this.ты != null && (double)this.ты.distanceTo(who) <= (double)16.0F) {
                      who.ответить(Lines.ПЕЧКА_ПОСТАВИЛ, this.ты);
                   }
@@ -815,19 +815,19 @@ public final class ДелаетВещи implements Task, Мастерит {
                   return;
                }
 
-               McFriend.LOGGER.info("Боря: добыча — печку поставить не вышло");
+               McFriendFabric.LOGGER.info("Боря: добыча — печку поставить не вышло");
                this.кончил = true;
                return;
             }
 
             if (this.куда == null || !ДеревянныеВещи.поставитьВерстак(who, мир, this.куда)) {
-               McFriend.LOGGER.info("Боря: добыча — верстак поставить не вышло");
+               McFriendFabric.LOGGER.info("Боря: добыча — верстак поставить не вышло");
                this.кончил = true;
                return;
             }
 
             this.верстак = this.куда;
-            McFriend.LOGGER.info("Боря: добыча — поставил верстак {}{}", this.куда.toShortString(), this.временный ? " на время" : "");
+            McFriendFabric.LOGGER.info("Боря: добыча — поставил верстак {}{}", this.куда.toShortString(), this.временный ? " на время" : "");
             if (дом != null && !BoryaBed.вДоме(дом, this.куда)) {
                з.уличныйВерстак(this.куда);
             }
@@ -1082,7 +1082,7 @@ public final class ДелаетВещи implements Task, Мастерит {
             this.trip = -1;
             this.послан = null;
             this.неВышло = 0;
-            McFriend.LOGGER.info("Боря: добыча — {} сразу, от печки", срочно);
+            McFriendFabric.LOGGER.info("Боря: добыча — {} сразу, от печки", срочно);
             return;
          }
 
@@ -1105,7 +1105,7 @@ public final class ДелаетВещи implements Task, Мастерит {
             ЖелезныеВещи.Расклад р = вид.equals(Lines.ЖЕЛЕЗО_ДАЙ) ? ЖелезныеВещи.посчитать(who, мир) : null;
             who.ответить(вид, ты, р != null && р.всего() <= 0 ? Set.of("железа нет") : Set.of());
             отметить.run();
-            McFriend.LOGGER.info("Боря: железо — попросил у тебя {}{}", что, р == null ? "" : ", своего железа " + р.всего() + ", нужно " + р.нужно);
+            McFriendFabric.LOGGER.info("Боря: железо — попросил у тебя {}{}", что, р == null ? "" : ", своего железа " + р.всего() + ", нужно " + р.нужно);
             this.кончил = true;
          }
       } else {
@@ -1118,7 +1118,7 @@ public final class ДелаетВещи implements Task, Мастерит {
       if (ж.долг() <= 0) {
          if (this.просилВернуть && this.ты != null) {
             who.ответить(Lines.ПЕЧКА_ВЕРНУЛ, this.ты);
-            McFriend.LOGGER.info("Боря: железо — ты вернул, спасибо");
+            McFriendFabric.LOGGER.info("Боря: железо — ты вернул, спасибо");
          }
 
          this.кончил = true;
@@ -1154,7 +1154,7 @@ public final class ДелаетВещи implements Task, Мастерит {
                   this.просилВернуть = true;
                   this.ждётДо = сейчас + 200L;
                   who.ответить(ж.фразаВерни(), кто);
-                  McFriend.LOGGER.info("Боря: железо — прошу вернуть: {} {}, жду {} с", new Object[]{ж.долг(), ж.долгЧто(), 10});
+                  McFriendFabric.LOGGER.info("Боря: железо — прошу вернуть: {} {}, жду {} с", new Object[]{ж.долг(), ж.долгЧто(), 10});
                }
             }
          } else {
@@ -1186,7 +1186,7 @@ public final class ДелаетВещи implements Task, Мастерит {
          this.кончил = true;
       } else {
          if (сейчас - this.шагС > 1200L || this.неВышло >= 3) {
-            McFriend.LOGGER.info("Боря: железо — до сломанной печки {} не дошёл", где.toShortString());
+            McFriendFabric.LOGGER.info("Боря: железо — до сломанной печки {} не дошёл", где.toShortString());
             ж.сломануЗабыть();
             this.кончил = true;
          }
@@ -1202,7 +1202,7 @@ public final class ДелаетВещи implements Task, Мастерит {
             this.trip = -1;
             Gaze.глазами(who, Vec3.atCenterOf(this.печка));
             if (Печка.забрать(who, мир, this.печка)) {
-               McFriend.LOGGER.info("Боря: железо — забрал свою печку с улицы {}", this.печка.toShortString());
+               McFriendFabric.LOGGER.info("Боря: железо — забрал свою печку с улицы {}", this.печка.toShortString());
             }
 
             ж.печка((BlockPos)null, false);
@@ -1246,7 +1246,7 @@ public final class ДелаетВещи implements Task, Мастерит {
 
       int угля = this.взятьУголь(who, ящик, ЖелезныеВещи.угляНа(ЖелезныеВещи.сырьяУНего(who)) - ЖелезныеВещи.угляУНего(who));
       who.запасЖелеза().пересчитать();
-      McFriend.LOGGER.info("Боря: железо — взял из сундука железа {} (нужно было {}), угля {}; у меня слитков {}, сырья {}", new Object[]{взял, this.железаНадо, угля, ЖелезныеВещи.слитковУНего(who), ЖелезныеВещи.сырьяУНего(who)});
+      McFriendFabric.LOGGER.info("Боря: железо — взял из сундука железа {} (нужно было {}), угля {}; у меня слитков {}, сырья {}", new Object[]{взял, this.железаНадо, угля, ЖелезныеВещи.слитковУНего(who), ЖелезныеВещи.сырьяУНего(who)});
    }
 
    private int взятьУголь(BoryaEntity who, Container ящик, int надо) {
@@ -1286,14 +1286,14 @@ public final class ДелаетВещи implements Task, Мастерит {
          }
       }
 
-      McFriend.LOGGER.info("Боря: железо — взял из сундука топливо: угля {}, дерева {} (на {} руды)", new Object[]{угля, дерева, this.железаНадо});
+      McFriendFabric.LOGGER.info("Боря: железо — взял из сундука топливо: угля {}, дерева {} (на {} руды)", new Object[]{угля, дерева, this.железаНадо});
    }
 
    private void делает(BoryaEntity who, ServerLevel мир) {
       if (this.мастерская == null) {
          this.кончил = true;
       } else if (this.мастерская.тик(who, мир, this)) {
-         McFriend.LOGGER.info("Боря: добыча — за верстаком {}: сделал {}{}", new Object[]{this.мастерская.шаг(), this.мастерская.сделал, this.мастерская.почему.isEmpty() ? "" : ", " + this.мастерская.почему});
+         McFriendFabric.LOGGER.info("Боря: добыча — за верстаком {}: сделал {}{}", new Object[]{this.мастерская.шаг(), this.мастерская.сделал, this.мастерская.почему.isEmpty() ? "" : ", " + this.мастерская.почему});
          if (this.временный && this.верстак != null) {
             ДеревянныеВещи.забратьВерстак(who, мир, this.верстак);
             this.временный = false;
@@ -1316,7 +1316,7 @@ public final class ДелаетВещи implements Task, Мастерит {
       р.переменБыло = who.запасДерева().перемен();
       who.дрова(р);
       р.идуОткуда = who.position();
-      McFriend.LOGGER.info("Боря: добыча — иду за деревом себе: {} брёвен (нужно {}, есть досок {})", new Object[]{брёвен, нужны, есть.вДосках()});
+      McFriendFabric.LOGGER.info("Боря: добыча — иду за деревом себе: {} брёвен (нужно {}, есть досок {})", new Object[]{брёвен, нужны, есть.вДосках()});
       this.кончил = true;
    }
 
@@ -1334,7 +1334,7 @@ public final class ДелаетВещи implements Task, Мастерит {
          this.trip = -1;
          who.ответить(Lines.ИНСТР_ДЕРЕВА_НЕТ, ты);
          who.запасДерева().попросилДерево();
-         McFriend.LOGGER.info("Боря: добыча — деревьев нет, попросил у тебя дерево");
+         McFriendFabric.LOGGER.info("Боря: добыча — деревьев нет, попросил у тебя дерево");
          this.кончил = true;
       }
    }
@@ -1352,7 +1352,7 @@ public final class ДелаетВещи implements Task, Мастерит {
             this.trip = -1;
             who.ответить(Lines.КАМЕНЬ_ДАЙ, ты);
             who.запасДерева().попросилКамень();
-            McFriend.LOGGER.info("Боря: добыча — {}: попросил у тебя булыжник", Кирка.ступеньКирки() < 1 ? "навыка кирки нет" : "камня рядом нет");
+            McFriendFabric.LOGGER.info("Боря: добыча — {}: попросил у тебя булыжник", Кирка.ступеньКирки() < 1 ? "навыка кирки нет" : "камня рядом нет");
             this.кончил = true;
          }
       } else {
@@ -1368,7 +1368,7 @@ public final class ДелаетВещи implements Task, Мастерит {
             Gaze.глазами(who, Vec3.atCenterOf(this.верстак));
             ДеревянныеВещи.забратьВерстак(who, мир, this.верстак);
             who.запасДерева().уличныйВерстак((BlockPos)null);
-            McFriend.LOGGER.info("Боря: добыча — забрал свой верстак с улицы {}", this.верстак.toShortString());
+            McFriendFabric.LOGGER.info("Боря: добыча — забрал свой верстак с улицы {}", this.верстак.toShortString());
             this.кончил = true;
          } else {
             if (сейчас - this.шагС > 1200L || this.неВышло >= 3) {

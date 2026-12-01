@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 public final class Разгрузиться implements Task {
@@ -112,7 +112,7 @@ public final class Разгрузиться implements Task {
             who.ответить(this.кнопка ? Lines.ИНВ_ДОГОНЮ : Lines.ИНВ_ДОМОЙ, ты);
          }
 
-         McFriend.LOGGER.info("Боря: инвентарь — иду разгрузиться в сундук {}{}{}", new Object[]{this.решено.toShortString(), this.кнопка ? ", с «Иди за мной» — потом догоню" : "", this.вещь == null ? "" : ", потом назад за " + this.вещь.getItem().getHoverName().getString()});
+         McFriendFabric.LOGGER.info("Боря: инвентарь — иду разгрузиться в сундук {}{}{}", new Object[]{this.решено.toShortString(), this.кнопка ? ", с «Иди за мной» — потом догоню" : "", this.вещь == null ? "" : ", потом назад за " + this.вещь.getItem().getHoverName().getString()});
          this.решено = null;
          this.решёнЗапрос = null;
       }
@@ -150,7 +150,7 @@ public final class Разгрузиться implements Task {
                }
 
                if (!this.поход.подойти(who, this.вещь.blockPosition(), 1.2) && this.поход.неВышло(var5)) {
-                  McFriend.LOGGER.info("Боря: инвентарь — назад к {} не дошёл, дело найдёт само", this.вещь.getItem().getHoverName().getString());
+                  McFriendFabric.LOGGER.info("Боря: инвентарь — назад к {} не дошёл, дело найдёт само", this.вещь.getItem().getHoverName().getString());
                   this.кончил = true;
                }
 

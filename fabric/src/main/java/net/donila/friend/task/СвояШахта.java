@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.wheel.Wheel;
@@ -527,7 +527,7 @@ public final class СвояШахта {
          if (this.поход == null && сейчас - this.послеДождяС <= 24000L) {
             if (!Wood.дождь(мир, who) && Wheel.вШахтуНельзя(who).isEmpty()) {
                UUID чей = this.послеДождяЧей;
-               McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
+               McFriendFabric.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
                Wheel.вШахтуПойти(who, чей, сейчас);
                Player var7 = мир.getPlayerByUUID(чей);
                if (var7 instanceof ServerPlayer) {

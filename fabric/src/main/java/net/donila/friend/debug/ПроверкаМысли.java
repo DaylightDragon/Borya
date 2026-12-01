@@ -8,7 +8,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 final class ПроверкаМысли {
    static final int X = -48;
    static final int Z = -240;
@@ -34,7 +34,7 @@ final class ПроверкаМысли {
 
       return с.потом((б) -> б.teleportTo((double)-47.5F, (double)земля(мир, -48, -240), (double)-239.5F)).когда((б) -> б.tickCount >= 100 && !б.bubble().говорит(), (б) -> {
          б.bubble().молчитДляПроверки(3400L);
-         McFriend.LOGGER.info("ПРОВЕРКА | мысли: будто молчит {} с", 170L);
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | мысли: будто молчит {} с", 170L);
       });
    }
 }

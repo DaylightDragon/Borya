@@ -7,7 +7,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -61,7 +61,7 @@ public final class ПроситсяНочью implements Task {
       this.сказатьДо = -1;
       this.делает = "идёт к тебе";
       who.шахта().сам().началНочью();
-      McFriend.LOGGER.info("Боря: стемнело, мы наверху, я без дела — иду к тебе проситься тренироваться драться");
+      McFriendFabric.LOGGER.info("Боря: стемнело, мы наверху, я без дела — иду к тебе проситься тренироваться драться");
    }
 
    public void tick(BoryaEntity who) {
@@ -98,7 +98,7 @@ public final class ПроситсяНочью implements Task {
                if (сказал || who.tickCount >= this.сказатьДо) {
                   сам.попросилсяНочью(who);
                   сам.оповестить(who, this.ты, "fight");
-                  McFriend.LOGGER.info("Боря: {} — прошусь тренироваться драться{}; ответа не жду, этой ночью сам не ложусь и держусь рядом", недойти && до > (double)4.0F ? "не дойти до тебя, говорю отсюда" : "подошёл", сказал ? "" : " (фразу сказать не вышло)");
+                  McFriendFabric.LOGGER.info("Боря: {} — прошусь тренироваться драться{}; ответа не жду, этой ночью сам не ложусь и держусь рядом", недойти && до > (double)4.0F ? "не дойти до тебя, говорю отсюда" : "подошёл", сказал ? "" : " (фразу сказать не вышло)");
                }
 
             }
@@ -135,7 +135,7 @@ public final class ПроситсяНочью implements Task {
       Gaze.отпустить(who, this.ты);
       if (who.шахта().сам().проситсяДраться() && who.tasks().вытесняет() != null) {
          who.шахта().сам().проситьНочьюСнова();
-         McFriend.LOGGER.info("Боря: просился тренироваться — перебили ({}), потом попрошусь снова", who.tasks().вытесняет().name());
+         McFriendFabric.LOGGER.info("Боря: просился тренироваться — перебили ({}), потом попрошусь снова", who.tasks().вытесняет().name());
       }
 
       this.ты = null;

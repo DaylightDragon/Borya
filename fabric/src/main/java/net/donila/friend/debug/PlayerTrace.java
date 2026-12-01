@@ -26,7 +26,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -110,7 +110,7 @@ public final class PlayerTrace {
          String var5 = кто.getName().getString();
          в.write("# запись игрока " + var5 + ", мир " + String.valueOf(кто.serverLevel().dimension().location()) + ", начало " + String.valueOf(LocalDateTime.now()) + "\n");
          ПИШЕМ.put(кто.getUUID(), в);
-         McFriend.LOGGER.info("Запись игрока: {}", файл);
+         McFriendFabric.LOGGER.info("Запись игрока: {}", файл);
          return файл.getFileName().toString();
       } catch (IOException ошибка) {
          return "Не вышло завести файл записи: " + ошибка.getMessage();

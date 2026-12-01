@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.Blocks;
 
 
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -60,7 +60,7 @@ final class НоваяКирка implements Task, Мастерит {
                return true;
             } else {
                this.пробовалЗа = когда;
-               McFriend.LOGGER.info("Боря: кирка сломалась — новую на месте сделать не из чего (верстак {}, палок {}, досок {}, камня {})", new Object[]{ДеревянныеВещи.верстакВМешке(who), ДеревянныеВещи.вМешке(who).палок(), ДеревянныеВещи.вМешке(who).вДосках(), ДеревянныеВещи.камняУНего(who)});
+               McFriendFabric.LOGGER.info("Боря: кирка сломалась — новую на месте сделать не из чего (верстак {}, палок {}, досок {}, камня {})", new Object[]{ДеревянныеВещи.верстакВМешке(who), ДеревянныеВещи.вМешке(who).палок(), ДеревянныеВещи.вМешке(who).вДосках(), ДеревянныеВещи.камняУНего(who)});
                return false;
             }
          } else {
@@ -89,11 +89,11 @@ final class НоваяКирка implements Task, Мастерит {
                   Remark.сказать(who, Lines.КАМЕНЬ_КИРКА_ТУТ, this);
                }
 
-               McFriend.LOGGER.info("Боря: кирка сломалась — ставлю верстак {} и делаю {} на месте", где.toShortString(), this.какую.имя());
+               McFriendFabric.LOGGER.info("Боря: кирка сломалась — ставлю верстак {} и делаю {} на месте", где.toShortString(), this.какую.имя());
                return;
             }
 
-            McFriend.LOGGER.info("Боря: кирка сломалась — верстак поставить негде, новую на месте не делаю");
+            McFriendFabric.LOGGER.info("Боря: кирка сломалась — верстак поставить негде, новую на месте не делаю");
             this.кончил = true;
             return;
          }
@@ -110,7 +110,7 @@ final class НоваяКирка implements Task, Мастерит {
                return;
             }
 
-            McFriend.LOGGER.info("Боря: кирка — на месте сделал {}{}", this.мастерская.сделал, this.мастерская.почему.isEmpty() ? "" : ", " + this.мастерская.почему);
+            McFriendFabric.LOGGER.info("Боря: кирка — на месте сделал {}{}", this.мастерская.сделал, this.мастерская.почему.isEmpty() ? "" : ", " + this.мастерская.почему);
             this.мастерская = null;
             this.забрать(who, мир);
             this.кончил = true;

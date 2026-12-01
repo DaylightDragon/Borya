@@ -14,7 +14,7 @@ import net.minecraft.world.Container;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 public final class Watch {
@@ -55,7 +55,7 @@ public final class Watch {
          for(Pending one : waiting) {
             if (box(one.level(), one.where()) != null) {
                Book.of(one.level()).own(one.where(), Book.Whose.OWN);
-               McFriend.LOGGER.info("Места: {} поставил ящик в {} — теперь он хозяйский", one.who().getName().getString(), one.where().toShortString());
+               McFriendFabric.LOGGER.info("Места: {} поставил ящик в {} — теперь он хозяйский", one.who().getName().getString(), one.where().toShortString());
             }
          }
 

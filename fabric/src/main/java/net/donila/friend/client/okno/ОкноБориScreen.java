@@ -38,7 +38,7 @@ import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.МешокБори;
 import net.donila.friend.okno.КуклаБори;
 import net.donila.friend.okno.ОкноБори;
@@ -62,8 +62,8 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
    private static final int ВЫС = 244;
    private static final int КАРТ_Ш = 374;
    private static final int КАРТ_В = 253;
-   private static final ResourceLocation РАМКА = McFriend.id("textures/gui/okno/borya_window_frame.png");
-   private static final ResourceLocation ТАБЛИЧКА = McFriend.id("textures/gui/okno/borya_window_plaque.png");
+   private static final ResourceLocation РАМКА = McFriendFabric.id("textures/gui/okno/borya_window_frame.png");
+   private static final ResourceLocation ТАБЛИЧКА = McFriendFabric.id("textures/gui/okno/borya_window_plaque.png");
    private static final int ТАБЛ_Ш = 84;
    private static final int ТАБЛ_В = 26;
    private static final int ТАБЛ_X = 143;
@@ -95,7 +95,7 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
    private TextureTarget резкий;
    private static final ResourceLocation СЕРДЦЕ = ResourceLocation.withDefaultNamespace("hud/heart/full");
    private static final ResourceLocation ЕДА = ResourceLocation.withDefaultNamespace("hud/food_full");
-   private static final ResourceLocation МОЛНИЯ = McFriend.id("okno/energy");
+   private static final ResourceLocation МОЛНИЯ = McFriendFabric.id("okno/energy");
    private static final int БРОНЯ_X = 17;
    private static final int БРОНЯ_Y = 30;
    private static final int БРОНЯ_Я = 32;

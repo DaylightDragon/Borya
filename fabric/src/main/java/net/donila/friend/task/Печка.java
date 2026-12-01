@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -166,7 +166,7 @@ public final class Печка {
             who.spawnAtLocation(остаток);
          }
 
-         McFriend.LOGGER.info("Боря: железо — сделал печку из {} булыжника", 8);
+         McFriendFabric.LOGGER.info("Боря: железо — сделал печку из {} булыжника", 8);
          return true;
       }
    }
@@ -294,7 +294,7 @@ public final class Печка {
             }
 
             who.запасЖелеза().положилТопливо(мир, что);
-            McFriend.LOGGER.info("Боря: железо — положил в печку топливо: {} × {}", взял.getCount(), что);
+            McFriendFabric.LOGGER.info("Боря: железо — положил в печку топливо: {} × {}", взял.getCount(), что);
             return взял.getCount();
          }
       }

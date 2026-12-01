@@ -11,7 +11,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
@@ -64,13 +64,13 @@ public final class Ценности {
          if (!Цветы.беда(who) && !Инструменты.молча(who)) {
             if (this.наПерерыве(метка, сейчас)) {
                who.eyes().выходка(9, 1.5F);
-               McFriend.LOGGER.info("Боря: ценное {} от тебя — перерыв, молча и с улыбкой", метка);
+               McFriendFabric.LOGGER.info("Боря: ценное {} от тебя — перерыв, молча и с улыбкой", метка);
             } else {
                this.ждут.add(new Подарок(взято.what().copyWithCount(1), метка, взято.from(), сейчас));
-               McFriend.LOGGER.info("Боря: ценное {} от тебя — поднял, скажу", метка);
+               McFriendFabric.LOGGER.info("Боря: ценное {} от тебя — поднял, скажу", метка);
             }
          } else {
-            McFriend.LOGGER.info("Боря: ценное {} от тебя — молча, беда", метка);
+            McFriendFabric.LOGGER.info("Боря: ценное {} от тебя — молча, беда", метка);
          }
       }
    }
@@ -85,7 +85,7 @@ public final class Ценности {
          }
 
          this.ждут.poll();
-         McFriend.LOGGER.info("Боря: ценное {} — так и не сказал, молча", п.метка());
+         McFriendFabric.LOGGER.info("Боря: ценное {} — так и не сказал, молча", п.метка());
       }
 
       return null;

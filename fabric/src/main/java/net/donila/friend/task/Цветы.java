@@ -15,7 +15,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -105,18 +105,18 @@ public final class Цветы {
          Task дело = who.tasks().current();
          if (беда(who)) {
             who.met().встретил(вид);
-            McFriend.LOGGER.info("Боря: цветок {} молча, беда: {}", имя(вид), дело == null ? "-" : дело.name());
+            McFriendFabric.LOGGER.info("Боря: цветок {} молча, беда: {}", имя(вид), дело == null ? "-" : дело.name());
          } else if (дело instanceof Follow && !свободен(who) && сейчас - this.фразаВ >= 1200L && !this.кончились(вид)) {
             who.eyes().выходка(лицо(вид), 1.5F);
             this.ждут.add(new Подарок(взято.what().copyWithCount(1), вид, сейчас - (long)взято.возраст(), сейчас, взято.from(), сейчас + 200L));
-            McFriend.LOGGER.info("Боря: цветок {} на ходу: улыбка, встанете за 10 с — фраза", имя(вид));
+            McFriendFabric.LOGGER.info("Боря: цветок {} на ходу: улыбка, встанете за 10 с — фраза", имя(вид));
          } else if (сейчас - this.фразаВ < 1200L || this.кончились(вид) || !свободен(who) && !(дело instanceof Grumble) && !(дело instanceof Уступает)) {
             who.met().встретил(вид);
             who.eyes().выходка(лицо(вид), 1.5F);
-            McFriend.LOGGER.info("Боря: цветок {} молча, лицом: {}", имя(вид), дело == null ? "-" : дело.name());
+            McFriendFabric.LOGGER.info("Боря: цветок {} молча, лицом: {}", имя(вид), дело == null ? "-" : дело.name());
          } else {
             this.ждут.add(new Подарок(взято.what().copyWithCount(1), вид, сейчас - (long)взято.возраст(), сейчас, взято.from(), сейчас + 300L));
-            McFriend.LOGGER.info("Боря: цветок {} ждёт фразы", имя(вид));
+            McFriendFabric.LOGGER.info("Боря: цветок {} ждёт фразы", имя(вид));
          }
       }
    }
@@ -185,7 +185,7 @@ public final class Цветы {
          who.met().встретил(п.вид());
       }
 
-      McFriend.LOGGER.info("Боря: цветок, фраза из {}: обычных {} из {}, особые {}", new Object[]{выбор.вид().getPath(), this.сказано, 10, this.особые});
+      McFriendFabric.LOGGER.info("Боря: цветок, фраза из {}: обычных {} из {}, особые {}", new Object[]{выбор.вид().getPath(), this.сказано, 10, this.особые});
       this.ждут.clear();
    }
 

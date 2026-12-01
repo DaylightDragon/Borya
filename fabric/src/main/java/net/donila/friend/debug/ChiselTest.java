@@ -15,7 +15,7 @@ import net.minecraft.world.item.Items;
 
 import java.util.HashMap;
 import java.util.Map;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.move.Breaking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 public final class ChiselTest {
@@ -42,7 +42,7 @@ public final class ChiselTest {
    }
 
    private static void tell(Player player, String line) {
-      McFriend.LOGGER.info(line);
+      McFriendFabric.LOGGER.info(line);
       player.sendSystemMessage(Component.literal(line));
    }
 

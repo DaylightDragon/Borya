@@ -7,7 +7,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.fabricmc.loader.api.FabricLoader;
 
 public final class Transcript {
@@ -58,7 +58,7 @@ public final class Transcript {
       try {
          Files.writeString(file(), html.toString(), StandardCharsets.UTF_8);
       } catch (Exception ex) {
-         McFriend.LOGGER.warn("Не смог записать протокол: {}", ex.getMessage());
+         McFriendFabric.LOGGER.warn("Не смог записать протокол: {}", ex.getMessage());
       }
 
    }

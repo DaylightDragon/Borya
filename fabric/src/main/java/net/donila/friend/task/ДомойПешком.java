@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 
 
 import java.util.Locale;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 final class ДомойПешком implements Task {
    static final int RANK = 12;
@@ -42,7 +42,7 @@ final class ДомойПешком implements Task {
          who.строить(true);
          who.sendTo(куда);
          this.trip = who.trip();
-         McFriend.LOGGER.info("Боря: иду домой пешком — {}, {} бл", куда.toShortString(), String.format(Locale.ROOT, "%.0f", Math.sqrt(куда.distToCenterSqr(who.position()))));
+         McFriendFabric.LOGGER.info("Боря: иду домой пешком — {}, {} бл", куда.toShortString(), String.format(Locale.ROOT, "%.0f", Math.sqrt(куда.distToCenterSqr(who.position()))));
       }
    }
 

@@ -37,7 +37,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.face.Eyes;
@@ -250,11 +250,11 @@ public class SkillsScreen extends Screen {
    }
 
    private SkillArt.Текстура кубик(String имя) {
-      return this.арт.текстура("куб_" + имя, this.арт.картинка(McFriend.id("textures/gui/skills/cube_" + имя + ".png")), 1, 0, true);
+      return this.арт.текстура("куб_" + имя, this.арт.картинка(McFriendFabric.id("textures/gui/skills/cube_" + имя + ".png")), 1, 0, true);
    }
 
    private SkillArt.Текстура слеш(int i) {
-      return this.арт.текстура("slash_" + i, this.арт.картинка(McFriend.id("textures/gui/skills/slash_" + i + ".png")), 1, 0, true);
+      return this.арт.текстура("slash_" + i, this.арт.картинка(McFriendFabric.id("textures/gui/skills/slash_" + i + ".png")), 1, 0, true);
    }
 
    private SkillArt.Картинка стадия(int i) {
@@ -452,11 +452,11 @@ public class SkillsScreen extends Screen {
       pose.pushPose();
       pose.scale((float)this.f, (float)this.f, 1.0F);
       int свет = (int)Math.round((double)46.0F * L.K());
-      g.blitSprite(McFriend.id("skills/glow"), L.cx() - свет, (int)Math.round((double)L.footY() - (double)14.0F * L.K()) - свет, 2 * свет, 2 * свет);
+      g.blitSprite(McFriendFabric.id("skills/glow"), L.cx() - свет, (int)Math.round((double)L.footY() - (double)14.0F * L.K()) - свет, 2 * свет, 2 * свет);
       int тw = (int)Math.round((double)20.0F * L.K() * ростБори);
       int тh = Math.max(2, (int)Math.round(4.4 * L.K() * ростБори));
       if (тw >= 2) {
-         g.blitSprite(McFriend.id("skills/shadow"), L.cx() - тw / 2, L.footY() - тh / 2, тw, тh);
+         g.blitSprite(McFriendFabric.id("skills/shadow"), L.cx() - тw / 2, L.footY() - тh / 2, тw, тh);
       }
 
       for(Место м : L.места()) {
@@ -589,7 +589,7 @@ public class SkillsScreen extends Screen {
       String var10000 = в.id();
       String медальон = var10000 + "_" + h.видимая() + "_" + рост;
       if (!тёмный && !this.ломка(h, now)) {
-         g.blitSprite(McFriend.id("skills/" + медальон), x0, y0, 48, 48);
+         g.blitSprite(McFriendFabric.id("skills/" + медальон), x0, y0, 48, 48);
       } else {
          this.медальонБоя(g, медальон, x0, y0, тёмный, поп(h, now), бел(h, now));
       }
@@ -631,7 +631,7 @@ public class SkillsScreen extends Screen {
          g.drawString(this.font, ls, bx + 3, by + 1, 8453920, true);
          if (очки(в) > 0) {
             int прыг = Math.sin((double)now / (double)260.0F) > (double)0.0F ? -1 : 0;
-            g.blitSprite(McFriend.id("skills/plus"), м.x() - 4, м.y() - 15 - 13 - h.рост((Boolean)this.над.get(в.id())) + прыг, 8, 8);
+            g.blitSprite(McFriendFabric.id("skills/plus"), м.x() - 4, м.y() - 15 - 13 - h.рост((Boolean)this.над.get(в.id())) + прыг, 8, 8);
          }
 
       }
@@ -695,13 +695,13 @@ public class SkillsScreen extends Screen {
       if (!с.спрайт()) {
          return this.арт.картинка(ResourceLocation.withDefaultNamespace("textures/item/" + с.текстура() + ".png"));
       } else {
-         return с.значок().startsWith("face_") ? this.мордочка(ступень, false) : this.арт.картинка(McFriend.id("textures/gui/sprites/skills/" + с.значок() + ".png"));
+         return с.значок().startsWith("face_") ? this.мордочка(ступень, false) : this.арт.картинка(McFriendFabric.id("textures/gui/sprites/skills/" + с.значок() + ".png"));
       }
    }
 
    private SkillArt.Картинка мордочка(int ступень, boolean толькоОшейник) {
       return (SkillArt.Картинка)this.мордочки.computeIfAbsent(ступень + (толькоОшейник ? "о" : ""), (k) -> {
-         SkillArt.Картинка шкура = this.арт.картинка(McFriend.id("textures/entity/borya2.png"));
+         SkillArt.Картинка шкура = this.арт.картинка(McFriendFabric.id("textures/entity/borya2.png"));
          return шкура == null ? null : new SkillArt.Картинка(64, 64, BoryaFace.нарисовать(шкура.p(), шкура.w(), ступень, new double[2][2], (double)0.0F, толькоОшейник));
       });
    }
@@ -881,7 +881,7 @@ public class SkillsScreen extends Screen {
 
    private SkillArt.Текстура трещиныКруга(String id, int старая, int рост, int стадия) {
       SkillArt.Картинка ст = this.стадия(стадия);
-      SkillArt.Картинка медальон = this.арт.картинка(McFriend.id("textures/gui/sprites/skills/" + id + "_" + старая + "_" + рост + ".png"));
+      SkillArt.Картинка медальон = this.арт.картинка(McFriendFabric.id("textures/gui/sprites/skills/" + id + "_" + старая + "_" + рост + ".png"));
       if (ст != null && медальон != null) {
          String к = старая + "|" + рост + "|" + стадия;
          SkillArt.Текстура т = (SkillArt.Текстура)this.трещиныКруга.get(id);
@@ -964,7 +964,7 @@ public class SkillsScreen extends Screen {
    private boolean живаяМордочка(int ступень, double[][] зр, double веко) {
       String ключ = BoryaFace.ключ(ступень, зр, веко);
       if (!ключ.equals(this.живаяКлюч)) {
-         SkillArt.Картинка шкура = this.арт.картинка(McFriend.id("textures/entity/borya2.png"));
+         SkillArt.Картинка шкура = this.арт.картинка(McFriendFabric.id("textures/entity/borya2.png"));
          if (шкура == null) {
             return false;
          }
@@ -1129,7 +1129,7 @@ public class SkillsScreen extends Screen {
    }
 
    private void медальонБоя(GuiGraphics g, String имя, int x0, int y0, boolean тёмный, double поп, double бел) {
-      SkillArt.Картинка к = this.арт.картинка(McFriend.id("textures/gui/sprites/skills/" + имя + ".png"));
+      SkillArt.Картинка к = this.арт.картинка(McFriendFabric.id("textures/gui/sprites/skills/" + имя + ".png"));
       if (к != null) {
          SkillArt.Текстура т = тёмный ? this.арт.текстура(имя + "|тёмный", (SkillArt.Картинка)this.тусклые.computeIfAbsent(имя, (и) -> SkillArt.тусклее(к, 0.45, 0.35)), 1, 0, false) : this.арт.текстура(имя + "|т", к, 1, 0, false);
          PoseStack pose = g.pose();

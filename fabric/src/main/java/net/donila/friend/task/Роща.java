@@ -35,7 +35,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -122,7 +122,7 @@ public final class Роща {
             this.срубленные.remove(0);
          }
 
-         McFriend.LOGGER.info("Боря: роща — срубил дерево {}{}, через минуту за саженцами", д.низ().toShortString(), this.вРоще(д.низ()) ? " (в роще)" : "");
+         McFriendFabric.LOGGER.info("Боря: роща — срубил дерево {}{}, через минуту за саженцами", д.низ().toShortString(), this.вРоще(д.низ()) ? " (в роще)" : "");
       }
    }
 
@@ -374,7 +374,7 @@ public final class Роща {
                return true;
             }
 
-            McFriend.LOGGER.info("Боря: роща — дом теперь в {} блоках от неё, ищу новое место", Math.round(от));
+            McFriendFabric.LOGGER.info("Боря: роща — дом теперь в {} блоках от неё, ищу новое место", Math.round(от));
             this.угол = null;
             this.верх = null;
             this.сажал = false;
@@ -435,13 +435,13 @@ public final class Роща {
                this.угол = new BlockPos(x, высоты[0], z);
                this.верх = высоты;
                this.сажал = false;
-               McFriend.LOGGER.info("Боря: роща — место {} … {}, середина в {} блоках от края дома", new Object[]{this.угол.toShortString(), (new BlockPos(x + 20 - 1, высоты[высоты.length - 1], z + 20 - 1)).toShortString(), Math.round(к[2])});
+               McFriendFabric.LOGGER.info("Боря: роща — место {} … {}, середина в {} блоках от края дома", new Object[]{this.угол.toShortString(), (new BlockPos(x + 20 - 1, высоты[высоты.length - 1], z + 20 - 1)).toShortString(), Math.round(к[2])});
                return true;
             }
          }
       }
 
-      McFriend.LOGGER.info("Боря: роща — места нет (кандидатов {}, проверил {})", кандидаты.size(), Math.min(проверено, кандидаты.size()));
+      McFriendFabric.LOGGER.info("Боря: роща — места нет (кандидатов {}, проверил {})", кандидаты.size(), Math.min(проверено, кандидаты.size()));
       return false;
    }
 
@@ -722,7 +722,7 @@ public final class Роща {
          who.swing(InteractionHand.MAIN_HAND);
          Gaze.глазами(who, Vec3.atCenterOf((Vec3i)л.где().get(0)));
          this.сажал = true;
-         McFriend.LOGGER.info("Боря: роща — посадил {} в {}", BuiltInRegistries.ITEM.getKey(л.что()).getPath(), ((BlockPos)л.где().get(0)).toShortString());
+         McFriendFabric.LOGGER.info("Боря: роща — посадил {} в {}", BuiltInRegistries.ITEM.getKey(л.что()).getPath(), ((BlockPos)л.где().get(0)).toShortString());
          return true;
       }
    }

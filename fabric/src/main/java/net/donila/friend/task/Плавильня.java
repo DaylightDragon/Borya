@@ -7,10 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
-import net.minecraft.world.entity.player.Player;
-
-
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -111,7 +108,7 @@ final class Плавильня {
                ж.положилРуды(мир, легло);
                who.swing(InteractionHand.MAIN_HAND);
                мир.playSound(null, this.печка, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.5F, 1.3F);
-               McFriend.LOGGER.info("Боря: железо — положил в печку {} сырья {} (хотел {}), огня хватает: {}", this.печка.toShortString(), легло, кладу, хватит);
+               McFriendFabric.LOGGER.info("Боря: железо — положил в печку {} сырья {} (хотел {}), огня хватает: {}", this.печка.toShortString(), легло, кладу, хватит);
             }
 
             if (ж.плавит() == null) {
@@ -165,7 +162,7 @@ final class Плавильня {
                ж.забралСлитки(мир, взял);
                who.swing(InteractionHand.MAIN_HAND);
                мир.playSound(null, who.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3F, 1.2F);
-               McFriend.LOGGER.info("Боря: железо — взял из печки {} слитков, в печке моего ещё {}", взял, ж.моёВПечке());
+               McFriendFabric.LOGGER.info("Боря: железо — взял из печки {} слитков, в печке моего ещё {}", взял, ж.моёВПечке());
                return this.кончить(who, Шаг.ГОТОВО, "");
             }
 
@@ -191,7 +188,7 @@ final class Плавильня {
       this.шаг = чем;
       this.бросить(who);
       if (!почему.isEmpty()) {
-         McFriend.LOGGER.info("Боря: железо — у печки {}: {}", this.печка.toShortString(), почему);
+         McFriendFabric.LOGGER.info("Боря: железо — у печки {}: {}", this.печка.toShortString(), почему);
       }
 
       return true;

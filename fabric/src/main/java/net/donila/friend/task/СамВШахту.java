@@ -42,7 +42,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
@@ -290,7 +290,7 @@ public final class СамВШахту implements Task {
       }
 
       if (п != null) {
-         McFriend.LOGGER.info("Боря: своя шахта — берусь за поход: шаг {}, руды {} из {} ({}/{}/{}), ступеней {}", new Object[]{п.шаг, п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2], who.свояШахта().ступени().size()});
+         McFriendFabric.LOGGER.info("Боря: своя шахта — берусь за поход: шаг {}, руды {} из {} ({}/{}/{}), ступеней {}", new Object[]{п.шаг, п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2], who.свояШахта().ступени().size()});
       }
 
    }
@@ -404,7 +404,7 @@ public final class СамВШахту implements Task {
             if (this.вылазка != null && !ш.место(who.blockPosition()) && от != null && от.isAlive() && от.level() == мир && !(от.distanceToSqr(who) > (double)576.0F) && !ЗлойВШахте.заСтеной(who, от) && who.tickCount - this.отЗлыхС <= 1200) {
                int стенБыло = ш.стены().size();
                if (who.tickCount % 5 == 0 && ЗлойВШахте.заложить(who, мир, от)) {
-                  McFriend.LOGGER.info("Боря: своя шахта — уходил от злых из пещеры{}; я в {}", ш.стены().size() > стенБыло ? " и проход за собой заложил" : ": до меня они уже не дойдут", who.blockPosition().toShortString());
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — уходил от злых из пещеры{}; я в {}", ш.стены().size() > стенБыло ? " и проход за собой заложил" : ": до меня они уже не дойдут", who.blockPosition().toShortString());
                   this.отЗлыхНазад = false;
                   this.стоять(who);
                   return true;
@@ -425,7 +425,7 @@ public final class СамВШахту implements Task {
                   return false;
                } else {
                   int сколько = ЗлойВШахте.злыхРядом(who);
-                  McFriend.LOGGER.info("Боря: своя шахта — злых рядом {}, ближний {} в {} бл, на меня ещё никто не идёт: в пещеру не выхожу; я в {}, на ступени {} из {}", new Object[]{сколько, от.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", от.distanceTo(who)), who.blockPosition().toShortString(), ш.гдеЯ(who), ш.ступени().size()});
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — злых рядом {}, ближний {} в {} бл, на меня ещё никто не идёт: в пещеру не выхожу; я в {}, на ступени {} из {}", new Object[]{сколько, от.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", от.distanceTo(who)), who.blockPosition().toShortString(), ш.гдеЯ(who), ш.ступени().size()});
                   this.кончитьДобычу(who, мир, п, "рядом злые");
                   this.дело(who);
                   if (ЗлойВШахте.заложить(who, мир, от)) {
@@ -438,7 +438,7 @@ public final class СамВШахту implements Task {
                         this.отЗлыхНазад = true;
                         this.отЗлыхОт = от;
                         this.отЗлыхС = who.tickCount;
-                        McFriend.LOGGER.info("Боря: своя шахта — злых рядом {}, я в пещере, свой ход далеко: дальше не иду, по своим точкам назад к окну {}; я в {}", new Object[]{сколько, this.вылазка.окно.toShortString(), who.blockPosition().toShortString()});
+                        McFriendFabric.LOGGER.info("Боря: своя шахта — злых рядом {}, я в пещере, свой ход далеко: дальше не иду, по своим точкам назад к окну {}; я в {}", new Object[]{сколько, this.вылазка.окно.toShortString(), who.blockPosition().toShortString()});
                         return false;
                      } else if (куда == null) {
                         this.неЗаложил(who, мир, ш, от, "тут не заложить, и своего хода рядом нет");
@@ -465,7 +465,7 @@ public final class СамВШахту implements Task {
             }
 
             if (от == null) {
-               McFriend.LOGGER.info("Боря: своя шахта — отходил от злых, а они ушли или до меня не дойдут: дальше своим ходом; я в {}", who.blockPosition().toShortString());
+               McFriendFabric.LOGGER.info("Боря: своя шахта — отходил от злых, а они ушли или до меня не дойдут: дальше своим ходом; я в {}", who.blockPosition().toShortString());
                this.отЗлыхКуда = null;
                return false;
             } else {
@@ -473,7 +473,7 @@ public final class СамВШахту implements Task {
                boolean дошёл = who.blockPosition().closerThan(this.отЗлыхКуда, (double)1.5F) && !this.иду(who);
                int стенБыло = ш.стены().size();
                if ((дошёл || who.tickCount % 5 == 0) && ЗлойВШахте.заложить(who, мир, от)) {
-                  McFriend.LOGGER.info("Боря: своя шахта — отошёл от злых{}; я в {}", ш.стены().size() > стенБыло ? " и ход заложил" : ": до меня они уже не дойдут", who.blockPosition().toShortString());
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — отошёл от злых{}; я в {}", ш.стены().size() > стенБыло ? " и ход заложил" : ": до меня они уже не дойдут", who.blockPosition().toShortString());
                   this.стоять(who);
                   this.отЗлыхКуда = null;
                   return true;
@@ -510,7 +510,7 @@ public final class СамВШахту implements Task {
       ш.согнал(где, List.of(), мир.getGameTime());
       this.отЗлыхКуда = null;
       this.отЗлыхНеРаньше = who.tickCount + 200;
-      McFriend.LOGGER.info("Боря: своя шахта — злых рядом несколько, {}: место запомнил, туда не пойду; злой в {}, я в {}", new Object[]{почему, где.toShortString(), who.blockPosition().toShortString()});
+      McFriendFabric.LOGGER.info("Боря: своя шахта — злых рядом несколько, {}: место запомнил, туда не пойду; злой в {}, я в {}", new Object[]{почему, где.toShortString(), who.blockPosition().toShortString()});
    }
 
    static boolean слушаетСам(BoryaEntity who) {
@@ -555,7 +555,7 @@ public final class СамВШахту implements Task {
                }
 
                this.что = "обернулся на звук";
-               McFriend.LOGGER.info("Боря: своя шахта — услышал злого — {} в {} бл: встал, оборачиваюсь{}", new Object[]{кто, String.format(Locale.ROOT, "%.1f", даль), близко ? " рывком" : ""});
+               McFriendFabric.LOGGER.info("Боря: своя шахта — услышал злого — {} в {} бл: встал, оборачиваюсь{}", new Object[]{кто, String.format(Locale.ROOT, "%.1f", даль), близко ? " рывком" : ""});
                return true;
             } else {
                if (знает) {
@@ -569,7 +569,7 @@ public final class СамВШахту implements Task {
                this.глянулКуда = Gaze.вПределахЗрачков(who, где);
                this.глянулДо = who.tickCount + 20;
                who.eyes().глянуть(this.глянулКуда);
-               McFriend.LOGGER.info("Боря: своя шахта — услышал злого — {} в {} бл: гляжу на ходу", кто, String.format(Locale.ROOT, "%.1f", даль));
+               McFriendFabric.LOGGER.info("Боря: своя шахта — услышал злого — {} в {} бл: гляжу на ходу", кто, String.format(Locale.ROOT, "%.1f", даль));
                return false;
             }
          }
@@ -594,7 +594,7 @@ public final class СамВШахту implements Task {
          boolean ходит = who.tickCount - this.делоВ >= 1800;
          if (стоит || ходит) {
             ++this.застрял;
-            McFriend.LOGGER.info("Боря: своя шахта — застрял ({} раз): {} с без дела ({}), делал «{}», шёл к {}, я в {}, на ступени {} из {}, низ {}, трасса {} ступеней, жила {}, вылазка {}", new Object[]{this.застрял, (who.tickCount - this.делоВ) / 20, стоит ? "на одном месте" : "на ходу", this.что, this.иду == null ? "—" : this.иду.toShortString(), who.blockPosition().toShortString(), ш.гдеЯ(who), ш.ступени().size(), ш.есть() ? ш.низ().toShortString() : "—", this.план.size(), this.добыча != null, this.вылазка != null});
+            McFriendFabric.LOGGER.info("Боря: своя шахта — застрял ({} раз): {} с без дела ({}), делал «{}», шёл к {}, я в {}, на ступени {} из {}, низ {}, трасса {} ступеней, жила {}, вылазка {}", new Object[]{this.застрял, (who.tickCount - this.делоВ) / 20, стоит ? "на одном месте" : "на ходу", this.что, this.иду == null ? "—" : this.иду.toShortString(), who.blockPosition().toShortString(), ш.гдеЯ(who), ш.ступени().size(), ш.есть() ? ш.низ().toShortString() : "—", this.план.size(), this.добыча != null, this.вылазка != null});
             if (this.застрял >= 2) {
                this.домой(who, мир, ш, п, "застрял");
             } else {
@@ -633,7 +633,7 @@ public final class СамВШахту implements Task {
                   this.тыБыл = ты.position();
                   this.уходит = 0;
                   who.ответить(Lines.САМ_В_ШАХТУ_ТЫ_ПРИШЁЛ, ты);
-                  McFriend.LOGGER.info("Боря: своя шахта — ты пришёл ко мне ({} бл): рад, копаю дальше; уйдёшь — пойду с тобой", (int)даль);
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — ты пришёл ко мне ({} бл): рад, копаю дальше; уйдёшь — пойду с тобой", (int)даль);
                }
 
             } else if (!(даль <= (double)24.0F) && this.тыБыл != null) {
@@ -645,7 +645,7 @@ public final class СамВШахту implements Task {
                      п.бросил = "ты уходишь";
                      п.заМной = true;
                      who.ответить(Lines.САМ_В_ШАХТУ_Я_С_ТОБОЙ, ты);
-                     McFriend.LOGGER.info("Боря: своя шахта — ты уходишь ({} бл от меня): иду с тобой, отдам, что накопал ({} из {})", new Object[]{(int)даль, п.всего(), п.норма});
+                     McFriendFabric.LOGGER.info("Боря: своя шахта — ты уходишь ({} бл от меня): иду с тобой, отдам, что накопал ({} из {})", new Object[]{(int)даль, п.всего(), п.норма});
                   }
 
                }
@@ -681,7 +681,7 @@ public final class СамВШахту implements Task {
             }
 
             if (this.ждётЕды(who, мир) && мир.getGameTime() - this.голоденС >= 600L) {
-               McFriend.LOGGER.info("Боря: своя шахта — {} с голоден, еды с собой нет: в шахту не пойду", 30L);
+               McFriendFabric.LOGGER.info("Боря: своя шахта — {} с голоден, еды с собой нет: в шахту не пойду", 30L);
                return "голоден";
             }
          } else {
@@ -696,7 +696,7 @@ public final class СамВШахту implements Task {
       if (!(who.meters().value("сытость") >= (double)3.0F) && !Where.подЗемлёй(мир, who.blockPosition()) && !естьЕда(who)) {
          if (this.голоденС < 0L) {
             this.голоденС = мир.getGameTime();
-            McFriend.LOGGER.info("Боря: своя шахта — голоден (сытость {}), еды с собой нет: в шахту пока не иду, жду еды", String.format(Locale.ROOT, "%.1f", who.meters().value("сытость")));
+            McFriendFabric.LOGGER.info("Боря: своя шахта — голоден (сытость {}), еды с собой нет: в шахту пока не иду, жду еды", String.format(Locale.ROOT, "%.1f", who.meters().value("сытость")));
          }
 
          return true;
@@ -741,7 +741,7 @@ public final class СамВШахту implements Task {
          this.бью = null;
       }
 
-      McFriend.LOGGER.info("Боря: своя шахта — домой ({}): руды {} из {} ({}/{}/{}), прошло {} с, я в {}", new Object[]{почему, п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2], (мир.getGameTime() - п.начат) / 20L, who.blockPosition().toShortString()});
+      McFriendFabric.LOGGER.info("Боря: своя шахта — домой ({}): руды {} из {} ({}/{}/{}), прошло {} с, я в {}", new Object[]{почему, п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2], (мир.getGameTime() - п.начат) / 20L, who.blockPosition().toShortString()});
    }
 
    private void послеОпасности(BoryaEntity who, ServerLevel мир, СвояШахта ш, СвояШахта.Поход п, СвояШахта.Согнали с) {
@@ -801,7 +801,7 @@ public final class СамВШахту implements Task {
             }
          }
 
-         McFriend.LOGGER.info("Боря: своя шахта — тут опасно (злой был в {}), он между мной и выходом: домой, наверх выберусь сам{}; согнали {} раз за поход; я в {}", new Object[]{с.злой().toShortString(), брошено > 0 ? ", лестницу от стены вниз бросаю (ступеней " + брошено + ")" : "", п.согнали, я.toShortString()});
+         McFriendFabric.LOGGER.info("Боря: своя шахта — тут опасно (злой был в {}), он между мной и выходом: домой, наверх выберусь сам{}; согнали {} раз за поход; я в {}", new Object[]{с.злой().toShortString(), брошено > 0 ? ", лестницу от стены вниз бросаю (ступеней " + брошено + ")" : "", п.согнали, я.toShortString()});
          this.вылазка = null;
          if (п.шаг == СвояШахта.Шаг.ВНИЗ) {
             this.домой(who, мир, ш, п, "злые");
@@ -850,7 +850,7 @@ public final class СамВШахту implements Task {
             что = "лестницу ниже ступени " + до + " бросаю (ступеней " + брошено + "), новую поведу в сторону";
          }
 
-         McFriend.LOGGER.info("Боря: своя шахта — тут опасно (злой был в {}): {}; согнали {} раз за поход; я в {}", new Object[]{с.злой().toShortString(), что, п.согнали, я.toShortString()});
+         McFriendFabric.LOGGER.info("Боря: своя шахта — тут опасно (злой был в {}): {}; согнали {} раз за поход; я в {}", new Object[]{с.злой().toShortString(), что, п.согнали, я.toShortString()});
          if (п.согнали >= 3 && п.шаг == СвояШахта.Шаг.ВНИЗ) {
             this.домой(who, мир, ш, п, "злые");
          }
@@ -875,7 +875,7 @@ public final class СамВШахту implements Task {
             if (this.кандидат == null) {
                this.кандидат = this.найтиМесто(who, мир);
                if (this.кандидат == null) {
-                  McFriend.LOGGER.info("Боря: своя шахта — места для входа нет (смотрел {} мест, не дошёл до {})", this.плохиеМеста.size(), this.неДойти.size());
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — места для входа нет (смотрел {} мест, не дошёл до {})", this.плохиеМеста.size(), this.неДойти.size());
                   this.назад = null;
                   this.домой(who, мир, ш, п, "нет места");
                   return;
@@ -883,21 +883,21 @@ public final class СамВШахту implements Task {
 
                this.неДошёл = 0;
                HomeMemory.Дом дом = who.дом().дом();
-               McFriend.LOGGER.info("Боря: своя шахта — место входа {}, от края дома {}", this.кандидат.toShortString(), дом == null ? "дома нет" : String.format(Locale.ROOT, "%.0f бл", ЗапасБлоков.отКраяДома(дом, (double)this.кандидат.getX() + (double)0.5F, (double)this.кандидат.getZ() + (double)0.5F)));
+               McFriendFabric.LOGGER.info("Боря: своя шахта — место входа {}, от края дома {}", this.кандидат.toShortString(), дом == null ? "дома нет" : String.format(Locale.ROOT, "%.0f бл", ЗапасБлоков.отКраяДома(дом, (double)this.кандидат.getX() + (double)0.5F, (double)this.кандидат.getZ() + (double)0.5F)));
             }
 
             this.что = "ищет место для шахты";
             if (who.distanceToSqr(Vec3.atBottomCenterOf(this.кандидат)) > (double)6.25F) {
                this.идти(who, this.кандидат, false);
                if (this.неДошёл >= 6) {
-                  McFriend.LOGGER.info("Боря: своя шахта — до места {} не дойти (я в {}): рядом с ним больше не ищу; таких мест {}", new Object[]{this.кандидат.toShortString(), who.blockPosition().toShortString(), this.неДойти.size() + 1});
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — до места {} не дойти (я в {}): рядом с ним больше не ищу; таких мест {}", new Object[]{this.кандидат.toShortString(), who.blockPosition().toShortString(), this.неДойти.size() + 1});
                   this.плохиеМеста.add(this.кандидат.asLong());
                   this.неДойти.add(this.кандидат);
                   this.кандидат = null;
                   this.иду = null;
                   this.неДошёл = 0;
                   if (this.неДойти.size() >= 4) {
-                     McFriend.LOGGER.info("Боря: своя шахта — места для входа нет: не дошёл до {} мест", this.неДойти.size());
+                     McFriendFabric.LOGGER.info("Боря: своя шахта — места для входа нет: не дошёл до {} мест", this.неДойти.size());
                      this.домой(who, мир, ш, п, "нет места");
                   }
                }
@@ -919,10 +919,10 @@ public final class СамВШахту implements Task {
                      this.план.clear();
                      this.план.addAll(путь);
                      п.шаг = СвояШахта.Шаг.ВНИЗ;
-                     McFriend.LOGGER.info("Боря: своя шахта — вход в {}, лестница {}: ступеней {}, поворотов {}, узлов поиска {}", new Object[]{this.кандидат.toShortString(), доДна ? "до дна" : "до высоты " + ((BlockPos)путь.get(путь.size() - 1)).getY() + " (до дна не пройти)", путь.size(), повороты(this.кандидат, путь), узлов});
+                     McFriendFabric.LOGGER.info("Боря: своя шахта — вход в {}, лестница {}: ступеней {}, поворотов {}, узлов поиска {}", new Object[]{this.кандидат.toShortString(), доДна ? "до дна" : "до высоты " + ((BlockPos)путь.get(путь.size() - 1)).getY() + " (до дна не пройти)", путь.size(), повороты(this.кандидат, путь), узлов});
                      this.кандидат = null;
                   } else {
-                     McFriend.LOGGER.info("Боря: своя шахта — от {} лестницу не проложить (узлов {}): ищу другое место", this.кандидат.toShortString(), узлов);
+                     McFriendFabric.LOGGER.info("Боря: своя шахта — от {} лестницу не проложить (узлов {}): ищу другое место", this.кандидат.toShortString(), узлов);
                      this.плохиеМеста.add(this.кандидат.asLong());
                      this.кандидат = null;
                      if (this.плохиеМеста.size() >= 8) {
@@ -962,11 +962,11 @@ public final class СамВШахту implements Task {
       } else {
          BlockPos безПравила = this.найтиМесто(who, мир, (Set)null);
          if (место == null) {
-            McFriend.LOGGER.info("Боря: своя шахта — мест входа, откуда дойду назад пешком, нет (клеток обхода {}): беру, как раньше, {}", назад.size(), безПравила == null ? "и так места нет" : безПравила.toShortString());
+            McFriendFabric.LOGGER.info("Боря: своя шахта — мест входа, откуда дойду назад пешком, нет (клеток обхода {}): беру, как раньше, {}", назад.size(), безПравила == null ? "и так места нет" : безПравила.toShortString());
             return безПравила;
          } else {
             if (!место.equals(безПравила)) {
-               McFriend.LOGGER.info("Боря: своя шахта — место входа {} вместо ближнего {}: от ближнего пешком назад не дойти", место.toShortString(), безПравила == null ? "—" : безПравила.toShortString());
+               McFriendFabric.LOGGER.info("Боря: своя шахта — место входа {} вместо ближнего {}: от ближнего пешком назад не дойти", место.toShortString(), безПравила == null ? "—" : безПравила.toShortString());
             }
 
             return место;
@@ -982,7 +982,7 @@ public final class СамВШахту implements Task {
       } else {
          int[] проще = new int[НЕ_ВХОД.length];
          место = this.найтиМесто(who, мир, false, проще, назад);
-         McFriend.LOGGER.info("Боря: своя шахта — хорошего места для входа нет ({}); {}", почемуНет(счёт), место == null ? "и попроще нет (" + почемуНет(проще) + ")" : "беру попроще, на сыпучем или под листвой: " + место.toShortString());
+         McFriendFabric.LOGGER.info("Боря: своя шахта — хорошего места для входа нет ({}); {}", почемуНет(счёт), место == null ? "и попроще нет (" + почемуНет(проще) + ")" : "беру попроще, на сыпучем или под листвой: " + место.toShortString());
          return место;
       }
    }
@@ -1050,7 +1050,7 @@ public final class СамВШахту implements Task {
          if (!очередь.isEmpty() && были.size() < 40000) {
             return false;
          } else {
-            McFriend.LOGGER.info("Боря: своя шахта — откуда дойду назад пешком: клеток {}{}, сосчитано за {} тиков", new Object[]{были.size(), очередь.isEmpty() ? "" : " (больше не считаю)", this.назадТиков});
+            McFriendFabric.LOGGER.info("Боря: своя шахта — откуда дойду назад пешком: клеток {}{}, сосчитано за {} тиков", new Object[]{были.size(), очередь.isEmpty() ? "" : " (больше не считаю)", this.назадТиков});
             this.назадГотов = true;
             this.назадОчередь = null;
             return true;
@@ -1229,7 +1229,7 @@ public final class СамВШахту implements Task {
                   int вдоль = я > 0 ? Трасса.сторона((BlockPos)ш.ступени().get(я - 1), ступень) : 0;
                   ш.начатьЭтаж(пояс, ступень, Math.max(0, вдоль));
                   this.этажПройден[пояс] = false;
-                  McFriend.LOGGER.info("Боря: своя шахта — начинаю этаж пояса {} на высоте {} от площадки {}", new Object[]{пояс + 1, ступень.getY(), ступень.toShortString()});
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — начинаю этаж пояса {} на высоте {} от площадки {}", new Object[]{пояс + 1, ступень.getY(), ступень.toShortString()});
                }
 
                if (э.начат() && э.площадка().equals(ступень) && !this.этажПройден[пояс]) {
@@ -1304,7 +1304,7 @@ public final class СамВШахту implements Task {
                this.вылазка.путь.add(куда);
                this.неДошёл = 0;
                this.осмотрелТут = null;
-               McFriend.LOGGER.info("Боря: своя шахта — из {} виден проход в пещеру, где я не был: загляну (первая точка {})", я.toShortString(), куда.toShortString());
+               McFriendFabric.LOGGER.info("Боря: своя шахта — из {} виден проход в пещеру, где я не был: загляну (первая точка {})", я.toShortString(), куда.toShortString());
                return true;
             }
          }
@@ -1319,7 +1319,7 @@ public final class СамВШахту implements Task {
       if (!в.назад) {
          String хватит = !п.надо(СвояШахта.пояс(в.окно.getY())) ? "доля пояса набрана" : (who.tickCount - в.начал > 3600 ? "три минуты прошли" : (в.длина() > (double)48.0F ? "далеко от шахты" : null));
          if (хватит != null) {
-            McFriend.LOGGER.info("Боря: своя шахта — из пещеры назад ({}); точек пути {}, руды {} из {}", new Object[]{хватит, в.путь.size(), п.всего(), п.норма});
+            McFriendFabric.LOGGER.info("Боря: своя шахта — из пещеры назад ({}); точек пути {}, руды {} из {}", new Object[]{хватит, в.путь.size(), п.всего(), п.норма});
             в.назад = true;
          }
       }
@@ -1333,7 +1333,7 @@ public final class СамВШахту implements Task {
             this.неДошёл = 0;
             this.иду = null;
             if (в.путь.isEmpty()) {
-               McFriend.LOGGER.info("Боря: своя шахта — из пещеры к окну {} не пройти; я в {}", в.окно.toShortString(), я.toShortString());
+               McFriendFabric.LOGGER.info("Боря: своя шахта — из пещеры к окну {} не пройти; я в {}", в.окно.toShortString(), я.toShortString());
                this.вылазка = null;
             } else {
                ш.крошка((BlockPos)в.путь.get(в.путь.size() - 1));
@@ -1344,7 +1344,7 @@ public final class СамВШахту implements Task {
       } else {
          this.неДошёл = 0;
          if (в.путь.isEmpty()) {
-            McFriend.LOGGER.info("Боря: своя шахта — вернулся из пещеры в свой ход {}; руды {} из {}", new Object[]{в.окно.toShortString(), п.всего(), п.норма});
+            McFriendFabric.LOGGER.info("Боря: своя шахта — вернулся из пещеры в свой ход {}; руды {} из {}", new Object[]{в.окно.toShortString(), п.всего(), п.норма});
             this.вылазка = null;
             this.осмотрелНа = -2;
             this.осмотрелТут = null;
@@ -1398,7 +1398,7 @@ public final class СамВШахту implements Task {
                return true;
             }
 
-            McFriend.LOGGER.info("Боря: своя шахта — до лестницы отсюда не дойти, выбираюсь наверх и пойду к входу; я в {}", who.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: своя шахта — до лестницы отсюда не дойти, выбираюсь наверх и пойду к входу; я в {}", who.blockPosition().toShortString());
             this.выбираюсь = true;
             this.неДошёл = 0;
             this.стоять(who);
@@ -1425,7 +1425,7 @@ public final class СамВШахту implements Task {
 
          boolean нижеНекуда = пояс == СвояШахта.пояс(ш.низ().getY()) && (ш.низ().getY() <= -58 || this.упёрлась);
          if (this.пустых >= 100 && !this.этажПройден[пояс] && !нижеНекуда) {
-            McFriend.LOGGER.info("Боря: своя шахта — этаж пояса {} не даёт нужной руды ({} блоков камня подряд): иду ниже; руды {} из {} ({}/{}/{})", new Object[]{пояс + 1, this.пустых, п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2]});
+            McFriendFabric.LOGGER.info("Боря: своя шахта — этаж пояса {} не даёт нужной руды ({} блоков камня подряд): иду ниже; руды {} из {} ({}/{}/{})", new Object[]{пояс + 1, this.пустых, п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2]});
             this.этажПройден[пояс] = true;
          }
 
@@ -1436,7 +1436,7 @@ public final class СамВШахту implements Task {
                this.наЭтаже = -1;
                this.неДошёл = 0;
                this.мостик = 0;
-               McFriend.LOGGER.info("Боря: своя шахта — с этажа {} вернулся на лестницу; руды {} из {} ({}/{}/{})", new Object[]{пояс + 1, п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2]});
+               McFriendFabric.LOGGER.info("Боря: своя шахта — с этажа {} вернулся на лестницу; руды {} из {} ({}/{}/{})", new Object[]{пояс + 1, п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2]});
                return false;
             } else {
                this.что = "возвращается на лестницу";
@@ -1539,7 +1539,7 @@ public final class СамВШахту implements Task {
    }
 
    private void упёрся(СвояШахта.Этаж э, СвояШахта.Забой з, String почему) {
-      McFriend.LOGGER.info("Боря: своя шахта — {} упёрся в {}: {}", new Object[]{з.ветка() < 0 ? "коридор" : "ветка", з.к().toShortString(), почему});
+      McFriendFabric.LOGGER.info("Боря: своя шахта — {} упёрся в {}: {}", new Object[]{з.ветка() < 0 ? "коридор" : "ветка", з.к().toShortString(), почему});
       э.упёрся(з);
       this.неДошёл = 0;
       this.иду = null;
@@ -1564,7 +1564,7 @@ public final class СамВШахту implements Task {
          int узлов = this.поиск.узлов();
          this.поиск = null;
          if (путь == null || путь.isEmpty()) {
-            McFriend.LOGGER.info("Боря: своя шахта — от {} лестницу дальше не проложить (узлов {}): тут её конец", низ.toShortString(), узлов);
+            McFriendFabric.LOGGER.info("Боря: своя шахта — от {} лестницу дальше не проложить (узлов {}): тут её конец", низ.toShortString(), узлов);
             this.упёрлась = true;
             this.осмотрелНа = -2;
             return;
@@ -1572,7 +1572,7 @@ public final class СамВШахту implements Task {
 
          this.безТрассы = 0;
          this.план.addAll(путь);
-         McFriend.LOGGER.info("Боря: своя шахта — трасса от {}: ещё ступеней {}, поворотов {}, узлов поиска {}", new Object[]{низ.toShortString(), путь.size(), повороты(низ, путь), узлов});
+         McFriendFabric.LOGGER.info("Боря: своя шахта — трасса от {}: ещё ступеней {}, поворотов {}, узлов поиска {}", new Object[]{низ.toShortString(), путь.size(), повороты(низ, путь), узлов});
       }
 
       BlockPos след = (BlockPos)this.план.peekFirst();
@@ -1711,7 +1711,7 @@ public final class СамВШахту implements Task {
                      } else {
                         if (!who.blockPosition().equals(от) && !от.equals(this.крайСказал)) {
                            this.крайСказал = от;
-                           McFriend.LOGGER.info("Боря: своя шахта — стою на краю своей ступени {}, серединой над {}: встаю на середину", от.toShortString(), who.blockPosition().toShortString());
+                           McFriendFabric.LOGGER.info("Боря: своя шахта — стою на краю своей ступени {}, серединой над {}: встаю на середину", от.toShortString(), who.blockPosition().toShortString());
                         }
 
                         this.стоять(who);
@@ -1735,7 +1735,7 @@ public final class СамВШахту implements Task {
                         return Ступень.РАБОТАЮ;
                      } else {
                         if (!Burrow.поставить(who, мир, пол)) {
-                           McFriend.LOGGER.info("Боря: своя шахта — под ступень {} нечего подложить", след.toShortString());
+                           McFriendFabric.LOGGER.info("Боря: своя шахта — под ступень {} нечего подложить", след.toShortString());
                            this.домой(who, мир, ш, п, "нет блоков");
                         }
 
@@ -1760,7 +1760,7 @@ public final class СамВШахту implements Task {
             case 1:
                if (!след.equals(this.чиню)) {
                   this.чиню = след;
-                  McFriend.LOGGER.info("Боря: своя шахта — ступень {} не пройти: чиню её; я на ступени {}", след.toShortString(), тут.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — ступень {} не пройти: чиню её; я на ступени {}", след.toShortString(), тут.toShortString());
                }
 
                this.что = "чинит лестницу";
@@ -1768,7 +1768,7 @@ public final class СамВШахту implements Task {
             case 2:
                if (!след.equals(this.неЧинится)) {
                   this.неЧинится = след;
-                  McFriend.LOGGER.info("Боря: своя шахта — ступень {} не починить: {} в {}", new Object[]{след.toShortString(), this.плохоПочему, this.плохоГде.toShortString()});
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — ступень {} не починить: {} в {}", new Object[]{след.toShortString(), this.плохоПочему, this.плохоГде.toShortString()});
                }
 
                return false;
@@ -1782,12 +1782,12 @@ public final class СамВШахту implements Task {
       if (this.поЛестнице) {
          this.поЛестнице = false;
          ++this.срывов;
-         McFriend.LOGGER.info("Боря: своя шахта — сошёл с лестницы, не дойдя ({} раз подряд); я в {}", this.срывов, who.blockPosition().toShortString());
+         McFriendFabric.LOGGER.info("Боря: своя шахта — сошёл с лестницы, не дойдя ({} раз подряд); я в {}", this.срывов, who.blockPosition().toShortString());
       }
    }
 
    private void переложить(BoryaEntity who, BlockPos где, String почему) {
-      McFriend.LOGGER.info("Боря: своя шахта — ступень не выкопать, {} в {}: ищу трассу заново", почему, где.toShortString());
+      McFriendFabric.LOGGER.info("Боря: своя шахта — ступень не выкопать, {} в {}: ищу трассу заново", почему, где.toShortString());
       this.план.clear();
    }
 
@@ -1822,7 +1822,7 @@ public final class СамВШахту implements Task {
                   BlockPos ближний = начало != null ? начало : к.следующий(мир, who, (BlockPos)null);
                   if (ближний == null || !ближний.equals(this.рудаНеВзял)) {
                      this.рудаНеВзял = ближний == null ? null : ближний.immutable();
-                     McFriend.LOGGER.info("Боря: своя шахта — руда в {}, а злых рядом {}: не беру", ближний == null ? "—" : ближний.toShortString(), ЗлойВШахте.злыхРядом(who));
+                     McFriendFabric.LOGGER.info("Боря: своя шахта — руда в {}, а злых рядом {}: не беру", ближний == null ? "—" : ближний.toShortString(), ЗлойВШахте.злыхРядом(who));
                   }
 
                   if (к.жила != null) {
@@ -1839,7 +1839,7 @@ public final class СамВШахту implements Task {
                   BlockPos ближний = начало != null ? начало : к.следующий(мир, who, (BlockPos)null);
                   Mob злой = ближний != null && злыеЕсть ? ЗлойВШахте.злойУ(who, ближний, (double)10.0F) : null;
                   if (ближний != null && (злой != null || ш.опасноБлиже(ближний, (double)10.0F))) {
-                     McFriend.LOGGER.info("Боря: своя шахта — руда в {} у {}: не беру", ближний.toShortString(), злой != null ? "злого (" + злой.getType().getDescription().getString() + " в " + злой.blockPosition().toShortString() + ")" : "опасного места");
+                     McFriendFabric.LOGGER.info("Боря: своя шахта — руда в {} у {}: не беру", ближний.toShortString(), злой != null ? "злого (" + злой.getType().getDescription().getString() + " в " + злой.blockPosition().toShortString() + ")" : "опасного места");
                      if (к.жила != null) {
                         к.бросить(мир, злой != null ? "рядом злой" : "у опасного места");
                      } else {
@@ -1862,7 +1862,7 @@ public final class СамВШахту implements Task {
                this.добычаБыло = к.жила == null ? 0 : к.жила.добыто;
                if (this.добычаЖила != null) {
                   BlockPos где = начало != null ? начало : к.следующий(мир, who, (BlockPos)null);
-                  McFriend.LOGGER.info("Боря: своя шахта — вижу руду: {} в {}, жила {} бл; я в {}, смотрю от {}{}", new Object[]{this.добычаЖила.какая.метка, где == null ? "—" : где.toShortString(), this.добычаЖила.блоки.size(), я.toShortString(), к.самОт.toShortString(), начало == null ? " (докапываю прежнюю, осталось " + к.осталось(мир) + ")" : ""});
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — вижу руду: {} в {}, жила {} бл; я в {}, смотрю от {}{}", new Object[]{this.добычаЖила.какая.метка, где == null ? "—" : где.toShortString(), this.добычаЖила.блоки.size(), я.toShortString(), к.самОт.toShortString(), начало == null ? " (докапываю прежнюю, осталось " + к.осталось(мир) + ")" : ""});
                }
             }
 
@@ -1904,11 +1904,11 @@ public final class СамВШахту implements Task {
          } else {
             if (this.полС < 0) {
                this.полС = who.tickCount;
-               McFriend.LOGGER.info("Боря: своя шахта — чиню пол своего хода: выбито {} бл, я в {}", к.полВыбит.size(), who.blockPosition().toShortString());
+               McFriendFabric.LOGGER.info("Боря: своя шахта — чиню пол своего хода: выбито {} бл, я в {}", к.полВыбит.size(), who.blockPosition().toShortString());
             }
 
             if (who.tickCount - this.полС > 1200) {
-               McFriend.LOGGER.info("Боря: своя шахта — пол своего хода за {} с не починил, оставляю: {} бл, я в {}", new Object[]{60, к.полВыбит.size(), who.blockPosition().toShortString()});
+               McFriendFabric.LOGGER.info("Боря: своя шахта — пол своего хода за {} с не починил, оставляю: {} бл, я в {}", new Object[]{60, к.полВыбит.size(), who.blockPosition().toShortString()});
                к.полВыбит.clear();
                this.полС = -1;
                this.стоять(who);
@@ -1931,7 +1931,7 @@ public final class СамВШахту implements Task {
                         BlockState там = мир.getBlockState(п);
                         if (там.getFluidState().isEmpty() && Трасса.пусто(мир, п, там)) {
                            if (!Burrow.поставить(who, мир, п)) {
-                              McFriend.LOGGER.info("Боря: своя шахта — выбитый пол в {} нечем заделать, оставляю {} бл", п.toShortString(), к.полВыбит.size());
+                              McFriendFabric.LOGGER.info("Боря: своя шахта — выбитый пол в {} нечем заделать, оставляю {} бл", п.toShortString(), к.полВыбит.size());
                               к.полВыбит.clear();
                               this.полС = -1;
                               return false;
@@ -1939,11 +1939,11 @@ public final class СамВШахту implements Task {
 
                            this.полСтавилВ = who.tickCount;
                            к.полВыбит.remove(п);
-                           McFriend.LOGGER.info("Боря: своя шахта — поставил блок на место выбитого пола в {}, осталось {}; я в {}", new Object[]{п.toShortString(), к.полВыбит.size(), я.toShortString()});
+                           McFriendFabric.LOGGER.info("Боря: своя шахта — поставил блок на место выбитого пола в {}, осталось {}; я в {}", new Object[]{п.toShortString(), к.полВыбит.size(), я.toShortString()});
                            return true;
                         }
 
-                        McFriend.LOGGER.info("Боря: своя шахта — выбитый пол в {} не поставить: там {}", п.toShortString(), там.getBlock());
+                        McFriendFabric.LOGGER.info("Боря: своя шахта — выбитый пол в {} не поставить: там {}", п.toShortString(), там.getBlock());
                         к.полВыбит.remove(п);
                         return true;
                      }
@@ -1952,7 +1952,7 @@ public final class СамВШахту implements Task {
 
                BlockPos место = уДыры(who, мир, ш, к.полВыбит);
                if (место == null) {
-                  McFriend.LOGGER.info("Боря: своя шахта — к выбитому полу не подойти, оставляю: {} бл, я в {}", к.полВыбит.size(), я.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — к выбитому полу не подойти, оставляю: {} бл, я в {}", к.полВыбит.size(), я.toShortString());
                   к.полВыбит.clear();
                   this.полС = -1;
                   return false;
@@ -2009,7 +2009,7 @@ public final class СамВШахту implements Task {
          this.добычаЖила = null;
          if (жила != null) {
             int[] счёт = Кирка.осталосьОткрыто(мир, who, жила);
-            McFriend.LOGGER.info("Боря: своя шахта — с жилой всё ({}): взял {} из {} бл, осталось {}, открытых {} (у лавы или воды {}){}; в счёте похода {} из {}", new Object[]{жила.какая.метка, жила.добыто - this.добычаБыло, жила.блоки.size(), счёт[0], счёт[1], счёт[2], почему == null ? "" : " (" + почему + ")", п.всего(), п.норма});
+            McFriendFabric.LOGGER.info("Боря: своя шахта — с жилой всё ({}): взял {} из {} бл, осталось {}, открытых {} (у лавы или воды {}){}; в счёте похода {} из {}", new Object[]{жила.какая.метка, жила.добыто - this.добычаБыло, жила.блоки.size(), счёт[0], счёт[1], счёт[2], почему == null ? "" : " (" + почему + ")", п.всего(), п.норма});
             if (счёт[1] > 0) {
                int разобрано = 0;
 
@@ -2020,7 +2020,7 @@ public final class СамВШахту implements Task {
 
                   if (Кирка.рудаЛи(мир, б, жила.какая) && Кирка.открыт(мир, б)) {
                      ++разобрано;
-                     McFriend.LOGGER.info("Боря: своя шахта — остался открытый блок: {} в {}; я в {}: {}", new Object[]{жила.какая.метка, б.toShortString(), who.blockPosition().toShortString(), Кирка.почемуОстался(мир, who, б)});
+                     McFriendFabric.LOGGER.info("Боря: своя шахта — остался открытый блок: {} в {}; я в {}: {}", new Object[]{жила.какая.метка, б.toShortString(), who.blockPosition().toShortString(), Кирка.почемуОстался(мир, who, б)});
                   }
                }
             }
@@ -2042,7 +2042,7 @@ public final class СамВШахту implements Task {
             п.выкопал(пояс, какая);
          }
 
-         McFriend.LOGGER.info("Боря: своя шахта — выкопал {} в {} (пояс {}: {} из {}{}); всего {} из {}", new Object[]{какая.метка, б.toShortString(), пояс + 1, п.добыто[пояс], п.доля[пояс], вСчёт ? "" : ", сверх счёта", п.всего(), п.норма});
+         McFriendFabric.LOGGER.info("Боря: своя шахта — выкопал {} в {} (пояс {}: {} из {}{}); всего {} из {}", new Object[]{какая.метка, б.toShortString(), пояс + 1, п.добыто[пояс], п.доля[пояс], вСчёт ? "" : ", сверх счёта", п.всего(), п.норма});
       }
    }
 
@@ -2094,7 +2094,7 @@ public final class СамВШахту implements Task {
          }
 
          MineProgress.добавитьОпыт(Добывает.вес(какая));
-         McFriend.LOGGER.info("Боря: своя шахта — выкопал {} в {} (пояс {}: {} из {}{}); всего {} из {}", new Object[]{какая.метка, б.toShortString(), пояс + 1, п.добыто[пояс], п.доля[пояс], вСчёт ? "" : ", сверх счёта", п.всего(), п.норма});
+         McFriendFabric.LOGGER.info("Боря: своя шахта — выкопал {} в {} (пояс {}: {} из {}{}); всего {} из {}", new Object[]{какая.метка, б.toShortString(), пояс + 1, п.добыто[пояс], п.доля[пояс], вСчёт ? "" : ", сверх счёта", п.всего(), п.норма});
       }
    }
 
@@ -2187,7 +2187,7 @@ public final class СамВШахту implements Task {
                            if (!наЗемле && лезет) {
                               if (!this.ямуСказал) {
                                  this.ямуСказал = true;
-                                 McFriend.LOGGER.info("Боря: своя шахта — над головой небо, а лаз не докопан (до земли {} бл): лезу дальше; я в {}", доЗемли, тут.toShortString());
+                                 McFriendFabric.LOGGER.info("Боря: своя шахта — над головой небо, а лаз не докопан (до земли {} бл): лезу дальше; я в {}", доЗемли, тут.toShortString());
                               }
 
                            } else {
@@ -2198,7 +2198,7 @@ public final class СамВШахту implements Task {
                                  this.кКраюОткуда = null;
                                  this.кКраюСтоит = 0;
                                  this.ямуСказал = false;
-                                 McFriend.LOGGER.info("Боря: своя шахта — выбрался наверх не по лестнице, в {}; до земли тут {} бл, ходок {}{}", new Object[]{тут.toShortString(), Math.max(0, доЗемли), лезет ? "ещё лез" : "встал", наЗемле ? "" : ", края рядом нет или не взять"});
+                                 McFriendFabric.LOGGER.info("Боря: своя шахта — выбрался наверх не по лестнице, в {}; до земли тут {} бл, ходок {}{}", new Object[]{тут.toShortString(), Math.max(0, доЗемли), лезет ? "ещё лез" : "встал", наЗемле ? "" : ", края рядом нет или не взять"});
                               } else {
                                  if (who.tickCount - this.послалВ >= 20) {
                                     who.пешком(false);
@@ -2207,7 +2207,7 @@ public final class СамВШахту implements Task {
                                     if (who.выбратьсяНаверх(край)) {
                                        this.trip = who.trip();
                                        this.послалВ = who.tickCount;
-                                       McFriend.LOGGER.info("Боря: своя шахта — лаз не докопан: над головой небо, а до земли {} бл — долезаю до края {}; я в {}, раз с этого места {}", new Object[]{доЗемли, край.toShortString(), тут.toShortString(), this.кКраюСтоит + 1});
+                                       McFriendFabric.LOGGER.info("Боря: своя шахта — лаз не докопан: над головой небо, а до земли {} бл — долезаю до края {}; я в {}, раз с этого места {}", new Object[]{доЗемли, край.toShortString(), тут.toShortString(), this.кКраюСтоит + 1});
                                     }
                                  }
 
@@ -2252,8 +2252,8 @@ public final class СамВШахту implements Task {
                         }
 
                         if (!БЕЗ_СТОРОЖА_ПОДЪЁМА && ++this.безПодъёма > 600) {
-                           McFriend.LOGGER.info("Боря: своя шахта — {} с иду по своей лестнице, а выше ступени {} не поднялся: выбираюсь сам; я в {}", new Object[]{30, this.вышеВсего, who.blockPosition().toShortString()});
-                           McFriend.LOGGER.info("Боря: своя шахта — что вокруг (сторож подъёма): {}", вокруг(мир, who, ш));
+                           McFriendFabric.LOGGER.info("Боря: своя шахта — {} с иду по своей лестнице, а выше ступени {} не поднялся: выбираюсь сам; я в {}", new Object[]{30, this.вышеВсего, who.blockPosition().toShortString()});
+                           McFriendFabric.LOGGER.info("Боря: своя шахта — что вокруг (сторож подъёма): {}", вокруг(мир, who, ш));
                            this.безПодъёма = 0;
                            this.выбираюсь = true;
                            this.кСтупени = null;
@@ -2273,8 +2273,8 @@ public final class СамВШахту implements Task {
                      }
 
                      if (this.неДошёл >= (я < 0 && этаж < 0 ? 3 : 6) || this.срывов >= 6) {
-                        McFriend.LOGGER.info("Боря: своя шахта — по лестнице наверх не пройти, выбираюсь сам; я в {}", who.blockPosition().toShortString());
-                        McFriend.LOGGER.info("Боря: своя шахта — что вокруг (не пройти): {}", вокруг(мир, who, ш));
+                        McFriendFabric.LOGGER.info("Боря: своя шахта — по лестнице наверх не пройти, выбираюсь сам; я в {}", who.blockPosition().toShortString());
+                        McFriendFabric.LOGGER.info("Боря: своя шахта — что вокруг (не пройти): {}", вокруг(мир, who, ш));
                         this.выбираюсь = true;
                         this.кСтупени = null;
                         this.неДошёл = 0;
@@ -2288,7 +2288,7 @@ public final class СамВШахту implements Task {
             } else {
                п.шаг = СвояШахта.Шаг.ОТДАТЬ;
                this.выбираюсь = false;
-               McFriend.LOGGER.info("Боря: своя шахта — вышел наверх в {}", who.blockPosition().toShortString());
+               McFriendFabric.LOGGER.info("Боря: своя шахта — вышел наверх в {}", who.blockPosition().toShortString());
             }
          }
       }
@@ -2339,18 +2339,18 @@ public final class СамВШахту implements Task {
             if (путь == null || путь.isEmpty()) {
                if (this.камня > 1) {
                   this.камня = 1;
-                  McFriend.LOGGER.info("Боря: своя шахта — лаза наверх с двумя блоками камня до хода злых нет (узлов {}): тесно, держу один блок; я в {}", узлов, тут.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — лаза наверх с двумя блоками камня до хода злых нет (узлов {}): тесно, держу один блок; я в {}", узлов, тут.toShortString());
                   return true;
                } else {
                   this.камня = 2;
                   if (++this.лазаНет >= 3) {
                      this.безЛаза = true;
                      ш.запретить(Set.of());
-                     McFriend.LOGGER.info("Боря: своя шахта — лаза наверх в обход хода злых нет третий раз подряд (узлов {}): выбираюсь напрямик, как умеет ходок; я в {}", узлов, тут.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: своя шахта — лаза наверх в обход хода злых нет третий раз подряд (узлов {}): выбираюсь напрямик, как умеет ходок; я в {}", узлов, тут.toShortString());
                      return false;
                   } else {
                      this.лазНеРаньше = who.tickCount + 200;
-                     McFriend.LOGGER.info("Боря: своя шахта — лаза наверх в обход хода злых нет (узлов {}, раз {}): камня рядом нет, жду в укрытии, через 10 с попробую снова; я в {}", new Object[]{узлов, this.лазаНет, тут.toShortString()});
+                     McFriendFabric.LOGGER.info("Боря: своя шахта — лаза наверх в обход хода злых нет (узлов {}, раз {}): камня рядом нет, жду в укрытии, через 10 с попробую снова; я в {}", new Object[]{узлов, this.лазаНет, тут.toShortString()});
                      return true;
                   }
                }
@@ -2367,7 +2367,7 @@ public final class СамВШахту implements Task {
 
             this.лаз.addAll(путь);
             BlockPos конец = (BlockPos)путь.get(путь.size() - 1);
-            McFriend.LOGGER.info("Боря: своя шахта — лаз наверх в обход хода злых: клеток {}, под себя {}, {} {}, узлов поиска {}, камня до хода держу {} бл; я в {}", new Object[]{путь.size(), подСебя, доЗемли ? "выйдет на землю в" : "пока до", конец.toShortString(), узлов, this.камня, тут.toShortString()});
+            McFriendFabric.LOGGER.info("Боря: своя шахта — лаз наверх в обход хода злых: клеток {}, под себя {}, {} {}, узлов поиска {}, камня до хода держу {} бл; я в {}", new Object[]{путь.size(), подСебя, доЗемли ? "выйдет на землю в" : "пока до", конец.toShortString(), узлов, this.камня, тут.toShortString()});
          }
 
          BlockPos след;
@@ -2449,7 +2449,7 @@ public final class СамВШахту implements Task {
       this.лазПоиск = null;
       this.стоять(who);
       ++this.лазСбоев;
-      McFriend.LOGGER.info("Боря: своя шахта — лаз наверх заново ({} раз подряд): {} в {}; я в {}", new Object[]{this.лазСбоев, почему, где == null ? "—" : где.toShortString(), who.blockPosition().toShortString()});
+      McFriendFabric.LOGGER.info("Боря: своя шахта — лаз наверх заново ({} раз подряд): {} в {}; я в {}", new Object[]{this.лазСбоев, почему, где == null ? "—" : где.toShortString(), who.blockPosition().toShortString()});
       if (this.лазСбоев >= 4) {
          this.лазСбоев = 0;
          this.лазНеРаньше = who.tickCount + 200;
@@ -2516,7 +2516,7 @@ public final class СамВШахту implements Task {
             this.несуС = мир.getGameTime();
             this.несуПоход = п.начат;
             this.кТебе.сброс();
-            McFriend.LOGGER.info("Боря: своя шахта — несу руду тебе: до тебя {} бл", (int)who.distanceTo(ты));
+            McFriendFabric.LOGGER.info("Боря: своя шахта — несу руду тебе: до тебя {} бл", (int)who.distanceTo(ты));
          }
 
          if (мир.getGameTime() - this.несуС <= 1800L) {
@@ -2529,7 +2529,7 @@ public final class СамВШахту implements Task {
             return;
          }
 
-         McFriend.LOGGER.info("Боря: своя шахта — до тебя с рудой не дошёл за {} с (осталось {} бл): несу, как будто тебя нет рядом", (мир.getGameTime() - this.несуС) / 20L, (int)who.distanceTo(ты));
+         McFriendFabric.LOGGER.info("Боря: своя шахта — до тебя с рудой не дошёл за {} с (осталось {} бл): несу, как будто тебя нет рядом", (мир.getGameTime() - this.несуС) / 20L, (int)who.distanceTo(ты));
          ты = null;
       }
 
@@ -2548,19 +2548,19 @@ public final class СамВШахту implements Task {
             who.flip("ходить за мной", true);
          }
 
-         McFriend.LOGGER.info("Боря: своя шахта — поход кончен ({}), ты рядом: {}; руды {} из {} ({}/{}/{}), за {} с", new Object[]{п.бросил.isEmpty() ? "норма" : п.бросил, руда ? "отдаю тебе" : "отдавать нечего", п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2], (мир.getGameTime() - п.начат) / 20L});
+         McFriendFabric.LOGGER.info("Боря: своя шахта — поход кончен ({}), ты рядом: {}; руды {} из {} ({}/{}/{}), за {} с", new Object[]{п.бросил.isEmpty() ? "норма" : п.бросил, руда ? "отдаю тебе" : "отдавать нечего", п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2], (мир.getGameTime() - п.начат) / 20L});
          ш.кончить(false);
          this.кончил = true;
       } else if (who.дом().дом() == null && руда) {
          if (п.шаг != СвояШахта.Шаг.ПРИ_ВСТРЕЧЕ) {
-            McFriend.LOGGER.info("Боря: своя шахта — поход кончен ({}), ни тебя, ни дома: ношу руду с собой, отдам при встрече", п.бросил.isEmpty() ? "норма" : п.бросил);
+            McFriendFabric.LOGGER.info("Боря: своя шахта — поход кончен ({}), ни тебя, ни дома: ношу руду с собой, отдам при встрече", п.бросил.isEmpty() ? "норма" : п.бросил);
          }
 
          п.шаг = СвояШахта.Шаг.ПРИ_ВСТРЕЧЕ;
          п.неРаньше = мир.getGameTime() + 100L;
          this.кончил = true;
       } else {
-         McFriend.LOGGER.info("Боря: своя шахта — поход кончен ({}), тебя рядом нет: {}; руды {} из {} ({}/{}/{}), за {} с", new Object[]{п.бросил.isEmpty() ? "норма" : п.бросил, руда ? "несу домой в сундук" : "нести нечего", п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2], (мир.getGameTime() - п.начат) / 20L});
+         McFriendFabric.LOGGER.info("Боря: своя шахта — поход кончен ({}), тебя рядом нет: {}; руды {} из {} ({}/{}/{}), за {} с", new Object[]{п.бросил.isEmpty() ? "норма" : п.бросил, руда ? "несу домой в сундук" : "нести нечего", п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2], (мир.getGameTime() - п.начат) / 20L});
          ш.кончить(п.заМной);
          this.кончил = true;
       }
@@ -2600,7 +2600,7 @@ public final class СамВШахту implements Task {
             if (who.sendTo(куда)) {
                if (!туда) {
                   СвояШахта ш = who.свояШахта();
-                  McFriend.LOGGER.info("Боря: своя шахта — иду ({}) к {}, я в {}, на ступени {} из {}, низ {}", new Object[]{this.что, куда.toShortString(), who.blockPosition().toShortString(), ш.гдеЯ(who), ш.ступени().size(), ш.есть() ? ш.низ().toShortString() : "—"});
+                  McFriendFabric.LOGGER.info("Боря: своя шахта — иду ({}) к {}, я в {}, на ступени {} из {}, низ {}", new Object[]{this.что, куда.toShortString(), who.blockPosition().toShortString(), ш.гдеЯ(who), ш.ступени().size(), ш.есть() ? ш.низ().toShortString() : "—"});
                }
 
                this.trip = who.trip();

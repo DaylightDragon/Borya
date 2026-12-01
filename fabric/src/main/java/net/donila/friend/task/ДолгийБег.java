@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.ArrayDeque;
 import java.util.Locale;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
@@ -149,7 +149,7 @@ public final class ДолгийБег {
             if (!Remark.сказать(who, Lines.ДОЛГИЙ_БЕГ, (Object)null)) {
                this.ждать(сейчас, "фраза не сказалась");
             } else {
-               McFriend.LOGGER.info("Боря: долгий бег — {} с бега в счёт, спрашиваю, куда мы так долго бежим{}; до тебя {} бл (было {})", new Object[]{секунд, this.второй ? " (снова)" : "", String.format(Locale.ROOT, "%.1f", who.distanceTo(ты)), String.format(Locale.ROOT, "%.1f", было)});
+               McFriendFabric.LOGGER.info("Боря: долгий бег — {} с бега в счёт, спрашиваю, куда мы так долго бежим{}; до тебя {} бл (было {})", new Object[]{секунд, this.второй ? " (снова)" : "", String.format(Locale.ROOT, "%.1f", who.distanceTo(ты)), String.format(Locale.ROOT, "%.1f", было)});
                this.бег = 0L;
                this.стоим = 0L;
                this.второй = true;
@@ -166,13 +166,13 @@ public final class ДолгийБег {
       if (!почему.equals(this.ждёт) || сейчас - this.ждётВ >= 200L) {
          this.ждёт = почему;
          this.ждётВ = сейчас;
-         McFriend.LOGGER.info("Боря: долгий бег — пора спросить, куда бежим, но ждёт: {}", почему);
+         McFriendFabric.LOGGER.info("Боря: долгий бег — пора спросить, куда бежим, но ждёт: {}", почему);
       }
    }
 
    private void сначала(String почему) {
       if (this.бег > 0L || this.второй) {
-         McFriend.LOGGER.info("Боря: долгий бег — счёт с нуля: {} (было {} с бега в счёт{})", new Object[]{почему, this.бег / 20L, this.второй ? ", первая фраза была" : ""});
+         McFriendFabric.LOGGER.info("Боря: долгий бег — счёт с нуля: {} (было {} с бега в счёт{})", new Object[]{почему, this.бег / 20L, this.второй ? ", первая фраза была" : ""});
       }
 
       this.бег = 0L;

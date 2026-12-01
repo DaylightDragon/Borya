@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.RouteReport;
 import net.donila.friend.debug.Slice;
 import net.donila.friend.entity.WalkerEntity;
@@ -69,16 +69,16 @@ public class ModItems {
    }
 
    static {
-      WAND = (Item)Registry.register(BuiltInRegistries.ITEM, McFriend.id("wand"), new Wand((new Item.Properties()).stacksTo(1)));
+      WAND = (Item)Registry.register(BuiltInRegistries.ITEM, McFriendFabric.id("wand"), new Wand((new Item.Properties()).stacksTo(1)));
       TOOLS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace("tools_and_utilities"));
-      MARKER = (Item)Registry.register(BuiltInRegistries.ITEM, McFriend.id("marker"), new Marker((new Item.Properties()).stacksTo(1)));
-      GAUGE = (Item)Registry.register(BuiltInRegistries.ITEM, McFriend.id("gauge"), new Gauge((new Item.Properties()).stacksTo(1)));
-      CHISEL = (Item)Registry.register(BuiltInRegistries.ITEM, McFriend.id("chisel"), new Chisel((new Item.Properties()).stacksTo(1)));
-      FRAME = (Item)Registry.register(BuiltInRegistries.ITEM, McFriend.id("frame"), new Frame((new Item.Properties()).stacksTo(1)));
-      STAMP = (Item)Registry.register(BuiltInRegistries.ITEM, McFriend.id("stamp"), new Stamp((new Item.Properties()).stacksTo(1)));
-      CALL = (Item)Registry.register(BuiltInRegistries.ITEM, McFriend.id("call"), new Call((new Item.Properties()).stacksTo(1)));
-      EXIT = (Item)Registry.register(BuiltInRegistries.ITEM, McFriend.id("exit"), new Exit((new Item.Properties()).stacksTo(1)));
-      RECORDER = (Item)Registry.register(BuiltInRegistries.ITEM, McFriend.id("recorder"), new Recorder((new Item.Properties()).stacksTo(1)));
+      MARKER = (Item)Registry.register(BuiltInRegistries.ITEM, McFriendFabric.id("marker"), new Marker((new Item.Properties()).stacksTo(1)));
+      GAUGE = (Item)Registry.register(BuiltInRegistries.ITEM, McFriendFabric.id("gauge"), new Gauge((new Item.Properties()).stacksTo(1)));
+      CHISEL = (Item)Registry.register(BuiltInRegistries.ITEM, McFriendFabric.id("chisel"), new Chisel((new Item.Properties()).stacksTo(1)));
+      FRAME = (Item)Registry.register(BuiltInRegistries.ITEM, McFriendFabric.id("frame"), new Frame((new Item.Properties()).stacksTo(1)));
+      STAMP = (Item)Registry.register(BuiltInRegistries.ITEM, McFriendFabric.id("stamp"), new Stamp((new Item.Properties()).stacksTo(1)));
+      CALL = (Item)Registry.register(BuiltInRegistries.ITEM, McFriendFabric.id("call"), new Call((new Item.Properties()).stacksTo(1)));
+      EXIT = (Item)Registry.register(BuiltInRegistries.ITEM, McFriendFabric.id("exit"), new Exit((new Item.Properties()).stacksTo(1)));
+      RECORDER = (Item)Registry.register(BuiltInRegistries.ITEM, McFriendFabric.id("recorder"), new Recorder((new Item.Properties()).stacksTo(1)));
    }
 
    public static class Wand extends Item {
@@ -117,7 +117,7 @@ public class ModItems {
          draw(player, from, to, route);
          ItemStack tool = player.getOffhandItem();
          player.displayClientMessage(Component.literal(String.format("[%s · %s] %d ходов, цена %.0f тиков", tool.isEmpty() ? "рукой" : tool.getHoverName().getString(), found.run() ? "бегом" : "шагом", route.size(), route.cost())), true);
-         McFriend.LOGGER.info("Указка: переложила маршрут под «{}» {} — {} ходов, цена {}, {} мс", new Object[]{tool.isEmpty() ? "рукой" : tool.getHoverName().getString(), found.run() ? "БЕГОМ" : "ШАГОМ", route.size(), String.format("%.1f", route.cost()), String.format("%.1f", ms)});
+         McFriendFabric.LOGGER.info("Указка: переложила маршрут под «{}» {} — {} ходов, цена {}, {} мс", new Object[]{tool.isEmpty() ? "рукой" : tool.getHoverName().getString(), found.run() ? "БЕГОМ" : "ШАГОМ", route.size(), String.format("%.1f", route.cost()), String.format("%.1f", ms)});
       }
 
       private static void remember(Player player, BlockPos from, BlockPos to) {
@@ -181,28 +181,28 @@ public class ModItems {
       }
 
       private static void describe(Level level, BlockPos start, BlockPos goal, Route route, Moves.Body body, double ms) {
-         McFriend.LOGGER.info("=== МАРШРУТ {} -> {} ===", start.toShortString(), goal.toShortString());
+         McFriendFabric.LOGGER.info("=== МАРШРУТ {} -> {} ===", start.toShortString(), goal.toShortString());
          Moves.Digging digs = body.digging();
-         McFriend.LOGGER.info("тело: шаг блока {} тиков, переступает {}, рост {}, прыжок={}, копает {}", new Object[]{String.format("%.2f", body.walkCost()), String.format("%.2f", body.stepHeight()), String.format("%.2f", body.height()), body.canJump(), !digs.allowed() ? "НЕТ" : (digs.tool().isEmpty() ? "РУКОЙ" : digs.tool().getHoverName().getString())});
+         McFriendFabric.LOGGER.info("тело: шаг блока {} тиков, переступает {}, рост {}, прыжок={}, копает {}", new Object[]{String.format("%.2f", body.walkCost()), String.format("%.2f", body.stepHeight()), String.format("%.2f", body.height()), body.canJump(), !digs.allowed() ? "НЕТ" : (digs.tool().isEmpty() ? "РУКОЙ" : digs.tool().getHoverName().getString())});
          if (route.isEmpty()) {
-            McFriend.LOGGER.info("ходов нет вообще. {} | просмотрено {} | за {} мс", new Object[]{route.why(), route.visited(), String.format("%.1f", ms)});
+            McFriendFabric.LOGGER.info("ходов нет вообще. {} | просмотрено {} | за {} мс", new Object[]{route.why(), route.visited(), String.format("%.1f", ms)});
          } else {
             int shown = Math.min(route.size(), 80);
 
             for(int i = 0; i < shown; ++i) {
                Move move = (Move)route.moves().get(i);
-               McFriend.LOGGER.info("{}. {} -> {}  {}  {} тиков", new Object[]{i + 1, move.from().toShortString(), move.to().toShortString(), name(move.kind()), String.format("%.2f", move.cost())});
+               McFriendFabric.LOGGER.info("{}. {} -> {}  {}  {} тиков", new Object[]{i + 1, move.from().toShortString(), move.to().toShortString(), name(move.kind()), String.format("%.2f", move.cost())});
                if (move.kind() == Move.Kind.JUMP) {
-                  McFriend.LOGGER.info(Slice.overJump(level, move.from(), move.to(), body));
+                  McFriendFabric.LOGGER.info(Slice.overJump(level, move.from(), move.to(), body));
                }
             }
 
             if (route.size() > shown) {
-               McFriend.LOGGER.info("... и ещё {} ходов", route.size() - shown);
+               McFriendFabric.LOGGER.info("... и ещё {} ходов", route.size() - shown);
             }
 
-            McFriend.LOGGER.info("итого: {} ходов, цена {} тиков, посчитал за {} мс", new Object[]{route.size(), String.format("%.1f", route.cost()), String.format("%.1f", ms)});
-            McFriend.LOGGER.info("ПОЧЕМУ ЗАКОНЧИЛ: {} | просмотрено клеток {} | за радиусом {}", new Object[]{route.why(), route.visited(), route.clipped()});
+            McFriendFabric.LOGGER.info("итого: {} ходов, цена {} тиков, посчитал за {} мс", new Object[]{route.size(), String.format("%.1f", route.cost()), String.format("%.1f", ms)});
+            McFriendFabric.LOGGER.info("ПОЧЕМУ ЗАКОНЧИЛ: {} | просмотрено клеток {} | за радиусом {}", new Object[]{route.why(), route.visited(), route.clipped()});
          }
       }
 

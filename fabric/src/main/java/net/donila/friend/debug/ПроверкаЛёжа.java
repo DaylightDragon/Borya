@@ -12,7 +12,7 @@ import net.minecraft.world.item.Items;
 
 
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 final class ПроверкаЛёжа {
    static final int X = -48;
    static final int Z = -240;
@@ -40,7 +40,7 @@ final class ПроверкаЛёжа {
       Husk[] кадавры = new Husk[]{null};
       return с.потом((б) -> б.teleportTo((double)-47.5F, (double)земля(мир, -48, -240), (double)-239.5F)).когда((б) -> кадавры[0] != null && !б.погиб(), (б) -> {
          кадавры[0].discard();
-         McFriend.LOGGER.info("ПРОВЕРКА | лёжа: очнулся — кадавр прочь");
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | лёжа: очнулся — кадавр прочь");
       }).через(20, (б) -> {
          Husk кадавр = (Husk)EntityType.HUSK.create(мир);
          if (кадавр != null) {
@@ -51,7 +51,7 @@ final class ПроверкаЛёжа {
             мир.addFreshEntity(кадавр);
             б.setHealth(1.0F);
             б.hurt(б.damageSources().mobAttack(кадавр), 100.0F);
-            McFriend.LOGGER.info("ПРОВЕРКА | лёжа: кадавр уложил Борю, без сознания {}", б.погиб());
+            McFriendFabric.LOGGER.info("ПРОВЕРКА | лёжа: кадавр уложил Борю, без сознания {}", б.погиб());
          }
       });
    }

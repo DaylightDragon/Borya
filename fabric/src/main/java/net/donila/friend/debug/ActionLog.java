@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.face.Eyes;
 import net.donila.friend.face.Trick;
@@ -401,7 +401,7 @@ public final class ActionLog {
                      }
                   } catch (IOException беда) {
                      сломалсяКлиент = true;
-                     McFriend.LOGGER.warn("Логи действий Бори (клиент) выключены: {}", беда.toString());
+                     McFriendFabric.LOGGER.warn("Логи действий Бори (клиент) выключены: {}", беда.toString());
                   }
 
                }
@@ -442,10 +442,10 @@ public final class ActionLog {
             LocalDateTime var10001 = LocalDateTime.now();
             Path файл = папка.resolve(var10001.format(ИМЯ) + ".txt");
             писательКлиента = Files.newBufferedWriter(файл, StandardCharsets.UTF_8);
-            McFriend.LOGGER.info("Логи действий Бори, клиент: {}", файл);
+            McFriendFabric.LOGGER.info("Логи действий Бори, клиент: {}", файл);
          } catch (IOException беда) {
             сломалсяКлиент = true;
-            McFriend.LOGGER.warn("Логи действий Бори (клиент) выключены: {}", беда.toString());
+            McFriendFabric.LOGGER.warn("Логи действий Бори (клиент) выключены: {}", беда.toString());
          }
 
          return писательКлиента;
@@ -509,7 +509,7 @@ public final class ActionLog {
             LocalDateTime var10001 = LocalDateTime.now();
             Path файл = папка.resolve(var10001.format(ИМЯ) + ".txt");
             писатель = Files.newBufferedWriter(файл, StandardCharsets.UTF_8);
-            McFriend.LOGGER.info("Логи действий Бори: {}", файл);
+            McFriendFabric.LOGGER.info("Логи действий Бори: {}", файл);
          } catch (IOException беда) {
             сломаться(беда);
          }
@@ -522,7 +522,7 @@ public final class ActionLog {
 
    private static void сломаться(IOException беда) {
       сломался = true;
-      McFriend.LOGGER.warn("Логи действий Бори выключены: {}", беда.toString());
+      McFriendFabric.LOGGER.warn("Логи действий Бори выключены: {}", беда.toString());
    }
 
    private static final class Было {

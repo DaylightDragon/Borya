@@ -9,7 +9,7 @@ import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
@@ -51,7 +51,7 @@ final class Branches {
          узлы.add(new Узел("?" + п[0] + п[1], п[0], п[1], Вид.ПУСТО, ItemStack.EMPTY, 0.0F, 0.0F, 0.0F, 0.0F, List.of(), true, Знак.НИЧЕГО, "", ""));
       }
 
-      БОРЯ = new Ветка("borya", "Боря", McFriend.id("textures/gui/skills/branch_borya.png"), List.copyOf(узлы), List.of("Инструменты", "Ловкость", "Выносливость", "Мешок"), Set.of());
+      БОРЯ = new Ветка("borya", "Боря", McFriendFabric.id("textures/gui/skills/branch_borya.png"), List.copyOf(узлы), List.of("Инструменты", "Ловкость", "Выносливость", "Мешок"), Set.of());
    }
 
    @Environment(EnvType.CLIENT)

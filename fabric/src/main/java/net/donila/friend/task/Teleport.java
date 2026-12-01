@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.Появление;
@@ -141,7 +141,7 @@ public final class Teleport {
             BlockPos над = new BlockPos(x, мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             if (наверх(who, над)) {
                who.tasks().прервать(who, "наверх после твоей смерти");
-               McFriend.LOGGER.info("Боря: после твоей смерти под землёй дороги нет, кирки нет — наверх над собой, дальше пешком");
+               McFriendFabric.LOGGER.info("Боря: после твоей смерти под землёй дороги нет, кирки нет — наверх над собой, дальше пешком");
                return;
             }
 
@@ -194,7 +194,7 @@ public final class Teleport {
          НА_БЕГУ_В.put(who.getUUID(), мир.getGameTime());
       }
 
-      McFriend.LOGGER.info(
+      McFriendFabric.LOGGER.info(
               "Боря: {} — был в {} бл, стал в {} бл, {}",
               неДойти ? "дороги нет, телепорт к тебе" : (наБегу ? "ты бежишь, телепорт к тебе" : "телепорт к тебе"),
               String.format("%.0f", было),
@@ -227,7 +227,7 @@ public final class Teleport {
             who.teleportTo((double)куда.getX() + (double)0.5F, Terrain.footHeight(мир, куда), (double)куда.getZ() + (double)0.5F);
             who.setDeltaMovement(Vec3.ZERO);
             who.resetFallDistance();
-            McFriend.LOGGER.info("Боря: поближе к тебе по делу — был в {} бл, стал в {} бл, {}", new Object[]{String.format("%.0f", было), String.format("%.1f", who.distanceTo(ты)), куда.toShortString()});
+            McFriendFabric.LOGGER.info("Боря: поближе к тебе по делу — был в {} бл, стал в {} бл, {}", new Object[]{String.format("%.0f", было), String.format("%.1f", who.distanceTo(ты)), куда.toShortString()});
             return true;
          }
       }
@@ -273,7 +273,7 @@ public final class Teleport {
                   who.teleportTo((double)где.getX() + (double)0.5F, Terrain.footHeight(мир, где), (double)где.getZ() + (double)0.5F);
                   who.setDeltaMovement(Vec3.ZERO);
                   who.resetFallDistance();
-                  McFriend.LOGGER.info("Боря: к тебе за спину — был в {} бл, стал в {} бл, {}", new Object[]{String.format("%.0f", было), String.format("%.1f", who.distanceTo(ты)), где.toShortString()});
+                  McFriendFabric.LOGGER.info("Боря: к тебе за спину — был в {} бл, стал в {} бл, {}", new Object[]{String.format("%.0f", было), String.format("%.1f", who.distanceTo(ты)), где.toShortString()});
                   return true;
                }
             }
@@ -315,7 +315,7 @@ public final class Teleport {
             who.teleportTo((double)куда.getX() + (double)0.5F, Terrain.footHeight(мир, куда), (double)куда.getZ() + (double)0.5F);
             who.setDeltaMovement(Vec3.ZERO);
             who.resetFallDistance();
-            McFriend.LOGGER.info("Боря: {} — дороги нет, перенёсся к тебе: был в {} бл, стал в {} бл, {}", new Object[]{почему, String.format("%.0f", было), String.format("%.1f", who.distanceTo(ты)), куда.toShortString()});
+            McFriendFabric.LOGGER.info("Боря: {} — дороги нет, перенёсся к тебе: был в {} бл, стал в {} бл, {}", new Object[]{почему, String.format("%.0f", было), String.format("%.1f", who.distanceTo(ты)), куда.toShortString()});
             return true;
          }
       }
@@ -374,7 +374,7 @@ public final class Teleport {
       if (!почему.equals(было) || когда == null || сейчас - когда >= 200L) {
          ОТКАЗ.put(who.getUUID(), почему);
          ОТКАЗ_В.put(who.getUUID(), сейчас);
-         McFriend.LOGGER.info("Боря: перенос к тебе не вышел — {}", почему);
+         McFriendFabric.LOGGER.info("Боря: перенос к тебе не вышел — {}", почему);
       }
    }
 
@@ -415,7 +415,7 @@ public final class Teleport {
                   who.teleportTo((double)ноги.getX() + (double)0.5F, Terrain.footHeight(мир, ноги), (double)ноги.getZ() + (double)0.5F);
                   who.setDeltaMovement(Vec3.ZERO);
                   who.resetFallDistance();
-                  McFriend.LOGGER.info("Боря: {}, {} (в {} бл от места: ближе встать негде)", new Object[]{почему, ноги.toShortString(), r});
+                  McFriendFabric.LOGGER.info("Боря: {}, {} (в {} бл от места: ближе встать негде)", new Object[]{почему, ноги.toShortString(), r});
                   return true;
                }
             }
@@ -491,7 +491,7 @@ public final class Teleport {
                      who.teleportTo((double)ноги.getX() + (double)0.5F, Terrain.footHeight(мир, ноги), (double)ноги.getZ() + (double)0.5F);
                      who.setDeltaMovement(Vec3.ZERO);
                      who.resetFallDistance();
-                     McFriend.LOGGER.info("Боря: застрял по дороге домой — выбрался в сторону дома на {} бл, {}", r, ноги.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: застрял по дороге домой — выбрался в сторону дома на {} бл, {}", r, ноги.toShortString());
                      return true;
                   }
                }
@@ -545,7 +545,7 @@ public final class Teleport {
             who.teleportTo((double)куда.getX() + (double)0.5F, Terrain.footHeight(мир, куда), (double)куда.getZ() + (double)0.5F);
             who.setDeltaMovement(Vec3.ZERO);
             who.resetFallDistance();
-            McFriend.LOGGER.info("Боря: {}, {}", почему, куда.toShortString());
+            McFriendFabric.LOGGER.info("Боря: {}, {}", почему, куда.toShortString());
             return true;
          }
       }

@@ -7,9 +7,9 @@ import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 public record HomeZones(List<Зона> зоны) implements CustomPacketPayload {
-   public static final CustomPacketPayload.Type<HomeZones> TYPE = new CustomPacketPayload.Type(McFriend.id("home_zones"));
+   public static final CustomPacketPayload.Type<HomeZones> TYPE = new CustomPacketPayload.Type(McFriendFabric.id("home_zones"));
    public static final StreamCodec<FriendlyByteBuf, HomeZones> CODEC = CustomPacketPayload.codec(HomeZones::write, HomeZones::read);
 
    public static HomeZones из(List<HomeGuess.Оценка> оценки) {

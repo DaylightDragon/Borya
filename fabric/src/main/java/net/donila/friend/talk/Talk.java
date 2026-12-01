@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Meter;
@@ -157,7 +157,7 @@ public final class Talk {
 
    private static void settle(Line line, String answer) {
       line.answer = answer;
-      McFriend.LOGGER.info("Разговор {}: кончился ответом «{}»", line.id, answer);
+      McFriendFabric.LOGGER.info("Разговор {}: кончился ответом «{}»", line.id, answer);
       if (line.then != null) {
          line.then.accept(answer);
       }
@@ -208,7 +208,7 @@ public final class Talk {
          String file = name.replaceAll("[\\\\/:*?\"<>|]", "_").trim() + ".txt";
          Files.writeString(folder.resolve(file), text.toString(), StandardCharsets.UTF_8);
       } catch (RuntimeException | IOException fault) {
-         McFriend.LOGGER.warn("Разговор {}: промт не записался — {}", id, ((Exception)fault).toString());
+         McFriendFabric.LOGGER.warn("Разговор {}: промт не записался — {}", id, ((Exception)fault).toString());
       }
 
    }

@@ -6,7 +6,7 @@ import net.minecraft.world.entity.Entity;
 
 
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 public final class Afar implements Task {
@@ -68,7 +68,7 @@ public final class Afar implements Task {
             who.eyes().смотреть(this.кто);
             who.eyes().выходка(фраза.взглядНачала(), фраза.прогон(0));
             this.сказал = true;
-            McFriend.LOGGER.info("Боря: заметил издалека {} — «{}»", вид, фраза.текст());
+            McFriendFabric.LOGGER.info("Боря: заметил издалека {} — «{}»", вид, фраза.текст());
          }
       }
    }

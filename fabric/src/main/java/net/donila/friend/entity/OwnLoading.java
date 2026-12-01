@@ -15,7 +15,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.mind.Settings;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
@@ -43,7 +43,7 @@ public final class OwnLoading extends SavedData {
          for(Map.Entry<UUID, Long> е : of(level).где.entrySet()) {
             ChunkPos кусок = new ChunkPos((Long)е.getValue());
             level.getChunkSource().addRegionTicket(БУДИЛЬНИК, кусок, радиус, кусок);
-            McFriend.LOGGER.info("Своя прогрузка: бужу место Бори {} в {}, кусок {}", new Object[]{е.getKey(), level.dimension().location(), кусок});
+            McFriendFabric.LOGGER.info("Своя прогрузка: бужу место Бори {} в {}, кусок {}", new Object[]{е.getKey(), level.dimension().location(), кусок});
          }
       }
 

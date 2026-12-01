@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 public final class Thinker {
    private static final ExecutorService POOL = Executors.newFixedThreadPool(Math.max(1, Integer.getInteger("mcfriend.thinkers", 1)), (job) -> {
       Thread thread = new Thread(job, "Ходок: поиск пути");
@@ -95,7 +95,7 @@ public final class Thinker {
       try {
          this.grind();
       } catch (Throwable trouble) {
-         McFriend.LOGGER.error("Ходок: ПОИСК УПАЛ В СВОЁМ ПОТОКЕ (снимок мира, {} кусков)", this.chunks, trouble);
+         McFriendFabric.LOGGER.error("Ходок: ПОИСК УПАЛ В СВОЁМ ПОТОКЕ (снимок мира, {} кусков)", this.chunks, trouble);
          this.answer = Route.NONE;
          this.ready = true;
       }

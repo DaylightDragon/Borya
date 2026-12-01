@@ -14,7 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 
 import java.util.HashSet;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.home.HomeMemory;
@@ -63,7 +63,7 @@ public final class ДругойМир {
                   for(BoryaEntity боря : мир.getEntities(ModEntities.BORYA, (б) -> б.isAlive())) {
                      if (боря.met().встреч(Lines.ШАХТА_ДРАКОН) == 0) {
                         боря.другойМир().драконПобеждён = true;
-                        McFriend.LOGGER.info("Боря: дракон в Крае убит, пока ты там — при встрече порадуюсь");
+                        McFriendFabric.LOGGER.info("Боря: дракон в Крае убит, пока ты там — при встрече порадуюсь");
                      }
                   }
                }
@@ -77,7 +77,7 @@ public final class ДругойМир {
       if (куда == Мир.ВЕРХ) {
          if (this.домойПешком && откуда != Мир.ВЕРХ) {
             this.тыВернулся = true;
-            McFriend.LOGGER.info("Боря: ты вернулся из {}, я иду домой — догонишь, пойду с тобой", откуда == Мир.АД ? "ада" : "Края");
+            McFriendFabric.LOGGER.info("Боря: ты вернулся из {}, я иду домой — догонишь, пойду с тобой", откуда == Мир.АД ? "ада" : "Края");
          }
 
       } else if (откуда == Мир.ВЕРХ) {
@@ -94,18 +94,18 @@ public final class ДругойМир {
             this.тыВернулся = false;
             String var10002 = who.дом().дом() != null ? "домой" : "к точке появления мира";
             boolean перенёс = Teleport.вМир(who, домой, "ты ушёл в Край — сразу " + var10002);
-            McFriend.LOGGER.info("Боря: ты в Крае — кнопка {}, {}", кнопка ? "погасла" : "не была", перенёс ? "перенёсся" : "перенестись не вышло");
+            McFriendFabric.LOGGER.info("Боря: ты в Крае — кнопка {}, {}", кнопка ? "погасла" : "не была", перенёс ? "перенёсся" : "перенестись не вышло");
             this.держатьСразу(who);
          } else {
             if (!кнопка && !вместеВШахте && !провожали) {
-               McFriend.LOGGER.info("Боря: ты ушёл в ад — живу, как жил");
+               McFriendFabric.LOGGER.info("Боря: ты ушёл в ад — живу, как жил");
             } else {
                this.домойПешком = true;
                this.куда = домой;
                this.тыВернулся = false;
                who.проводить(BoryaEntity.Проводить.НЕТ);
                who.stop();
-               McFriend.LOGGER.info("Боря: ты ушёл в ад ({}) — иду {} пешком, {}", new Object[]{кнопка ? "с кнопкой" : (вместеВШахте ? "шахта вместе" : "проводы"), who.дом().дом() != null ? "домой" : "к точке появления", домой.toShortString()});
+               McFriendFabric.LOGGER.info("Боря: ты ушёл в ад ({}) — иду {} пешком, {}", new Object[]{кнопка ? "с кнопкой" : (вместеВШахте ? "шахта вместе" : "проводы"), who.дом().дом() != null ? "домой" : "к точке появления", домой.toShortString()});
             }
 
             this.держатьСразу(who);
@@ -151,7 +151,7 @@ public final class ДругойМир {
                if (Remark.сказать(who, Lines.ШАХТА_ДРАКОН, (Object)null)) {
                   who.met().встретил(Lines.ШАХТА_ДРАКОН);
                   this.драконПобеждён = false;
-                  McFriend.LOGGER.info("Боря: ты вернулся из Края с победой — радуюсь");
+                  McFriendFabric.LOGGER.info("Боря: ты вернулся из Края с победой — радуюсь");
                }
 
             }
@@ -169,7 +169,7 @@ public final class ДругойМир {
             this.домойПешком = false;
             this.тыВернулся = false;
             who.stop();
-            McFriend.LOGGER.info("Боря: дошёл {} пешком", who.дом().дом() != null ? "домой" : "до точки появления");
+            McFriendFabric.LOGGER.info("Боря: дошёл {} пешком", who.дом().дом() != null ? "домой" : "до точки появления");
          } else if (this.тыВернулся) {
             Player ты = мир.getNearestPlayer(who, (double)10.0F);
             if (ты != null && !ты.isSpectator() && ты.isAlive() && who.hasLineOfSight(ты)) {
@@ -179,7 +179,7 @@ public final class ДругойМир {
                who.flip("ходить за мной", true);
                who.заМнойОтсюда(ты.blockPosition(), мир.getGameTime());
                boolean сказал = Remark.сказать(who, Lines.ШАХТА_ВЕРНУЛСЯ, (Object)null);
-               McFriend.LOGGER.info("Боря: ты догнал меня по дороге домой — снова «иди за мной»{}", сказал ? ", рад" : "");
+               McFriendFabric.LOGGER.info("Боря: ты догнал меня по дороге домой — снова «иди за мной»{}", сказал ? ", рад" : "");
             }
          }
       }

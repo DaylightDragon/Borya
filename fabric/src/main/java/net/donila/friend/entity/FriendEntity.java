@@ -37,7 +37,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.PathReport;
 import net.donila.friend.mind.Mind;
 import net.donila.friend.mind.Prompt;
@@ -155,7 +155,7 @@ public class FriendEntity extends PathfinderMob {
          }
 
          String mine = this.miningTarget == null ? "нет" : this.miningTarget.toShortString() + " дист=" + String.format("%.1f", this.getEyePosition().distanceTo(Vec3.atCenterOf(this.miningTarget))) + " путь=" + this.canWalkTo(this.miningTarget);
-         McFriend.LOGGER.info("ЗАЛИП {}с | цели: {}| руда: {} | навигация: done={} stuck={} цель={} | отложено={}", new Object[]{this.stillTicks / 20, running, mine, this.getNavigation().isDone(), this.getNavigation().isStuck(), this.getNavigation().getTargetPos(), this.shelved.size()});
+         McFriendFabric.LOGGER.info("ЗАЛИП {}с | цели: {}| руда: {} | навигация: done={} stuck={} цель={} | отложено={}", new Object[]{this.stillTicks / 20, running, mine, this.getNavigation().isDone(), this.getNavigation().isStuck(), this.getNavigation().getTargetPos(), this.shelved.size()});
       }
    }
 
@@ -382,7 +382,7 @@ public class FriendEntity extends PathfinderMob {
             String text = sb.toString();
             if (!text.equals(this.lastExplained)) {
                this.lastExplained = text;
-               McFriend.LOGGER.info("ВИЖУ РУДУ: {}", text);
+               McFriendFabric.LOGGER.info("ВИЖУ РУДУ: {}", text);
             }
          }
       }

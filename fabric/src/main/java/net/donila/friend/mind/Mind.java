@@ -3,7 +3,7 @@ package net.donila.friend.mind;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 
 public class Mind {
    private final Queue<String> ready = new ConcurrentLinkedQueue();
@@ -27,7 +27,7 @@ public class Mind {
             long millis = System.currentTimeMillis() - started;
             if (error != null) {
                String why = rootMessage(error);
-               McFriend.LOGGER.warn("Мозг молчит: {}", why);
+               McFriendFabric.LOGGER.warn("Мозг молчит: {}", why);
                Transcript.add(situation, why, millis, true);
             } else if (answer != null && !answer.isBlank()) {
                this.ready.add(answer);

@@ -20,7 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.perception.Weather;
@@ -480,7 +480,7 @@ public final class RainTalk {
       }
 
       who.diary().write(сейчас, ф.тебе() ? "сказал игроку" : "сказал про погоду", "«" + ф.текст() + "»", "", 1, who.ordered() ? "приказ человека" : who.tasks().now(), с.почему);
-      McFriend.LOGGER.info("Боря: погода — «{}» ({}, {}; глядя {})", new Object[]{ф.текст(), с.вид.getPath(), с.почему, с.ты != null ? "на тебя" : (с.точка != null ? "на улицу" : "как есть")});
+      McFriendFabric.LOGGER.info("Боря: погода — «{}» ({}, {}; глядя {})", new Object[]{ф.текст(), с.вид.getPath(), с.почему, с.ты != null ? "на тебя" : (с.точка != null ? "на улицу" : "как есть")});
    }
 
    private Set<String> есть(BoryaEntity who) {
@@ -573,7 +573,7 @@ public final class RainTalk {
       this.снегЖдёт = this.снегБыл >= 0L;
       this.пережидатьС = сейчас + 100L;
       this.негдеС = сейчас + 100L;
-      McFriend.LOGGER.info("Боря: молчание сброшено — из окна");
+      McFriendFabric.LOGGER.info("Боря: молчание сброшено — из окна");
    }
 
    private void лицоПоКуску(BoryaEntity who) {

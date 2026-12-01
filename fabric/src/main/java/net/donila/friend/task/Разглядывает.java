@@ -24,7 +24,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 public final class Разглядывает implements Task {
@@ -134,7 +134,7 @@ public final class Разглядывает implements Task {
                   }
                }
 
-               McFriend.LOGGER.info("Боря: под землёй — {} впервые, гляжу: {}", this.встреча.вид().getPath(), this.цели.isEmpty() ? "не на что, оглядываюсь" : this.цели.size() + ", ближний " + BlockPos.containing((Position)this.цели.get(0)).toShortString());
+               McFriendFabric.LOGGER.info("Боря: под землёй — {} впервые, гляжу: {}", this.встреча.вид().getPath(), this.цели.isEmpty() ? "не на что, оглядываюсь" : this.цели.size() + ", ближний " + BlockPos.containing((Position)this.цели.get(0)).toShortString());
                if (!this.цели.isEmpty()) {
                   this.смотрит = (Vec3)this.цели.get(0);
                   this.цель = 1;
@@ -146,7 +146,7 @@ public final class Разглядывает implements Task {
             who.bubble().сказатьСЛицом(фраза, this, this.встреча.вид().getPath());
             this.сказал = true;
             who.постройки().начато(who, this.встреча);
-            McFriend.LOGGER.info("Боря: под землёй {} — {}: «{}»", new Object[]{this.doing(), this.встреча.вид().getPath(), фраза.текст()});
+            McFriendFabric.LOGGER.info("Боря: под землёй {} — {}: «{}»", new Object[]{this.doing(), this.встреча.вид().getPath(), фраза.текст()});
          } else {
             this.засчитать(who);
             this.кончил = true;
@@ -183,7 +183,7 @@ public final class Разглядывает implements Task {
    public void tick(BoryaEntity who) {
       if (!this.кончил && this.ты != null) {
          if (this.ты.level() != who.level()) {
-            McFriend.LOGGER.info("Боря: под землёй — ты в другом мире, разглядывать бросаю");
+            McFriendFabric.LOGGER.info("Боря: под землёй — ты в другом мире, разглядывать бросаю");
             this.кончил = true;
          } else {
             Entity моб = this.встреча.моб();
@@ -194,7 +194,7 @@ public final class Разглядывает implements Task {
 
             if (this.сказал && !this.досказал && !who.bubble().моя(this)) {
                if (!this.звучала) {
-                  McFriend.LOGGER.info("Боря: под землёй — фразу ({}) не сказал, встреча не считается", this.встреча.вид().getPath());
+                  McFriendFabric.LOGGER.info("Боря: под землёй — фразу ({}) не сказал, встреча не считается", this.встреча.вид().getPath());
                   this.кончил = true;
                   return;
                }
@@ -238,7 +238,7 @@ public final class Разглядывает implements Task {
                }
 
             } else {
-               McFriend.LOGGER.info("Боря: под землёй — ты в {} бл, бросаю разглядывать, иду к тебе", String.format(Locale.ROOT, "%.0f", who.distanceTo(this.ты)));
+               McFriendFabric.LOGGER.info("Боря: под землёй — ты в {} бл, бросаю разглядывать, иду к тебе", String.format(Locale.ROOT, "%.0f", who.distanceTo(this.ты)));
                this.кончил = true;
             }
          }

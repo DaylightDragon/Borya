@@ -12,7 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.home.HomeEvents;
@@ -138,6 +138,6 @@ public final class Отметка {
    }
 
    private static void строка(int номер, String что) {
-      McFriend.LOGGER.info("ОТМЕТКА {} | {}", номер, что);
+      McFriendFabric.LOGGER.info("ОТМЕТКА {} | {}", номер, что);
    }
 }

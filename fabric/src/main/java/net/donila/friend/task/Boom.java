@@ -24,7 +24,7 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.HashSet;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.perception.Ears;
@@ -368,7 +368,7 @@ public final class Boom implements Task {
          who.eyes().смотреть(где, false);
          this.ход = ждал ? Ход.КРИПЕР_РВАНУЛ : Ход.ДОСТОЯТЬ;
          this.ждать = ждал ? 60 : 30;
-         McFriend.LOGGER.info("Боря: грохот — {} — вздрогнул молча{}", вид.getPath(), ждал ? ", смотрю, где рванул крипер" : "");
+         McFriendFabric.LOGGER.info("Боря: грохот — {} — вздрогнул молча{}", вид.getPath(), ждал ? ", смотрю, где рванул крипер" : "");
       } else {
          who.said().сказал(вид, сейчас);
          who.met().встретил(вид);
@@ -420,7 +420,7 @@ public final class Boom implements Task {
          int x = Mth.floor(who.getX() + прочьX * 1.6);
          int z = Mth.floor(who.getZ() + прочьZ * 1.6);
          if (Spots.ground(who.level(), x, z, who.getBlockY(), 1, 1, (double)who.getBbHeight()) == null) {
-            McFriend.LOGGER.info("Боря: грохот — отпрыгнуть некуда");
+            McFriendFabric.LOGGER.info("Боря: грохот — отпрыгнуть некуда");
          } else {
             who.setDeltaMovement(прочьX * 0.28, 0.32, прочьZ * 0.28);
             who.hasImpulse = true;
@@ -563,7 +563,7 @@ public final class Boom implements Task {
       who.bubble().сказать((Lines.Фраза)фраза, (Object)this);
       this.лицоНаВсю(who, фраза, 0);
       who.diary().write(сейчас, фраза.тебе() ? "сказал игроку" : "сказал про грохот", "«" + фраза.текст() + "»", "", 1, this.name(), почему);
-      McFriend.LOGGER.info("Боря: грохот — «{}» ({})", фраза.текст(), почему);
+      McFriendFabric.LOGGER.info("Боря: грохот — «{}» ({})", фраза.текст(), почему);
    }
 
    private void досказать(BoryaEntity who, ResourceLocation что, String почему) {
@@ -739,7 +739,7 @@ public final class Boom implements Task {
          this.взгляд = 8;
          this.ход = Ход.ФИТИЛЬ_СЛЫШИТ;
          this.ждать = 24;
-         McFriend.LOGGER.info("Боря: грохот — шипит за спиной, поворачиваюсь");
+         McFriendFabric.LOGGER.info("Боря: грохот — шипит за спиной, поворачиваюсь");
       }
    }
 
@@ -769,14 +769,14 @@ public final class Boom implements Task {
             who.bubble().сказать((Lines.Фраза)крик, (Object)this);
             this.лицоНаВсю(who, крик, 0);
             who.diary().write(сейчас, крик.тебе() ? "сказал игроку" : "сказал про грохот", "«" + крик.текст() + "»", "", 1, this.name(), this.почему);
-            McFriend.LOGGER.info("Боря: грохот — динамит! «{}»", крик.текст());
+            McFriendFabric.LOGGER.info("Боря: грохот — динамит! «{}»", крик.текст());
          }
       }
 
       BlockPos куда = this.прочь(who);
       this.ждать = 120;
       if (куда == null) {
-         McFriend.LOGGER.info("Боря: грохот — бежать от динамита некуда");
+         McFriendFabric.LOGGER.info("Боря: грохот — бежать от динамита некуда");
          this.ход = Ход.ФИТИЛЬ_ЖДЁТ;
       } else {
          who.безЛопаты(true);
@@ -873,7 +873,7 @@ public final class Boom implements Task {
       Sounds.голосом(who, "злой");
       this.ход = Ход.ДОСТОЯТЬ;
       this.ждать = 40;
-      McFriend.LOGGER.info("Боря: грохот — молча щурится на тебя");
+      McFriendFabric.LOGGER.info("Боря: грохот — молча щурится на тебя");
    }
 
    private boolean идёт(BoryaEntity who) {

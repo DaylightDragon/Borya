@@ -5,7 +5,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.nbt.CompoundTag;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -50,14 +50,14 @@ public final class Разлука {
                if (даль <= (double)8.0F && !who.isSleeping() && !who.вОбмороке() && Sights.видитТебя(who, ты)) {
                   long минут = this.врозь / 1200L;
                   if (Remark.сказать(who, Lines.ДОЛГИЙ_ПУТЬ, (Object)null)) {
-                     McFriend.LOGGER.info("Боря: долго шёл к тебе — {} мин врозь, дошёл: радуюсь", минут);
+                     McFriendFabric.LOGGER.info("Боря: долго шёл к тебе — {} мин врозь, дошёл: радуюсь", минут);
                      this.врозь = 0L;
                      this.рядомС = -1L;
                   }
 
                } else {
                   if (сейчас - this.рядомС > 3600L) {
-                     McFriend.LOGGER.info("Боря: долгая разлука — пришёл ближе {} бл, а встречи нет 3 мин: забыл", 60);
+                     McFriendFabric.LOGGER.info("Боря: долгая разлука — пришёл ближе {} бл, а встречи нет 3 мин: забыл", 60);
                      this.врозь = 0L;
                      this.рядомС = -1L;
                   }

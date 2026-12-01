@@ -38,7 +38,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
@@ -135,7 +135,7 @@ public final class ПроверкаСам {
       ПОЛ_ГОДНО = false;
       ПОЛ_ИТОГ = "провалился пол, вид «" + вид + "»: он не пошёл наверх по лестнице, пол не убирали";
       int[] ступень = new int[]{-1};
-      McFriend.LOGGER.info("ПРОВЕРКА | провалился пол: вид «{}»", вид);
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | провалился пол: вид «{}»", вид);
       Проверка.ждать((б) -> {
          СвояШахта ш = б.свояШахта();
          if (ш.вПоходе() && б.tasks().now().contains("поднимается из шахты")) {
@@ -188,7 +188,7 @@ public final class ПроверкаСам {
          int k = ступень[0];
          int[] лучшая = new int[]{k};
          boolean[] сказан = new boolean[]{false};
-         McFriend.LOGGER.info("ПРОВЕРКА | провалился пол: вид «{}», убран пол {} под ступенью {} из {}; Боря {}", new Object[]{вид, пол.toShortString(), k, б.свояШахта().ступени().size(), б.blockPosition().toShortString()});
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | провалился пол: вид «{}», убран пол {} под ступенью {} из {}; Боря {}", new Object[]{вид, пол.toShortString(), k, б.свояШахта().ступени().size(), б.blockPosition().toShortString()});
          Проверка.ждать((кто) -> {
             long t = с.мир.getGameTime() - с0;
             int я = кто.свояШахта().гдеЯ(кто);
@@ -198,14 +198,14 @@ public final class ПроверкаСам {
             }
 
             if (t % 100L == 0L) {
-               McFriend.LOGGER.info("ПРОВЕРКА | провалился пол: {} с, Боря {}, на ступени {}, лучшая {}, наверху {}, дело «{}»", new Object[]{t / 20L, кто.blockPosition().toShortString(), я, лучшая[0], наверху, кто.tasks().now()});
+               McFriendFabric.LOGGER.info("ПРОВЕРКА | провалился пол: {} с, Боря {}, на ступени {}, лучшая {}, наверху {}, дело «{}»", new Object[]{t / 20L, кто.blockPosition().toShortString(), я, лучшая[0], наверху, кто.tasks().now()});
             }
 
             if (!сказан[0] && (t >= 1800L || наверху || лучшая[0] <= k - 5)) {
                сказан[0] = true;
                ПОЛ_ГОДНО = наверху || лучшая[0] <= k - 5;
                ПОЛ_ИТОГ = String.format(Locale.ROOT, "провалился пол, вид «%s»: провалился под ступенью %d; за %d с поднялся до ступени %d%s; в конце в %s, дело «%s»", вид, k, t / 20L, лучшая[0], наверху ? ", вышел наверх" : "", кто.blockPosition().toShortString(), кто.tasks().now());
-               McFriend.LOGGER.info("ПРОВЕРКА | провалился пол итог: {} — {}", ПОЛ_ГОДНО ? "годно" : "ПЛОХО", ПОЛ_ИТОГ);
+               McFriendFabric.LOGGER.info("ПРОВЕРКА | провалился пол итог: {} — {}", ПОЛ_ГОДНО ? "годно" : "ПЛОХО", ПОЛ_ИТОГ);
             }
 
             return false;
@@ -222,7 +222,7 @@ public final class ПроверкаСам {
       ПОЛ_ГОДНО = false;
       ПОЛ_ИТОГ = "на краю ступени, вид «" + вид + "»: он не пошёл наверх по лестнице, на край не ставили";
       int[] ступень = new int[]{-1};
-      McFriend.LOGGER.info("ПРОВЕРКА | на краю ступени: вид «{}»", вид);
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | на краю ступени: вид «{}»", вид);
       Проверка.ждать((б) -> {
          СвояШахта ш = б.свояШахта();
          if (ш.вПоходе() && б.tasks().now().contains("поднимается из шахты")) {
@@ -281,7 +281,7 @@ public final class ПроверкаСам {
          long с0 = с.мир.getGameTime();
          int[] лучшая = new int[]{k};
          boolean[] сказан = new boolean[]{false};
-         McFriend.LOGGER.info("ПРОВЕРКА | на краю ступени: вид «{}», убраны {} и блок под ним; Боря со ступени {} из {} ({}) поставлен на край: {} {} {}, клетка {}", new Object[]{вид, пол.toShortString(), k, б.свояШахта().ступени().size(), тут.toShortString(), String.format(Locale.ROOT, "%.2f", б.getX()), String.format(Locale.ROOT, "%.2f", б.getY()), String.format(Locale.ROOT, "%.2f", б.getZ()), б.blockPosition().toShortString()});
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | на краю ступени: вид «{}», убраны {} и блок под ним; Боря со ступени {} из {} ({}) поставлен на край: {} {} {}, клетка {}", new Object[]{вид, пол.toShortString(), k, б.свояШахта().ступени().size(), тут.toShortString(), String.format(Locale.ROOT, "%.2f", б.getX()), String.format(Locale.ROOT, "%.2f", б.getY()), String.format(Locale.ROOT, "%.2f", б.getZ()), б.blockPosition().toShortString()});
          Проверка.ждать((кто) -> {
             long t = с.мир.getGameTime() - с0;
             int я = кто.свояШахта().гдеЯ(кто);
@@ -291,14 +291,14 @@ public final class ПроверкаСам {
             }
 
             if (t % 100L == 0L || t == 2L || t == 10L) {
-               McFriend.LOGGER.info("ПРОВЕРКА | на краю ступени: {} с ({} тик), Боря {} {} {}, клетка {}, ходок считает от {}, на земле {}, на ступени {}, лучшая {}, наверху {}, дело «{}»", new Object[]{t / 20L, t, String.format(Locale.ROOT, "%.2f", кто.getX()), String.format(Locale.ROOT, "%.2f", кто.getY()), String.format(Locale.ROOT, "%.2f", кто.getZ()), кто.blockPosition().toShortString(), кто.гдеСтоит().toShortString(), кто.onGround(), я, лучшая[0], наверху, кто.tasks().now()});
+               McFriendFabric.LOGGER.info("ПРОВЕРКА | на краю ступени: {} с ({} тик), Боря {} {} {}, клетка {}, ходок считает от {}, на земле {}, на ступени {}, лучшая {}, наверху {}, дело «{}»", new Object[]{t / 20L, t, String.format(Locale.ROOT, "%.2f", кто.getX()), String.format(Locale.ROOT, "%.2f", кто.getY()), String.format(Locale.ROOT, "%.2f", кто.getZ()), кто.blockPosition().toShortString(), кто.гдеСтоит().toShortString(), кто.onGround(), я, лучшая[0], наверху, кто.tasks().now()});
             }
 
             if (!сказан[0] && (t >= 1800L || наверху || лучшая[0] <= k - 5)) {
                сказан[0] = true;
                ПОЛ_ГОДНО = наверху || лучшая[0] <= k - 5;
                ПОЛ_ИТОГ = String.format(Locale.ROOT, "на краю ступени, вид «%s»: стоял на краю ступени %d; за %d с поднялся до ступени %d%s; в конце в %s, дело «%s»", вид, k, t / 20L, лучшая[0], наверху ? ", вышел наверх" : "", кто.blockPosition().toShortString(), кто.tasks().now());
-               McFriend.LOGGER.info("ПРОВЕРКА | на краю ступени итог: {} — {}", ПОЛ_ГОДНО ? "годно" : "ПЛОХО", ПОЛ_ИТОГ);
+               McFriendFabric.LOGGER.info("ПРОВЕРКА | на краю ступени итог: {} — {}", ПОЛ_ГОДНО ? "годно" : "ПЛОХО", ПОЛ_ИТОГ);
             }
 
             return false;
@@ -348,7 +348,7 @@ public final class ПроверкаСам {
       int[] счёт = new int[]{0};
       boolean[] заУглом = new boolean[]{false};
       AtomicReference<List<BlockPos>> места = new AtomicReference();
-      McFriend.LOGGER.info("ПРОВЕРКА | два зомби в пещере: вид «{}»", вид);
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | два зомби в пещере: вид «{}»", вид);
       Проверка.ждать((б) -> {
          СвояШахта ш = б.свояШахта();
          if (ш.вПоходе() && ш.окно() != null) {
@@ -377,7 +377,7 @@ public final class ПроверкаСам {
          }
 
          дваНачать(с.мир, б, окноБыло);
-         McFriend.LOGGER.info("ПРОВЕРКА | два зомби в пещере: вид «{}», появились в {} и {} ({}); Боря {}, окно {}, от окна {} бл, здоровье {}", new Object[]{вид, ((BlockPos)((List)места.get()).get(0)).toShortString(), ((BlockPos)((List)места.get()).get(1)).toShortString(), заУглом[0] ? "за углом, его не видят" : "его видят: за углом места не нашлось", б.blockPosition().toShortString(), окноБыло.toShortString(), String.format(Locale.ROOT, "%.1f", дваОтОкна), (int)б.getHealth()});
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | два зомби в пещере: вид «{}», появились в {} и {} ({}); Боря {}, окно {}, от окна {} бл, здоровье {}", new Object[]{вид, ((BlockPos)((List)места.get()).get(0)).toShortString(), ((BlockPos)((List)места.get()).get(1)).toShortString(), заУглом[0] ? "за углом, его не видят" : "его видят: за углом места не нашлось", б.blockPosition().toShortString(), окноБыло.toShortString(), String.format(Locale.ROOT, "%.1f", дваОтОкна), (int)б.getHealth()});
          Проверка.ждать((кто) -> {
             дваТик(с.мир, кто, окноБыло, вид);
             return false;
@@ -402,7 +402,7 @@ public final class ПроверкаСам {
             доЗлого = Math.min(доЗлого, (double)м.distanceTo(б));
             if (дваНаНегоНа < 0L && м.getTarget() == б) {
                дваНаНегоНа = t;
-               McFriend.LOGGER.info("ПРОВЕРКА | два зомби: на {}-й секунде зомби пошёл на него, до него {} бл, Боря {}, ход {}", new Object[]{t / 20L, String.format(Locale.ROOT, "%.1f", м.distanceTo(б)), я.toShortString(), дваСтенаНа < 0L ? "ещё не заложен" : "уже заложен"});
+               McFriendFabric.LOGGER.info("ПРОВЕРКА | два зомби: на {}-й секунде зомби пошёл на него, до него {} бл, Боря {}, ход {}", new Object[]{t / 20L, String.format(Locale.ROOT, "%.1f", м.distanceTo(б)), я.toShortString(), дваСтенаНа < 0L ? "ещё не заложен" : "уже заложен"});
             }
          }
       }
@@ -411,11 +411,11 @@ public final class ПроверкаСам {
       if (дваСтенаНа < 0L && б.свояШахта().стены().size() > дваСтенБыло) {
          дваСтенаНа = t;
          дваДоЗлогоПриСтене = доЗлого;
-         McFriend.LOGGER.info("ПРОВЕРКА | два зомби: на {}-й секунде заложил ход, до ближнего зомби {} бл, Боря {}", new Object[]{t / 20L, String.format(Locale.ROOT, "%.1f", доЗлого), я.toShortString()});
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | два зомби: на {}-й секунде заложил ход, до ближнего зомби {} бл, Боря {}", new Object[]{t / 20L, String.format(Locale.ROOT, "%.1f", доЗлого), я.toShortString()});
       }
 
       if (t % 100L == 0L) {
-         McFriend.LOGGER.info("ПРОВЕРКА | два зомби: {} с, Боря {}, на своём ходу {}, от окна {} бл, до ближнего зомби {} бл, в счёте правила {}, здоровье {}, дело «{}»", new Object[]{t / 20L, я.toShortString(), б.свояШахта().место(я), String.format(Locale.ROOT, "%.1f", отОкна), доЗлого == Double.MAX_VALUE ? "—" : String.format(Locale.ROOT, "%.1f", доЗлого), ЗлойВШахте.злыхРядом(б), (int)б.getHealth(), б.tasks().now()});
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | два зомби: {} с, Боря {}, на своём ходу {}, от окна {} бл, до ближнего зомби {} бл, в счёте правила {}, здоровье {}, дело «{}»", new Object[]{t / 20L, я.toShortString(), б.свояШахта().место(я), String.format(Locale.ROOT, "%.1f", отОкна), доЗлого == Double.MAX_VALUE ? "—" : String.format(Locale.ROOT, "%.1f", доЗлого), ЗлойВШахте.злыхРядом(б), (int)б.getHealth(), б.tasks().now()});
       }
 
       if (!дваСказан && (t >= 1200L || !б.isAlive() || б.погиб())) {
@@ -426,7 +426,7 @@ public final class ПроверкаСам {
          boolean раньше = дваСтенаНа >= 0L && (дваНаНегоНа < 0L || дваСтенаНа <= дваНаНегоНа);
          ДВА_ГОДНО = жив && безУрона && раньше;
          ДВА_ИТОГ = String.format(Locale.ROOT, "два зомби в пещере, вид «%s»: %s; ход %s; зомби %s; здоровье было %.0f, не ниже %.0f; до стены ушёл в пещеру от окна ещё на %.1f бл; ближе всего зомби был в %.1f бл; в конце в %s, дело «%s»", вид, жив ? "жив" : "погиб", дваСтенаНа < 0L ? "не заложил" : "заложил на " + дваСтенаНа / 20L + "-й секунде (" + дваСтенаНа + "-й тик), до ближнего зомби было " + String.format(Locale.ROOT, "%.1f", дваДоЗлогоПриСтене) + " бл", дваНаНегоНа < 0L ? "на него не пошёл" : "пошёл на него на " + дваНаНегоНа / 20L + "-й секунде (" + дваНаНегоНа + "-й тик)", дваЗдоровьеБыло, дваЗдоровье, вглубь, дваБлиже == Double.MAX_VALUE ? (double)-1.0F : дваБлиже, я.toShortString(), б.tasks().now());
-         McFriend.LOGGER.info("ПРОВЕРКА | два зомби итог: {} — {}", ДВА_ГОДНО ? "годно" : "ПЛОХО", ДВА_ИТОГ);
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | два зомби итог: {} — {}", ДВА_ГОДНО ? "годно" : "ПЛОХО", ДВА_ИТОГ);
       }
 
    }
@@ -496,7 +496,7 @@ public final class ПроверкаСам {
       ДВА_ИТОГ = "два зомби в яме, вид «" + вид + "»: яму выкопать было негде, зомби не появились";
       int[] счёт = new int[]{0};
       AtomicReference<BlockPos[]> место = new AtomicReference();
-      McFriend.LOGGER.info("ПРОВЕРКА | два зомби в яме: вид «{}»", вид);
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | два зомби в яме: вид «{}»", вид);
       Проверка.ждать((б) -> {
          СвояШахта ш = б.свояШахта();
          if (ш.вПоходе() && ш.окно() == null) {
@@ -544,7 +544,7 @@ public final class ПроверкаСам {
          дваЗомбиВ(с.мир, пол.offset(-1, 0, 0));
          дваЗомбиВ(с.мир, пол.offset(1, 0, 0));
          дваНачать(с.мир, б, б.blockPosition());
-         McFriend.LOGGER.info("ПРОВЕРКА | два зомби в яме: вид «{}», дверь {}, колодец {}, пол камеры {}; Боря {}, на ступени {} из {}, здоровье {}", new Object[]{вид, дверь.toShortString(), колодец.toShortString(), пол.toShortString(), б.blockPosition().toShortString(), б.свояШахта().гдеЯ(б), б.свояШахта().ступени().size(), (int)б.getHealth()});
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | два зомби в яме: вид «{}», дверь {}, колодец {}, пол камеры {}; Боря {}, на ступени {} из {}, здоровье {}", new Object[]{вид, дверь.toShortString(), колодец.toShortString(), пол.toShortString(), б.blockPosition().toShortString(), б.свояШахта().гдеЯ(б), б.свояШахта().ступени().size(), (int)б.getHealth()});
          Проверка.ждать((кто) -> {
             дваЯмаТик(с.мир, кто, вид);
             return false;
@@ -594,11 +594,11 @@ public final class ПроверкаСам {
       дваЗдоровье = Math.min(дваЗдоровье, б.getHealth());
       if (дваСтенаНа < 0L && б.свояШахта().стены().size() > дваСтенБыло) {
          дваСтенаНа = t;
-         McFriend.LOGGER.info("ПРОВЕРКА | два зомби в яме: на {}-й секунде поставил стену, Боря {}", t / 20L, я.toShortString());
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | два зомби в яме: на {}-й секунде поставил стену, Боря {}", t / 20L, я.toShortString());
       }
 
       if (t % 100L == 0L) {
-         McFriend.LOGGER.info("ПРОВЕРКА | два зомби в яме: {} с, Боря {}, ступеней {} (было {}), в счёте правила {}, здоровье {}, дело «{}»", new Object[]{t / 20L, я.toShortString(), б.свояШахта().ступени().size(), дваСтупенейБыло, ЗлойВШахте.злыхРядом(б), (int)б.getHealth(), б.tasks().now()});
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | два зомби в яме: {} с, Боря {}, ступеней {} (было {}), в счёте правила {}, здоровье {}, дело «{}»", new Object[]{t / 20L, я.toShortString(), б.свояШахта().ступени().size(), дваСтупенейБыло, ЗлойВШахте.злыхРядом(б), (int)б.getHealth(), б.tasks().now()});
       }
 
       if (!дваСказан && (t >= 1200L || !б.isAlive() || б.погиб())) {
@@ -608,7 +608,7 @@ public final class ПроверкаСам {
          int ступеней = б.свояШахта().ступени().size() - дваСтупенейБыло;
          ДВА_ГОДНО = жив && безУрона && дваСтенаНа < 0L && ступеней >= 5;
          ДВА_ИТОГ = String.format(Locale.ROOT, "два зомби в яме, вид «%s»: %s; стену %s; лестница за минуту выросла на %d ступеней; здоровье было %.0f, не ниже %.0f; в конце в %s, дело «%s»", вид, жив ? "жив" : "погиб", дваСтенаНа < 0L ? "не ставил" : "поставил на " + дваСтенаНа / 20L + "-й секунде", ступеней, дваЗдоровьеБыло, дваЗдоровье, я.toShortString(), б.tasks().now());
-         McFriend.LOGGER.info("ПРОВЕРКА | два зомби итог: {} — {}", ДВА_ГОДНО ? "годно" : "ПЛОХО", ДВА_ИТОГ);
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | два зомби итог: {} — {}", ДВА_ГОДНО ? "годно" : "ПЛОХО", ДВА_ИТОГ);
       }
 
    }
@@ -631,7 +631,7 @@ public final class ПроверкаСам {
       List<BlockPos> ступени = б.свояШахта().ступени();
       int ближняя = б.свояШахта().ближняя(б);
       if (ближняя < выше + 1) {
-         McFriend.LOGGER.info("ПРОВЕРКА | сам в шахту: Боря ещё не в шахте (ступень {}), зомби не ставлю", ближняя);
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | сам в шахту: Боря ещё не в шахте (ступень {}), зомби не ставлю", ближняя);
       } else {
          BlockPos к = (BlockPos)ступени.get(ближняя - выше);
          ЗаписьСцены.начать(с.мир, б);
@@ -641,7 +641,7 @@ public final class ПроверкаСам {
          зомби.setTarget(б);
          с.мир.addFreshEntity(зомби);
          забывает(зомби);
-         McFriend.LOGGER.info("ПРОВЕРКА | сам в шахту: зомби на ступени {}, Боря {}", к.toShortString(), б.blockPosition().toShortString());
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | сам в шахту: зомби на ступени {}, Боря {}", к.toShortString(), б.blockPosition().toShortString());
       }
    }
 
@@ -657,7 +657,7 @@ public final class ПроверкаСам {
                if (неВидит[0] > 60) {
                   злой.setTarget((LivingEntity)null);
                   неВидит[0] = 0;
-                  McFriend.LOGGER.info("ПРОВЕРКА | сам в шахту: зомби не видит Борю {} тиков — забыл его, как в игре; зомби {}, Боря {}", new Object[]{60, злой.blockPosition().toShortString(), б.blockPosition().toShortString()});
+                  McFriendFabric.LOGGER.info("ПРОВЕРКА | сам в шахту: зомби не видит Борю {} тиков — забыл его, как в игре; зомби {}, Боря {}", new Object[]{60, злой.blockPosition().toShortString(), б.blockPosition().toShortString()});
                }
 
                return false;
@@ -726,7 +726,7 @@ public final class ПроверкаСам {
          зомби.setPersistenceRequired();
          зомби.setTarget(б);
          с.мир.addFreshEntity(зомби);
-         McFriend.LOGGER.info("ПРОВЕРКА | сам в шахту: зомби в окне {}, Боря в пещере {}, до окна {} бл", new Object[]{окно.toShortString(), б.blockPosition().toShortString(), String.format(Locale.ROOT, "%.1f", Math.sqrt(окно.distSqr(б.blockPosition())))});
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | сам в шахту: зомби в окне {}, Боря в пещере {}, до окна {} бл", new Object[]{окно.toShortString(), б.blockPosition().toShortString(), String.format(Locale.ROOT, "%.1f", Math.sqrt(окно.distSqr(б.blockPosition())))});
       });
    }
 
@@ -793,7 +793,7 @@ public final class ПроверкаСам {
       if (шахта == Шахта.ЗАНОВО && !прежняя.isEmpty()) {
          СвояШахта старая = new СвояШахта();
          старая.load(прежняя, мир.getGameTime());
-         McFriend.LOGGER.info("ПРОВЕРКА | сам в шахту: прежнюю шахту засыпаю (ступеней {})", старая.ступени().size());
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | сам в шахту: прежнюю шахту засыпаю (ступеней {})", старая.ступени().size());
          старая.засыпатьИЗабыть(мир);
          запомнить(мир, new CompoundTag());
       }

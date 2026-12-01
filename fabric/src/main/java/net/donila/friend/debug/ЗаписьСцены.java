@@ -16,7 +16,7 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.СвояШахта;
 final class ЗаписьСцены {
@@ -51,7 +51,7 @@ final class ЗаписьСцены {
 
             файл = Files.newBufferedWriter(куда, StandardCharsets.UTF_8);
          } catch (IOException e) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | запись сцены: файл {} не открыть: {}", путь, e.toString());
+            McFriendFabric.LOGGER.warn("ПРОВЕРКА | запись сцены: файл {} не открыть: {}", путь, e.toString());
             файл = null;
             return;
          }
@@ -66,7 +66,7 @@ final class ЗаписьСцены {
          начало = мир.getGameTime();
          строка(String.format(Locale.ROOT, "{\"вид\":\"шапка\",\"угол\":[%d,%d,%d],\"размер\":[%d,%d,%d],\"z\":%d}", угол.getX(), угол.getY(), угол.getZ(), dx, dy, dz, я.getZ()));
          блоки(мир, б, true);
-         McFriend.LOGGER.info("ПРОВЕРКА | запись сцены {} начата: коробка от {} размером {}×{}×{}", new Object[]{сцен, угол.toShortString(), dx, dy, dz});
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | запись сцены {} начата: коробка от {} размером {}×{}×{}", new Object[]{сцен, угол.toShortString(), dx, dy, dz});
          Проверка.ждать((кто) -> {
             тик(мир, кто);
             return false;
@@ -158,7 +158,7 @@ final class ЗаписьСцены {
          файл.write(10);
          файл.flush();
       } catch (IOException e) {
-         McFriend.LOGGER.warn("ПРОВЕРКА | запись сцены: не пишется: {}", e.toString());
+         McFriendFabric.LOGGER.warn("ПРОВЕРКА | запись сцены: не пишется: {}", e.toString());
          закрыть();
       }
 

@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.move.Carved;
@@ -143,7 +143,7 @@ final class Разобрать implements Task {
                this.trip = -1;
                if (Burrow.выкопать(who, мир, б, this)) {
                   who.постройка().забыть(б);
-                  McFriend.LOGGER.info("Боря: разобрал свой блок {}, помню ещё {}", б.toShortString(), who.постройка().блоки().size());
+                  McFriendFabric.LOGGER.info("Боря: разобрал свой блок {}, помню ещё {}", б.toShortString(), who.постройка().блоки().size());
                   this.новая();
                }
 
@@ -273,7 +273,7 @@ final class Разобрать implements Task {
             } else {
                this.дойдётГотово = true;
                this.дойдётОчередь = null;
-               McFriend.LOGGER.info("Боря: разобрать — откуда дойду до дома без блока {}: клеток {}, сосчитано за {} мс в {} тиков (самый долгий тик {} мс)", new Object[]{б.toShortString(), были.size(), String.format(Locale.ROOT, "%.1f", this.дойдётМс), this.дойдётТиков, String.format(Locale.ROOT, "%.1f", this.дойдётДолгийТик)});
+               McFriendFabric.LOGGER.info("Боря: разобрать — откуда дойду до дома без блока {}: клеток {}, сосчитано за {} мс в {} тиков (самый долгий тик {} мс)", new Object[]{б.toShortString(), были.size(), String.format(Locale.ROOT, "%.1f", this.дойдётМс), this.дойдётТиков, String.format(Locale.ROOT, "%.1f", this.дойдётДолгийТик)});
                return были;
             }
          }
@@ -364,7 +364,7 @@ final class Разобрать implements Task {
 
    private static BlockPos следующий(ServerLevel мир, List<BlockPos> вРаботе, Set<BlockPos> свои) {
       Map<BlockPos, Integer> даль = отОпоры(мир, вРаботе, свои);
-      return (BlockPos)вРаботе.stream().max(Comparator.comparingInt(Vec3i::getY).thenComparingInt((б) -> (Integer)даль.getOrDefault(б, Integer.MAX_VALUE))).orElse((Object)null);
+      return (BlockPos)вРаботе.stream().max(Comparator.comparingInt(Vec3i::getY).thenComparingInt((б) -> (Integer)даль.getOrDefault(б, Integer.MAX_VALUE))).orElse(null);
    }
 
    private static Map<BlockPos, Integer> отОпоры(ServerLevel мир, List<BlockPos> вРаботе, Set<BlockPos> свои) {
@@ -481,7 +481,7 @@ final class Разобрать implements Task {
          ++сколько;
       }
 
-      McFriend.LOGGER.info("Боря: свой блок {} не достать — оставляю его и под ним, {} бл", б.toShortString(), сколько);
+      McFriendFabric.LOGGER.info("Боря: свой блок {} не достать — оставляю его и под ним, {} бл", б.toShortString(), сколько);
       this.новая();
    }
 
@@ -492,7 +492,7 @@ final class Разобрать implements Task {
          this.позже.put(к, сейчас + 1200L);
       }
 
-      McFriend.LOGGER.info("Боря: ты стоишь на моём блоке {} — минуту не трогаю", б.toShortString());
+      McFriendFabric.LOGGER.info("Боря: ты стоишь на моём блоке {} — минуту не трогаю", б.toShortString());
       this.новая();
    }
 }

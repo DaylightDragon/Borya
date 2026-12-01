@@ -9,7 +9,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -155,7 +155,7 @@ public final class ДержитРыбу implements Task {
       this.рука = гдеРука(who);
       who.eyes().смотреть(this.рука, false);
       who.eyes().выходка(3, 12.0F);
-      McFriend.LOGGER.info("Боря: держу рыбу, смотрю на неё");
+      McFriendFabric.LOGGER.info("Боря: держу рыбу, смотрю на неё");
    }
 
    private static Vec3 гдеРука(BoryaEntity who) {
@@ -196,10 +196,10 @@ public final class ДержитРыбу implements Task {
 
    private void сказать(BoryaEntity who) {
       if (!Remark.сказать(who, Lines.РЫБА_В_ДЕЛЕ, this)) {
-         McFriend.LOGGER.info("Боря: рыба, «я в деле» сказать не вышло");
+         McFriendFabric.LOGGER.info("Боря: рыба, «я в деле» сказать не вышло");
          this.кончил = true;
       } else {
-         McFriend.LOGGER.info("Боря: рыба — «я в деле»");
+         McFriendFabric.LOGGER.info("Боря: рыба — «я в деле»");
          this.шаг = Шаг.ГОВОРИТ;
       }
    }

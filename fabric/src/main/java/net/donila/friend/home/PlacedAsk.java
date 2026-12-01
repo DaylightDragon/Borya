@@ -5,9 +5,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.FriendlyByteBuf;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 public record PlacedAsk(int radius) implements CustomPacketPayload {
-   public static final CustomPacketPayload.Type<PlacedAsk> TYPE = new CustomPacketPayload.Type(McFriend.id("placed_ask"));
+   public static final CustomPacketPayload.Type<PlacedAsk> TYPE = new CustomPacketPayload.Type(McFriendFabric.id("placed_ask"));
    public static final StreamCodec<FriendlyByteBuf, PlacedAsk> CODEC = CustomPacketPayload.codec(PlacedAsk::write, PlacedAsk::read);
 
    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {

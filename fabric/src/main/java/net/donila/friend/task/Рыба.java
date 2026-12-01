@@ -8,7 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 
 import java.util.Locale;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
@@ -36,7 +36,7 @@ public final class Рыба {
       if (проРыбу(фраза)) {
          this.ждётДо = who.level().getGameTime() + (long)Math.round(фраза.длится() * 20.0F) + 1200L;
          this.подарок = null;
-         McFriend.LOGGER.info("Боря: сказал про рыбу — минуту жду рыбу, до тика {}", this.ждётДо);
+         McFriendFabric.LOGGER.info("Боря: сказал про рыбу — минуту жду рыбу, до тика {}", this.ждётДо);
       }
    }
 
@@ -54,23 +54,23 @@ public final class Рыба {
          if (дело instanceof Поесть) {
             Поесть еда = (Поесть)дело;
             if (еда.просит()) {
-               McFriend.LOGGER.info("Боря: рыба — ответ на просьбу еды, без «я в деле»");
+               McFriendFabric.LOGGER.info("Боря: рыба — ответ на просьбу еды, без «я в деле»");
                return;
             }
          }
 
          if (Цветы.беда(who)) {
-            McFriend.LOGGER.info("Боря: рыба молча, беда: {}", дело == null ? "-" : дело.name());
+            McFriendFabric.LOGGER.info("Боря: рыба молча, беда: {}", дело == null ? "-" : дело.name());
          } else if (дело instanceof Follow && !Цветы.свободен(who)) {
             who.eyes().выходка(9, 1.5F);
             this.подарок = new Подарок(взято.what().copyWithCount(1), взято.from(), сейчас + 200L);
-            McFriend.LOGGER.info("Боря: рыба на ходу: улыбка, встанете за 10 с — «я в деле»");
+            McFriendFabric.LOGGER.info("Боря: рыба на ходу: улыбка, встанете за 10 с — «я в деле»");
          } else if (!Цветы.свободен(who) && !(дело instanceof Grumble) && !(дело instanceof Уступает)) {
             who.eyes().выходка(9, 1.5F);
-            McFriend.LOGGER.info("Боря: рыба молча, занят: {}", дело == null ? "-" : дело.name());
+            McFriendFabric.LOGGER.info("Боря: рыба молча, занят: {}", дело == null ? "-" : дело.name());
          } else {
             this.подарок = new Подарок(взято.what().copyWithCount(1), взято.from(), сейчас + 300L);
-            McFriend.LOGGER.info("Боря: рыба — сейчас «я в деле»");
+            McFriendFabric.LOGGER.info("Боря: рыба — сейчас «я в деле»");
          }
       }
    }

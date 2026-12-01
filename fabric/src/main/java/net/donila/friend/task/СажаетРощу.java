@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 
 
 import java.util.Locale;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
@@ -103,7 +103,7 @@ public final class СажаетРощу implements Task {
       this.начал = who.tickCount;
       this.посылка.сброс();
       Роща роща = who.роща();
-      McFriend.LOGGER.info("Боря: роща — с собой {} саженцев, иду сажать в {}{}", new Object[]{Роща.вМешке(who), роща.середина().toShortString(), роща.досадить() ? " (досаживаю)" : ""});
+      McFriendFabric.LOGGER.info("Боря: роща — с собой {} саженцев, иду сажать в {}{}", new Object[]{Роща.вМешке(who), роща.середина().toShortString(), роща.досадить() ? " (досаживаю)" : ""});
       if (Роща.тыРядом(who) && who.запасБлоков().уСвоегоДома(who)) {
          Remark.сказать(who, Lines.РОЩА_ИДУ, this, роща.метки());
       }
@@ -123,7 +123,7 @@ public final class СажаетРощу implements Task {
             this.пошёл(who);
          } else {
             this.сундук.начать(who, this.решено);
-            McFriend.LOGGER.info("Боря: роща — беру саженцы из сундука {}, с собой {}", this.решено.toShortString(), Роща.вМешке(who));
+            McFriendFabric.LOGGER.info("Боря: роща — беру саженцы из сундука {}, с собой {}", this.решено.toShortString(), Роща.вМешке(who));
          }
       }
 
@@ -148,7 +148,7 @@ public final class СажаетРощу implements Task {
                      break;
                   }
 
-                  McFriend.LOGGER.info("Боря: роща — из сундука ничего не взял ({})", итог == ДоСундука.Итог.ГОТОВО ? "пусто" : "не дошёл");
+                  McFriendFabric.LOGGER.info("Боря: роща — из сундука ничего не взял ({})", итог == ДоСундука.Итог.ГОТОВО ? "пусто" : "не дошёл");
                   this.кончил = true;
                   return;
                case 1:
@@ -169,7 +169,7 @@ public final class СажаетРощу implements Task {
                   }
 
                   if (who.tickCount - this.начал > 2400) {
-                     McFriend.LOGGER.info("Боря: роща — до рощи не дошёл, несу саженцы назад");
+                     McFriendFabric.LOGGER.info("Боря: роща — до рощи не дошёл, несу саженцы назад");
                      this.назад();
                      return;
                   }
@@ -181,7 +181,7 @@ public final class СажаетРощу implements Task {
                      return;
                   }
 
-                  McFriend.LOGGER.info("Боря: роща — посадил {}, саженцев с собой {}", this.сажалка.посадил(), Роща.вМешке(who));
+                  McFriendFabric.LOGGER.info("Боря: роща — посадил {}, саженцев с собой {}", this.сажалка.посадил(), Роща.вМешке(who));
                   var6.досадить(false);
                   if (Роща.вМешке(who) > 0) {
                      this.назад();
@@ -206,7 +206,7 @@ public final class СажаетРощу implements Task {
                   }
 
                   if (this.сундук.тик(мир, who, (ящик) -> Box.move(who.bag(), ящик, Роща::саженец, Integer.MAX_VALUE)) != ДоСундука.Итог.ИДЁТ) {
-                     McFriend.LOGGER.info("Боря: роща — остаток в сундук, с собой {}", Роща.вМешке(who));
+                     McFriendFabric.LOGGER.info("Боря: роща — остаток в сундук, с собой {}", Роща.вМешке(who));
                      this.кончил = true;
                   }
                   break;
@@ -248,7 +248,7 @@ public final class СажаетРощу implements Task {
       boolean перебили = !this.кончил && (this.шаг == Шаг.ИДТИ || this.шаг == Шаг.САЖАТЬ) && Роща.вМешке(who) > 0;
       if (перебили) {
          роща.досадить(true);
-         McFriend.LOGGER.info("Боря: роща — посадку перебили, с собой {} саженцев: досажу потом", Роща.вМешке(who));
+         McFriendFabric.LOGGER.info("Боря: роща — посадку перебили, с собой {} саженцев: досажу потом", Роща.вМешке(who));
       }
 
       Level var5 = who.level();

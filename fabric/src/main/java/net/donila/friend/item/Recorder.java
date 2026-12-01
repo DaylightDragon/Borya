@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionResultHolder;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.TraceMode;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 public class Recorder extends Item {
@@ -43,7 +43,7 @@ public class Recorder extends Item {
    private static void toggle(Player player) {
       writing = !writing;
       String line = writing ? "самописец: пишу каждый тик — иди и прыгай" : "самописец: остановлен, итог в логе";
-      McFriend.LOGGER.info(line);
+      McFriendFabric.LOGGER.info(line);
       player.displayClientMessage(Component.literal(line), true);
       if (player instanceof ServerPlayer server) {
          ServerPlayNetworking.send(server, new TraceMode(writing));

@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.talk.Lines;
@@ -166,11 +166,11 @@ public final class Fear implements Task {
          who.met().встретил(вид);
          who.bubble().сказать((Lines.Фраза)фраза, (Object)this);
          who.eyes().выходка(фраза.взглядНачала(), фраза.прогон(0));
-         McFriend.LOGGER.info("Боря: испугался {} — «{}»", вид, фраза.текст());
+         McFriendFabric.LOGGER.info("Боря: испугался {} — «{}»", вид, фраза.текст());
       } else if (!тотЖеИспуг) {
          Sounds.ай(who);
          who.eyes().выходка(5, 1.5F);
-         McFriend.LOGGER.info("Боря: испугался {} — молча, кричал меньше минуты назад", вид);
+         McFriendFabric.LOGGER.info("Боря: испугался {} — молча, кричал меньше минуты назад", вид);
       }
 
       this.прошло = 0;
@@ -182,7 +182,7 @@ public final class Fear implements Task {
       } else {
          BlockPos куда = this.куда(who, он);
          if (куда == null) {
-            McFriend.LOGGER.info("Боря: бежать от {} некуда — смотрю отсюда", вид);
+            McFriendFabric.LOGGER.info("Боря: бежать от {} некуда — смотрю отсюда", вид);
             this.смотреть(who);
          } else {
             this.phase = Phase.RUN;

@@ -6,11 +6,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Meter;
 public record ОкноБориСостояние(int боря, int x, int y, int z, float здоровье, float здоровьеИз, float сытость, float сытостьИз, float силы, float силыИз, String дело, ItemStack значок, int значокОсобый, ItemStack вРуке, ItemStack вЛевой, float солнце, float дождь, float гроза, float блоки, int вещи) implements CustomPacketPayload {
-   public static final CustomPacketPayload.Type<ОкноБориСостояние> TYPE = new CustomPacketPayload.Type(McFriend.id("borya_window_state"));
+   public static final CustomPacketPayload.Type<ОкноБориСостояние> TYPE = new CustomPacketPayload.Type(McFriendFabric.id("borya_window_state"));
    public static final StreamCodec<RegistryFriendlyByteBuf, ОкноБориСостояние> CODEC = StreamCodec.of(ОкноБориСостояние::записать, ОкноБориСостояние::прочитать);
 
    public static ОкноБориСостояние из(BoryaEntity б) {

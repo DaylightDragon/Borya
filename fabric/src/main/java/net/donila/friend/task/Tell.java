@@ -23,7 +23,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeEvents;
 import net.donila.friend.home.HomeGuess;
@@ -153,10 +153,10 @@ final class Tell implements Task {
       this.глаза = false;
       this.гдеВстать(who);
       if (this.место == null) {
-         McFriend.LOGGER.info("Боря: иду сказать тебе — у постройки встать негде, осмотрюсь у тебя; ты в {} бл", String.format("%.0f", who.distanceTo(this.player)));
+         McFriendFabric.LOGGER.info("Боря: иду сказать тебе — у постройки встать негде, осмотрюсь у тебя; ты в {} бл", String.format("%.0f", who.distanceTo(this.player)));
          this.шаг = Шаг.К_ТЕБЕ;
       } else {
-         McFriend.LOGGER.info("Боря: иду сказать тебе — сперва {} {}; ты в {} бл", new Object[]{this.вКомнате ? "в дом, в середину, мест в комнате " + this.комната.size() + ", —" : "к постройке, комнаты нет, —", this.место.toShortString(), String.format("%.0f", who.distanceTo(this.player))});
+         McFriendFabric.LOGGER.info("Боря: иду сказать тебе — сперва {} {}; ты в {} бл", new Object[]{this.вКомнате ? "в дом, в середину, мест в комнате " + this.комната.size() + ", —" : "к постройке, комнаты нет, —", this.место.toShortString(), String.format("%.0f", who.distanceTo(this.player))});
          if (this.дошёл(who, false)) {
             this.осмотреться(who);
          } else {
@@ -446,7 +446,7 @@ final class Tell implements Task {
       this.walking = false;
       this.шаг = Шаг.ОТЛОЖИЛ;
       who.событияДома().отложить(who.level().getGameTime());
-      McFriend.LOGGER.info("Боря: {} — {}; реплика подождёт минуту", this.вКомнате ? "в дом не пройти" : "к постройке не подойти", почему);
+      McFriendFabric.LOGGER.info("Боря: {} — {}; реплика подождёт минуту", this.вКомнате ? "в дом не пройти" : "к постройке не подойти", почему);
    }
 
    private void осмотреться(BoryaEntity who) {
@@ -459,7 +459,7 @@ final class Tell implements Task {
                взгляды.add(new Взгляд(вещь.где(), вещь));
             }
 
-            McFriend.LOGGER.info("Боря: осматриваю новые вещи — {} из {}", взгляды.size(), this.готово.вещи().size());
+            McFriendFabric.LOGGER.info("Боря: осматриваю новые вещи — {} из {}", взгляды.size(), this.готово.вещи().size());
          }
 
          if (взгляды.isEmpty()) {
@@ -469,7 +469,7 @@ final class Tell implements Task {
                взгляды.add(new Взгляд(точка, (HomeEvents.Вещь)null));
             }
 
-            McFriend.LOGGER.info("Боря: оглядываю {} — взглядов {}", this.вКомнате ? "комнату" : "постройку", точки.size());
+            McFriendFabric.LOGGER.info("Боря: оглядываю {} — взглядов {}", this.вКомнате ? "комнату" : "постройку", точки.size());
          }
 
          Vec3 глаза = who.getEyePosition();
@@ -610,7 +610,7 @@ final class Tell implements Task {
       } else if (this.изДома(who)) {
          this.повернуться(who, true);
       } else {
-         McFriend.LOGGER.info("Боря: осмотрелся — иду к тебе, ты в {} бл{}", String.format("%.1f", who.distanceTo(this.player)), who.событияДома().тыВДоме(this.player) ? "" : ", не в доме");
+         McFriendFabric.LOGGER.info("Боря: осмотрелся — иду к тебе, ты в {} бл{}", String.format("%.1f", who.distanceTo(this.player)), who.событияДома().тыВДоме(this.player) ? "" : ", не в доме");
          this.шаг = Шаг.К_ТЕБЕ;
          this.отпуститьГлаза(who);
          who.безЛопаты(false);
@@ -667,7 +667,7 @@ final class Tell implements Task {
    }
 
    private void сказать(BoryaEntity who) {
-      McFriend.LOGGER.info("Боря: {} — {} бл, говорю", this.изДома ? "говорю из дома" : "дошёл до тебя", String.format("%.1f", who.distanceTo(this.player)));
+      McFriendFabric.LOGGER.info("Боря: {} — {} бл, говорю", this.изДома ? "говорю из дома" : "дошёл до тебя", String.format("%.1f", who.distanceTo(this.player)));
       this.сказано = who.событияДома().сказатьТебе(who, this);
       this.сказал = this.сказано != null;
       this.шаг = Шаг.ГОВОРИТ;
@@ -684,13 +684,13 @@ final class Tell implements Task {
          if (this.шаг == Шаг.ГОВОРИТ) {
             if (this.сказано != null) {
                this.сказано.несказано(сейчас);
-               McFriend.LOGGER.info("Боря: спугнули на полуслове («{}») — через минуту скажу то же", кто.name());
+               McFriendFabric.LOGGER.info("Боря: спугнули на полуслове («{}») — через минуту скажу то же", кто.name());
             }
 
          } else {
             if (who.событияДома().ждёт()) {
                who.событияДома().отложить(сейчас);
-               McFriend.LOGGER.info("Боря: спугнули («{}») — скажу через минуту", кто.name());
+               McFriendFabric.LOGGER.info("Боря: спугнули («{}») — скажу через минуту", кто.name());
             }
 
          }
@@ -725,7 +725,7 @@ final class Tell implements Task {
 
    private void onTheWay(BoryaEntity who) {
       if (++this.walked > 600) {
-         McFriend.LOGGER.info("Боря: до тебя не дойти, пережду");
+         McFriendFabric.LOGGER.info("Боря: до тебя не дойти, пережду");
          this.pause(who);
       } else if (who.tickCount >= this.nextCheck) {
          this.nextCheck = who.tickCount + 10;

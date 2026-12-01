@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
@@ -66,7 +66,7 @@ public final class СаженцыВСундук implements Task {
       who.роща().отпустить();
       if (!this.кончил) {
          this.сундук.начать(who, this.решено);
-         McFriend.LOGGER.info("Боря: роща — несу {} саженцев в сундук {}", Роща.вМешке(who), this.решено.toShortString());
+         McFriendFabric.LOGGER.info("Боря: роща — несу {} саженцев в сундук {}", Роща.вМешке(who), this.решено.toShortString());
       }
 
       this.решено = null;
@@ -79,7 +79,7 @@ public final class СаженцыВСундук implements Task {
             ServerLevel мир = (ServerLevel)var3;
             ДоСундука.Итог итог = this.сундук.тик(мир, who, (ящик) -> Box.move(who.bag(), ящик, Роща::саженец, Integer.MAX_VALUE));
             if (итог != ДоСундука.Итог.ИДЁТ) {
-               McFriend.LOGGER.info("Боря: роща — саженцы в сундук: {}, с собой осталось {}", итог == ДоСундука.Итог.ГОТОВО ? "положил" : "не дошёл", Роща.вМешке(who));
+               McFriendFabric.LOGGER.info("Боря: роща — саженцы в сундук: {}, с собой осталось {}", итог == ДоСундука.Итог.ГОТОВО ? "положил" : "не дошёл", Роща.вМешке(who));
                this.кончил = true;
             }
 

@@ -21,7 +21,7 @@ import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.talk.Lines;
@@ -176,7 +176,7 @@ public final class ЗапасЖелеза {
       this.сказалУПечки = false;
       this.топливаЗабрали = 0;
       this.снять(мир);
-      McFriend.LOGGER.info("Боря: железо — плавлю в печке {}", где.toShortString());
+      McFriendFabric.LOGGER.info("Боря: железо — плавлю в печке {}", где.toShortString());
    }
 
    void положилРуды(ServerLevel мир, int сколько) {
@@ -202,7 +202,7 @@ public final class ЗапасЖелеза {
 
    void кончить() {
       if (this.плавит != null) {
-         McFriend.LOGGER.info("Боря: железо — плавка в {} кончена (положил {}, забрал {})", new Object[]{this.плавит.toShortString(), this.положил, this.забрал});
+         McFriendFabric.LOGGER.info("Боря: железо — плавка в {} кончена (положил {}, забрал {})", new Object[]{this.плавит.toShortString(), this.положил, this.забрал});
       }
 
       this.плавит = null;
@@ -274,7 +274,7 @@ public final class ЗапасЖелеза {
          this.долгКто = this.топливоКто;
          this.долгВещь = this.былоТопливо != Items.AIR ? this.былоТопливо : this.топливо;
          this.топливаЗабрали = 0;
-         McFriend.LOGGER.info("Боря: железо — топить нечем, прошу вернуть топливо: {} шт.", this.долг);
+         McFriendFabric.LOGGER.info("Боря: железо — топить нечем, прошу вернуть топливо: {} шт.", this.долг);
       }
    }
 
@@ -304,7 +304,7 @@ public final class ЗапасЖелеза {
          this.печка = null;
       }
 
-      McFriend.LOGGER.info("Боря: железо — печки {} больше нет ({}), моего было: железа {}, топлива {}; сломал {}", new Object[]{this.плавит.toShortString(), this.сломанаСвоя ? "моя" : "не моя", this.сЗемли, this.сЗемлиТоплива, this.сломалКто == null ? "не игрок" : "игрок"});
+      McFriendFabric.LOGGER.info("Боря: железо — печки {} больше нет ({}), моего было: железа {}, топлива {}; сломал {}", new Object[]{this.плавит.toShortString(), this.сломанаСвоя ? "моя" : "не моя", this.сЗемли, this.сЗемлиТоплива, this.сломалКто == null ? "не игрок" : "игрок"});
       Item чем = this.былоТопливо;
       this.кончить();
       this.былоТопливо = чем;
@@ -353,21 +353,21 @@ public final class ЗапасЖелеза {
             }
          }
 
-         McFriend.LOGGER.info("Боря: железо — подобрал у сломанной печки: железа {} из {} (сам по дороге {}), топлива {} из {}, печку {}", new Object[]{this.сЗемли - железа, this.сЗемли, сам, this.сЗемлиТоплива - топлива, this.сЗемлиТоплива, печка});
+         McFriendFabric.LOGGER.info("Боря: железо — подобрал у сломанной печки: железа {} из {} (сам по дороге {}), топлива {} из {}, печку {}", new Object[]{this.сЗемли - железа, this.сЗемли, сам, this.сЗемлиТоплива - топлива, this.сЗемлиТоплива, печка});
          Player кто = this.сломалКто(мир);
          if (железа > 0 && кто != null && кто.isAlive()) {
             this.долг = железа;
             this.долгЧто = Что.РУДА;
             this.долгКто = кто.getUUID();
             this.долгВещь = Items.RAW_IRON;
-            McFriend.LOGGER.info("Боря: железо — {} моего железа с земли подобрал ты: прошу вернуть", железа);
+            McFriendFabric.LOGGER.info("Боря: железо — {} моего железа с земли подобрал ты: прошу вернуть", железа);
          }
 
          if (this.сломанаСвоя && Печка.вМешке(who)) {
             BlockPos куда = ДеревянныеВещи.можноПоставить(мир, who, this.сломана) ? this.сломана : ДеревянныеВещи.гдеПоставить(мир, who, this.сломана);
             if (куда != null && Печка.поставить(who, мир, куда)) {
                this.печка = куда.immutable();
-               McFriend.LOGGER.info("Боря: железо — поставил свою печку снова {}", куда.toShortString());
+               McFriendFabric.LOGGER.info("Боря: железо — поставил свою печку снова {}", куда.toShortString());
             }
          }
 
@@ -384,7 +384,7 @@ public final class ЗапасЖелеза {
          Печка.убратьМоё(мир, this.плавит, моё);
       }
 
-      McFriend.LOGGER.info("Боря: железо — не вернул: долг {} {}, отнял у тебя {}, беру всё сплавленное: {} слитков", new Object[]{this.долг, this.долгЧто, отнял, слитков});
+      McFriendFabric.LOGGER.info("Боря: железо — не вернул: долг {} {}, отнял у тебя {}, беру всё сплавленное: {} слитков", new Object[]{this.долг, this.долгЧто, отнял, слитков});
 
       int n;
       for(int осталось = слитков; осталось > 0; осталось -= n) {
@@ -427,7 +427,7 @@ public final class ЗапасЖелеза {
                int n = Math.min(this.долг, что.getCount());
                this.долг -= n;
                this.пересчитать();
-               McFriend.LOGGER.info("Боря: железо — ты вернул броском {} {}, долг теперь {}", new Object[]{n, что.getItem(), this.долг});
+               McFriendFabric.LOGGER.info("Боря: железо — ты вернул броском {} {}, долг теперь {}", new Object[]{n, что.getItem(), this.долг});
             } else if (ЖелезныеВещи.делает() && ЖелезныеВещи.железо(что)) {
                дали += что.getCount();
                кто = п.от();
@@ -440,7 +440,7 @@ public final class ЗапасЖелеза {
       if (камень != null && this.каменьНаПечку(who, мир, камень)) {
          boolean мало = ДеревянныеВещи.камняУНего(who) < 8;
          who.ответить(мало ? Lines.ПЕЧКА_КАМЕНЬ_МАЛО : Lines.ПЕЧКА_КАМЕНЬ_СПАСИБО, камень.от());
-         McFriend.LOGGER.info("Боря: железо — ты дал булыжника на печку, у него теперь {} из {}, он просил: {}", new Object[]{ДеревянныеВещи.камняУНего(who), 8, мало ? "спасибо, но мало" : "спасибо"});
+         McFriendFabric.LOGGER.info("Боря: железо — ты дал булыжника на печку, у него теперь {} из {}, он просил: {}", new Object[]{ДеревянныеВещи.камняУНего(who), 8, мало ? "спасибо, но мало" : "спасибо"});
       }
 
       if (дали > 0) {
@@ -451,7 +451,7 @@ public final class ЗапасЖелеза {
          }
 
          this.пересчитать();
-         McFriend.LOGGER.info("Боря: железо — ты дал железа {}, было {}, нужно {}, {}", new Object[]{дали, было, р.нужно, this.просил ? "он просил" : "он не просил"});
+         McFriendFabric.LOGGER.info("Боря: железо — ты дал железа {}, было {}, нужно {}, {}", new Object[]{дали, было, р.нужно, this.просил ? "он просил" : "он не просил"});
       }
    }
 
@@ -510,7 +510,7 @@ public final class ЗапасЖелеза {
                this.положил += вернул;
                this.чужого += дельта - вернул;
                this.пересчитать();
-               McFriend.LOGGER.info("Боря: железо — в мою печку подложили {}: вернул долг {}, твоего теперь {}", new Object[]{дельта, вернул, this.чужого});
+               McFriendFabric.LOGGER.info("Боря: железо — в мою печку подложили {}: вернул долг {}, твоего теперь {}", new Object[]{дельта, вернул, this.чужого});
             } else if (дельта < 0) {
                int ушло = -дельта;
                int твоё = Math.min(this.чужого, ушло);
@@ -526,9 +526,9 @@ public final class ЗапасЖелеза {
                      this.долгЧто = слитки ? Что.СЛИТКИ : Что.РУДА;
                      this.долгКто = кто.getUUID();
                      this.долгВещь = слитки ? Items.IRON_INGOT : Items.RAW_IRON;
-                     McFriend.LOGGER.info("Боря: железо — ты забрал из моей печки {} {}, долг {}", new Object[]{ушло, this.долгЧто, this.долг});
+                     McFriendFabric.LOGGER.info("Боря: железо — ты забрал из моей печки {} {}, долг {}", new Object[]{ушло, this.долгЧто, this.долг});
                   } else {
-                     McFriend.LOGGER.info("Боря: железо — из моей печки пропало {} железа, рядом никого", ушло);
+                     McFriendFabric.LOGGER.info("Боря: железо — из моей печки пропало {} железа, рядом никого", ушло);
                   }
 
                   this.пересчитать();
@@ -547,11 +547,11 @@ public final class ЗапасЖелеза {
                if (кто != null) {
                   this.топливаЗабрали += ушло;
                   this.топливоКто = кто.getUUID();
-                  McFriend.LOGGER.info("Боря: железо — ты забрал из моей печки топливо: {} шт.", ушло);
+                  McFriendFabric.LOGGER.info("Боря: железо — ты забрал из моей печки топливо: {} шт.", ушло);
                }
             } else if (вТопке.getCount() > this.былоТоплива && this.долг > 0 && this.долгЧто == Что.ТОПЛИВО) {
                this.долг = Math.max(0, this.долг - (вТопке.getCount() - this.былоТоплива));
-               McFriend.LOGGER.info("Боря: железо — топливо вернули в печку, долг {}", this.долг);
+               McFriendFabric.LOGGER.info("Боря: железо — топливо вернули в печку, долг {}", this.долг);
             }
 
             this.былоРуды = руды;

@@ -35,7 +35,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 public class Stamp extends Item {
    private static final Path FOLDER = Path.of("Z:/polygon/следы");
    private static final Map<UUID, Integer> PICKED = new HashMap();
@@ -134,7 +134,7 @@ public class Stamp extends Item {
          String var10001 = name(file);
          say(player, "Поставлен «" + var10001 + "»: блоков " + placed + (failed > 0 ? ", не понял " + failed : ""), ChatFormatting.GREEN);
          say(player, "зелёный столбик — начало, красный — цель", ChatFormatting.GRAY);
-         McFriend.LOGGER.info("Оттиск: {} — {} блоков в {}", new Object[]{name(file), placed, where});
+         McFriendFabric.LOGGER.info("Оттиск: {} — {} блоков в {}", new Object[]{name(file), placed, where});
       }
    }
 

@@ -12,7 +12,7 @@ import net.minecraft.core.Direction;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 final class Pillar {
    static final int НАД_ЗОМБИ = 3;
@@ -151,13 +151,13 @@ final class Pillar {
             for(int i = 1; i <= рост; ++i) {
                BlockPos над = ноги.above(i);
                if (!мир.getBlockState(над).getCollisionShape(мир, над).isEmpty()) {
-                  McFriend.LOGGER.info("Боря: столб от зомби — над головой {}", мир.getBlockState(над).getBlock());
+                  McFriendFabric.LOGGER.info("Боря: столб от зомби — над головой {}", мир.getBlockState(над).getBlock());
                   return false;
                }
             }
 
             if (Burrow.блоков(who) == 0) {
-               McFriend.LOGGER.info("Боря: столб от зомби — блоки кончились на {}", this.блоки.size());
+               McFriendFabric.LOGGER.info("Боря: столб от зомби — блоки кончились на {}", this.блоки.size());
                return false;
             } else {
                who.stop();
@@ -189,7 +189,7 @@ final class Pillar {
 
          if (мир.getBlockState(клетка).isAir() && Burrow.поставить(who, мир, клетка)) {
             this.блоки.add(клетка.immutable());
-            McFriend.LOGGER.info("Боря: столб от зомби — блок {} из {} в {} ({})", new Object[]{this.блоки.size(), this.высота, клетка.toShortString(), выше ? "в прыжке" : "подставил"});
+            McFriendFabric.LOGGER.info("Боря: столб от зомби — блок {} из {} в {} ({})", new Object[]{this.блоки.size(), this.высота, клетка.toShortString(), выше ? "в прыжке" : "подставил"});
             if (!выше) {
                who.moveTo((double)клетка.getX() + (double)0.5F, (double)клетка.getY() + (double)1.0F, (double)клетка.getZ() + (double)0.5F, who.getYRot(), who.getXRot());
             }
@@ -197,7 +197,7 @@ final class Pillar {
             this.паузаДо = сейчас + 4L;
             return true;
          } else {
-            McFriend.LOGGER.info("Боря: столб от зомби — не поставил в {} ({})", клетка.toShortString(), мир.getBlockState(клетка).getBlock());
+            McFriendFabric.LOGGER.info("Боря: столб от зомби — не поставил в {} ({})", клетка.toShortString(), мир.getBlockState(клетка).getBlock());
             return false;
          }
       }
@@ -213,7 +213,7 @@ final class Pillar {
          BlockPos под = who.blockPosition().below();
          int i = this.блоки.indexOf(под);
          if (i < 0) {
-            McFriend.LOGGER.info("Боря: столб от зомби — стою не на нём, {} блоков осталось", this.блоки.size());
+            McFriendFabric.LOGGER.info("Боря: столб от зомби — стою не на нём, {} блоков осталось", this.блоки.size());
             this.блоки.clear();
             return true;
          } else {

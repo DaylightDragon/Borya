@@ -7,13 +7,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.face.Peeper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class PeeperRenderer extends HumanoidMobRenderer<Peeper, PlayerModel<Peeper>> {
-   private static final ResourceLocation SKIN = McFriend.id("textures/entity/borya2.png");
+   private static final ResourceLocation SKIN = McFriendFabric.id("textures/entity/borya2.png");
 
    public PeeperRenderer(EntityRendererProvider.Context context) {
       super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true), 0.5F);

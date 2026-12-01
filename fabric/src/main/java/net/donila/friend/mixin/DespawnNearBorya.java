@@ -15,7 +15,7 @@ public abstract class DespawnNearBorya {
       method = {"checkDespawn"},
       at = @At(
    value = "INVOKE",
-   target = "Lnet/minecraft/Entity;distanceToSqr(Lnet/minecraft/Entity;)D"
+   target = "Lnet/minecraft/world/entity/Entity;distanceToSqr(Lnet/minecraft/world/entity/Entity;)D"
 )
    )
    private double mcfriend$иДоБори(Entity игрок, Entity я) {

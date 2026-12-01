@@ -20,7 +20,7 @@ import net.minecraft.world.entity.player.Inventory;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 public final class ПроверкаЕда {
    private static final int МАЛЫЙ = 3;
@@ -43,7 +43,7 @@ public final class ПроверкаЕда {
          ПроверкаГолод.сытость(б, 2.8);
          коровуРядом(б, 10, 0);
          коровуРядом(б, 10, 3);
-         McFriend.LOGGER.info("ПРОВЕРКА | нарубил {} — голоден, две коровы рядом", брёвен(б));
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | нарубил {} — голоден, две коровы рядом", брёвен(б));
       })));
    static final List<Проверка.Пункт> П6 = List.of(new Проверка.Пункт("Еда: Найди еды, корова в воде", "Он сыт. Ближняя корова посреди пруда, ещё четыре пасутся на суше дальше. Нажми R, «Попросить», «Найди еды». Стой и смотри.", "Идёт к корове в пруду, встаёт на берегу и пару секунд смотрит на неё. Не достать: фраза про корову в воде, и идёт к коровам на суше. Добывает их и приносит мясо тебе. У воды не стоит по 20 секунд и не говорит «убежал!».", (с) -> ПроверкаГолод.голодный(с, (double)8.0F, (б) -> {
          ПроверкаПодарки.мешок(б);
@@ -210,7 +210,7 @@ public final class ПроверкаЕда {
          }
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | корова убита у берега — мясо отплывает от берега, толчок {}, не поднять {} тиков", скорость, задержка);
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | корова убита у берега — мясо отплывает от берега, толчок {}, не поднять {} тиков", скорость, задержка);
    }
 
    static void безПрудов(BoryaEntity б) {
@@ -233,7 +233,7 @@ public final class ПроверкаЕда {
       }
 
       if (убрано > 0) {
-         McFriend.LOGGER.info("ПРОВЕРКА | убрал воду прудов прошлых сцен: {} блоков", убрано);
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | убрал воду прудов прошлых сцен: {} блоков", убрано);
       }
 
    }

@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.food.Food;
 import net.donila.friend.meter.Meter;
@@ -99,7 +99,7 @@ public final class Голод {
             this.сообщил = false;
          } else if (!this.сообщил && this.некуда && !who.погиб() && Поесть.выбрать(who, сыт).isEmpty() && !(who.tasks().current() instanceof Поесть)) {
             this.сообщил = true;
-            McFriend.LOGGER.info("Боря: голоден, сытость {}, еды не достать — в чат", String.format(Locale.ROOT, "%.1f", сыт));
+            McFriendFabric.LOGGER.info("Боря: голоден, сытость {}, еды не достать — в чат", String.format(Locale.ROOT, "%.1f", сыт));
 
             for(ServerPlayer ты : мир.getServer().getPlayerList().getPlayers()) {
                ты.displayClientMessage(Component.translatable("mcfriend.hungry").withStyle(ChatFormatting.RED), false);
@@ -132,7 +132,7 @@ public final class Голод {
       for (BoryaEntity.Подобрал п : новое) {
          if (п.от() != null && !п.от().isSpectator() && Поесть.можноИзРук(п.что()) && (от == null || п.от() == от)) {
             if (who.рыба().дело(п)) {
-               McFriend.LOGGER.info("Боря: {} — рыба в минуту после «сколько дашь рыбы», про еду молчу", п.что().getHoverName().getString());
+               McFriendFabric.LOGGER.info("Боря: {} — рыба в минуту после «сколько дашь рыбы», про еду молчу", п.что().getHoverName().getString());
             } else {
                от = п.от();
                еда.add(п);
@@ -150,7 +150,7 @@ public final class Голод {
          if (this.кусочекОт != null && this.кусочекОт.equals(от.getUUID()) && первая.когда() - this.кусочекВ <= 600L) {
             this.кусочекОт = null;
             this.кусочекДали = первая;
-            McFriend.LOGGER.info("Боря: ты дал {} на «дашь откусить?» — съем сразу и спасибо", первая.что().getHoverName().getString());
+            McFriendFabric.LOGGER.info("Боря: ты дал {} на «дашь откусить?» — съем сразу и спасибо", первая.что().getHoverName().getString());
          } else {
             StringBuilder что = new StringBuilder();
             double прибыло = 0.0D;
@@ -173,14 +173,14 @@ public final class Голод {
                   who.ответить(Lines.ЕДА_БЕЗ_ПРОСЬБЫ_МНОГО, от);
                }
 
-               McFriend.LOGGER.info(
+               McFriendFabric.LOGGER.info(
                        "Боря: ты дал {} без просьбы, еды у меня было на {} — {}",
                        что,
                        String.format(Locale.ROOT, "%.1f", было),
                        было < 10.0D ? "спасибо" : (было >= 30.0D ? "и так много" : "молча")
                );
             } else {
-               McFriend.LOGGER.info("Боря: ты дал {} без просьбы — не до того, молча", что);
+               McFriendFabric.LOGGER.info("Боря: ты дал {} без просьбы — не до того, молча", что);
             }
          }
       }
@@ -223,7 +223,7 @@ public final class Голод {
       } else {
          if (this.ждалБы(who, сейчас)) {
             this.ждалТебя = true;
-            McFriend.LOGGER.info("Боря: голоден, тебя не было {} с, ты вернулся — попрошу «наконец-то!»", (сейчас - this.безТебяС) / 20L);
+            McFriendFabric.LOGGER.info("Боря: голоден, тебя не было {} с, ты вернулся — попрошу «наконец-то!»", (сейчас - this.безТебяС) / 20L);
             безВышел(who);
          }
 

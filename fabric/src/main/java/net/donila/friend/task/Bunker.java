@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Breaking;
 import net.donila.friend.move.Terrain;
@@ -193,7 +193,7 @@ final class Bunker {
       who.playSound(SoundEvents.PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
       Gaze.глазами(who, (Entity)злой);
       злой.hurt(who.damageSources().mobAttack(who), 2.0F);
-      McFriend.LOGGER.info("Боря: {} мешает спрятаться — ударил, чтобы отлетел", злой.getType().getDescription().getString());
+      McFriendFabric.LOGGER.info("Боря: {} мешает спрятаться — ударил, чтобы отлетел", злой.getType().getDescription().getString());
    }
 
    private static boolean занята(BoryaEntity who, ServerLevel мир, BlockPos где) {

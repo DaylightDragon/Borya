@@ -8,7 +8,7 @@ import net.minecraft.client.player.LocalPlayer;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
@@ -53,30 +53,30 @@ public final class Tracer {
       flights.clear();
       legs.clear();
       held = 0;
-      McFriend.LOGGER.info("=== СЛЕЖКА ВКЛЮЧЕНА ===");
-      McFriend.LOGGER.info(" тик        x       y       z   вперёд    вверх  клавиши   состояние            погр  воздух");
+      McFriendFabric.LOGGER.info("=== СЛЕЖКА ВКЛЮЧЕНА ===");
+      McFriendFabric.LOGGER.info(" тик        x       y       z   вперёд    вверх  клавиши   состояние            погр  воздух");
    }
 
    private static void stop() {
-      McFriend.LOGGER.info("=== СЛЕЖКА ВЫКЛЮЧЕНА, тиков {} ===", tick);
+      McFriendFabric.LOGGER.info("=== СЛЕЖКА ВЫКЛЮЧЕНА, тиков {} ===", tick);
       legs();
-      McFriend.LOGGER.info("");
+      McFriendFabric.LOGGER.info("");
       if (flights.isEmpty()) {
-         McFriend.LOGGER.info("полётов не было — с земли не сходил");
+         McFriendFabric.LOGGER.info("полётов не было — с земли не сходил");
       }
 
       for(String line : flights) {
-         McFriend.LOGGER.info(line);
+         McFriendFabric.LOGGER.info(line);
       }
 
    }
 
    private static void legs() {
       if (!legs.isEmpty()) {
-         McFriend.LOGGER.info("");
-         McFriend.LOGGER.info("=== РАЗБОР ПО КУСКАМ ===");
-         McFriend.LOGGER.info("");
-         McFriend.LOGGER.info(String.format("%-10s %-7s %-8s %-9s %-8s %-9s %-12s %s", "что", "тики", "вбок", "тик/блок", "вверх", "тик/блок", "глубина", "прочее"));
+         McFriendFabric.LOGGER.info("");
+         McFriendFabric.LOGGER.info("=== РАЗБОР ПО КУСКАМ ===");
+         McFriendFabric.LOGGER.info("");
+         McFriendFabric.LOGGER.info(String.format("%-10s %-7s %-8s %-9s %-8s %-9s %-12s %s", "что", "тики", "вбок", "тик/блок", "вверх", "тик/блок", "глубина", "прочее"));
 
          for(Leg leg : legs) {
             int ticks = leg.ended - leg.began;
@@ -84,7 +84,7 @@ public final class Tracer {
             double lift = leg.to.y - leg.from.y;
             if (ticks >= 3 && (!(flat < (double)0.5F) || !(Math.abs(lift) < (double)0.5F))) {
                String extra = leg.wet ? String.format("%s, воздуха ушло %d", leg.swam ? "режим плаванья ВКЛЮЧАЛСЯ" : "плыл поверху", leg.airFrom - leg.airTo) : "";
-               McFriend.LOGGER.info(String.format("%-10s %-7d %-8s %-9s %-8s %-9s %-12s %s", leg.wet ? "ВПЛАВЬ" : "по суше", ticks, String.format("%.2f", flat), flat >= (double)0.5F ? String.format("%.2f", (double)ticks / flat) : "—", String.format("%+.2f", lift), Math.abs(lift) >= (double)0.5F ? String.format("%.2f", (double)ticks / Math.abs(lift)) : "—", leg.wet ? String.format("до %.2f", leg.deepest) : "", extra));
+               McFriendFabric.LOGGER.info(String.format("%-10s %-7d %-8s %-9s %-8s %-9s %-12s %s", leg.wet ? "ВПЛАВЬ" : "по суше", ticks, String.format("%.2f", flat), flat >= (double)0.5F ? String.format("%.2f", (double)ticks / flat) : "—", String.format("%+.2f", lift), Math.abs(lift) >= (double)0.5F ? String.format("%.2f", (double)ticks / Math.abs(lift)) : "—", leg.wet ? String.format("до %.2f", leg.deepest) : "", extra));
             }
          }
 
@@ -96,7 +96,7 @@ public final class Tracer {
          LocalPlayer player = client.player;
          if (player != null) {
             if (tick >= 1200) {
-               McFriend.LOGGER.info("(предел {} тиков — выключаю сама)", 1200);
+               McFriendFabric.LOGGER.info("(предел {} тиков — выключаю сама)", 1200);
                on = false;
                stop();
             } else {
@@ -113,7 +113,7 @@ public final class Tracer {
                boolean jumpKey = client.options.keyJump.isDown();
                double deep = player.getFluidHeight(FluidTags.WATER);
                int air = player.getAirSupply();
-               McFriend.LOGGER.info("{}  {} {} {}  {} {}  {}  {}  {} {}", new Object[]{String.format("%4d", tick), String.format("%7.2f", now.x), String.format("%7.2f", now.y), String.format("%7.2f", now.z), String.format("%7.4f", flat), String.format("%8.4f", dy), keys(client, sprint), String.format("%-20s", state(ground, wet, under, swims)), String.format("%5.2f", deep), String.format("%4d", air)});
+               McFriendFabric.LOGGER.info("{}  {} {} {}  {} {}  {}  {}  {} {}", new Object[]{String.format("%4d", tick), String.format("%7.2f", now.x), String.format("%7.2f", now.y), String.format("%7.2f", now.z), String.format("%7.4f", flat), String.format("%8.4f", dy), keys(client, sprint), String.format("%-20s", state(ground, wet, under, swims)), String.format("%5.2f", deep), String.format("%4d", air)});
                track(now, wet, deep, swims, under, air);
                if (left == null && !ground) {
                   left = was;

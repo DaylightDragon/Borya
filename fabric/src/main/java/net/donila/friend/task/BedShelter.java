@@ -17,7 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
@@ -275,9 +275,9 @@ public final class BedShelter {
          if (ответ.reached()) {
             this.нашёл = this.пробуем;
             this.шаг = Шаг.НАШЁЛ;
-            McFriend.LOGGER.info("Боря: навес для кровати — {} (столбов {}, путей {})", new Object[]{this.нашёл.словами(), this.столбов, this.путей});
+            McFriendFabric.LOGGER.info("Боря: навес для кровати — {} (столбов {}, путей {})", new Object[]{this.нашёл.словами(), this.столбов, this.путей});
          } else {
-            McFriend.LOGGER.info("Боря: навес для кровати {} — не дойти: {}", this.пробуем.голова().toShortString(), ответ.why());
+            McFriendFabric.LOGGER.info("Боря: навес для кровати {} — не дойти: {}", this.пробуем.голова().toShortString(), ответ.why());
             this.неудачи.add(this.пробуем.голова());
             this.следующий(who);
          }
@@ -297,7 +297,7 @@ public final class BedShelter {
    private void кончить(String почему) {
       this.шаг = Шаг.НЕТ;
       this.итог = почему;
-      McFriend.LOGGER.info("Боря: навеса для кровати нет — {}", почему);
+      McFriendFabric.LOGGER.info("Боря: навеса для кровати нет — {}", почему);
    }
 
    static record Место(BlockPos голова, Direction смотрит, BlockPos встать, boolean вДоме, double даль) {

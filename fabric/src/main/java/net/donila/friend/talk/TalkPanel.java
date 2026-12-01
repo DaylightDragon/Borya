@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.SkillsPanel;
 import net.donila.friend.debug.WeatherPanel;
 import net.donila.friend.entity.BoryaEntity;
@@ -66,7 +66,7 @@ public final class TalkPanel {
          if (вид != null) {
             who.met().забыть(вид);
             who.said().забыть(вид);
-            McFriend.LOGGER.info("Внимание: встречи с «{}» сброшены", вид);
+            McFriendFabric.LOGGER.info("Внимание: встречи с «{}» сброшены", вид);
          }
       }
 
@@ -78,13 +78,13 @@ public final class TalkPanel {
       ResourceLocation кого = (ResourceLocation)ВНИМАНИЕ.getAndSet(null);
       if (кого != null) {
          who.велеть(кого);
-         McFriend.LOGGER.info("Внимание: велено посмотреть на «{}»", кого);
+         McFriendFabric.LOGGER.info("Внимание: велено посмотреть на «{}»", кого);
       }
 
       String[] фраза = (String[])СКАЗАТЬ.getAndSet(null);
       if (фраза != null) {
          who.bubble().сказать(фраза[0], фраза[1]);
-         McFriend.LOGGER.info("Речь: Боря {} говорит «{}» голосом «{}»", new Object[]{who.getId(), фраза[0], фраза[1]});
+         McFriendFabric.LOGGER.info("Речь: Боря {} говорит «{}» голосом «{}»", new Object[]{who.getId(), фраза[0], фраза[1]});
       }
 
    }
@@ -113,12 +113,12 @@ public final class TalkPanel {
          }
 
          if (server == null) {
-            McFriend.LOGGER.warn("Речь: окно не поднялось, свободного порта не нашлось");
+            McFriendFabric.LOGGER.warn("Речь: окно не поднялось, свободного порта не нашлось");
          } else {
-            McFriend.LOGGER.info("Речь, окно на этом компьютере: http://127.0.0.1:{}/", port);
+            McFriendFabric.LOGGER.info("Речь, окно на этом компьютере: http://127.0.0.1:{}/", port);
 
             for(String host : lan()) {
-               McFriend.LOGGER.info("Речь, окно с телефона (тот же вайфай): http://{}:{}/", host, port);
+               McFriendFabric.LOGGER.info("Речь, окно с телефона (тот же вайфай): http://{}:{}/", host, port);
             }
 
             WeatherPanel.адреса(port, lan());
@@ -203,7 +203,7 @@ public final class TalkPanel {
          send(exchange, 400, "text/plain; charset=utf-8", "нечего говорить".getBytes(StandardCharsets.UTF_8));
       } else {
          СКАЗАТЬ.set(new String[]{что, (String)есть.getOrDefault("как", "спокойно")});
-         McFriend.LOGGER.info("Речь: из окна пришло «{}»", что);
+         McFriendFabric.LOGGER.info("Речь: из окна пришло «{}»", что);
          send(exchange, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
       }
    }

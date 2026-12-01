@@ -4,7 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Gaze;
 import net.donila.friend.task.Task;
@@ -86,7 +86,7 @@ public final class TreeTask implements Task {
       this.run.bind(who);
       if (this.finished != null) {
          if (this.finished.kind == Tree.Kind.END) {
-            McFriend.LOGGER.info("Боря: «{}» — дошёл до «{}» (нода {})", new Object[]{this.tree.name, this.finished.text, this.finished.id});
+            McFriendFabric.LOGGER.info("Боря: «{}» — дошёл до «{}» (нода {})", new Object[]{this.tree.name, this.finished.text, this.finished.id});
          }
 
          return true;

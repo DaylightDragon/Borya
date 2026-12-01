@@ -9,9 +9,9 @@ import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 public record PathReport(int entityId, List<BlockPos> route, int nextNode, List<BlockPos> attempt, BlockPos target, List<BlockPos> rejected, List<BlockPos> queued) implements CustomPacketPayload {
-   public static final CustomPacketPayload.Type<PathReport> TYPE = new CustomPacketPayload.Type(McFriend.id("paths"));
+   public static final CustomPacketPayload.Type<PathReport> TYPE = new CustomPacketPayload.Type(McFriendFabric.id("paths"));
    public static final StreamCodec<FriendlyByteBuf, PathReport> CODEC = CustomPacketPayload.codec(PathReport::write, PathReport::read);
 
    public static List<BlockPos> pointsOf(Path path) {

@@ -27,7 +27,7 @@ import net.minecraft.world.item.ArmorMaterial;
 
 import java.util.HashSet;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
@@ -577,7 +577,7 @@ public final class Снаряжение {
                if (!умеет) {
                   this.отдатьОбратно(who, что, от, метки);
                   от.displayClientMessage(Component.translatable(меч > 0 ? "mcfriend.gear.no_sword" : "mcfriend.gear.no_armor").withStyle(ChatFormatting.GRAY), false);
-                  McFriend.LOGGER.info("Боря: снаряжение — {}, таким не умею, вернул", что.getItem());
+                  McFriendFabric.LOGGER.info("Боря: снаряжение — {}, таким не умею, вернул", что.getItem());
                } else {
                   boolean просил = this.ждётС >= 0L && !this.ждётБроню;
                   this.ждётС = -1L;
@@ -589,7 +589,7 @@ public final class Снаряжение {
                      who.ответить(Lines.БОЙ_ВЗЯЛ, от, метки);
                   }
 
-                  McFriend.LOGGER.info("Боря: снаряжение — ты дал {}", что.getItem());
+                  McFriendFabric.LOGGER.info("Боря: снаряжение — ты дал {}", что.getItem());
                }
             }
          } else {
@@ -606,13 +606,13 @@ public final class Снаряжение {
       if (!стрелы && !умеет) {
          this.отдатьОбратно(who, что, от, метки);
          от.displayClientMessage(Component.translatable(щит ? "mcfriend.gear.no_shield" : "mcfriend.gear.no_bow").withStyle(ChatFormatting.GRAY), false);
-         McFriend.LOGGER.info("Боря: снаряжение — {}, таким не умею, вернул", что.getItem());
+         McFriendFabric.LOGGER.info("Боря: снаряжение — {}, таким не умею, вернул", что.getItem());
       } else {
          if (умеет && (!стрелы || !найти(who, Items.BOW, true).isEmpty())) {
             who.ответить(Lines.БОЙ_ВЗЯЛ, от, метки);
          }
 
-         McFriend.LOGGER.info("Боря: снаряжение — ты дал {}", что.getItem());
+         McFriendFabric.LOGGER.info("Боря: снаряжение — ты дал {}", что.getItem());
       }
    }
 

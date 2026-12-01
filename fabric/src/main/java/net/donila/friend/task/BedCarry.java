@@ -11,7 +11,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 public final class BedCarry implements Task {
@@ -102,7 +102,7 @@ public final class BedCarry implements Task {
          this.неДошёл(who, мир, "ноги не взяли цель");
       } else {
          this.trip = who.trip();
-         McFriend.LOGGER.info("Боря: несу кровать — {}", куда.словами());
+         McFriendFabric.LOGGER.info("Боря: несу кровать — {}", куда.словами());
       }
    }
 
@@ -176,7 +176,7 @@ public final class BedCarry implements Task {
       if (BedShelter.годится(мир, м.голова(), м.смотрит(), (double)who.getBbHeight()) != null && BoryaBed.никого(мир, who, м.голова(), м.ноги())) {
          double мимо = Gaze.вбокДо(who, BoryaBed.середина(м.голова(), м.смотрит()));
          who.кровать().мимоПоставил(мимо);
-         McFriend.LOGGER.info(String.format(Locale.ROOT, "Боря: ставлю кровать — взгляд мимо места на %.0f° (поворачивался %d тиков)", мимо, this.ставит));
+         McFriendFabric.LOGGER.info(String.format(Locale.ROOT, "Боря: ставлю кровать — взгляд мимо места на %.0f° (поворачивался %d тиков)", мимо, this.ставит));
          Gaze.отпустить(who, this.взгляд);
          this.взгляд = null;
          who.swing(InteractionHand.OFF_HAND);
@@ -193,7 +193,7 @@ public final class BedCarry implements Task {
    }
 
    private void неДошёл(BoryaEntity who, ServerLevel мир, String почему) {
-      McFriend.LOGGER.info("Боря: с кроватью до {} не дошёл — {}", this.место == null ? "места" : this.место.голова().toShortString(), почему);
+      McFriendFabric.LOGGER.info("Боря: с кроватью до {} не дошёл — {}", this.место == null ? "места" : this.место.голова().toShortString(), почему);
       if (this.место != null) {
          this.плохие.add(this.место.голова());
       }

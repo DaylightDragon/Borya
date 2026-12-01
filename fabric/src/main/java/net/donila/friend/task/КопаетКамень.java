@@ -24,7 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
@@ -172,7 +172,7 @@ public final class КопаетКамень implements Task {
          this.надо = решил > 0 ? решил : ДеревянныеВещи.камняНа(ДеревянныеВещи.ждутКамня(ДеревянныеВещи.нужны(who), this.камняБыло));
          var5.копатьКамня(0);
          if (this.ты != null && this.надо <= 0) {
-            McFriend.LOGGER.info("Боря: камень — рядом с тобой: камня уже хватает ({}), не копаю", this.камняБыло);
+            McFriendFabric.LOGGER.info("Боря: камень — рядом с тобой: камня уже хватает ({}), не копаю", this.камняБыло);
             var5.камняРядомХватит();
             this.кончил = true;
          } else {
@@ -180,7 +180,7 @@ public final class КопаетКамень implements Task {
             who.копатьЗаБлоками(true);
             if (this.ты != null) {
                if (!this.лесенкаРядом(мир, who)) {
-                  McFriend.LOGGER.info("Боря: камень — рядом с тобой до {} вниз камня нет, тут не копаю", 8);
+                  McFriendFabric.LOGGER.info("Боря: камень — рядом с тобой до {} вниз камня нет, тут не копаю", 8);
                   var5.камняРядомПусто();
                   this.кончил = true;
                   return;
@@ -201,7 +201,7 @@ public final class КопаетКамень implements Task {
                this.идуОткуда = who.position();
             }
 
-            McFriend.LOGGER.info("Боря: камень — {}: копаю себе {} камня, лесенка от {} на {}, ступеней {}, клеток в плане {}", new Object[]{this.ты != null ? "рядом с тобой" : "дома", this.надо, this.верх.toShortString(), this.куда, this.ступеней == 0 ? "до камня" : this.ступеней, this.клетки.size()});
+            McFriendFabric.LOGGER.info("Боря: камень — {}: копаю себе {} камня, лесенка от {} на {}, ступеней {}, клеток в плане {}", new Object[]{this.ты != null ? "рядом с тобой" : "дома", this.надо, this.верх.toShortString(), this.куда, this.ступеней == 0 ? "до камня" : this.ступеней, this.клетки.size()});
          }
       } else {
          this.кончил = true;
@@ -221,7 +221,7 @@ public final class КопаетКамень implements Task {
             return true;
          }
 
-         McFriend.LOGGER.info("Боря: камень — своя лесенка {} больше не годится ({}), ищу другое место", б.toShortString(), !загружена ? "не загружена" : (!неУДома ? "у дома" : (!план ? "план не вышел: " + this.почемуНет : "всё выкопано, клеток " + this.клетки.size())));
+         McFriendFabric.LOGGER.info("Боря: камень — своя лесенка {} больше не годится ({}), ищу другое место", б.toShortString(), !загружена ? "не загружена" : (!неУДома ? "у дома" : (!план ? "план не вышел: " + this.почемуНет : "всё выкопано, клеток " + this.клетки.size())));
          з.безКамня.add(б);
          з.лесенка((BlockPos)null, Direction.NORTH, 0);
       }
@@ -493,7 +493,7 @@ public final class КопаетКамень implements Task {
             long сейчас = мир.getGameTime();
             this.идуСказать(who);
             if (this.цель != null && !пусто(мир, this.цель) && !годна(мир, this.цель, who.дом().дом(), Placed.of(мир), this.свои, false)) {
-               McFriend.LOGGER.info("Боря: камень — клетку {} копать уже нельзя, кончаю", this.цель.toShortString());
+               McFriendFabric.LOGGER.info("Боря: камень — клетку {} копать уже нельзя, кончаю", this.цель.toShortString());
                мир.destroyBlockProgress(who.getId(), this.цель, -1);
                this.кончил = true;
                return;
@@ -505,7 +505,7 @@ public final class КопаетКамень implements Task {
                }
 
                if (this.хватает(who)) {
-                  McFriend.LOGGER.info("Боря: камень — хватает: выкопал камня {}, у меня {}", this.камняВыкопал, ДеревянныеВещи.камняУНего(who));
+                  McFriendFabric.LOGGER.info("Боря: камень — хватает: выкопал камня {}, у меня {}", this.камняВыкопал, ДеревянныеВещи.камняУНего(who));
                   if (this.ты != null) {
                      who.запасДерева().камняРядомХватит();
                   }
@@ -515,7 +515,7 @@ public final class КопаетКамень implements Task {
                }
 
                if (this.шаг == Шаг.КОПАТЬ && сейчас - this.выкопалВ > 600L || this.шаг == Шаг.ИДТИ && сейчас - this.шагС > 1200L) {
-                  McFriend.LOGGER.info("Боря: камень — {} с без толку ({}), бросаю это место", (сейчас - Math.max(this.выкопалВ, this.шагС)) / 20L, this.шаг == Шаг.ИДТИ ? "не дошёл" : "ни блока");
+                  McFriendFabric.LOGGER.info("Боря: камень — {} с без толку ({}), бросаю это место", (сейчас - Math.max(this.выкопалВ, this.шагС)) / 20L, this.шаг == Шаг.ИДТИ ? "не дошёл" : "ни блока");
                   this.плохое(who);
                   this.кончил = true;
                   return;
@@ -526,7 +526,7 @@ public final class КопаетКамень implements Task {
                }
 
                if (this.номер >= this.клетки.size()) {
-                  McFriend.LOGGER.info("Боря: камень — лесенка {} кончилась: выкопал камня {}", this.верх.toShortString(), this.камняВыкопал);
+                  McFriendFabric.LOGGER.info("Боря: камень — лесенка {} кончилась: выкопал камня {}", this.верх.toShortString(), this.камняВыкопал);
                   who.запасДерева().безКамня.add(this.верх);
                   if (this.ты == null) {
                      who.запасДерева().лесенка((BlockPos)null, Direction.NORTH, 0);
@@ -627,7 +627,7 @@ public final class КопаетКамень implements Task {
          }
 
          if (this.неВышло >= 3) {
-            McFriend.LOGGER.info("Боря: камень — до {} трижды не дошёл, бросаю это место", куда.toShortString());
+            McFriendFabric.LOGGER.info("Боря: камень — до {} трижды не дошёл, бросаю это место", куда.toShortString());
             this.плохое(who);
             this.кончил = true;
             return;
@@ -685,7 +685,7 @@ public final class КопаетКамень implements Task {
       }
 
       if (this.выкопал > 0) {
-         McFriend.LOGGER.info("Боря: камень — выкопал {} блоков, камня {}, у меня камня {}", new Object[]{this.выкопал, this.камняВыкопал, ДеревянныеВещи.камняУНего(who)});
+         McFriendFabric.LOGGER.info("Боря: камень — выкопал {} блоков, камня {}, у меня камня {}", new Object[]{this.выкопал, this.камняВыкопал, ДеревянныеВещи.камняУНего(who)});
       }
 
       who.hurry(false);

@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.home.HomeMemory;
@@ -102,7 +102,7 @@ public final class HomeIdle implements Task {
       this.неВышло = 0;
       this.живёт = false;
       who.домДошёл(false);
-      McFriend.LOGGER.info("Боря: дома — тебя рядом нет, я у дома");
+      McFriendFabric.LOGGER.info("Боря: дома — тебя рядом нет, я у дома");
    }
 
    public void tick(BoryaEntity who) {

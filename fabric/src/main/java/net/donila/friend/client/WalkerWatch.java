@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.WalkerEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -59,10 +59,10 @@ public final class WalkerWatch {
                if (average > 0.02 && step > (double)0.0F) {
                   if (step < average * 0.45) {
                      ++hiccups;
-                     McFriend.LOGGER.warn("У КЛИЕНТА ЗАМИНКА: шаг {} при обычных {}", String.format("%.4f", step), String.format("%.4f", average));
+                     McFriendFabric.LOGGER.warn("У КЛИЕНТА ЗАМИНКА: шаг {} при обычных {}", String.format("%.4f", step), String.format("%.4f", average));
                   } else if (step > average * 1.8) {
                      ++hiccups;
-                     McFriend.LOGGER.warn("У КЛИЕНТА РЫВОК ВДОГОНКУ: шаг {} при обычных {}", String.format("%.4f", step), String.format("%.4f", average));
+                     McFriendFabric.LOGGER.warn("У КЛИЕНТА РЫВОК ВДОГОНКУ: шаг {} при обычных {}", String.format("%.4f", step), String.format("%.4f", average));
                   }
                }
 
@@ -72,7 +72,7 @@ public final class WalkerWatch {
                long now_ns = System.nanoTime();
                if (now_ns - windowBegan >= 60000000000L) {
                   if (hiccups > 0) {
-                     McFriend.LOGGER.warn("ЗА МИНУТУ у клиента: рывков {}", hiccups);
+                     McFriendFabric.LOGGER.warn("ЗА МИНУТУ у клиента: рывков {}", hiccups);
                   }
 
                   windowBegan = now_ns;

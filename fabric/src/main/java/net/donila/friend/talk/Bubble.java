@@ -14,7 +14,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.ActionLog;
 import net.donila.friend.debug.Откуда;
 import net.donila.friend.entity.BoryaEntity;
@@ -126,7 +126,7 @@ public final class Bubble {
 
    private void вЛог(String что, Lines.Фраза фраза, Object чья, String место) {
       if (this.who instanceof BoryaEntity && фраза != null) {
-         McFriend.LOGGER.info("Боря: фраза {} — «{}» ({}{}, {})", new Object[]{что, фраза.текст(), место == null ? "" : место + ", ", фраза.тебе() ? "тебе" : "в пространство", чья == null ? "ничья" : чья.getClass().getSimpleName()});
+         McFriendFabric.LOGGER.info("Боря: фраза {} — «{}» ({}{}, {})", new Object[]{что, фраза.текст(), место == null ? "" : место + ", ", фраза.тебе() ? "тебе" : "в пространство", чья == null ? "ничья" : чья.getClass().getSimpleName()});
       }
    }
 
@@ -174,7 +174,7 @@ public final class Bubble {
 
       Место место0 = чья == null ? null : (Место)this.места.remove(чья);
       if (место0 != null && this.who.position().distanceTo(место0.точка()) > место0.блоков()) {
-         McFriend.LOGGER.info("Боря: фраза не сказана — отошёл от места на {} бл, а говорить её не дальше {}", String.format(Locale.ROOT, "%.1f", this.who.position().distanceTo(место0.точка())), место0.блоков());
+         McFriendFabric.LOGGER.info("Боря: фраза не сказана — отошёл от места на {} бл, а говорить её не дальше {}", String.format(Locale.ROOT, "%.1f", this.who.position().distanceTo(место0.точка())), место0.блоков());
          this.тебеЖдёт = null;
          this.паузаПередСледующей();
       } else {
@@ -433,7 +433,7 @@ public final class Bubble {
                   if (this.who.level().getGameTime() >= this.тебеЖдётДо) {
                      this.тебеЖдёт = null;
                      this.места.remove(ж.чья());
-                     McFriend.LOGGER.info("Боря: фраза тебе не сказана — 5 с не видел тебя");
+                     McFriendFabric.LOGGER.info("Боря: фраза тебе не сказана — 5 с не видел тебя");
                      this.паузаПередСледующей();
                   }
 

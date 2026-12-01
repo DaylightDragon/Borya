@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 
 
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.face.Aim;
 import net.donila.friend.face.Clip;
@@ -27,8 +27,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
-   private static final ResourceLocation EYES = McFriend.id("textures/entity/peeper_eyes.png");
-   private static final ResourceLocation VEIN = McFriend.id("textures/entity/vein.png");
+   private static final ResourceLocation EYES = McFriendFabric.id("textures/entity/peeper_eyes.png");
+   private static final ResourceLocation VEIN = McFriendFabric.id("textures/entity/vein.png");
    private static final float ВЕНА_X = 2.4F;
    private static final float ВЕНА_Y = -6.4F;
    private static final float ВЕНА_РАЗМЕР = 1.6F;

@@ -21,7 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.ПробаПодарка;
 import net.donila.friend.entity.BoryaEntity;
 public final class Броски {
@@ -90,7 +90,7 @@ public final class Броски {
                         }
 
                         boolean ищет = var10000;
-                        McFriend.LOGGER.info("Боря: {} от тебя — {}, беру без суда", e.getItem().getHoverName().getString(), ищет ? "голоден, ищу еду" : "это я сам просил");
+                        McFriendFabric.LOGGER.info("Боря: {} от тебя — {}, беру без суда", e.getItem().getHoverName().getString(), ищет ? "голоден, ищу еду" : "это я сам просил");
                      }
                   }
                }
@@ -129,7 +129,7 @@ public final class Броски {
       б.суд = б.процент >= 0.65 ? Суд.ПОДАРОК : Суд.МУСОР;
       б.судилВ = сейчас;
       String что = б.вещь.getItem().getHoverName().getString();
-      McFriend.LOGGER.info("Боря: {} — {} {}% (повёрнут {}°, ты в {} бл, легла в {} бл, шёл {} бл/с)", new Object[]{что, б.суд == Суд.ПОДАРОК ? "подарок" : "мусор, не беру", Math.round(б.процент * (double)100.0F), String.format(Locale.ROOT, "%.0f", б.угол), String.format(Locale.ROOT, "%.1f", б.даль), String.format(Locale.ROOT, "%.1f", б.упала), String.format(Locale.ROOT, "%.1f", б.скорость)});
+      McFriendFabric.LOGGER.info("Боря: {} — {} {}% (повёрнут {}°, ты в {} бл, легла в {} бл, шёл {} бл/с)", new Object[]{что, б.суд == Суд.ПОДАРОК ? "подарок" : "мусор, не беру", Math.round(б.процент * (double)100.0F), String.format(Locale.ROOT, "%.0f", б.угол), String.format(Locale.ROOT, "%.1f", б.даль), String.format(Locale.ROOT, "%.1f", б.упала), String.format(Locale.ROOT, "%.1f", б.скорость)});
       if (who.getTags().contains("mcfriend.proba_podarka")) {
          ПробаПодарка.сказать(б.кто, что, б.процент, б.суд == Суд.ПОДАРОК, б.угол, взгляд, б.даль, близко, б.упала, рядом, б.скорость, стоял);
       }
@@ -268,7 +268,7 @@ public final class Броски {
          }
       }
 
-      McFriend.LOGGER.info("Боря: «Это тебе» — {} мусорных стали подарками", стало);
+      McFriendFabric.LOGGER.info("Боря: «Это тебе» — {} мусорных стали подарками", стало);
       return стало;
    }
 

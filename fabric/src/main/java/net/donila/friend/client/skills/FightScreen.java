@@ -36,7 +36,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.skills.FightProgress;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -79,7 +79,7 @@ public class FightScreen extends Screen {
    static final ResourceLocation ЗАМОК_НОЛЬ = т("lock_wall_0");
    private static final ResourceLocation[] УГОЛКИ = new ResourceLocation[]{т("corner_tl"), т("corner_tr"), т("corner_bl"), т("corner_br")};
    private static final ResourceLocation ЗАМОК = ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
-   private static final ResourceLocation ТЕНЬ_КРУЖКА = McFriend.id("skills/branch_shadow");
+   private static final ResourceLocation ТЕНЬ_КРУЖКА = McFriendFabric.id("skills/branch_shadow");
    private static final ResourceLocation ОПЫТ_ФОН = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
    private static final ResourceLocation ОПЫТ = ResourceLocation.withDefaultNamespace("hud/experience_bar_progress");
    static final List<Узел> УЗЛЫ = List.of(меч("м1", 1, "wooden_sword", List.of(), "Деревянный меч", "Боря уже взрослый кот! Пора бы ему научиться пользоваться мечом! Пока игрушечным, но и им можно неплохо так отпинать врага!", "Боря научится пользоваться деревянным мечом."), меч("м2", 2, "stone_sword", List.of(), "Каменный меч", "Деревянный был для тренировки. Каменный тяжелее и бьёт больнее. Пора драться по-взрослому!", "Боря научится пользоваться каменным мечом."), меч("м3", 3, "iron_sword", List.of(new Веер("golden_sword", -32.0F)), "Железный и золотой меч", "Настоящее оружие! Железный надёжный, золотой красивый, но быстро ломается. Боря возьмёт тот, что найдётся.", "Боря научится пользоваться железным и золотым мечом."), меч("м4", 4, "diamond_sword", List.of(), "Алмазный меч", "Острый, прочный и очень дорогой! Боря будет начищать его каждый вечер, чтобы блестел.", "Боря научится пользоваться алмазным мечом."), меч("м5", 5, "netherite_sword", List.of(), "Незеритовый меч", "Самый крепкий меч на свете, его не берёт даже лава! Сам Боря такой никогда не скрафтит. Только если ты подаришь.", "Боря научится пользоваться незеритовым мечом."), броня("б1", 1, "leather_chestplate", List.of(new Веер("chainmail_chestplate", 30.0F)), "Кожаная и кольчужная броня", "Первая броня Бори! Кожаная мягкая и тёплая, кольчужная звенит при каждом шаге. Уже не так страшно!", "Боря научится носить кожаную и кольчужную броню."), броня("б2", 2, "iron_chestplate", List.of(new Веер("golden_chestplate", 30.0F)), "Железная и золотая броня", "Броня как у настоящего воина! Золотая, правда, больше для красоты.", "Боря научится носить железную и золотую броню."), броня("б3", 3, "diamond_chestplate", List.of(), "Алмазная броня", "Крепкая и красивая! Мобам теперь придётся очень постараться, чтобы Боре было больно.", "Боря научится носить алмазную броню."), броня("б4", 4, "netherite_chestplate", List.of(), "Незеритовая броня", "Самая прочная броня на свете! Сам Боря такую никогда не скрафтит. Только если ты подаришь.", "Боря научится носить незеритовую броню."), new Узел("лук", 2, 2, "bow", false, -1, -1, 0.0F, 13.0F, List.of(), 32, (String)null, "Лук", "Врага можно бить издалека и не подходить близко! Для Бори это просто мечта.", "Боря научится стрелять из лука."), new Узел("скелеты", 2, 3, "skeleton", true, 0, 0, 0.0F, 13.0F, List.of(), 32, (String)null, "Скелеты", "Скелеты целятся всю ночь, а попасть не могут. Боре их даже немного жалко.", "Боря научится уворачиваться от стрел."), new Узел("крипер", 2, 4, "creeper", true, 0, 0, 0.0F, 13.0F, List.of(), 32, (String)null, "Крипер", "Крипера Боря всё ещё боится. Зато придумал свою собственную технику, как победить его и не взорваться! Ну, или подсмотрел у кое-кого.", "Боря научится побеждать криперов."), new Узел("размах", 3, 2, "sword_sweep", false, 0, 0, -11.0F, 13.0F, List.of(), 32, "м1", "Размашистый удар", "Зачем бить по одному, если можно всех сразу? Зомби, которые пришли толпой, сильно пожалеют!", "Боря научится бить с размаху, задевая всех мобов рядом."), new Узел("щит", 3, 3, "shield", false, 0, 0, 0.0F, 13.0F, List.of(), 32, (String)null, "Щит", "Стрелы и удары зомби теперь достаются щиту! А Боря за ним цел и невредим.", "Боря научится закрываться щитом."), new Узел("прыжок", 3, 4, "sword_jump", false, 0, 0, 0.0F, 13.0F, List.of(), 48, (String)null, "Удар в прыжке", "Секретная техника Бори! Подпрыгнуть, замахнуться и ударить сверху. Только никому не рассказывай!", "Боря научится бить в прыжке. Такой удар сильнее обычного."));
@@ -162,7 +162,7 @@ public class FightScreen extends Screen {
    private static final int ПЕРЕНОС = 190;
 
    private static ResourceLocation т(String имя) {
-      return (ResourceLocation)КАРТИНКИ.computeIfAbsent(имя, (и) -> McFriend.id("textures/gui/skills/fight/" + и + ".png"));
+      return (ResourceLocation)КАРТИНКИ.computeIfAbsent(имя, (и) -> McFriendFabric.id("textures/gui/skills/fight/" + и + ".png"));
    }
 
    private static Узел меч(String id, int ст, String значок, List<Веер> веер, String имя, String шутка, String даёт) {
@@ -655,29 +655,29 @@ public class FightScreen extends Screen {
    }
 
    private void звукиОткрытия(double t) {
-      раз(this.былоОткр, "уголки", (double)0.0F, t, () -> з(SoundEvents.VAULT_OPEN_SHUTTER, (double)0.25F, (double)1.0F));
-      раз(this.былоОткр, "табличка", (double)250.0F, t, () -> з(SoundEvents.ITEM_PICKUP, 0.15, 0.8));
+      раз(this.былоОткр, "уголки", 0.0D, t, () -> з(SoundEvents.VAULT_OPEN_SHUTTER, 0.25D, 1.0D));
+      раз(this.былоОткр, "табличка", 250.0D, t, () -> з(SoundEvents.ITEM_PICKUP, 0.15D, 0.8D));
 
-      for(int i = 0; i < 5; ++i) {
-         раз(this.былоОткр, "кружки" + i, (double)420.0F + (double)i * (double)80.0F, t, () -> з(SoundEvents.ITEM_PICKUP, 0.05, (double)1.0F + 0.1 * (double)i));
+      for (int i = 0; i < 5; ++i) {
+         final int индекс = i;
+         раз(this.былоОткр, "кружки" + i, 420.0D + i * 80.0D, t, () -> з(SoundEvents.ITEM_PICKUP, 0.05D, 1.0D + 0.1D * индекс));
       }
-
    }
 
    private void звукиОтпирания(double тз) {
       Отпир о = this.отпир;
       if (о.с > 0) {
-         раз(о.было, "тряска", (double)0.0F, тз, () -> з((SoundEvent)SoundEvents.ARMOR_EQUIP_CHAIN.value(), (double)0.25F, разброс(0.05)));
-         раз(о.было, "поломка", (double)450.0F, тз, () -> з(SoundEvents.ITEM_BREAK, (double)0.25F, 0.9));
-         раз(о.было, "цепь", (double)530.0F, тз, () -> з(SoundEvents.VAULT_OPEN_SHUTTER, (double)0.25F, (double)1.0F));
+         раз(о.было, "тряска", 0.0D, тз, () -> з(SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.25D, разброс(0.05D)));
+         раз(о.было, "поломка", 450.0D, тз, () -> з(SoundEvents.ITEM_BREAK, 0.25D, 0.9D));
+         раз(о.было, "цепь", 530.0D, тз, () -> з(SoundEvents.VAULT_OPEN_SHUTTER, 0.25D, 1.0D));
       }
 
-      for(int j = 0; j < о.ломаются.size(); ++j) {
-         Ломается л = (Ломается)о.ломаются.get(j);
-         раз(о.было, "узел-тряска" + j, л.t(), тз, () -> з((SoundEvent)SoundEvents.ARMOR_EQUIP_CHAIN.value(), (double)0.125F, (double)1.25F));
-         раз(о.было, "узел-ломка" + j, л.t() + (double)250.0F, тз, () -> з(SoundEvents.ITEM_BREAK, 0.15, 1.15 + 0.1 * (double)j));
+      for (int j = 0; j < о.ломаются.size(); ++j) {
+         final int индекс = j;
+         Ломается л = о.ломаются.get(j);
+         раз(о.было, "узел-тряска" + j, л.t(), тз, () -> з(SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.125D, 1.25D));
+         раз(о.было, "узел-ломка" + j, л.t() + 250.0D, тз, () -> з(SoundEvents.ITEM_BREAK, 0.15D, 1.15D + 0.1D * индекс));
       }
-
    }
 
    private void звукиВзятия(double т) {
@@ -1228,7 +1228,7 @@ public class FightScreen extends Screen {
 
    private ResourceLocation кольцо(Узел n, int рост, boolean белое) {
       int var10000 = n.ст();
-      return McFriend.id("skills/fight/ring_" + var10000 + "_" + рост + (белое ? "_white" : (this.вид(n) == Вид.ЕСТЬ ? "" : "_dark")));
+      return McFriendFabric.id("skills/fight/ring_" + var10000 + "_" + рост + (белое ? "_white" : (this.вид(n) == Вид.ЕСТЬ ? "" : "_dark")));
    }
 
    private void предмет(GuiGraphics g, String имя, boolean объём, int поле, float рукX, float рукY, double x, double y, double мас, double угол, boolean тёмный, double тень, double a) {

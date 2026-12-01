@@ -31,7 +31,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
@@ -82,7 +82,7 @@ public final class ПроверкаДеревня {
          } else {
             Pair<BlockPos, Holder<Structure>> нашлось = мир.getChunkSource().getGenerator().findNearestMapStructure(мир, какие, new BlockPos(4650, 64, -3100), 100, false);
             if (нашлось == null) {
-               McFriend.LOGGER.info("ПРОВЕРКА | деревни у поля голода не нашлось");
+               McFriendFabric.LOGGER.info("ПРОВЕРКА | деревни у поля голода не нашлось");
                return null;
             } else {
                BlockPos ц = (BlockPos)нашлось.getFirst();
@@ -105,19 +105,19 @@ public final class ПроверкаДеревня {
                }
 
                if (лучший == null) {
-                  McFriend.LOGGER.info("ПРОВЕРКА | в деревне у {} нет сундука в доме", ц.toShortString());
+                  McFriendFabric.LOGGER.info("ПРОВЕРКА | в деревне у {} нет сундука в доме", ц.toShortString());
                   return null;
                } else {
                   BlockPos ты = суша(мир, лучший, 13, лучший.getY(), 2);
                   if (ты == null) {
-                     McFriend.LOGGER.info("ПРОВЕРКА | у сундука деревни {} нет места тебе", лучший.toShortString());
+                     McFriendFabric.LOGGER.info("ПРОВЕРКА | у сундука деревни {} нет места тебе", лучший.toShortString());
                      return null;
                   } else {
                      BlockPos боря = суша(мир, ты, 2, ты.getY(), 1);
                      BlockPos далеко = суша(мир, боря == null ? ты : боря, 72, ты.getY(), 12);
                      Деревня д = new Деревня(лучший, ты, смотреть(ты, лучший), боря == null ? ты : боря, далеко);
                      НАЙДЕНО.put(мир.dimension(), д);
-                     McFriend.LOGGER.info("ПРОВЕРКА | деревня у поля голода: начало {}, сундук {}, ты {}, Боря {}, далеко {}", new Object[]{ц.toShortString(), лучший.toShortString(), ты.toShortString(), д.боря().toShortString(), далеко == null ? "нет" : далеко.toShortString()});
+                     McFriendFabric.LOGGER.info("ПРОВЕРКА | деревня у поля голода: начало {}, сундук {}, ты {}, Боря {}, далеко {}", new Object[]{ц.toShortString(), лучший.toShortString(), ты.toShortString(), д.боря().toShortString(), далеко == null ? "нет" : далеко.toShortString()});
                      return д;
                   }
                }
@@ -297,7 +297,7 @@ public final class ПроверкаДеревня {
          }
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | у сундука деревни {} негде поставить твой сундук", д.сундук().toShortString());
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | у сундука деревни {} негде поставить твой сундук", д.сундук().toShortString());
    }
 
    private static BlockPos домДалеко(ServerLevel мир, Деревня д) {

@@ -15,7 +15,7 @@ import net.minecraft.world.Container;
 
 
 import java.util.Map;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
@@ -91,7 +91,7 @@ final class ДомЖителя {
    static void кТебе(BoryaEntity who) {
       Player ты = who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)-1.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
       if (ты != null && (double)who.distanceTo(ты) > (double)32.0F && Teleport.поближе(who, ты)) {
-         McFriend.LOGGER.info("Боря: в деревне злой, а ты далеко — к тебе, незаметно");
+         McFriendFabric.LOGGER.info("Боря: в деревне злой, а ты далеко — к тебе, незаметно");
       }
 
    }

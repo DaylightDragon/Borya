@@ -31,7 +31,7 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.HashSet;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.perception.Weather;
@@ -143,7 +143,7 @@ public final class BoryaBed {
       this.где = изголовье.immutable();
       this.назначена = true;
       this.новуюСказать = false;
-      McFriend.LOGGER.info("Боря: моя кровать — {} (назначили)", this.где.toShortString());
+      McFriendFabric.LOGGER.info("Боря: моя кровать — {} (назначили)", this.где.toShortString());
       записать(who, "моя кровать", "назначили");
    }
 
@@ -174,7 +174,7 @@ public final class BoryaBed {
                   this.назначена = false;
                   this.новуюСказать = true;
                   this.новуюС = мир.getGameTime();
-                  McFriend.LOGGER.info("Боря: моя кровать — {} (твоя вторая в доме)", новая.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: моя кровать — {} (твоя вторая в доме)", новая.toShortString());
                   записать(who, "моя кровать", "вторая в доме");
                }
             }
@@ -240,7 +240,7 @@ public final class BoryaBed {
    }
 
    private void потерял(BoryaEntity who, String событие, String почему) {
-      McFriend.LOGGER.info("Боря: кровать {} больше не моя — {}", this.где.toShortString(), почему);
+      McFriendFabric.LOGGER.info("Боря: кровать {} больше не моя — {}", this.где.toShortString(), почему);
       if (событие != null) {
          записать(who, событие, почему);
       }
@@ -332,7 +332,7 @@ public final class BoryaBed {
       long ночь = мир.getDayTime() / 24000L;
       if (ночь != this.ночьВорчал) {
          this.ночьВорчал = ночь;
-         McFriend.LOGGER.info("Боря: в моей кровати {} — ворчу, лягу в другую", кто);
+         McFriendFabric.LOGGER.info("Боря: в моей кровати {} — ворчу, лягу в другую", кто);
          записать(who, "ты лёг в мою кровать", кто);
       }
    }
@@ -456,7 +456,7 @@ public final class BoryaBed {
             }
          }
 
-         McFriend.LOGGER.info("Боря: снял кровать {} — несу под навес в {}", голова.toShortString(), куда.toShortString());
+         McFriendFabric.LOGGER.info("Боря: снял кровать {} — несу под навес в {}", голова.toShortString(), куда.toShortString());
       }
    }
 
@@ -468,12 +468,12 @@ public final class BoryaBed {
       this.несуВ = null;
       this.несуСмотрит = null;
       изРук(who);
-      McFriend.LOGGER.info("Боря: поставил кровать {} — {}", голова.toShortString(), как);
+      McFriendFabric.LOGGER.info("Боря: поставил кровать {} — {}", голова.toShortString(), как);
       записать(who, "перенёс кровать", как);
    }
 
    public void мокну(BoryaEntity who, String почему) {
-      McFriend.LOGGER.info("Боря: сплю под дождём — {}", почему);
+      McFriendFabric.LOGGER.info("Боря: сплю под дождём — {}", почему);
       записать(who, "сплю под дождём", почему);
    }
 
@@ -507,10 +507,10 @@ public final class BoryaBed {
             изРук(who);
             ItemStack осталось = who.stow(new ItemStack(this.несу));
             if (осталось.isEmpty()) {
-               McFriend.LOGGER.info("Боря: кровать поставить негде — убрал в мешок, поставлю, как найду место ({})", почему);
+               McFriendFabric.LOGGER.info("Боря: кровать поставить негде — убрал в мешок, поставлю, как найду место ({})", почему);
             } else {
                who.spawnAtLocation(осталось);
-               McFriend.LOGGER.info("Боря: кровать поставить негде, мешок полон — бросил под ноги ({})", почему);
+               McFriendFabric.LOGGER.info("Боря: кровать поставить негде, мешок полон — бросил под ноги ({})", почему);
             }
 
             this.несу = null;

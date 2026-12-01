@@ -34,7 +34,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.item.КиркаХозяйки;
 import net.donila.friend.meter.Tiredness;
@@ -168,7 +168,7 @@ public final class Добывает implements Task {
 
                if (!MineProgress.первоеКопаниеМожно()) {
                   if (who.tickCount % 200 == 0) {
-                     McFriend.LOGGER.info("Боря: добыча — первый раз жду, пока ты не вернёшься в игру из окна шахты");
+                     McFriendFabric.LOGGER.info("Боря: добыча — первый раз жду, пока ты не вернёшься в игру из окна шахты");
                   }
 
                   return false;
@@ -253,7 +253,7 @@ public final class Добывает implements Task {
                   Remark.сказать(who, Lines.ШАХТА_УСТАЛ, (Object)null);
                }
 
-               McFriend.LOGGER.info("Боря: добыча — устал посреди жилы, бросаю");
+               McFriendFabric.LOGGER.info("Боря: добыча — устал посреди жилы, бросаю");
                var6.бросить(мир, "устал");
                this.кончил = true;
                return;
@@ -261,21 +261,21 @@ public final class Добывает implements Task {
 
             жила.безТебя = сам ? 0 : (Кирка.ты(мир, who, (double)24.0F) == null ? жила.безТебя + 1 : 0);
             if (жила.безТебя > 600) {
-               McFriend.LOGGER.info("Боря: добыча — ты дальше {} бл, без тебя копаю уже 30 с, хватит; осталось блоков {}", 24, var6.осталось(мир));
+               McFriendFabric.LOGGER.info("Боря: добыча — ты дальше {} бл, без тебя копаю уже 30 с, хватит; осталось блоков {}", 24, var6.осталось(мир));
                var6.бросить(мир, "ты ушёл, 30 секунд");
                this.кончил = true;
                return;
             }
 
             if (жила.блоки.stream().anyMatch((б) -> who.подЗемлёй().тыЛомалЖилу(б))) {
-               McFriend.LOGGER.info("Боря: добыча — ты ломаешь эту жилу, ухожу");
+               McFriendFabric.LOGGER.info("Боря: добыча — ты ломаешь эту жилу, ухожу");
                var6.бросить(мир, "ты её ломаешь");
                this.кончил = true;
                return;
             }
 
             if (!Кирка.естьЧем(who, жила.руда())) {
-               McFriend.LOGGER.info("Боря: добыча — кирки нет, жилу бросаю");
+               McFriendFabric.LOGGER.info("Боря: добыча — кирки нет, жилу бросаю");
                var6.бросить(мир, "кирки нет");
                this.кончил = true;
                return;
@@ -295,7 +295,7 @@ public final class Добывает implements Task {
                this.послалКуда = null;
                this.бью = null;
                if (this.цель == null) {
-                  McFriend.LOGGER.info("Боря: добыча — жила кончилась, добыл блоков {}", жила.добыто);
+                  McFriendFabric.LOGGER.info("Боря: добыча — жила кончилась, добыл блоков {}", жила.добыто);
                   var6.докопал(мир);
                   this.кончил = true;
                   return;
@@ -320,7 +320,7 @@ public final class Добывает implements Task {
          }
 
          if (this.место != null && who.blockPosition().equals(this.пешкомНетОткуда) && this.пешкомНет.contains(this.место.asLong())) {
-            McFriend.LOGGER.info("Боря: добыча — к месту поближе {} у {} пешком отсюда не дойти (уже искал), бью отсюда", this.место.toShortString(), б.toShortString());
+            McFriendFabric.LOGGER.info("Боря: добыча — к месту поближе {} у {} пешком отсюда не дойти (уже искал), бью отсюда", this.место.toShortString(), б.toShortString());
             this.сРуки = б.immutable();
          } else {
             достаёт = this.место == null || !Кирка.близко(who, this.место, б) || тут.equals(this.место);
@@ -341,7 +341,7 @@ public final class Добывает implements Task {
                this.кЦелиС = who.tickCount;
                if (Burrow.выкопать(who, мир, this.заслон, this)) {
                   ++this.помех;
-                  McFriend.LOGGER.info("Боря: добыча — руду {} с моей стороны закрывал блок {}: выбил его ({} из {})", new Object[]{б.toShortString(), this.заслон.toShortString(), this.помех, 4});
+                  McFriendFabric.LOGGER.info("Боря: добыча — руду {} с моей стороны закрывал блок {}: выбил его ({} из {})", new Object[]{б.toShortString(), this.заслон.toShortString(), this.помех, 4});
                   this.заслон = null;
                   this.место = null;
                   this.строя = false;
@@ -368,7 +368,7 @@ public final class Добывает implements Task {
                   this.место = null;
                   this.строя = false;
                   this.местоДля = null;
-                  McFriend.LOGGER.info("Боря: добыча — руду {} закрывал блок {}: выкопал его ({} из {})", new Object[]{б.toShortString(), помеха.toShortString(), this.помех, 4});
+                  McFriendFabric.LOGGER.info("Боря: добыча — руду {} закрывал блок {}: выкопал его ({} из {})", new Object[]{б.toShortString(), помеха.toShortString(), this.помех, 4});
                }
 
                return;
@@ -386,7 +386,7 @@ public final class Добывает implements Task {
          }
 
          if (who.tickCount - this.кЦелиС > 240) {
-            McFriend.LOGGER.info("Боря: добыча — до {} не добраться за {} с, этот блок пока не трогаю", б.toShortString(), 12);
+            McFriendFabric.LOGGER.info("Боря: добыча — до {} не добраться за {} с, этот блок пока не трогаю", б.toShortString(), 12);
             к.недостать(мир, б);
             this.цель = null;
          } else {
@@ -403,7 +403,7 @@ public final class Добывает implements Task {
                   }
 
                   if (!who.getRoute().reached() && who.onGround() && отсюда) {
-                     McFriend.LOGGER.info("Боря: добыча — к месту вплотную {} у {} не пройти ({}), бью отсюда", new Object[]{this.место.toShortString(), б.toShortString(), who.getRoute().why()});
+                     McFriendFabric.LOGGER.info("Боря: добыча — к месту вплотную {} у {} не пройти ({}), бью отсюда", new Object[]{this.место.toShortString(), б.toShortString(), who.getRoute().why()});
                      this.сРуки = б.immutable();
                      return;
                   }
@@ -411,7 +411,7 @@ public final class Добывает implements Task {
             }
 
             if (!this.строя && this.пешкомПослан && this.место != null && this.место.equals(this.послалКуда) && this.trip >= 0 && who.trip() != this.trip && !who.ищетДорогу() && who.onGround() && отсюда && !тут.equals(this.место)) {
-               McFriend.LOGGER.info("Боря: добыча — к месту поближе {} у {} пешком не дойти ({}), бью отсюда", new Object[]{this.место.toShortString(), б.toShortString(), who.getRoute().why()});
+               McFriendFabric.LOGGER.info("Боря: добыча — к месту поближе {} у {} пешком не дойти ({}), бью отсюда", new Object[]{this.место.toShortString(), б.toShortString(), who.getRoute().why()});
                if (!who.blockPosition().equals(this.пешкомНетОткуда)) {
                   this.пешкомНет.clear();
                   this.пешкомНетОткуда = who.blockPosition().immutable();
@@ -421,7 +421,7 @@ public final class Добывает implements Task {
                this.сРуки = б.immutable();
                this.trip = -1;
             } else if (!this.строя && this.смен >= 2 && отсюда && who.onGround()) {
-               McFriend.LOGGER.info("Боря: добыча — к {} подходил то пешком, то с копанием ({} смены): не мечусь, бью отсюда; я в {}", new Object[]{б.toShortString(), this.смен, who.blockPosition().toShortString()});
+               McFriendFabric.LOGGER.info("Боря: добыча — к {} подходил то пешком, то с копанием ({} смены): не мечусь, бью отсюда; я в {}", new Object[]{б.toShortString(), this.смен, who.blockPosition().toShortString()});
                if (this.trip >= 0 && who.trip() == this.trip) {
                   who.stop();
                }
@@ -432,7 +432,7 @@ public final class Добывает implements Task {
                BlockPos куда = this.место;
                if (куда == null || !куда.equals(this.послалКуда) || this.trip < 0 || who.trip() != this.trip || who.цельХода() == null || !this.строя && this.пешкомПослан != отсюда) {
                   if (this.строя && this.место != null && this.место.equals(this.послалКуда) && this.trip >= 0 && who.trip() != this.trip && !who.ищетДорогу() && who.onGround() && !тут.equals(this.место)) {
-                     McFriend.LOGGER.info("Боря: добыча — к точке {} у {} ходок не довёл ({}), беру другую", new Object[]{this.место.toShortString(), б.toShortString(), who.getRoute().why()});
+                     McFriendFabric.LOGGER.info("Боря: добыча — к точке {} у {} ходок не довёл ({}), беру другую", new Object[]{this.место.toShortString(), б.toShortString(), who.getRoute().why()});
                      к.плохоеМесто(this.место);
                      this.место = null;
                      this.строя = false;
@@ -452,12 +452,12 @@ public final class Добывает implements Task {
                            this.место = Кирка.гдеСтроить(мир, who, б);
                            this.строя = this.место != null;
                            if (this.строя) {
-                              McFriend.LOGGER.info("Боря: добыча — готового места у {} нет: строю к точке {}, я в {}, блоков {}", new Object[]{б.toShortString(), this.место.toShortString(), who.blockPosition().toShortString(), Burrow.блоков(who)});
+                              McFriendFabric.LOGGER.info("Боря: добыча — готового места у {} нет: строю к точке {}, я в {}, блоков {}", new Object[]{б.toShortString(), this.место.toShortString(), who.blockPosition().toShortString(), Burrow.блоков(who)});
                            }
                         }
 
                         if (this.место == null && Кирка.местоУЛавы(мир, who, б)) {
-                           McFriend.LOGGER.info("Боря: добыча — у {} встать можно только ближе трёх клеток к лаве: не беру, мимо; я в {}", б.toShortString(), who.blockPosition().toShortString());
+                           McFriendFabric.LOGGER.info("Боря: добыча — у {} встать можно только ближе трёх клеток к лаве: не беру, мимо; я в {}", б.toShortString(), who.blockPosition().toShortString());
                            к.уЛавы(мир, б);
                            this.цель = null;
                         } else {
@@ -478,7 +478,7 @@ public final class Добывает implements Task {
                                     this.trip = -1;
                                  }
 
-                                 McFriend.LOGGER.info("Боря: добыча — к {} ни встать, ни построить, а с моей стороны её закрывает {}: выбиваю его, я в {}", new Object[]{б.toShortString(), закрывает.toShortString(), who.blockPosition().toShortString()});
+                                 McFriendFabric.LOGGER.info("Боря: добыча — к {} ни встать, ни построить, а с моей стороны её закрывает {}: выбиваю его, я в {}", new Object[]{б.toShortString(), закрывает.toShortString(), who.blockPosition().toShortString()});
                                  this.заслон = закрывает;
                                  this.кЦелиС = who.tickCount;
                                  return;
@@ -486,7 +486,7 @@ public final class Добывает implements Task {
                            }
 
                            if (this.место == null) {
-                              McFriend.LOGGER.info("Боря: добыча — к {} ни встать, ни построить ({}): пока откладываю", б.toShortString(), who.естьЧемСтроить() ? "точки рядом нет" : "строить нечем");
+                              McFriendFabric.LOGGER.info("Боря: добыча — к {} ни встать, ни построить ({}): пока откладываю", б.toShortString(), who.естьЧемСтроить() ? "точки рядом нет" : "строить нечем");
                               к.отложить(б);
                               this.цель = null;
                            } else if (тут.equals(this.место) && who.onGround()) {
@@ -570,14 +570,14 @@ public final class Добывает implements Task {
       } else {
          if (б.equals(who.blockPosition().below())) {
             if (!Кирка.можноПодСобой(мир, б)) {
-               McFriend.LOGGER.info("Боря: добыча — руда {} под ногами, а под ней лава или пусто: не бью, пока стою на ней", б.toShortString());
+               McFriendFabric.LOGGER.info("Боря: добыча — руда {} под ногами, а под ней лава или пусто: не бью, пока стою на ней", б.toShortString());
                к.отложить(б);
                this.цель = null;
                return;
             }
 
             if (!б.equals(this.бью)) {
-               McFriend.LOGGER.info("Боря: добыча — руда {} под ногами: бью под собой, опущусь на её место; я в {}", б.toShortString(), who.blockPosition().toShortString());
+               McFriendFabric.LOGGER.info("Боря: добыча — руда {} под ногами: бью под собой, опущусь на её место; я в {}", б.toShortString(), who.blockPosition().toShortString());
             }
          }
 
@@ -625,7 +625,7 @@ public final class Добывает implements Task {
 
                   мир.sendParticles(ParticleTypes.HAPPY_VILLAGER, середина.x, середина.y, середина.z, 14, 0.45, 0.45, 0.45, (double)0.0F);
                   ++двойных;
-                  McFriend.LOGGER.info("Боря: удача {} — двойная добыча в {}", удача, б.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: удача {} — двойная добыча в {}", удача, б.toShortString());
                }
 
                мир.destroyBlock(б, true, who);
@@ -633,7 +633,7 @@ public final class Добывает implements Task {
                ++жила.добыто;
                if (к.сам() && who.свояШахта().пол(б)) {
                   к.полВыбит.add(б.immutable());
-                  McFriend.LOGGER.info("Боря: добыча — руда {} была полом моего хода: выбил, пол починю, когда кончу жилу", б.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: добыча — руда {} была полом моего хода: выбил, пол починю, когда кончу жилу", б.toShortString());
                }
 
                if (кирка.isDamageableItem()) {
@@ -652,7 +652,7 @@ public final class Добывает implements Task {
                }
 
                int уровень = MineProgress.добавитьОпыт(вес(жила.какая));
-               McFriend.LOGGER.info("Боря: добыча — выкопал {} в {} за {} тиков (как ты: {}), +{} опыта ({} из {}{}), кирка: {}, {}, стоял в {} бл", new Object[]{жила.какая.метка, б.toShortString(), who.tickCount - this.бьюС, (int)Math.ceil(тиков), вес(жила.какая), MineProgress.опыт(), MineProgress.нужноОпыта(), уровень > 0 ? ", уровень " + уровень : "", кирка.isEmpty() ? "сломалась" : кирка.getMaxDamage() - кирка.getDamageValue() + " осталось", КиркаХозяйки.она(кирка) ? "хозяйки" : (кирка.isEmpty() ? "-" : BuiltInRegistries.ITEM.getKey(кирка.getItem()).getPath()), String.format(Locale.ROOT, "%.1f", стоялВ = Math.sqrt((new AABB(б)).distanceToSqr(who.getEyePosition())))});
+               McFriendFabric.LOGGER.info("Боря: добыча — выкопал {} в {} за {} тиков (как ты: {}), +{} опыта ({} из {}{}), кирка: {}, {}, стоял в {} бл", new Object[]{жила.какая.метка, б.toShortString(), who.tickCount - this.бьюС, (int)Math.ceil(тиков), вес(жила.какая), MineProgress.опыт(), MineProgress.нужноОпыта(), уровень > 0 ? ", уровень " + уровень : "", кирка.isEmpty() ? "сломалась" : кирка.getMaxDamage() - кирка.getDamageValue() + " осталось", КиркаХозяйки.она(кирка) ? "хозяйки" : (кирка.isEmpty() ? "-" : BuiltInRegistries.ITEM.getKey(кирка.getItem()).getPath()), String.format(Locale.ROOT, "%.1f", стоялВ = Math.sqrt((new AABB(б)).distanceToSqr(who.getEyePosition())))});
                if (к.сам()) {
                   СамВШахту.вСчётПохода(who, б, жила.какая);
                } else {

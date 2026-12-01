@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.Container;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
 public final class ОкноБори extends AbstractContainerMenu {
@@ -66,7 +66,7 @@ public final class ОкноБори extends AbstractContainerMenu {
    }
 
    static {
-      ТИП = (MenuType)Registry.register(BuiltInRegistries.MENU, McFriend.id("borya_window"), new MenuType(ОкноБори::new, FeatureFlags.VANILLA_SET));
+      ТИП = (MenuType)Registry.register(BuiltInRegistries.MENU, McFriendFabric.id("borya_window"), new MenuType(ОкноБори::new, FeatureFlags.VANILLA_SET));
       БРОНЯ = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
    }
 

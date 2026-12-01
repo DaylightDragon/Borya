@@ -7,7 +7,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -59,7 +59,7 @@ public final class ПроситсяВШахту implements Task {
       this.сказатьДо = -1;
       this.заСпинуВ = -1073741824;
       this.делает = who.шахта().ждётОтвета() ? "ждёт ответа" : "идёт к тебе";
-      McFriend.LOGGER.info("Боря: ты в шахте без кнопки — {}", who.шахта().ждётОтвета() ? "жду ответа: «Пошли» или «Нет»" : "иду к тебе, попрошусь с тобой");
+      McFriendFabric.LOGGER.info("Боря: ты в шахте без кнопки — {}", who.шахта().ждётОтвета() ? "жду ответа: «Пошли» или «Нет»" : "иду к тебе, попрошусь с тобой");
    }
 
    public void tick(BoryaEntity who) {
@@ -114,7 +114,7 @@ public final class ПроситсяВШахту implements Task {
                boolean сказал = Remark.сказать(who, Lines.ШАХТА_ПРОСИТСЯ, this);
                if (сказал || who.tickCount >= this.сказатьДо) {
                   who.шахта().попросился();
-                  McFriend.LOGGER.info("Боря: {} — прошусь с тобой в шахту{}, жду ответа колесом", недойти && до > (double)4.0F ? "не дойти до тебя, прошу отсюда" : "подошёл", сказал ? "" : " (фразу сказать не вышло)");
+                  McFriendFabric.LOGGER.info("Боря: {} — прошусь с тобой в шахту{}, жду ответа колесом", недойти && до > (double)4.0F ? "не дойти до тебя, прошу отсюда" : "подошёл", сказал ? "" : " (фразу сказать не вышло)");
                }
 
             }
@@ -152,7 +152,7 @@ public final class ПроситсяВШахту implements Task {
       Task кто = who.tasks().вытесняет();
       if (who.шахта().просится() && (кто instanceof Foe || кто instanceof Fight || кто instanceof Fear || кто instanceof Boom || кто instanceof Faint || кто instanceof Fallen || кто instanceof Тушится || кто instanceof Ashore || кто instanceof Замурован)) {
          who.шахта().проситьСнова();
-         McFriend.LOGGER.info("Боря: просился с тобой — перебили ({}), потом попрошусь снова", кто.name());
+         McFriendFabric.LOGGER.info("Боря: просился с тобой — перебили ({}), потом попрошусь снова", кто.name());
       }
 
       this.ты = null;

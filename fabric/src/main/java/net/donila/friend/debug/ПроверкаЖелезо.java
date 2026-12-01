@@ -28,7 +28,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
@@ -57,7 +57,7 @@ final class ПроверкаЖелезо {
 
             Files.delete(файл);
          } catch (IOException e) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | железо: навыки не вернул", e);
+            McFriendFabric.LOGGER.warn("ПРОВЕРКА | железо: навыки не вернул", e);
          }
 
          int x = ДОМ.getX();
@@ -99,7 +99,7 @@ final class ПроверкаЖелезо {
       try {
          Files.write(файлНавыков(с.мир), открыл);
       } catch (IOException e) {
-         McFriend.LOGGER.warn("ПРОВЕРКА | железо: список навыков не записал", e);
+         McFriendFabric.LOGGER.warn("ПРОВЕРКА | железо: список навыков не записал", e);
       }
 
       return с;
@@ -117,7 +117,7 @@ final class ПроверкаЖелезо {
       for(ItemStack s : вещи) {
          ItemStack остаток = б.stow(s);
          if (!остаток.isEmpty()) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | железо: в инвентарь не влезло {}", остаток);
+            McFriendFabric.LOGGER.warn("ПРОВЕРКА | железо: в инвентарь не влезло {}", остаток);
          }
       }
 

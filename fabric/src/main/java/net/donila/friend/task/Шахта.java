@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 import java.util.Locale;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
@@ -115,12 +115,12 @@ public final class Шахта {
             this.позвал(who);
             who.flip("ходить за мной", true);
             Remark.сказать(who, Lines.ШАХТА_ПОШЛИ, (Object)null);
-            McFriend.LOGGER.info("Боря: колесо — «Пошли»: иду с тобой в шахту, кнопка заперта, пока оба не выйдем");
+            McFriendFabric.LOGGER.info("Боря: колесо — «Пошли»: иду с тобой в шахту, кнопка заперта, пока оба не выйдем");
          } else {
             this.непроситьДо = сейчас + 6000L;
             this.ждатьДо = сейчас + 600L;
             Remark.сказать(who, Lines.ШАХТА_НЕ_ВЗЯЛ, (Object)null);
-            McFriend.LOGGER.info("Боря: колесо — «Нет»: поднимаюсь, жду у входа; 5 минут не прошусь");
+            McFriendFabric.LOGGER.info("Боря: колесо — «Нет»: поднимаюсь, жду у входа; 5 минут не прошусь");
          }
       }
    }
@@ -143,7 +143,7 @@ public final class Шахта {
          this.ждётОтвета = false;
          this.непроситьДо = сейчас + 6000L;
          this.ждатьДо = сейчас + 600L;
-         McFriend.LOGGER.info("Боря: просился — {}: как «Нет», {}; поднимаюсь, жду у входа; 5 минут не прошусь", почему, как);
+         McFriendFabric.LOGGER.info("Боря: просился — {}: как «Нет», {}; поднимаюсь, жду у входа; 5 минут не прошусь", почему, как);
       }
    }
 
@@ -161,7 +161,7 @@ public final class Шахта {
             who.скажуКогдаПодойдёшь((ResourceLocation)null, (Player)null, 0L);
          }
 
-         McFriend.LOGGER.info("Боря: ты позвал «Иди за мной», а ты уже под землёй — иду к тебе, кнопка заперта, пока оба не выйдем");
+         McFriendFabric.LOGGER.info("Боря: ты позвал «Иди за мной», а ты уже под землёй — иду к тебе, кнопка заперта, пока оба не выйдем");
       }
    }
 
@@ -276,7 +276,7 @@ public final class Шахта {
                   this.подряд = 0;
                   this.вместе = false;
                   who.заМнойОтсюда(ты.blockPosition(), мир.getGameTime());
-                  McFriend.LOGGER.info("Боря: мы оба вышли из-под земли — «Иди за мной» снова можно выключить");
+                  McFriendFabric.LOGGER.info("Боря: мы оба вышли из-под земли — «Иди за мной» снова можно выключить");
                }
 
                return;
@@ -355,7 +355,7 @@ public final class Шахта {
       this.вместе = true;
       this.встретитьДо = -1L;
       this.прыгнутьДо = -1L;
-      McFriend.LOGGER.info("Боря: ты спустился под землю с «Иди за мной», {} — иду с тобой, кнопка заперта, пока оба не выйдем", ты.blockPosition().toShortString());
+      McFriendFabric.LOGGER.info("Боря: ты спустился под землю с «Иди за мной», {} — иду с тобой, кнопка заперта, пока оба не выйдем", ты.blockPosition().toShortString());
    }
 
    private void спустился(BoryaEntity who, ServerLevel мир, Player ты) {
@@ -380,12 +380,12 @@ public final class Шахта {
          if (свободен && даль <= (double)32.0F && !who.isSleeping() && !who.вОбмороке() && !Tiredness.безСил(who) && !who.злится() && сейчас >= this.непроситьДо) {
             this.просится = true;
             this.ждётОтвета = false;
-            McFriend.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навык шахты есть, кнопки нет: спускаюсь к тебе, попрошусь с тобой", ты.blockPosition().toShortString(), String.format(Locale.ROOT, "%.0f", даль));
+            McFriendFabric.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навык шахты есть, кнопки нет: спускаюсь к тебе, попрошусь с тобой", ты.blockPosition().toShortString(), String.format(Locale.ROOT, "%.0f", даль));
          } else {
-            McFriend.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навык шахты есть, кнопки нет: без тебя не иду, жду у входа {}", new Object[]{ты.blockPosition().toShortString(), String.format(Locale.ROOT, "%.0f", даль), this.вход == null ? "?" : this.вход.toShortString()});
+            McFriendFabric.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навык шахты есть, кнопки нет: без тебя не иду, жду у входа {}", new Object[]{ты.blockPosition().toShortString(), String.format(Locale.ROOT, "%.0f", даль), this.вход == null ? "?" : this.вход.toShortString()});
          }
       } else {
-         McFriend.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навыка шахты нет, не лезу: {}", new Object[]{ты.blockPosition().toShortString(), String.format(Locale.ROOT, "%.0f", даль), домЕсть ? "домой" : "жду у входа " + (this.вход == null ? "?" : this.вход.toShortString())});
+         McFriendFabric.LOGGER.info("Боря: ты спустился под землю, {}, ты в {} бл — навыка шахты нет, не лезу: {}", new Object[]{ты.blockPosition().toShortString(), String.format(Locale.ROOT, "%.0f", даль), домЕсть ? "домой" : "жду у входа " + (this.вход == null ? "?" : this.вход.toShortString())});
          if (даль <= (double)64.0F && сейчас - this.оповестилВ >= 1200L) {
             this.оповестилВ = сейчас;
             ты.displayClientMessage(Component.translatable(Wood.отдастКогдаВылезешь(who) ? "mcfriend.follow.mine.wood" : "mcfriend.follow.mine"), false);
@@ -408,10 +408,10 @@ public final class Шахта {
          this.просится = false;
          this.ждётОтвета = false;
          this.непроситьДо = сейчас + 6000L;
-         McFriend.LOGGER.info("Боря: просился, а ты вышел, не ответив — как «Нет»; 5 минут не прошусь");
+         McFriendFabric.LOGGER.info("Боря: просился, а ты вышел, не ответив — как «Нет»; 5 минут не прошусь");
       }
 
-      McFriend.LOGGER.info("Боря: ты вышел из-под земли, {}, был внизу {} с, ты в {} бл", new Object[]{ты.blockPosition().toShortString(), пробыл / 20L, String.format(Locale.ROOT, "%.0f", ты.distanceTo(who))});
+      McFriendFabric.LOGGER.info("Боря: ты вышел из-под земли, {}, был внизу {} с, ты в {} бл", new Object[]{ты.blockPosition().toShortString(), пробыл / 20L, String.format(Locale.ROOT, "%.0f", ты.distanceTo(who))});
       if (пробыл >= 600L) {
          this.встретитьДо = сейчас + 24000L;
          if (who.дрова() == null && !who.голод().ждалБы(who, сейчас)) {

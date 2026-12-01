@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.drop.Toss;
@@ -397,7 +397,7 @@ public final class Words {
       return eating((run) -> {
          ItemStack same = alike(run.who.bag(), run.gift());
          if (same.isEmpty()) {
-            McFriend.LOGGER.info("Боря: «съесть ту вещь» — {}", run.gift().isEmpty() ? "а вещи и не давали; иду дальше" : "«" + run.gift().getHoverName().getString() + "» в мешке нет; иду дальше");
+            McFriendFabric.LOGGER.info("Боря: «съесть ту вещь» — {}", run.gift().isEmpty() ? "а вещи и не давали; иду дальше" : "«" + run.gift().getHoverName().getString() + "» в мешке нет; иду дальше");
          }
 
          return same;
@@ -408,11 +408,11 @@ public final class Words {
       return instant((run) -> {
          ItemStack gift = run.gift();
          if (gift.isEmpty()) {
-            McFriend.LOGGER.info("Боря: «вернуть ту вещь» — а вещи и не давали; иду дальше");
+            McFriendFabric.LOGGER.info("Боря: «вернуть ту вещь» — а вещи и не давали; иду дальше");
          } else {
             ItemStack back = Toss.take(run.who.bag(), gift, gift.getCount());
             if (back.isEmpty()) {
-               McFriend.LOGGER.info("Боря: «вернуть ту вещь» — {} в мешке нет; иду дальше", gift.getHoverName().getString());
+               McFriendFabric.LOGGER.info("Боря: «вернуть ту вещь» — {} в мешке нет; иду дальше", gift.getHoverName().getString());
             } else {
                Player to = run.giver() != null ? run.giver() : run.player;
                if (to != null) {
@@ -420,7 +420,7 @@ public final class Words {
                }
 
                Toss.toss(run.who, back, to == null ? null : to.position().add((double)0.0F, (double)0.5F, (double)0.0F));
-               McFriend.LOGGER.info("Боря: вернул {} {}", Toss.name(back), to == null ? "просто наземь" : "человеку " + to.getName().getString());
+               McFriendFabric.LOGGER.info("Боря: вернул {} {}", Toss.name(back), to == null ? "просто наземь" : "человеку " + to.getName().getString());
             }
          }
       });
@@ -442,7 +442,7 @@ public final class Words {
       return instant(run -> {
          Player to = run.player != null ? run.player : nearest(run.who, 64.0D);
          if (to == null) {
-            McFriend.LOGGER.info("Боря: «отдать игроку» — а игрока рядом нет; иду дальше");
+            McFriendFabric.LOGGER.info("Боря: «отдать игроку» — а игрока рядом нет; иду дальше");
             return;
          }
 
@@ -450,7 +450,7 @@ public final class Words {
          Container bag = run.who.bag();
          ItemStack pick = pickOut(bag, fits, modest);
          if (pick.isEmpty()) {
-            McFriend.LOGGER.info("Боря: «отдать игроку» — {} в мешке нет; иду дальше", rule);
+            McFriendFabric.LOGGER.info("Боря: «отдать игроку» — {} в мешке нет; иду дальше", rule);
             return;
          }
 
@@ -462,13 +462,13 @@ public final class Words {
 
          ItemStack out = Toss.take(bag, pick, want);
          if (out.isEmpty()) {
-            McFriend.LOGGER.info("Боря: «отдать игроку» — просил себя отдать {} шт., а отдавать нечего; иду дальше", want);
+            McFriendFabric.LOGGER.info("Боря: «отдать игроку» — просил себя отдать {} шт., а отдавать нечего; иду дальше", want);
             return;
          }
 
          run.who.eyes().оглянуться(to.getEyePosition(), 30);
          Toss.toss(run.who, out, to.position().add(0.0D, 0.5D, 0.0D));
-         McFriend.LOGGER.info("Боря: отдал {} человеку {}", Toss.name(out), to.getName().getString());
+         McFriendFabric.LOGGER.info("Боря: отдал {} человеку {}", Toss.name(out), to.getName().getString());
       });
    }
 
@@ -605,7 +605,7 @@ public final class Words {
 
                run.who.усталость().поел(run.who);
                run.who.level().playSound((Player)null, run.who.getX(), run.who.getY(), run.who.getZ(), SoundEvents.PLAYER_BURP, SoundSource.NEUTRAL, 0.4F, 1.0F);
-               McFriend.LOGGER.info("Боря: съел {} — сытости прибыло {}", name, String.format("%.1f", gives));
+               McFriendFabric.LOGGER.info("Боря: съел {} — сытости прибыло {}", name, String.format("%.1f", gives));
                this.undress(run);
                return Step.DONE;
             }

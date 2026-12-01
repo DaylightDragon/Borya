@@ -20,7 +20,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.Cut;
 import net.donila.friend.move.Moves;
@@ -89,10 +89,10 @@ public class Frame extends Item {
                try {
                   Cut.Done done = Cut.write(player.level(), box[0], box[1], pair[0], pair[1], body, tool, name);
                   say(player, String.format("записано: %s · %d блоков из %d клеток", done.name(), done.blocks(), done.cells()));
-                  McFriend.LOGGER.info("Рамка: записан срез {} — {} блоков, коробка {} клеток, начало {}, цель {}", new Object[]{done.name(), done.blocks(), done.cells(), pair[0].toShortString(), pair[1].toShortString()});
+                  McFriendFabric.LOGGER.info("Рамка: записан срез {} — {} блоков, коробка {} клеток, начало {}, цель {}", new Object[]{done.name(), done.blocks(), done.cells(), pair[0].toShortString(), pair[1].toShortString()});
                } catch (IOException problem) {
                   say(player, "не записалось: " + problem.getMessage());
-                  McFriend.LOGGER.warn("Рамка: не записалось", problem);
+                  McFriendFabric.LOGGER.warn("Рамка: не записалось", problem);
                }
 
             } else {

@@ -16,7 +16,7 @@ import net.minecraft.world.Container;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
@@ -186,7 +186,7 @@ public final class РудаВСундук implements Task {
       this.сундуков = 1;
       this.положено = 0;
       if (!this.кончил) {
-         McFriend.LOGGER.info("Боря: дома — несу руду в сундук {}: {}", this.сундук.toShortString(), нести(who));
+         McFriendFabric.LOGGER.info("Боря: дома — несу руду в сундук {}: {}", this.сундук.toShortString(), нести(who));
       }
 
    }
@@ -212,7 +212,7 @@ public final class РудаВСундук implements Task {
                   }
 
                   if (var9 - this.с > 1200L) {
-                     McFriend.LOGGER.info("Боря: дома — до сундука {} с рудой не дошёл", this.сундук.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: дома — до сундука {} с рудой не дошёл", this.сундук.toShortString());
                      this.кончил = true;
                      return;
                   }
@@ -236,7 +236,7 @@ public final class РудаВСундук implements Task {
                   Container ящик = Box.at(мир, this.сундук);
                   int n = ящик == null ? 0 : положить(who, ящик);
                   this.положено += n;
-                  McFriend.LOGGER.info("Боря: дома — положил руду в сундук {}: {} шт.", this.сундук.toShortString(), n);
+                  McFriendFabric.LOGGER.info("Боря: дома — положил руду в сундук {}: {} шт.", this.сундук.toShortString(), n);
                   who.swing(InteractionHand.MAIN_HAND);
                   this.шаг = 2;
                   this.паузаДо = var9 + 10L;

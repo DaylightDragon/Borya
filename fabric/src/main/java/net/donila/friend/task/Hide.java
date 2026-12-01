@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 import java.util.Locale;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.perception.Weather;
@@ -108,7 +108,7 @@ public final class Hide implements Task {
             this.неДошёл(who, "ноги не взяли цель");
          } else {
             this.trip = who.trip();
-            McFriend.LOGGER.info("Боря: иду в укрытие — {} ({})", this.место.словами(), this.место.где().toShortString());
+            McFriendFabric.LOGGER.info("Боря: иду в укрытие — {} ({})", this.место.словами(), this.место.где().toShortString());
          }
       }
    }
@@ -121,7 +121,7 @@ public final class Hide implements Task {
             }
 
             this.кончил = true;
-            McFriend.LOGGER.info("Боря: дождь кончился — в укрытие не бегу");
+            McFriendFabric.LOGGER.info("Боря: дождь кончился — в укрытие не бегу");
          } else if (дошёл(who, this.место.где())) {
             if (this.идёт(who)) {
                who.stop();
@@ -153,12 +153,12 @@ public final class Hide implements Task {
       who.укрытие().спрятался(this.место.где());
       who.оДожде().спрятался(who, this.место.вид());
       who.diary().write(who.level().getGameTime(), "спрятался от дождя", this.место.вид().слово, "", 1, "укрыться", who.погода().сейчас().что().слово);
-      McFriend.LOGGER.info("Боря: спрятался от дождя — {}", this.место.вид().слово);
+      McFriendFabric.LOGGER.info("Боря: спрятался от дождя — {}", this.место.вид().слово);
    }
 
    private void неДошёл(BoryaEntity who, String почему) {
       this.кончил = true;
-      McFriend.LOGGER.info("Боря: до укрытия не дошёл — {}", почему);
+      McFriendFabric.LOGGER.info("Боря: до укрытия не дошёл — {}", почему);
       who.укрытие().неудача(who, this.место.где());
    }
 

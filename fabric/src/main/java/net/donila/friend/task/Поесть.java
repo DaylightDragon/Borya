@@ -48,7 +48,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -229,7 +229,7 @@ public final class Поесть implements Task {
                return false;
             } else {
                this.ближеС = сейчас;
-               McFriend.LOGGER.info("Боря: голоден — {} с не ближе к тебе ({} бл), под землёй: переношусь к тебе", 15L, String.format(Locale.ROOT, "%.0f", d));
+               McFriendFabric.LOGGER.info("Боря: голоден — {} с не ближе к тебе ({} бл), под землёй: переношусь к тебе", 15L, String.format(Locale.ROOT, "%.0f", d));
                return true;
             }
          } else {
@@ -369,7 +369,7 @@ public final class Поесть implements Task {
          if (!вМешке.isEmpty()) {
             this.благодарить = true;
             this.начатьЕсть(who, вМешке);
-            McFriend.LOGGER.info("Боря: ем, что ты дал на «дашь откусить?» — {}", вМешке.getHoverName().getString());
+            McFriendFabric.LOGGER.info("Боря: ем, что ты дал на «дашь откусить?» — {}", вМешке.getHoverName().getString());
          } else {
             Remark.сказать(who, Lines.ЕДА_СПАСИБО, (Object)null);
             this.кончил = true;
@@ -416,7 +416,7 @@ public final class Поесть implements Task {
                   this.чужойС = мир.getGameTime();
                   this.сказалЧужой = false;
                   this.ухожу(who);
-                  McFriend.LOGGER.info("Боря: голоден, еды нигде нет — иду в дом жителя к сундуку {}{}", this.сундук.toShortString(), this.чужой.твой() ? " (сундук поставил игрок)" : "");
+                  McFriendFabric.LOGGER.info("Боря: голоден, еды нигде нет — иду в дом жителя к сундуку {}{}", this.сундук.toShortString(), this.чужой.твой() ? " (сундук поставил игрок)" : "");
                   break;
                case 9:
                   this.шаг = Шаг.НАВЕРХ;
@@ -425,7 +425,7 @@ public final class Поесть implements Task {
                   this.кончил = true;
             }
 
-            McFriend.LOGGER.info("Боря: голоден, сытость {} — {}", String.format(Locale.ROOT, "%.1f", сыт), this.doing());
+            McFriendFabric.LOGGER.info("Боря: голоден, сытость {} — {}", String.format(Locale.ROOT, "%.1f", сыт), this.doing());
          } else {
             this.начатьЕсть(who, своё);
          }
@@ -453,7 +453,7 @@ public final class Поесть implements Task {
             }
 
             if (who.найдиЕды() != null && who.найдиЕдыПозвал() && this.шаг != Шаг.ОТДАЁТ && this.шаг != Шаг.ЕСТ) {
-               McFriend.LOGGER.info("Боря: «Найди еды» — ты позвал, бросаю «{}», несу тебе, что добыл", this.doing());
+               McFriendFabric.LOGGER.info("Боря: «Найди еды» — ты позвал, бросаю «{}», несу тебе, что добыл", this.doing());
                if (this.trip >= 0 && who.trip() == this.trip) {
                   who.stop();
                }
@@ -512,7 +512,7 @@ public final class Поесть implements Task {
          ItemStack своё = выбрать(who, сытость(who));
          if (!своё.isEmpty()) {
             this.кБрошеннойШёл = false;
-            McFriend.LOGGER.info("Боря: голоден, искал еду — поднял, что ты кинул: ем {}", своё.getHoverName().getString());
+            McFriendFabric.LOGGER.info("Боря: голоден, искал еду — поднял, что ты кинул: ем {}", своё.getHoverName().getString());
             this.начатьЕсть(who, своё);
             return true;
          }
@@ -538,7 +538,7 @@ public final class Поесть implements Task {
          return false;
       } else {
          if (!this.кБрошеннойШёл) {
-            McFriend.LOGGER.info("Боря: голоден, ищу еду — ты кинул {}, беру", вещь.getItem().getHoverName().getString());
+            McFriendFabric.LOGGER.info("Боря: голоден, ищу еду — ты кинул {}, беру", вещь.getItem().getHoverName().getString());
          }
 
          this.кБрошеннойШёл = true;
@@ -572,11 +572,11 @@ public final class Поесть implements Task {
       if (!who.switched("ходить за мной")) {
          return false;
       } else if (сейчас - this.чужойС > 600L) {
-         McFriend.LOGGER.info("Боря: в доме жителя уже 30 с — бросаю, к тебе");
+         McFriendFabric.LOGGER.info("Боря: в доме жителя уже 30 с — бросаю, к тебе");
          this.кончил = true;
          return true;
       } else if (ДомЖителя.злыеРядом(мир, who.position())) {
-         McFriend.LOGGER.info("Боря: в деревне злой — бросаю поход за едой, к тебе");
+         McFriendFabric.LOGGER.info("Боря: в деревне злой — бросаю поход за едой, к тебе");
          ДомЖителя.кТебе(who);
          this.кончил = true;
          return true;
@@ -596,7 +596,7 @@ public final class Поесть implements Task {
 
       if (this.уходилСКнопки && who.switched("ходить за мной")) {
          who.заМнойОтсюда((BlockPos)null, 0L);
-         McFriend.LOGGER.info("Боря: с «Иди за мной» ходил есть — полминуты стоянки считаю заново");
+         McFriendFabric.LOGGER.info("Боря: с «Иди за мной» ходил есть — полминуты стоянки считаю заново");
       }
 
       this.уходилСКнопки = false;
@@ -969,7 +969,7 @@ public final class Поесть implements Task {
 
             who.усталость().поел(who);
             who.level().playSound((Player)null, who.getX(), who.getY(), who.getZ(), SoundEvents.PLAYER_BURP, SoundSource.NEUTRAL, 0.4F, 1.0F);
-            McFriend.LOGGER.info("Боря: съел {} — сытости прибыло {}, теперь {}", new Object[]{имя, String.format(Locale.ROOT, "%.1f", даёт), String.format(Locale.ROOT, "%.1f", сытость(who))});
+            McFriendFabric.LOGGER.info("Боря: съел {} — сытости прибыло {}, теперь {}", new Object[]{имя, String.format(Locale.ROOT, "%.1f", даёт), String.format(Locale.ROOT, "%.1f", сытость(who))});
             this.снять(who);
             this.поел(who);
          }
@@ -1074,11 +1074,11 @@ public final class Поесть implements Task {
             this.паузаДо = сейчас + 10L;
          } else {
             if (this.чужой != null && сейчас - this.шагС > 300L) {
-               McFriend.LOGGER.info("Боря: голоден — до сундука в доме жителя {} не дошёл за 15 с, 5 минут к нему не иду", this.сундук.toShortString());
+               McFriendFabric.LOGGER.info("Боря: голоден — до сундука в доме жителя {} не дошёл за 15 с, 5 минут к нему не иду", this.сундук.toShortString());
                this.чужиеНедостать.put(this.сундук.asLong(), сейчас + 6000L);
                this.кончил = true;
             } else if (сейчас - this.шагС > 1200L) {
-               McFriend.LOGGER.info("Боря: голоден — до сундука {} не дошёл", this.сундук.toShortString());
+               McFriendFabric.LOGGER.info("Боря: голоден — до сундука {} не дошёл", this.сундук.toShortString());
                this.кончил = true;
             }
 
@@ -1136,7 +1136,7 @@ public final class Поесть implements Task {
          }
 
          ящик.setChanged();
-         McFriend.LOGGER.info("Боря: голоден — взял из сундука {} шт. еды, в кармане на {} сытости", взял, String.format(Locale.ROOT, "%.1f", запас(who)));
+         McFriendFabric.LOGGER.info("Боря: голоден — взял из сундука {} шт. еды, в кармане на {} сытости", взял, String.format(Locale.ROOT, "%.1f", запас(who)));
       }
    }
 
@@ -1177,7 +1177,7 @@ public final class Поесть implements Task {
       } else {
          boolean да = загон(мир, a.blockPosition());
          this.загоны.put(a.getUUID(), new Загон(да, a.blockPosition(), сейчас + 600L));
-         McFriend.LOGGER.info("Боря: голоден — {} {}: {}", new Object[]{a.getName().getString(), a.blockPosition().toShortString(), да ? "в загоне, не трогаю" : "не в загоне"});
+         McFriendFabric.LOGGER.info("Боря: голоден — {} {}: {}", new Object[]{a.getName().getString(), a.blockPosition().toShortString(), да ? "в загоне, не трогаю" : "не в загоне"});
          return да;
       }
    }
@@ -1258,7 +1258,7 @@ public final class Поесть implements Task {
          this.кончил = true;
       } else if (!з.isAlive()) {
          if (з.getLastHurtByMob() == who) {
-            McFriend.LOGGER.info("Боря: голоден — добыл {}", з.getName().getString());
+            McFriendFabric.LOGGER.info("Боря: голоден — добыл {}", з.getName().getString());
             Remark.сказать(who, Lines.ЕДА_ДОБЫЛ, this.охотаЧья);
             this.ближеК = Double.MAX_VALUE;
             this.ближеВ = сейчас;
@@ -1275,7 +1275,7 @@ public final class Поесть implements Task {
 
          }
       } else if (сейчас - this.шагС > 600L) {
-         McFriend.LOGGER.info("Боря: голоден — {} не догнать, бросаю", з.getName().getString());
+         McFriendFabric.LOGGER.info("Боря: голоден — {} не догнать, бросаю", з.getName().getString());
          Remark.сказать(who, Lines.ЕДА_УБЕЖАЛ, (Object)null);
          this.просить(Lines.ЕДА_ОХОТА_НЕ_ВЫШЛА, сейчас + 600L);
          this.недостать.put(з.getUUID(), сейчас + 1200L);
@@ -1309,12 +1309,12 @@ public final class Поесть implements Task {
          this.trip = -1;
          if (this.уБерегаС < 0L) {
             this.уБерегаС = сейчас;
-            McFriend.LOGGER.info("Боря: голоден — {} {} в воде, с берега не достаю, смотрю пару секунд", з.getName().getString(), з.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: голоден — {} {} в воде, с берега не достаю, смотрю пару секунд", з.getName().getString(), з.blockPosition().toShortString());
          }
 
          if (сейчас - this.уБерегаС >= 40L) {
             this.уБерегаС = -1L;
-            McFriend.LOGGER.info("Боря: голоден — {} {} в воде, с берега не достать, бросаю, пока не выйдет на сушу", з.getName().getString(), з.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: голоден — {} {} в воде, с берега не достать, бросаю, пока не выйдет на сушу", з.getName().getString(), з.blockPosition().toShortString());
             this.вВоде.add(з.getUUID());
             Remark.сказать(who, Lines.ЕДА_ЗВЕРЬ_В_ВОДЕ, (Object)null);
             if (!this.охотаДальше(who, мир, сейчас)) {
@@ -1327,7 +1327,7 @@ public final class Поесть implements Task {
          if (this.trip >= 0 && who.trip() != this.trip) {
             this.trip = -1;
             if (з.isInWater()) {
-               McFriend.LOGGER.info("Боря: голоден — {} {} в воде, с берега не достать, бросаю, пока не выйдет на сушу", з.getName().getString(), з.blockPosition().toShortString());
+               McFriendFabric.LOGGER.info("Боря: голоден — {} {} в воде, с берега не достать, бросаю, пока не выйдет на сушу", з.getName().getString(), з.blockPosition().toShortString());
                this.вВоде.add(з.getUUID());
                Remark.сказать(who, Lines.ЕДА_ЗВЕРЬ_В_ВОДЕ, (Object)null);
                if (!this.охотаДальше(who, мир, сейчас)) {
@@ -1338,7 +1338,7 @@ public final class Поесть implements Task {
             }
 
             if (!ушёл && ++this.неДошёл >= 2) {
-               McFriend.LOGGER.info("Боря: голоден — до {} {} не дойти, бросаю", з.getName().getString(), там.toShortString());
+               McFriendFabric.LOGGER.info("Боря: голоден — до {} {} не дойти, бросаю", з.getName().getString(), там.toShortString());
                this.неДостать(who, з, сейчас);
                this.недостать.put(з.getUUID(), сейчас + 1200L);
                if (!this.охотаДальше(who, мир, сейчас)) {
@@ -1434,7 +1434,7 @@ public final class Поесть implements Task {
       List<ItemEntity> лежит = мир.getEntitiesOfClass(ItemEntity.class, (new AABB(BlockPos.containing(this.гдеУбил))).inflate((double)8.0F), (ex) -> ex.isAlive() && сОхоты(ex.getItem()));
       ServerPlayer забрал = this.ктоЗабрал(мир, лежит);
       if (забрал != null) {
-         McFriend.LOGGER.info("Боря: голоден — ты подобрал мою добычу, прошу назад");
+         McFriendFabric.LOGGER.info("Боря: голоден — ты подобрал мою добычу, прошу назад");
          who.bubble().оборвать(this.охотаЧья);
          who.неХочу("голод: охота");
          this.смотреть(who, (Object)null);
@@ -1451,7 +1451,7 @@ public final class Поесть implements Task {
 
          for(ItemEntity e : лежит) {
             if (e.isAlive() && e.isInWater() && !Pickup.достаёт(who, e) && (double)e.distanceTo(who) <= (double)4.0F && who.hasLineOfSight(e) && who.притянуть(e)) {
-               McFriend.LOGGER.info("Боря: голоден — добыча {} на воде в {} бл: притянул к себе", e.getItem().getHoverName().getString(), String.format(Locale.ROOT, "%.1f", e.distanceTo(who)));
+               McFriendFabric.LOGGER.info("Боря: голоден — добыча {} на воде в {} бл: притянул к себе", e.getItem().getHoverName().getString(), String.format(Locale.ROOT, "%.1f", e.distanceTo(who)));
                притянул = true;
             }
          }
@@ -1467,7 +1467,7 @@ public final class Поесть implements Task {
                this.ближеК = д;
                this.ближеВ = сейчас;
             } else if (сейчас - this.ближеВ > 100L) {
-               McFriend.LOGGER.info("Боря: голоден — к добыче {} не подойти 5 с, бросаю{}", ближайшее.blockPosition().toShortString(), ближайшее.isInWater() ? " (в воде)" : "");
+               McFriendFabric.LOGGER.info("Боря: голоден — к добыче {} не подойти 5 с, бросаю{}", ближайшее.blockPosition().toShortString(), ближайшее.isInWater() ? " (в воде)" : "");
                if (ближайшее.isInWater()) {
                   Remark.сказать(who, Lines.ЕДА_МЯСО_В_ВОДЕ, (Object)null);
                }
@@ -1539,14 +1539,14 @@ public final class Поесть implements Task {
       this.обходУгол = к.horizontalDistanceSqr() < (double)1.0F ? who.getRandom().nextDouble() * Math.PI * (double)2.0F : Math.atan2(к.z, к.x);
       this.обходТочка = 0;
       this.trip = -1;
-      McFriend.LOGGER.info("Боря: голоден — зверей в {} бл нет, обхожу округу {}", 64, this.обходТы != null ? "вокруг тебя" : "вокруг себя");
+      McFriendFabric.LOGGER.info("Боря: голоден — зверей в {} бл нет, обхожу округу {}", 64, this.обходТы != null ? "вокруг тебя" : "вокруг себя");
    }
 
    private void обходить(BoryaEntity who, ServerLevel мир, long сейчас) {
       if (!this.зверьПоПути(who, мир, сейчас, false)) {
          if (this.обходТочка >= 8) {
             who.голод().обошёл(сейчас);
-            McFriend.LOGGER.info("Боря: голоден — обошёл округу, зверей нет");
+            McFriendFabric.LOGGER.info("Боря: голоден — обошёл округу, зверей нет");
             this.просить(Lines.ЕДА_ОБОШЁЛ, сейчас + 600L);
             this.кончил = true;
          } else if (this.trip >= 0) {
@@ -1566,7 +1566,7 @@ public final class Поесть implements Task {
                }
 
                if (далеко || стоит) {
-                  McFriend.LOGGER.info("Боря: голоден — обход: к точке {} {}, дальше", this.обходТочка + 1, далеко ? "ушёл бы от тебя дальше 64" : "не подойти");
+                  McFriendFabric.LOGGER.info("Боря: голоден — обход: к точке {} {}, дальше", this.обходТочка + 1, далеко ? "ушёл бы от тебя дальше 64" : "не подойти");
                }
 
                this.trip = -1;
@@ -1587,10 +1587,10 @@ public final class Поесть implements Task {
             }
 
             if (куда == null) {
-               McFriend.LOGGER.info("Боря: голоден — обход: точка {} из {} в воде, в лаве или не загружена, дальше", this.обходТочка + 1, 8);
+               McFriendFabric.LOGGER.info("Боря: голоден — обход: точка {} из {} в воде, в лаве или не загружена, дальше", this.обходТочка + 1, 8);
                ++this.обходТочка;
             } else {
-               McFriend.LOGGER.info("Боря: голоден — обход: точка {} из {}, {}", new Object[]{this.обходТочка + 1, 8, куда.toShortString()});
+               McFriendFabric.LOGGER.info("Боря: голоден — обход: точка {} из {}, {}", new Object[]{this.обходТочка + 1, 8, куда.toShortString()});
                who.hurry(false);
                who.вплавь(false);
                who.строить(false);
@@ -1652,7 +1652,7 @@ public final class Поесть implements Task {
          if (з == null) {
             return false;
          } else {
-            McFriend.LOGGER.info("Боря: голоден — по пути нашёл {} {}, охочусь", з.getName().getString(), з.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: голоден — по пути нашёл {} {}, охочусь", з.getName().getString(), з.blockPosition().toShortString());
             if (who.hasLineOfSight(з)) {
                Remark.сказать(who, Lines.ЕДА_ЗАМЕТИЛ, (Object)null);
             }
@@ -1690,7 +1690,7 @@ public final class Поесть implements Task {
       ServerPlayer ты = this.ты;
       if (ты != null && ты.isAlive() && ты.level() == мир && !ты.isSpectator()) {
          if (who.шахта().тыНедоступен()) {
-            McFriend.LOGGER.info("Боря: голоден — ты в шахте, вниз просить не иду");
+            McFriendFabric.LOGGER.info("Боря: голоден — ты в шахте, вниз просить не иду");
             who.голод().неЖдать();
             if (this.спросил) {
                who.голод().непросил();
@@ -1722,7 +1722,7 @@ public final class Поесть implements Task {
                }
 
                if (this.разом.size() > 1) {
-                  McFriend.LOGGER.info("Боря: голоден — ты кинул разом {} вещей: отвечаю на {}, прочее молча себе", this.разом.size(), ответ.что().getHoverName().getString());
+                  McFriendFabric.LOGGER.info("Боря: голоден — ты кинул разом {} вещей: отвечаю на {}, прочее молча себе", this.разом.size(), ответ.что().getHoverName().getString());
                }
 
                this.разом.clear();
@@ -1768,14 +1768,14 @@ public final class Поесть implements Task {
                         this.ждатьДо = сейчас + (long)(this.напомнил ? 30 : 10) * 20L;
                         who.голод().ждать(ты.getUUID());
                         who.голод().попросил(сейчас);
-                        McFriend.LOGGER.info("Боря: голоден — прошу у тебя еду ({}), жду ответа колесом", вид.getPath());
+                        McFriendFabric.LOGGER.info("Боря: голоден — прошу у тебя еду ({}), жду ответа колесом", вид.getPath());
                      }
                   }
                } else {
                   this.кончил = true;
                }
             } else if (who.погода().снаружиДождь() && !who.погода().вУкрытии()) {
-               McFriend.LOGGER.info("Боря: голоден — пошёл дождь, ждать ответа не стал, прячусь");
+               McFriendFabric.LOGGER.info("Боря: голоден — пошёл дождь, ждать ответа не стал, прячусь");
                who.голод().неЖдать();
                who.голод().непросил();
                this.кончил = true;
@@ -1784,12 +1784,12 @@ public final class Поесть implements Task {
                if (!нет && сейчас <= this.ждатьДо) {
                   this.ждать(who, мир, ты, сейчас);
                } else if (!нет && !this.напомнил && !this.своё) {
-                  McFriend.LOGGER.info("Боря: голоден — ты промолчал, напоминаю");
+                  McFriendFabric.LOGGER.info("Боря: голоден — ты промолчал, напоминаю");
                   this.напомнил = true;
                   this.спросил = false;
                   this.шагС = сейчас - 100L;
                } else {
-                  McFriend.LOGGER.info("Боря: голоден — ты {}", нет ? "ответил «Нет»" : "промолчал");
+                  McFriendFabric.LOGGER.info("Боря: голоден — ты {}", нет ? "ответил «Нет»" : "промолчал");
                   who.голод().неЖдать();
                   if (this.своё) {
                      Remark.сказать(who, Lines.ЕДА_МОЁ_НЕТ, (Object)null);
@@ -1904,7 +1904,7 @@ public final class Поесть implements Task {
    }
 
    private void дали(BoryaEntity who, ServerPlayer ты, ItemStack дали, long сейчас) {
-      McFriend.LOGGER.info("Боря: голоден — ты дал {}", дали.getHoverName().getString());
+      McFriendFabric.LOGGER.info("Боря: голоден — ты дал {}", дали.getHoverName().getString());
       if (можноИзРук(дали)) {
          ItemStack вМешке = вМешке(who, дали);
          if (!вМешке.isEmpty()) {
@@ -1933,7 +1933,7 @@ public final class Поесть implements Task {
          this.спросилВ = сейчас;
          this.ждатьДо = сейчас + 600L;
          who.голод().ждать(ты.getUUID());
-         McFriend.LOGGER.info("Боря: голоден — ты дал яблоко вместо еды: сберегу, жду обычную еду");
+         McFriendFabric.LOGGER.info("Боря: голоден — ты дал яблоко вместо еды: сберегу, жду обычную еду");
       }
    }
 
@@ -1986,7 +1986,7 @@ public final class Поесть implements Task {
                s.shrink(1);
                this.золотоВ = сейчас + 600L;
                Remark.сказать(who, Lines.ЕДА_ЗОЛОТО_СЪЕЛ, null);
-               McFriend.LOGGER.info("Боря: съел золотое яблоко от беды, здоровье {}", who.getHealth());
+               McFriendFabric.LOGGER.info("Боря: съел золотое яблоко от беды, здоровье {}", who.getHealth());
                return;
             }
          }
@@ -2008,7 +2008,7 @@ public final class Поесть implements Task {
                   this.отдалСвоюВ = сейчас + 6000L;
                   Remark.сказать(who, Lines.ЕДА_ОТДАЁТ_СВОЮ, null);
                   this.отложить(1, ты, сейчас);
-                  McFriend.LOGGER.info("Боря: у тебя полоска еды почти пустая — отдал своё");
+                  McFriendFabric.LOGGER.info("Боря: у тебя полоска еды почти пустая — отдал своё");
                   return;
                }
             }
@@ -2089,7 +2089,7 @@ public final class Поесть implements Task {
                this.приВстрече = false;
                this.ты = ты;
                this.план = План.ОТДАТЬ;
-               McFriend.LOGGER.info("Боря: «Найди еды» — ты ближе {} блоков, несу и отдаю", 60);
+               McFriendFabric.LOGGER.info("Боря: «Найди еды» — ты ближе {} блоков, несу и отдаю", 60);
                return true;
             } else {
                return false;
@@ -2137,7 +2137,7 @@ public final class Поесть implements Task {
             }
          }
       } else {
-         McFriend.LOGGER.info("Боря: «Найди еды» — тебя нет или ищу дольше 10 минут, бросаю");
+         McFriendFabric.LOGGER.info("Боря: «Найди еды» — тебя нет или ищу дольше 10 минут, бросаю");
          who.найдиЕды((UUID)null, 0L, false);
          this.приВстрече = false;
          return false;
@@ -2147,7 +2147,7 @@ public final class Поесть implements Task {
    private void наверх(BoryaEntity who, ServerLevel мир, long сейчас) {
       if (this.trip < 0 || who.trip() != this.trip) {
          if (WalkerEntity.выбрался(мир, who.blockPosition())) {
-            McFriend.LOGGER.info("Боря: голоден — выбрался наверх в {}, ищу еду отсюда", who.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: голоден — выбрался наверх в {}, ищу еду отсюда", who.blockPosition().toShortString());
             this.кончил = true;
          } else {
             if (this.trip < 0) {
@@ -2156,14 +2156,14 @@ public final class Поесть implements Task {
                who.строить(true);
                if (who.выбратьсяНаверх()) {
                   this.trip = who.trip();
-                  McFriend.LOGGER.info("Боря: голоден — под землёй ({}), за едой сперва наверх", who.blockPosition().toShortString());
+                  McFriendFabric.LOGGER.info("Боря: голоден — под землёй ({}), за едой сперва наверх", who.blockPosition().toShortString());
                   return;
                }
             }
 
             this.наверхНеДо = сейчас + 1200L;
             this.кончил = true;
-            McFriend.LOGGER.info("Боря: голоден — наверх не выбрался ({}), решаю, как было", who.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: голоден — наверх не выбрался ({}), решаю, как было", who.blockPosition().toShortString());
          }
       }
    }
@@ -2213,7 +2213,7 @@ public final class Поесть implements Task {
                }
 
                Remark.сказать(who, вид, (Object)null, метки);
-               McFriend.LOGGER.info("Боря: «Найди еды» — принёс тебе {} ({})", есть, вид.getPath());
+               McFriendFabric.LOGGER.info("Боря: «Найди еды» — принёс тебе {} ({})", есть, вид.getPath());
                if (есть > 0) {
                   this.отложить(-1, ты, сейчас);
                }
@@ -2231,11 +2231,11 @@ public final class Поесть implements Task {
             this.приВстрече = true;
             this.приВстречеДля = who.найдиЕдыС();
             this.кончил = true;
-            McFriend.LOGGER.info("Боря: «Найди еды» — ты дальше {} блоков, ношу с собой, отдам при встрече", 60);
+            McFriendFabric.LOGGER.info("Боря: «Найди еды» — ты дальше {} блоков, ношу с собой, отдам при встрече", 60);
          } else if (this.неБлиже(who, ты, сейчас) && Teleport.кТебеНетДороги(who, ты, "«Найди еды», несу тебе")) {
             this.ближеС = -1L;
          } else if (сейчас - this.отдатьС > 6000L) {
-            McFriend.LOGGER.info("Боря: «Найди еды» — до тебя не дойти, бросаю");
+            McFriendFabric.LOGGER.info("Боря: «Найди еды» — до тебя не дойти, бросаю");
             who.найдиЕды((UUID)null, 0L, false);
             this.кончил = true;
          } else {

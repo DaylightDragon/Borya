@@ -19,7 +19,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.entity.Появление;
@@ -88,7 +88,7 @@ public final class Wheel {
    }
 
    public static BoryaEntity ближний(ServerPlayer игрок) {
-      Stream<BoryaEntity> var10000 = игрок.serverLevel().getEntities(ModEntities.BORYA, (б) -> б.isAlive() && б.distanceToSqr(игрок) <= (double)16384.0F).stream();
+      Stream<? extends BoryaEntity> var10000 = игрок.serverLevel().getEntities(ModEntities.BORYA, (б) -> б.isAlive() && б.distanceToSqr(игрок) <= (double)16384.0F).stream();
       Objects.requireNonNull(игрок);
       return (BoryaEntity)var10000.min(Comparator.comparingDouble(игрок::distanceToSqr)).orElse(null);
    }
@@ -269,7 +269,7 @@ public final class Wheel {
       if (Wood.дождь(мир, боря)) {
          боря.свояШахта().послеДождя(игрок.getUUID(), мир.getGameTime());
          боря.ответить(Lines.САМ_В_ШАХТУ_ПОСЛЕ_ДОЖДЯ, игрок);
-         McFriend.LOGGER.info("Боря: колесо — «Сходи в шахту» в дождь: подожду и пойду сам, когда кончится");
+         McFriendFabric.LOGGER.info("Боря: колесо — «Сходи в шахту» в дождь: подожду и пойду сам, когда кончится");
          return true;
       } else {
          вШахтуПойти(боря, игрок.getUUID(), мир.getGameTime());
@@ -288,14 +288,14 @@ public final class Wheel {
       if (ш.есть()) {
          double до = Math.hypot((double)ш.вход().getX() + (double)0.5F - боря.getX(), (double)ш.вход().getZ() + (double)0.5F - боря.getZ());
          if (до > (double)200.0F) {
-            McFriend.LOGGER.info("Боря: своя шахта осталась далеко ({} бл, вход {}): выкопаю новую", (int)до, ш.вход().toShortString());
+            McFriendFabric.LOGGER.info("Боря: своя шахта осталась далеко ({} бл, вход {}): выкопаю новую", (int)до, ш.вход().toShortString());
             ш.забыть();
          }
       }
 
       int норма = СвояШахта.норма(MineProgress.уровень(), MineProgress.ПОСЛЕДНИЙ);
       ш.начать(чей, сейчас, норма, заМной);
-      McFriend.LOGGER.info("Боря: колесо — «Сходи в шахту»: норма {} блоков руды, своя шахта {}", норма, ш.есть() ? "есть" : "ещё не выкопана");
+      McFriendFabric.LOGGER.info("Боря: колесо — «Сходи в шахту»: норма {} блоков руды, своя шахта {}", норма, ш.есть() ? "есть" : "ещё не выкопана");
    }
 
    private static WheelShow.Ответ еды(BoryaEntity боря, String проводы, String ждёшь) {
@@ -336,24 +336,24 @@ public final class Wheel {
             return true;
          } else if (Foe.рядомОпасно(боря)) {
             боря.ответить(Lines.БОЙ_ОПАСНО, игрок, Foe.тонОтказа(боря));
-            McFriend.LOGGER.info("Боря: колесо — «Добудь дерева», а рядом злой: сейчас опасно");
+            McFriendFabric.LOGGER.info("Боря: колесо — «Добудь дерева», а рядом злой: сейчас опасно");
             return true;
          } else if (боря.злится()) {
             боря.злойОтказал(боря.обиделсяДо());
             боря.ворчать(боря.злитсяЗаСтену() ? Lines.ЗАМУРОВАН_ДРОВА_ЗЛЮСЬ : (боря.злитсяЗаДобычу() ? Lines.ДОБЫЧА_ДРОВА_ЗЛЮСЬ : (боря.злитсяЗаПечку() ? Lines.ПЕЧКА_ДРОВА_ЗЛЮСЬ : (боря.злитсяЗаВоду() ? Lines.ВОДА_ДРОВА_ЗЛЮСЬ : Lines.ДРОВА_ЗЛЮСЬ))), Set.of(), игрок);
-            McFriend.LOGGER.info("Боря: колесо — «Добудь дерева», а он злится: не пойду");
+            McFriendFabric.LOGGER.info("Боря: колесо — «Добудь дерева», а он злится: не пойду");
             return true;
          } else if (Tiredness.устал(боря)) {
             боря.ответить(Lines.ДРОВА_БЕЗ_СИЛ, игрок);
             боря.дроваОтказ("устал");
-            McFriend.LOGGER.info("Боря: колесо — «Добудь дерева», а сил нет: пока не отдохнёт, кнопка серая");
+            McFriendFabric.LOGGER.info("Боря: колесо — «Добудь дерева», а сил нет: пока не отдохнёт, кнопка серая");
             return true;
          } else {
             ServerLevel мир = игрок.serverLevel();
             if (Wood.дождь(мир, боря)) {
                боря.ответить(Lines.ДРОВА_ДОЖДЬ, игрок);
                боря.дроваОтказ("дождь");
-               McFriend.LOGGER.info("Боря: колесо — «Добудь дерева», а на улице дождь: до конца дождя кнопка серая");
+               McFriendFabric.LOGGER.info("Боря: колесо — «Добудь дерева», а на улице дождь: до конца дождя кнопка серая");
                return true;
             } else {
                boolean старыеВСундуке = р != null && р.шаг == Request.Шаг.ДОЛОЖИТЬ && р.вСундуке > 0;
@@ -378,7 +378,7 @@ public final class Wheel {
                   боря.ответить(Lines.ДРОВА_ИДУ, игрок);
                }
 
-               McFriend.LOGGER.info("Боря: колесо — «Добудь дерева»{}", выбрано > 0 ? " (" + выбрано + ")" : "");
+               McFriendFabric.LOGGER.info("Боря: колесо — «Добудь дерева»{}", выбрано > 0 ? " (" + выбрано + ")" : "");
                return true;
             }
          }
@@ -391,19 +391,19 @@ public final class Wheel {
       } else if (боря.злится()) {
          боря.злойОтказал(боря.обиделсяДо());
          боря.ворчать(боря.злитсяЗаСтену() ? Lines.НАЙДИ_ЗЛЮСЬ_СТЕНА : (боря.злитсяЗаДобычу() ? Lines.НАЙДИ_ЗЛЮСЬ_ДОБЫЧА : (боря.злитсяЗаПечку() ? Lines.НАЙДИ_ЗЛЮСЬ_ПЕЧКА : (боря.злитсяЗаВоду() ? Lines.НАЙДИ_ЗЛЮСЬ_ВОДА : Lines.НАЙДИ_ЗЛЮСЬ_УДАРЫ))), Set.of(), игрок);
-         McFriend.LOGGER.info("Боря: колесо — «Найди еды», а он злится: не пойду");
+         McFriendFabric.LOGGER.info("Боря: колесо — «Найди еды», а он злится: не пойду");
          return true;
       } else {
          ServerLevel мир = игрок.serverLevel();
          if (Wood.дождь(мир, боря)) {
             боря.ответить(Lines.НАЙДИ_ДОЖДЬ, игрок, Set.of("охота"));
             боря.едаОтказ("дождь");
-            McFriend.LOGGER.info("Боря: колесо — «Найди еды», а на улице дождь: не пойду, до конца дождя кнопка серая");
+            McFriendFabric.LOGGER.info("Боря: колесо — «Найди еды», а на улице дождь: не пойду, до конца дождя кнопка серая");
             return true;
          } else if (Tiredness.устал(боря)) {
             боря.ответить(Lines.НАЙДИ_УСТАЛ, игрок, Set.of("охота"));
             боря.едаОтказ("устал");
-            McFriend.LOGGER.info("Боря: колесо — «Найди еды», а сил нет: пока не отдохнёт, кнопка серая");
+            McFriendFabric.LOGGER.info("Боря: колесо — «Найди еды», а сил нет: пока не отдохнёт, кнопка серая");
             return true;
          } else {
             boolean заМной = боря.switched("ходить за мной");
@@ -413,7 +413,7 @@ public final class Wheel {
 
             боря.найдиЕды(игрок.getUUID(), мир.getGameTime(), заМной);
             боря.ответить(Lines.НАЙДИ_ИДУ, игрок, Set.of("охота"));
-            McFriend.LOGGER.info("Боря: колесо — «Найди еды»");
+            McFriendFabric.LOGGER.info("Боря: колесо — «Найди еды»");
             return true;
          }
       }
@@ -442,7 +442,7 @@ public final class Wheel {
                   if (боря.шахта().нельзяЗаТобой() && !OpenSkills.шахта()) {
                      боря.said().забыть(Lines.ШАХТА_НЕ_ПОЛЕЗУ);
                      боря.ворчать(Lines.ШАХТА_НЕ_ПОЛЕЗУ, Set.of(), игрок);
-                     McFriend.LOGGER.info("Боря: колесо — «Иди за мной», а ты в шахте и навыка шахты нет: не полезу");
+                     McFriendFabric.LOGGER.info("Боря: колесо — «Иди за мной», а ты в шахте и навыка шахты нет: не полезу");
                      return true;
                   }
 
@@ -451,7 +451,7 @@ public final class Wheel {
                      ResourceLocation злюсь = боря.злитсяЗаСтену() ? Lines.ЗАМУРОВАН_ЗЛЮСЬ : (боря.злитсяЗаДобычу() ? Lines.ДОБЫЧА_ЗЛЮСЬ : (боря.злитсяЗаПечку() ? Lines.ПЕЧКА_ЗЛЮСЬ : (боря.злитсяЗаВоду() ? Lines.ВОДА_ЗЛЮСЬ : Lines.ЗЛЮСЬ)));
                      боря.said().забыть(злюсь);
                      боря.ворчать(злюсь, Set.of(), игрок);
-                     McFriend.LOGGER.info("Боря: колесо — «Иди за мной», а он злится: не пойду");
+                     McFriendFabric.LOGGER.info("Боря: колесо — «Иди за мной», а он злится: не пойду");
                      return true;
                   }
 
@@ -459,7 +459,7 @@ public final class Wheel {
                      боря.усталость().отказалЗаМной(true);
                      боря.said().забыть(Lines.НЕ_ПОЙДУ);
                      Remark.сказать(боря, Lines.НЕ_ПОЙДУ, (Object)null);
-                     McFriend.LOGGER.info("Боря: колесо — «Иди за мной», а сил нет: не пойду, пока не отдохну");
+                     McFriendFabric.LOGGER.info("Боря: колесо — «Иди за мной», а сил нет: не пойду, пока не отдохну");
                      return true;
                   }
 
@@ -471,7 +471,7 @@ public final class Wheel {
                      }
 
                      боря.ответить(Lines.ИДУ_ЗА_ТОБОЙ, игрок);
-                     McFriend.LOGGER.info("Боря: колесо — «Иди за мной» посреди похода в шахту: поднимусь, отдам, что накопал, и пойду ({} из {})", поход.всего(), поход.норма);
+                     McFriendFabric.LOGGER.info("Боря: колесо — «Иди за мной» посреди похода в шахту: поднимусь, отдам, что накопал, и пойду ({} из {})", поход.всего(), поход.норма);
                      return true;
                   }
 
@@ -491,7 +491,7 @@ public final class Wheel {
 
                      боря.шахта().позвал(боря);
                      боря.ответить(Lines.ИДУ_ЗА_ТОБОЙ, игрок);
-                     McFriend.LOGGER.info("Боря: колесо — «Иди за мной» посреди дров: отдам, что успел, и пойду ({}/{})", р.нарублено, р.сколько);
+                     McFriendFabric.LOGGER.info("Боря: колесо — «Иди за мной» посреди дров: отдам, что успел, и пойду ({}/{})", р.нарублено, р.сколько);
                      return true;
                   }
 
@@ -499,7 +499,7 @@ public final class Wheel {
                      боря.найдиЕдыПозвать();
                      боря.шахта().позвал(боря);
                      боря.ответить(Lines.ИДУ_ЗА_ТОБОЙ, игрок);
-                     McFriend.LOGGER.info("Боря: колесо — «Иди за мной» посреди «Найди еды»: отдам, что добыл, и пойду");
+                     McFriendFabric.LOGGER.info("Боря: колесо — «Иди за мной» посреди «Найди еды»: отдам, что добыл, и пойду");
                      return true;
                   }
 
@@ -520,7 +520,7 @@ public final class Wheel {
                      боря.ответить(Lines.ДОМОЙ_ИДУ, игрок);
                   }
 
-                  McFriend.LOGGER.info("Боря: колесо — «Иди домой»");
+                  McFriendFabric.LOGGER.info("Боря: колесо — «Иди домой»");
                   break;
                case "не_ходи":
                   боря.flip("ходить за мной", false);
@@ -600,10 +600,10 @@ public final class Wheel {
                   return false;
             }
 
-            McFriend.LOGGER.info("Боря: колесо — «{}»", ответ.текст());
+            McFriendFabric.LOGGER.info("Боря: колесо — «{}»", ответ.текст());
             return true;
          } else {
-            McFriend.LOGGER.info("Боря: колесо — «{}» уже нельзя", выбор.id());
+            McFriendFabric.LOGGER.info("Боря: колесо — «{}» уже нельзя", выбор.id());
             return false;
          }
       }

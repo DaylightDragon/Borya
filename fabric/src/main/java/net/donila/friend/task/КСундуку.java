@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 final class КСундуку {
@@ -59,7 +59,7 @@ final class КСундуку {
             if (сейчас - this.шагС <= 1200L && this.неВышло < 3) {
                return Итог.ИДЁТ;
             } else {
-               McFriend.LOGGER.info("Боря: инвентарь — до сундука {} не дошёл", this.сундук.toShortString());
+               McFriendFabric.LOGGER.info("Боря: инвентарь — до сундука {} не дошёл", this.сундук.toShortString());
                return Итог.НЕ_ДОШЁЛ;
             }
          } else {
@@ -79,7 +79,7 @@ final class КСундуку {
             Container ящик = Box.at(мир, this.сундук);
             int n = ящик == null ? 0 : Лишнее.положить(who, ящик);
             this.положено += n;
-            McFriend.LOGGER.info("Боря: инвентарь — положил лишнее в сундук {}: {} шт., лишнего осталось мест {}", new Object[]{this.сундук.toShortString(), n, Лишнее.мест(who)});
+            McFriendFabric.LOGGER.info("Боря: инвентарь — положил лишнее в сундук {}: {} шт., лишнего осталось мест {}", new Object[]{this.сундук.toShortString(), n, Лишнее.мест(who)});
             who.swing(InteractionHand.MAIN_HAND);
             this.переложил = true;
             this.паузаДо = сейчас + 10L;

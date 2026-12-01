@@ -6,9 +6,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.core.BlockPos;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 public record BoxReport(boolean hasA, BlockPos a, boolean hasB, BlockPos b) implements CustomPacketPayload {
-   public static final CustomPacketPayload.Type<BoxReport> TYPE = new CustomPacketPayload.Type(McFriend.id("box"));
+   public static final CustomPacketPayload.Type<BoxReport> TYPE = new CustomPacketPayload.Type(McFriendFabric.id("box"));
    public static final StreamCodec<FriendlyByteBuf, BoxReport> CODEC = CustomPacketPayload.codec(BoxReport::write, BoxReport::read);
 
    public static BoxReport none() {

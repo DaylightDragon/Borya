@@ -21,7 +21,7 @@ import net.minecraft.world.Container;
 
 
 import com.mojang.datafixers.util.Pair;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.okno.ОкноБори;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 public final class BoryaBag extends AbstractContainerMenu {
@@ -149,7 +149,7 @@ public final class BoryaBag extends AbstractContainerMenu {
    }
 
    static {
-      ТИП = (MenuType)Registry.register(BuiltInRegistries.MENU, McFriend.id("borya_bag"), new MenuType(BoryaBag::new, FeatureFlags.VANILLA_SET));
+      ТИП = (MenuType)Registry.register(BuiltInRegistries.MENU, McFriendFabric.id("borya_bag"), new MenuType(BoryaBag::new, FeatureFlags.VANILLA_SET));
       БОРИНЫХ = 42 + МешокБори.ЗАПАСНЫЕ.length;
       СИЛУЭТ_БРОНИ = new ResourceLocation[]{InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS};
    }

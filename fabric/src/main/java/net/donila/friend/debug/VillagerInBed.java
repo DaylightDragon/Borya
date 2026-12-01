@@ -25,7 +25,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Comparator;
 import java.util.Objects;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 public final class VillagerInBed {
@@ -73,7 +73,7 @@ public final class VillagerInBed {
          мир.getPoiManager().take(тип -> тип.is(PoiTypes.HOME), (тип, где) -> где.equals(цельКровать), цельКровать, 1);
          житель.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(мир.dimension(), кровать));
          житель.startSleeping(кровать);
-         McFriend.LOGGER.info("Боря: /житель — житель лёг в {} {}", смотришь ? "кровать под прицелом" : "кровать Бори", кровать.toShortString());
+         McFriendFabric.LOGGER.info("Боря: /житель — житель лёг в {} {}", смотришь ? "кровать под прицелом" : "кровать Бори", кровать.toShortString());
          откуда.sendSuccess(() -> Component.literal(смотришь ? "Житель лёг в эту кровать." : "Житель лёг в кровать Бори. Ночью Боря придёт и прогонит его."), false);
          return 1;
       }

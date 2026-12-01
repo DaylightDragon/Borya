@@ -10,7 +10,7 @@ import net.minecraft.world.Container;
 
 import java.util.Set;
 import java.util.function.Predicate;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
@@ -147,14 +147,14 @@ final class ChestWords {
                   if (++this.walked <= 1200) {
                      return Step.RUNNING;
                   } else {
-                     McFriend.LOGGER.info("Боря: до сундука в {} не дойти", chest.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: до сундука в {} не дойти", chest.toShortString());
                      this.skip(run, chest);
                      return Step.RUNNING;
                   }
                } else {
                   BlockPos spot = ChestWords.where(who, level, chest);
                   if (spot == null) {
-                     McFriend.LOGGER.info("Боря: к сундуку в {} не подойти так, чтобы достать", chest.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: к сундуку в {} не подойти так, чтобы достать", chest.toShortString());
                      this.skip(run, chest);
                      return Step.RUNNING;
                   } else {
@@ -227,12 +227,12 @@ final class ChestWords {
                      int put = Box.moveOne(who.bag(), box, this.rule);
                      if (put > 0) {
                         who.swing(InteractionHand.MAIN_HAND);
-                        McFriend.LOGGER.info("Боря: убрал {} в сундук {}", put, this.chest.toShortString());
+                        McFriendFabric.LOGGER.info("Боря: убрал {} в сундук {}", put, this.chest.toShortString());
                         if (Box.has(who.bag(), this.rule)) {
                            break;
                         }
                      } else {
-                        McFriend.LOGGER.info("Боря: сундук {} полон", this.chest.toShortString());
+                        McFriendFabric.LOGGER.info("Боря: сундук {} полон", this.chest.toShortString());
                         Book.of(level).looked(this.chest, Set.of("полон"), level.getGameTime());
                      }
 

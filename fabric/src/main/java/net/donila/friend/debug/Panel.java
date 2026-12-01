@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.task.RainTalk;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -66,9 +66,9 @@ public final class Panel {
          }
 
          if (server == null) {
-            McFriend.LOGGER.warn("Отладочное окно: не нашлось свободного порта, пропускаю");
+            McFriendFabric.LOGGER.warn("Отладочное окно: не нашлось свободного порта, пропускаю");
          } else {
-            McFriend.LOGGER.info("Отладочное окно: {}", address());
+            McFriendFabric.LOGGER.info("Отладочное окно: {}", address());
             if (openBrowser) {
                open();
             }
@@ -92,7 +92,7 @@ public final class Panel {
             if (bare || Files.isExecutable(Path.of(browser))) {
                try {
                   (new ProcessBuilder(new String[]{browser, "--app=" + address(), "--window-size=780,920"})).start();
-                  McFriend.LOGGER.info("Отладочное окно: открыл отдельным окном");
+                  McFriendFabric.LOGGER.info("Отладочное окно: открыл отдельным окном");
                   return;
                } catch (Exception var7) {
                }
@@ -104,13 +104,13 @@ public final class Panel {
          Desktop desktop = Desktop.isDesktopSupported() ? Desktop.getDesktop() : null;
          if (desktop != null && desktop.isSupported(Action.BROWSE)) {
             desktop.browse(URI.create(address()));
-            McFriend.LOGGER.info("Отладочное окно: браузера для отдельного окна не нашлось, открыл вкладкой");
+            McFriendFabric.LOGGER.info("Отладочное окно: браузера для отдельного окна не нашлось, открыл вкладкой");
             return;
          }
       } catch (Throwable var6) {
       }
 
-      McFriend.LOGGER.info("Отладочное окно: открой сам — {}", address());
+      McFriendFabric.LOGGER.info("Отладочное окно: открой сам — {}", address());
    }
 
    public static void publish(int who, String json) {

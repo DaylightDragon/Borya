@@ -54,7 +54,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -378,7 +378,7 @@ public final class Wood implements Task {
          р.шаг = Request.Шаг.ИДТИ;
       }
 
-      McFriend.LOGGER.info("Боря: дрова — {} ({}/{})", new Object[]{р == null ? "?" : р.шаг, р == null ? 0 : р.нарублено, р == null ? 0 : р.сколько});
+      McFriendFabric.LOGGER.info("Боря: дрова — {} ({}/{})", new Object[]{р == null ? "?" : р.шаг, р == null ? 0 : р.нарублено, р == null ? 0 : р.сколько});
    }
 
    public void end(BoryaEntity who) {
@@ -481,7 +481,7 @@ public final class Wood implements Task {
                if (внизу != null) {
                   if (!this.сидит) {
                      this.сидит = true;
-                     McFriend.LOGGER.info("Боря: на столбе, внизу {} — сижу", внизу.getType().getDescription().getString());
+                     McFriendFabric.LOGGER.info("Боря: на столбе, внизу {} — сижу", внизу.getType().getDescription().getString());
                      Remark.сказать(who, Lines.БОЙ_НА_СТОЛБЕ, this, Enemies.про(внизу));
                   }
 
@@ -579,13 +579,13 @@ public final class Wood implements Task {
             } else {
                р.спал = true;
                this.уступил = true;
-               McFriend.LOGGER.info("Боря: дрова — ты лёг, иду спать; утром дорублю ({}/{})", р.нарублено, р.сколько);
+               McFriendFabric.LOGGER.info("Боря: дрова — ты лёг, иду спать; утром дорублю ({}/{})", р.нарублено, р.сколько);
             }
          } else {
             if (р.помощь && р.заМной && р.бросил.isEmpty() && ушёлОтРубки(мир, р)) {
                р.бросил = "за мной";
                р.ушёл = р.взялсяРядом;
-               McFriend.LOGGER.info("Боря: дрова — кнопка нажата, ты ушёл: бросаю и догоняю ({})", р.нарублено);
+               McFriendFabric.LOGGER.info("Боря: дрова — кнопка нажата, ты ушёл: бросаю и догоняю ({})", р.нарублено);
             }
 
             String почему = "";
@@ -602,7 +602,7 @@ public final class Wood implements Task {
             if (!почему.isEmpty() && (!почему.equals(р.бросил) || р.шаг != Request.Шаг.СПУСК)) {
                if (!почему.equals(р.бросил)) {
                   р.бросил = почему;
-                  McFriend.LOGGER.info("Боря: дрова — бросаю: {} ({}/{})", new Object[]{почему, р.нарублено, р.сколько});
+                  McFriendFabric.LOGGER.info("Боря: дрова — бросаю: {} ({}/{})", new Object[]{почему, р.нарублено, р.сколько});
                   if ("дождь".equals(почему)) {
                      Remark.сказать(who, Lines.ДРОВА_ДОЖДЬ_ПОШЁЛ, this);
                   }
@@ -701,7 +701,7 @@ public final class Wood implements Task {
             р.кубик = 2;
          }
 
-         McFriend.LOGGER.info("Боря: дрова — топора нет, «Добыча»: {}", р.кубик == 1 ? "попрошу (1 из 6)" : "сделаю сам в лесу");
+         McFriendFabric.LOGGER.info("Боря: дрова — топора нет, «Добыча»: {}", р.кубик == 1 ? "попрошу (1 из 6)" : "сделаю сам в лесу");
       }
    }
 
@@ -719,10 +719,10 @@ public final class Wood implements Task {
          if (р.кубик == 2) {
             if (ДеревянныеВещи.топорСейчас(who, мир) != null) {
                р.делаетТопор = true;
-               McFriend.LOGGER.info("Боря: дрова — топора нет: сделаю сам в лесу");
+               McFriendFabric.LOGGER.info("Боря: дрова — топора нет: сделаю сам в лесу");
             } else {
                р.руками = true;
-               McFriend.LOGGER.info("Боря: дрова — топора нет, а лучший здесь не сделать (камня при мне нет): рублю руками, топор потом сразу каменный");
+               McFriendFabric.LOGGER.info("Боря: дрова — топора нет, а лучший здесь не сделать (камня при мне нет): рублю руками, топор потом сразу каменный");
             }
          }
       }
@@ -738,7 +738,7 @@ public final class Wood implements Task {
                р.ждётДо = мир.getGameTime() + 600L;
                int вернул = this.вернутьНеУмею(who, ты);
                Remark.сказать(who, вернул > 0 ? Lines.ДРОВА_НЕ_УМЕЮ : Lines.ДРОВА_НЕТ_ТОПОРА, this);
-               McFriend.LOGGER.info("Боря: дрова — топора нет{}, прошу", вернул > 0 ? " (таким не умею, вернул " + вернул + ")" : "");
+               McFriendFabric.LOGGER.info("Боря: дрова — топора нет{}, прошу", вернул > 0 ? " (таким не умею, вернул " + вернул + ")" : "");
             }
          } else {
             this.смотреть(who, ты.getEyePosition());
@@ -748,13 +748,13 @@ public final class Wood implements Task {
                if (добычаТопор(who, р) && ДеревянныеВещи.топорСейчас(who, мир) != null) {
                   р.делаетТопор = true;
                   Remark.сказать(who, Lines.ИНСТР_САМ_ТОПОР, this);
-                  McFriend.LOGGER.info("Боря: дрова — топора не дали: сделаю сам в лесу");
+                  McFriendFabric.LOGGER.info("Боря: дрова — топора не дали: сделаю сам в лесу");
                   return;
                }
 
                р.руками = true;
                Remark.сказать(who, Lines.ДРОВА_РУКАМИ, this);
-               McFriend.LOGGER.info("Боря: дрова — топора не дали, руками");
+               McFriendFabric.LOGGER.info("Боря: дрова — топора не дали, руками");
             }
 
          }
@@ -784,7 +784,7 @@ public final class Wood implements Task {
       р.своих = добыча ? ДеревянныеВещи.брёвенВМешке(who) : 0;
       р.своихПалок = добыча ? Box.count(who.bag(), ДеревянныеВещи::палка) : 0;
       if (р.своих > 0 || р.своихПалок > 0) {
-         McFriend.LOGGER.info("Боря: дрова — своих в мешке: брёвен {}, палок {} (их не отдам)", р.своих, р.своихПалок);
+         McFriendFabric.LOGGER.info("Боря: дрова — своих в мешке: брёвен {}, палок {} (их не отдам)", р.своих, р.своихПалок);
       }
 
    }
@@ -806,7 +806,7 @@ public final class Wood implements Task {
                this.trip = -1;
                this.послеКрафта = после;
                р.шаг = Request.Шаг.КРАФТ;
-               McFriend.LOGGER.info("Боря: дрова — дерева на топор хватает ({}): делаю топор", есть);
+               McFriendFabric.LOGGER.info("Боря: дрова — дерева на топор хватает ({}): делаю топор", есть);
                return true;
             } else {
                return false;
@@ -820,7 +820,7 @@ public final class Wood implements Task {
    private void крафт(BoryaEntity who, ServerLevel мир, Request р) {
       if (this.мастерская == null) {
          if (!Axes.лучший(who).isEmpty()) {
-            McFriend.LOGGER.info("Боря: дрова — топор уже есть");
+            McFriendFabric.LOGGER.info("Боря: дрова — топор уже есть");
             this.учестьКрафт(who, р);
             р.делаетТопор = false;
             this.послеКрафта(р);
@@ -829,7 +829,7 @@ public final class Wood implements Task {
 
          ДеревянныеВещи.Заказ какой = ДеревянныеВещи.топорСейчас(who, мир);
          if (какой == null) {
-            McFriend.LOGGER.info("Боря: дрова — лучший топор здесь уже не сделать: рублю руками");
+            McFriendFabric.LOGGER.info("Боря: дрова — лучший топор здесь уже не сделать: рублю руками");
             this.учестьКрафт(who, р);
             р.делаетТопор = false;
             р.руками = true;
@@ -865,7 +865,7 @@ public final class Wood implements Task {
             Remark.сказать(who, Lines.ИНСТР_ТОПОР_В_ЛЕСУ, this);
          }
 
-         McFriend.LOGGER.info("Боря: дрова — делаю топор у верстака {}{}", верстак.toShortString(), this.свойВерстак != null ? " (свой, поставил)" : "");
+         McFriendFabric.LOGGER.info("Боря: дрова — делаю топор у верстака {}{}", верстак.toShortString(), this.свойВерстак != null ? " (свой, поставил)" : "");
       }
 
       if (this.мастерская.тик(who, мир, this)) {
@@ -876,7 +876,7 @@ public final class Wood implements Task {
          if (сделал && !Axes.лучший(who).isEmpty()) {
             this.учестьКрафт(who, р);
             р.делаетТопор = false;
-            McFriend.LOGGER.info("Боря: дрова — сделал топор в лесу ({}/{})", р.нарублено, р.сколько);
+            McFriendFabric.LOGGER.info("Боря: дрова — сделал топор в лесу ({}/{})", р.нарублено, р.сколько);
             this.послеКрафта(р);
          } else {
             this.крафтНеВышел(who, мир, р, почему.isEmpty() ? "топора нет" : почему);
@@ -895,7 +895,7 @@ public final class Wood implements Task {
          }
 
          р.своихПалок = Math.max(0, р.своихПалок + Box.count(who.bag(), ДеревянныеВещи::палка) - this.палокДоКрафта);
-         McFriend.LOGGER.info("Боря: дрова — на топор и верстак ушло брёвен {}", ушло);
+         McFriendFabric.LOGGER.info("Боря: дрова — на топор и верстак ушло брёвен {}", ушло);
       }
    }
 
@@ -909,7 +909,7 @@ public final class Wood implements Task {
          р.руками = true;
       }
 
-      McFriend.LOGGER.info("Боря: дрова — топор в лесу не вышел ({}){}", почему, р.руками ? ": рублю руками" : ": попробую у другого дерева");
+      McFriendFabric.LOGGER.info("Боря: дрова — топор в лесу не вышел ({}){}", почему, р.руками ? ": рублю руками" : ": попробую у другого дерева");
       this.послеКрафта(р);
    }
 
@@ -925,10 +925,10 @@ public final class Wood implements Task {
       this.свойВерстак = null;
       if (где != null && мир.getBlockState(где).is(Blocks.CRAFTING_TABLE)) {
          if (где.distToCenterSqr(who.position()) <= (double)36.0F && ДеревянныеВещи.забратьВерстак(who, мир, где)) {
-            McFriend.LOGGER.info("Боря: дрова — забрал свой верстак {}", где.toShortString());
+            McFriendFabric.LOGGER.info("Боря: дрова — забрал свой верстак {}", где.toShortString());
          } else {
             who.запасДерева().уличныйВерстак(где);
-            McFriend.LOGGER.info("Боря: дрова — свой верстак {} остался, заберу потом", где.toShortString());
+            McFriendFabric.LOGGER.info("Боря: дрова — свой верстак {} остался, заберу потом", где.toShortString());
          }
       }
    }
@@ -972,12 +972,12 @@ public final class Wood implements Task {
          }
 
          if (р.себе && "за мной".equals(р.бросил) && !наВысоте(р)) {
-            McFriend.LOGGER.info("Боря: дрова себе — «Иди за мной»: бросил ({}/{}), брёвна при мне", р.нарублено, р.сколько);
+            McFriendFabric.LOGGER.info("Боря: дрова себе — «Иди за мной»: бросил ({}/{}), брёвна при мне", р.нарублено, р.сколько);
             this.готово(who, р, true);
             return true;
          } else if (топорВДеле(р.шаг) && !бросил(р)) {
             if (р.себе && who.дом().дом() == null && мир.getNearestPlayer(who, (double)48.0F) == null) {
-               McFriend.LOGGER.info("Боря: дрова себе — дома нет, а ты ушёл: бросаю ({}/{})", р.нарублено, р.сколько);
+               McFriendFabric.LOGGER.info("Боря: дрова себе — дома нет, а ты ушёл: бросаю ({}/{})", р.нарублено, р.сколько);
                р.бросил = "хватит";
                return false;
             } else {
@@ -993,13 +993,13 @@ public final class Wood implements Task {
                   this.виделПеремен = перемен;
                   List<ДеревянныеВещи.Заказ> нужны = ДеревянныеВещи.наДерево(who, мир);
                   if (р.себе && р.нарублено == 0 && !наВысоте(р) && ДеревянныеВещи.хватит(ДеревянныеВещи.своё(who, мир, 0), нужны, !ДеревянныеВещи.верстакЕсть(who, мир))) {
-                     McFriend.LOGGER.info("Боря: дрова себе — пересчёт в голове: на вещи уже хватает, а я ещё не рубил — в лес не иду");
+                     McFriendFabric.LOGGER.info("Боря: дрова себе — пересчёт в голове: на вещи уже хватает, а я ещё не рубил — в лес не иду");
                      this.готово(who, р, true);
                      return true;
                   } else {
                      int ещё = ДеревянныеВещи.брёвенСебе(who, мир, нужны, р.себе ? 0 : Math.max(0, р.тебе));
                      if (ещё == 0) {
-                        McFriend.LOGGER.info("Боря: дрова себе — пересчёт в голове: запаса хватает ({}/{}){}", new Object[]{р.нарублено, р.сколько, р.себе ? ", бросаю" : ", дорублю это дерево и несу тебе"});
+                        McFriendFabric.LOGGER.info("Боря: дрова себе — пересчёт в голове: запаса хватает ({}/{}){}", new Object[]{р.нарублено, р.сколько, р.себе ? ", бросаю" : ", дорублю это дерево и несу тебе"});
                         if (р.себе) {
                            р.бросил = "хватит";
                         } else {
@@ -1010,7 +1010,7 @@ public final class Wood implements Task {
                      } else {
                         int сколько = р.нарублено + ещё;
                         if (сколько != р.сколько) {
-                           McFriend.LOGGER.info("Боря: дрова себе — пересчёт в голове: {} → {} брёвен ({} нарублено), иду дальше", new Object[]{р.сколько, сколько, р.нарублено});
+                           McFriendFabric.LOGGER.info("Боря: дрова себе — пересчёт в голове: {} → {} брёвен ({} нарублено), иду дальше", new Object[]{р.сколько, сколько, р.нарублено});
                            р.сколько = сколько;
                            р.себеНадо = ещё;
                         }
@@ -1036,7 +1036,7 @@ public final class Wood implements Task {
                р.себеНадо = себе;
                р.сколько = р.нарублено + себе;
                р.переменБыло = who.запасДерева().перемен();
-               McFriend.LOGGER.info("Боря: дрова — твоих {} набрал; рублю себе ещё {} (нужно {})", new Object[]{р.тебе, себе, нужны});
+               McFriendFabric.LOGGER.info("Боря: дрова — твоих {} набрал; рублю себе ещё {} (нужно {})", new Object[]{р.тебе, себе, нужны});
             }
          }
       }
@@ -1077,7 +1077,7 @@ public final class Wood implements Task {
          р.шаг = наВысоте(р) ? Request.Шаг.СПУСК : Request.Шаг.ИСКАТЬ;
       }
 
-      McFriend.LOGGER.info("Боря: дрова — рубил себе, ты попросил: теперь рублю тебе {} (своих брёвен {}, шаг {})", new Object[]{р.сколько, р.своих, р.шаг});
+      McFriendFabric.LOGGER.info("Боря: дрова — рубил себе, ты попросил: теперь рублю тебе {} (своих брёвен {}, шаг {})", new Object[]{р.сколько, р.своих, р.шаг});
    }
 
    public static void себеБросить(BoryaEntity who) {
@@ -1085,11 +1085,11 @@ public final class Wood implements Task {
       if (р != null && р.себе) {
          if (!наВысоте(р)) {
             who.дрова((Request)null);
-            McFriend.LOGGER.info("Боря: дрова себе — «Иди за мной»: бросил ({}/{}), брёвна при мне", р.нарублено, р.сколько);
+            McFriendFabric.LOGGER.info("Боря: дрова себе — «Иди за мной»: бросил ({}/{}), брёвна при мне", р.нарублено, р.сколько);
          } else {
             р.бросил = "за мной";
             р.заМной = false;
-            McFriend.LOGGER.info("Боря: дрова себе — «Иди за мной»: слезу со столба и брошу");
+            McFriendFabric.LOGGER.info("Боря: дрова себе — «Иди за мной»: слезу со столба и брошу");
          }
       }
    }
@@ -1097,7 +1097,7 @@ public final class Wood implements Task {
    private void домойСебе(BoryaEntity who, ServerLevel мир, Request р) {
       HomeMemory.Дом дом = who.дом().дом();
       if (дом == null || this.дошёлДомой(who, мир, дом) || this.домойПослал > 5) {
-         McFriend.LOGGER.info("Боря: дрова себе — {}: брёвен в мешке {}", дом == null ? "дома нет, ношу с собой" : "дома", ДеревянныеВещи.брёвенВМешке(who));
+         McFriendFabric.LOGGER.info("Боря: дрова себе — {}: брёвен в мешке {}", дом == null ? "дома нет, ношу с собой" : "дома", ДеревянныеВещи.брёвенВМешке(who));
          this.готово(who, р, true);
       }
    }
@@ -1176,7 +1176,7 @@ public final class Wood implements Task {
                   Remark.сказать(who, Lines.ДРОВА_ВЗЯЛ_ТОПОР, this);
                }
 
-               McFriend.LOGGER.info("Боря: дрова — ты дал топор: {}", п.что().getItem());
+               McFriendFabric.LOGGER.info("Боря: дрова — ты дал топор: {}", п.что().getItem());
             } else if (Axes.ступень(п.что()) > 0) {
                boolean подержит = false;
                Level var7 = who.level();
@@ -1198,7 +1198,7 @@ public final class Wood implements Task {
                   Remark.сказать(who, Lines.ДРОВА_НЕ_УМЕЮ, this);
                }
 
-               McFriend.LOGGER.info("Боря: дрова — ты дал топор {}, таким не умею — {}", п.что().getItem(), подержит ? "подержу, скажу и верну" : "вернул");
+               McFriendFabric.LOGGER.info("Боря: дрова — ты дал топор {}, таким не умею — {}", п.что().getItem(), подержит ? "подержу, скажу и верну" : "вернул");
             } else if (полезное(п.что())) {
                р.ждётДо = who.level().getGameTime() + 600L;
                Remark.сказать(who, Lines.ДРОВА_СПАСИБО_А_ТОПОР, this);
@@ -1234,7 +1234,7 @@ public final class Wood implements Task {
 
          if (this.поиск.шаг(мир)) {
             Trees.Дерево д = this.выбрать(who, мир, р, this.поиск.найдено());
-            McFriend.LOGGER.info("Боря: дрова — найдено деревьев {}, негодных {} — выбрал {}", new Object[]{this.поиск.найдено().size(), this.поиск.негодные(), д == null ? "никакое" : String.valueOf(д.порода()) + " у " + д.низ().toShortString() + (д.гигант() ? " (гигант)" : "") + (д.твоё() ? " (твоё)" : "")});
+            McFriendFabric.LOGGER.info("Боря: дрова — найдено деревьев {}, негодных {} — выбрал {}", new Object[]{this.поиск.найдено().size(), this.поиск.негодные(), д == null ? "никакое" : String.valueOf(д.порода()) + " у " + д.низ().toShortString() + (д.гигант() ? " (гигант)" : "") + (д.твоё() ? " (твоё)" : "")});
             this.поиск = null;
             if (д == null && р.помощь) {
                if (!this.поискДальше) {
@@ -1282,7 +1282,7 @@ public final class Wood implements Task {
                who.строить(false);
                this.наверхТрип = -1;
                р.откуда = who.blockPosition();
-               McFriend.LOGGER.info("Боря: дрова — выбрался наверх в {}, ищу дерево отсюда", р.откуда.toShortString());
+               McFriendFabric.LOGGER.info("Боря: дрова — выбрался наверх в {}, ищу дерево отсюда", р.откуда.toShortString());
             }
 
             return false;
@@ -1290,7 +1290,7 @@ public final class Wood implements Task {
             who.строить(false);
             this.наверхТрип = -1;
             this.наверхНеДо = мир.getGameTime() + 1200L;
-            McFriend.LOGGER.info("Боря: дрова — наверх не выбрался ({}), ищу дерево, как было", who.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: дрова — наверх не выбрался ({}), ищу дерево, как было", who.blockPosition().toShortString());
             return false;
          } else if (мир.getGameTime() < this.наверхНеДо) {
             return false;
@@ -1304,7 +1304,7 @@ public final class Wood implements Task {
                return false;
             } else {
                this.наверхТрип = who.trip();
-               McFriend.LOGGER.info("Боря: дрова — под землёй ({}), сперва наверх", who.blockPosition().toShortString());
+               McFriendFabric.LOGGER.info("Боря: дрова — под землёй ({}), сперва наверх", who.blockPosition().toShortString());
                return true;
             }
          }
@@ -1363,7 +1363,7 @@ public final class Wood implements Task {
          if (лес != null) {
             р.далеко = true;
             Remark.сказать(who, Lines.ДРОВА_ИЩУ_ДАЛЬШЕ, this);
-            McFriend.LOGGER.info("Боря: дрова — рядом нет, иду к лесу у {}", лес.toShortString());
+            McFriendFabric.LOGGER.info("Боря: дрова — рядом нет, иду к лесу у {}", лес.toShortString());
             if (this.послать(who, лес)) {
                this.идтиДо = мир.getGameTime() + 2400L;
             }
@@ -1375,7 +1375,7 @@ public final class Wood implements Task {
       if (р.далеко && this.trip >= 0 && who.trip() == this.trip && мир.getGameTime() < this.идтиДо) {
          this.паузаДо = мир.getGameTime() + 40L;
       } else {
-         McFriend.LOGGER.info("Боря: дрова — деревьев нет и в {} блоках", себеБезДома ? 32 : 256);
+         McFriendFabric.LOGGER.info("Боря: дрова — деревьев нет и в {} блоках", себеБезДома ? 32 : 256);
          р.бросил = "нет деревьев";
          if (р.себе) {
             who.запасДерева().нетДеревьев(мир);
@@ -1417,7 +1417,7 @@ public final class Wood implements Task {
             р.ответ = "";
             р.ждётДо = мир.getGameTime() + 1200L;
             Remark.сказать(who, Lines.ДРОВА_МОЖНО_ТВОЁ, this);
-            McFriend.LOGGER.info("Боря: дрова — спрашиваю про твоё дерево у {}", р.дерево == null ? "?" : р.дерево.toShortString());
+            McFriendFabric.LOGGER.info("Боря: дрова — спрашиваю про твоё дерево у {}", р.дерево == null ? "?" : р.дерево.toShortString());
          }
       } else {
          this.смотреть(who, ты.getEyePosition());
@@ -1463,7 +1463,7 @@ public final class Wood implements Task {
          if (!who.отвечает()) {
             this.стоять = гдеСтоять(мир, this.дерево, who, this.плохиеМеста);
             if (this.стоять == null) {
-               McFriend.LOGGER.info("Боря: дрова — встать у дерева {} негде", this.дерево.низ().toShortString());
+               McFriendFabric.LOGGER.info("Боря: дрова — встать у дерева {} негде", this.дерево.низ().toShortString());
                this.нельзяЭто(р);
             } else {
                this.отпуститьВзгляд(who);
@@ -1498,7 +1498,7 @@ public final class Wood implements Task {
             this.плохиеМеста.add(this.стоять.asLong());
             this.стоять = null;
             if (++this.неДошёл >= 2) {
-               McFriend.LOGGER.info("Боря: дрова — до дерева {} не дошёл", this.дерево.низ().toShortString());
+               McFriendFabric.LOGGER.info("Боря: дрова — до дерева {} не дошёл", this.дерево.низ().toShortString());
                this.неДошёл = 0;
                this.плохиеМеста.clear();
                this.нельзяЭто(р);
@@ -1549,7 +1549,7 @@ public final class Wood implements Task {
       }
 
       if (лучшее != null && лучше >= (double)150.0F) {
-         McFriend.LOGGER.info("Боря: дрова — встать вплотную нельзя ({}), встану в {} от ствола", почемуНеВплотную(мир, ствол, рост), String.format("%.1f", Math.floor(лучше / (double)100.0F * (double)10.0F) / (double)10.0F));
+         McFriendFabric.LOGGER.info("Боря: дрова — встать вплотную нельзя ({}), встану в {} от ствола", почемуНеВплотную(мир, ствол, рост), String.format("%.1f", Math.floor(лучше / (double)100.0F * (double)10.0F) / (double)10.0F));
       }
 
       return лучшее;
@@ -1597,7 +1597,7 @@ public final class Wood implements Task {
 
    private void рубить(BoryaEntity who, ServerLevel мир, Request р) {
       if (who.tickCount % 200 == 0 && this.дерево != null) {
-         McFriend.LOGGER.info("Боря: дрова — рублю {}/{}: бревно {}, прыжок {}, на земле {}, столб {}, осталось {}, выше есть {}", new Object[]{р.нарублено, р.сколько, this.рублю == null ? "—" : this.рублю.toShortString(), this.прыгнулС != null, who.onGround(), р.столб.size(), this.дерево.осталось(мир), this.вышеЕсть(who, мир)});
+         McFriendFabric.LOGGER.info("Боря: дрова — рублю {}/{}: бревно {}, прыжок {}, на земле {}, столб {}, осталось {}, выше есть {}", new Object[]{р.нарублено, р.сколько, this.рублю == null ? "—" : this.рублю.toShortString(), this.прыгнулС != null, who.onGround(), р.столб.size(), this.дерево.осталось(мир), this.вышеЕсть(who, мир)});
       }
 
       if (this.дерево == null) {
@@ -1874,14 +1874,14 @@ public final class Wood implements Task {
          if (who.getMainHandItem().isEmpty() && Axes.лучший(who).isEmpty()) {
             р.сколько = Math.min(р.сколько, 16);
             р.бросил = "топор";
-            McFriend.LOGGER.info("Боря: дрова — топор сломался, запасного нет ({}/{})", р.нарублено, р.сколько);
+            McFriendFabric.LOGGER.info("Боря: дрова — топор сломался, запасного нет ({}/{})", р.нарублено, р.сколько);
          }
       }
 
    }
 
    private void деревоКончилось(BoryaEntity who, ServerLevel мир, Request р) {
-      McFriend.LOGGER.info("Боря: дрова — дерево у {} всё ({}/{}), осталось брёвен {}{}", new Object[]{this.дерево.низ().toShortString(), р.нарублено, р.сколько, this.дерево.осталось(мир), this.дерево.осталось(мир) == 0 ? "" : " " + String.valueOf(this.дерево.брёвна().stream().filter((б) -> мир.getBlockState(б).is(this.дерево.порода())).limit(4L).map(Vec3i::toShortString).toList()) + ", стою " + who.blockPosition().toShortString()});
+      McFriendFabric.LOGGER.info("Боря: дрова — дерево у {} всё ({}/{}), осталось брёвен {}{}", new Object[]{this.дерево.низ().toShortString(), р.нарублено, р.сколько, this.дерево.осталось(мир), this.дерево.осталось(мир) == 0 ? "" : " " + String.valueOf(this.дерево.брёвна().stream().filter((б) -> мир.getBlockState(б).is(this.дерево.порода())).limit(4L).map(Vec3i::toShortString).toList()) + ", стою " + who.blockPosition().toShortString()});
       who.роща().срубил(мир, this.дерево);
       р.нельзя.add(this.дерево.низ().asLong());
       LongListIterator var4 = р.брёвнаДерева.iterator();
@@ -1926,7 +1926,7 @@ public final class Wood implements Task {
                   }
 
                   who.дрова(помощь);
-                  McFriend.LOGGER.info("Боря: дрова — ты рубишь {} {}, ищу дерево рядом", р.порода(), р.топор() == 0 ? "руками" : "топором " + р.топор());
+                  McFriendFabric.LOGGER.info("Боря: дрова — ты рубишь {} {}, ищу дерево рядом", р.порода(), р.топор() == 0 ? "руками" : "топором " + р.топор());
                   return true;
                }
             }
@@ -1959,7 +1959,7 @@ public final class Wood implements Task {
          р.далекоСказал = true;
          р.взялсяРядом = true;
          who.ответить(Lines.ДРОВА_ДАЛЕКО, ты);
-         McFriend.LOGGER.info("Боря: дрова — дерево вдали, говорю и иду");
+         McFriendFabric.LOGGER.info("Боря: дрова — дерево вдали, говорю и иду");
       } else if (!р.взялсяРядом) {
          р.взялсяРядом = true;
          if (ты != null) {
@@ -1992,7 +1992,7 @@ public final class Wood implements Task {
                Remark.сказать(who, Lines.ДРОВА_ДЕРЕВЬЕВ_НЕТ, this);
             }
 
-            McFriend.LOGGER.info("Боря: дрова — помогаю, а деревьев и в {} блоках нет; жду тебя", 64);
+            McFriendFabric.LOGGER.info("Боря: дрова — помогаю, а деревьев и в {} блоках нет; жду тебя", 64);
          }
 
          this.смотретьНа(who, ты);
@@ -2066,7 +2066,7 @@ public final class Wood implements Task {
          }
 
          if (чемСтавить(who, !р.столбКТебе).isEmpty()) {
-            McFriend.LOGGER.info("Боря: дрова — столб ставить нечем");
+            McFriendFabric.LOGGER.info("Боря: дрова — столб ставить нечем");
             return false;
          } else {
             who.stop();
@@ -2099,7 +2099,7 @@ public final class Wood implements Task {
          }
 
          if (мир.getBlockState(клетка).isAir() && this.поставить(who, мир, клетка, р.столб)) {
-            McFriend.LOGGER.info("Боря: дрова — столб: блок {} в {} ({}, тиков {})", new Object[]{р.столб.size(), клетка.toShortString(), выше ? "в прыжке" : "подставил", мир.getGameTime() - this.прыгнулВ});
+            McFriendFabric.LOGGER.info("Боря: дрова — столб: блок {} в {} ({}, тиков {})", new Object[]{р.столб.size(), клетка.toShortString(), выше ? "в прыжке" : "подставил", мир.getGameTime() - this.прыгнулВ});
             if (!выше) {
                who.moveTo((double)клетка.getX() + (double)0.5F, (double)клетка.getY() + (double)1.0F, (double)клетка.getZ() + (double)0.5F, who.getYRot(), who.getXRot());
             }
@@ -2107,7 +2107,7 @@ public final class Wood implements Task {
             this.прыгнулС = null;
             this.паузаДо = мир.getGameTime() + 4L;
          } else {
-            McFriend.LOGGER.info("Боря: дрова — столб: не поставил в {} ({}), выше {}, тиков {}", new Object[]{клетка.toShortString(), мир.getBlockState(клетка).getBlock(), выше, мир.getGameTime() - this.прыгнулВ});
+            McFriendFabric.LOGGER.info("Боря: дрова — столб: не поставил в {} ({}), выше {}, тиков {}", new Object[]{клетка.toShortString(), мир.getBlockState(клетка).getBlock(), выше, мир.getGameTime() - this.прыгнулВ});
             this.прыгнулС = null;
          }
       }
@@ -2223,7 +2223,7 @@ public final class Wood implements Task {
             }
 
             if (мир.getGameTime() - this.кВерхуС == 600L) {
-               McFriend.LOGGER.info("Боря: дрова — к верху столба не вернуться: разбираю, что достану");
+               McFriendFabric.LOGGER.info("Боря: дрова — к верху столба не вернуться: разбираю, что достану");
             }
          } else if (i >= 0) {
             this.кВерхуС = -1L;
@@ -2300,7 +2300,7 @@ public final class Wood implements Task {
       if (р.мост.size() < 4 && this.дерево != null) {
          if (!who.onGround()) {
             if (this.неНаЗемле >= 20) {
-               McFriend.LOGGER.info("Боря: дрова — мостик: секунду не на земле, стою в {}", who.position());
+               McFriendFabric.LOGGER.info("Боря: дрова — мостик: секунду не на земле, стою в {}", who.position());
             }
 
             return this.неНаЗемле++ < 20;
@@ -2336,7 +2336,7 @@ public final class Wood implements Task {
                   }
 
                   if (!s.getCollisionShape(мир, c).isEmpty()) {
-                     McFriend.LOGGER.info("Боря: дрова — мостик: дальше {} ({})", c.toShortString(), s.getBlock());
+                     McFriendFabric.LOGGER.info("Боря: дрова — мостик: дальше {} ({})", c.toShortString(), s.getBlock());
                      return false;
                   }
                }
@@ -2349,7 +2349,7 @@ public final class Wood implements Task {
                } else {
                   if (!под.isAir() && !под.canBeReplaced()) {
                      if (!под.isFaceSturdy(мир, опора, Direction.UP)) {
-                        McFriend.LOGGER.info("Боря: дрова — мостик: не на что встать у {} ({})", опора.toShortString(), под.getBlock());
+                        McFriendFabric.LOGGER.info("Боря: дрова — мостик: не на что встать у {} ({})", опора.toShortString(), под.getBlock());
                         return false;
                      }
                   } else {
@@ -2363,14 +2363,14 @@ public final class Wood implements Task {
                   }
 
                   this.шагнуть(who, мир, new Vec3((double)куда.getX() + (double)0.5F, (double)куда.getY(), (double)куда.getZ() + (double)0.5F), true);
-                  McFriend.LOGGER.info("Боря: дрова — мостик: блок {} к ветке у {}, шагаю {} тиков", new Object[]{р.мост.size(), цель.toShortString(), this.шагТиков});
+                  McFriendFabric.LOGGER.info("Боря: дрова — мостик: блок {} к ветке у {}, шагаю {} тиков", new Object[]{р.мост.size(), цель.toShortString(), this.шагТиков});
                   return true;
                }
             } else {
                if (цель == null && this.дерево.осталось(мир) > 0) {
-                  McFriend.LOGGER.info("Боря: дрова — мостик: веток на высоте ног ±3 нет (ноги {})", ноги.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: дрова — мостик: веток на высоте ног ±3 нет (ноги {})", ноги.toShortString());
                } else if (цель != null) {
-                  McFriend.LOGGER.info("Боря: дрова — мостик: ветка у {} рядом, а не достать", цель.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: дрова — мостик: ветка у {} рядом, а не достать", цель.toShortString());
                }
 
                return false;
@@ -2416,7 +2416,7 @@ public final class Wood implements Task {
       } else {
          if (this.остатокДо < 0L) {
             this.остатокДо = мир.getGameTime() + 400L;
-            McFriend.LOGGER.info("Боря: дрова — сбили со столба, разберу остаток с земли ({} бл)", р.столб.size());
+            McFriendFabric.LOGGER.info("Боря: дрова — сбили со столба, разберу остаток с земли ({} бл)", р.столб.size());
          }
 
          BlockPos цель = this.достать(who, р.столб);
@@ -2442,7 +2442,7 @@ public final class Wood implements Task {
             if (this.уОстатка != null && мир.getGameTime() <= this.остатокДо && !дошёл) {
                return false;
             } else {
-               McFriend.LOGGER.info("Боря: дрова — остаток столба не достать, оставляю {} бл", р.столб.size());
+               McFriendFabric.LOGGER.info("Боря: дрова — остаток столба не достать, оставляю {} бл", р.столб.size());
                р.столб.clear();
                this.остатокДо = -1L;
                this.уОстатка = null;
@@ -2529,10 +2529,10 @@ public final class Wood implements Task {
          р.столбКТебе = false;
          this.кВерхуС = -1L;
          if (!this.несётДрова(who)) {
-            McFriend.LOGGER.info("Боря: дрова — столб к тебе разобрал, всё");
+            McFriendFabric.LOGGER.info("Боря: дрова — столб к тебе разобрал, всё");
             this.готово(who, р, true);
          } else {
-            McFriend.LOGGER.info("Боря: дрова — столб к тебе разобрал, брёвна при мне: {}", who.дом().дом() != null ? "несу в сундук" : "ношу с собой");
+            McFriendFabric.LOGGER.info("Боря: дрова — столб к тебе разобрал, брёвна при мне: {}", who.дом().дом() != null ? "несу в сундук" : "ношу с собой");
             р.мимоТебя = true;
             this.вСундукИлиССобой(who, мир, р);
          }
@@ -2579,7 +2579,7 @@ public final class Wood implements Task {
 
          } else {
             if (this.подбираюДо < 0L) {
-               McFriend.LOGGER.info("Боря: дрова — брошено {}: {}", this.брошено.size(), this.брошено.stream().map((e) -> {
+               McFriendFabric.LOGGER.info("Боря: дрова — брошено {}: {}", this.брошено.size(), this.брошено.stream().map((e) -> {
                   String var10000 = String.valueOf(e.getItem());
                   return var10000 + (e.isAlive() ? " лежит у " + e.blockPosition().toShortString() : " поднято");
                }).toList());
@@ -2604,10 +2604,10 @@ public final class Wood implements Task {
                         Remark.сказать(who, Lines.ДРОВА_ОТДАМ_СНОВА, this);
                      }
 
-                     McFriend.LOGGER.info("Боря: дрова — не дотянулся до {} — подберу и отдам ещё раз", лежат.size());
+                     McFriendFabric.LOGGER.info("Боря: дрова — не дотянулся до {} — подберу и отдам ещё раз", лежат.size());
                   } else {
                      Remark.сказать(who, Lines.ДРОВА_НЕ_ПОДНЯЛ, this);
-                     McFriend.LOGGER.info("Боря: дрова — ты не поднял {} — подберу", лежат.size());
+                     McFriendFabric.LOGGER.info("Боря: дрова — ты не поднял {} — подберу", лежат.size());
                   }
                }
 
@@ -2634,7 +2634,7 @@ public final class Wood implements Task {
                         р.шаг = Request.Шаг.МЕСТО;
                         р.ждётДо = мир.getGameTime() + 200L;
                         this.кончил = true;
-                        McFriend.LOGGER.info("Боря: дрова — держу у себя, отдам, когда у тебя будет место");
+                        McFriendFabric.LOGGER.info("Боря: дрова — держу у себя, отдам, когда у тебя будет место");
                      } else {
                         this.готово(who, р, !подбирал);
                      }
@@ -2657,7 +2657,7 @@ public final class Wood implements Task {
                         р.ждуСпускаДо = -1L;
                         р.шаг = who.дом().дом() != null ? Request.Шаг.СУНДУК : Request.Шаг.ПРИ_ВСТРЕЧЕ;
                         this.отпуститьВзгляд(who);
-                        McFriend.LOGGER.info("Боря: дрова — не спустился за минуту: {}", р.шаг == Request.Шаг.СУНДУК ? "несу в сундук" : "ношу с собой, отдам, когда до тебя можно будет дойти");
+                        McFriendFabric.LOGGER.info("Боря: дрова — не спустился за минуту: {}", р.шаг == Request.Шаг.СУНДУК ? "несу в сундук" : "ношу с собой, отдам, когда до тебя можно будет дойти");
                         return;
                      }
 
@@ -2675,7 +2675,7 @@ public final class Wood implements Task {
                            р.шаг = Request.Шаг.ПРИ_ВСТРЕЧЕ;
                            р.неРаньше = мир.getGameTime() + 400L;
                            this.кончил = true;
-                           McFriend.LOGGER.info("Боря: дрова — до тебя не дойти, ношу с собой, попробую позже");
+                           McFriendFabric.LOGGER.info("Боря: дрова — до тебя не дойти, ношу с собой, попробую позже");
                         }
 
                         return;
@@ -2733,7 +2733,7 @@ public final class Wood implements Task {
                         this.спускайся(who, мир, р, ты);
                      } else {
                         this.вверхБросал = вверх && бросил > 0;
-                        McFriend.LOGGER.info("Боря: дрова — отдал тебе {} шт. ({}/{}, {})", new Object[]{бросил, р.нарублено, р.сколько, р.бросил.isEmpty() ? "всё" : р.бросил});
+                        McFriendFabric.LOGGER.info("Боря: дрова — отдал тебе {} шт. ({}/{}, {})", new Object[]{бросил, р.нарублено, р.сколько, р.бросил.isEmpty() ? "всё" : р.бросил});
                         if (бросил == 0) {
                            if (р.столбКТебе && !р.столб.isEmpty()) {
                               р.шаг = Request.Шаг.СПУСК;
@@ -2842,7 +2842,7 @@ public final class Wood implements Task {
       this.дойтиВ = мир.getGameTime() + 40L;
       this.смотретьНа(who, ты);
       Remark.сказать(who, Lines.ДРОВА_СПУСКАЙСЯ, this);
-      McFriend.LOGGER.info("Боря: дрова — тебе наверх не докинуть: «спускайся», жду минуту");
+      McFriendFabric.LOGGER.info("Боря: дрова — тебе наверх не докинуть: «спускайся», жду минуту");
    }
 
    private boolean подойтиРаз(BoryaEntity who, ServerLevel мир, BlockPos куда, double близко) {
@@ -2871,7 +2871,7 @@ public final class Wood implements Task {
          long рядом = мир.getGameTime() - this.рядомС;
          boolean стоит = this.стоитНаМесте(who, мир, 20);
          if (рядом >= 20L && (стоит || рядом >= 100L)) {
-            McFriend.LOGGER.info("Боря: дрова — ближе к тебе не подойти, бросаю отсюда ({} бл)", String.format("%.1f", даль));
+            McFriendFabric.LOGGER.info("Боря: дрова — ближе к тебе не подойти, бросаю отсюда ({} бл)", String.format("%.1f", даль));
             return true;
          } else {
             return false;
@@ -2902,7 +2902,7 @@ public final class Wood implements Task {
    private void кТебеИлиСундук(BoryaEntity who, ServerLevel мир, Request р, ServerPlayer ты) {
       this.стоитТик = -1L;
       if (р.мимоТебя) {
-         McFriend.LOGGER.info("Боря: дрова — до тебя всё ещё не дойти: ношу с собой, попробую позже");
+         McFriendFabric.LOGGER.info("Боря: дрова — до тебя всё ещё не дойти: ношу с собой, попробую позже");
          this.ношуССобой(мир, р);
       } else if (р.столбКТебе) {
          this.неВышлоСтолбом(who, мир, р, "с крыши к тебе не дойти");
@@ -2911,12 +2911,12 @@ public final class Wood implements Task {
          int высота = низ == null ? 0 : ты.blockPosition().getY() - низ.getY();
          int блоков = сколькоНеБрёвен(who);
          if (низ != null && блоков >= высота) {
-            McFriend.LOGGER.info("Боря: дрова — до тебя не дойти ({} бл): ставлю столб к тебе у {}, высота {}, блоков {}", new Object[]{Math.round(ты.distanceTo(who)), низ.toShortString(), высота, блоков});
+            McFriendFabric.LOGGER.info("Боря: дрова — до тебя не дойти ({} бл): ставлю столб к тебе у {}, высота {}, блоков {}", new Object[]{Math.round(ты.distanceTo(who)), низ.toShortString(), высота, блоков});
             р.столбКТебе = true;
             this.кТебеНиз = низ;
             this.кТебеВерх = ты.blockPosition().getY();
          } else {
-            McFriend.LOGGER.info("Боря: дрова — до тебя не дойти ({} бл), столб не поставить ({}): {}", new Object[]{Math.round(ты.distanceTo(who)), низ == null ? "негде" : "блоков " + блоков + " из " + высота, who.дом().дом() != null ? "несу в сундук" : "ношу с собой"});
+            McFriendFabric.LOGGER.info("Боря: дрова — до тебя не дойти ({} бл), столб не поставить ({}): {}", new Object[]{Math.round(ты.distanceTo(who)), низ == null ? "негде" : "блоков " + блоков + " из " + высота, who.дом().дом() != null ? "несу в сундук" : "ношу с собой"});
             р.мимоТебя = true;
             this.вСундукИлиССобой(who, мир, р);
          }
@@ -2925,7 +2925,7 @@ public final class Wood implements Task {
 
    private boolean столбКТебе(BoryaEntity who, ServerLevel мир, Request р, ServerPlayer ты) {
       if (ты.blockPosition().getY() < this.кТебеВерх) {
-         McFriend.LOGGER.info("Боря: дрова — ты спустился: столб к тебе не нужен");
+         McFriendFabric.LOGGER.info("Боря: дрова — ты спустился: столб к тебе не нужен");
          this.кТебеНиз = null;
          if (р.столб.isEmpty()) {
             р.столбКТебе = false;
@@ -2941,7 +2941,7 @@ public final class Wood implements Task {
          BlockPos ноги = who.blockPosition();
          boolean наСтолбе = р.столб.contains(ноги.below());
          if (наСтолбе && ноги.getY() >= this.кТебеВерх) {
-            McFriend.LOGGER.info("Боря: дрова — столб к тебе: поднялся ({} бл), иду к тебе", р.столб.size());
+            McFriendFabric.LOGGER.info("Боря: дрова — столб к тебе: поднялся ({} бл), иду к тебе", р.столб.size());
             this.кТебеНиз = null;
             this.стоитТик = -1L;
             return true;
@@ -2964,7 +2964,7 @@ public final class Wood implements Task {
    }
 
    private void неВышлоСтолбом(BoryaEntity who, ServerLevel мир, Request р, String почему) {
-      McFriend.LOGGER.info("Боря: дрова — столб к тебе не вышел ({}): {}", почему, р.столб.isEmpty() ? (who.дом().дом() != null ? "несу в сундук" : "ношу с собой") : "разбираю");
+      McFriendFabric.LOGGER.info("Боря: дрова — столб к тебе не вышел ({}): {}", почему, р.столб.isEmpty() ? (who.дом().дом() != null ? "несу в сундук" : "ношу с собой") : "разбираю");
       this.кТебеНиз = null;
       р.мимоТебя = true;
       if (!р.столб.isEmpty()) {
@@ -3097,7 +3097,7 @@ public final class Wood implements Task {
 
       who.дрова((Request)null);
       this.кончил = true;
-      McFriend.LOGGER.info("Боря: дрова — просьба кончилась{}", чисто ? "" : " (не всё ты поднял)");
+      McFriendFabric.LOGGER.info("Боря: дрова — просьба кончилась{}", чисто ? "" : " (не всё ты поднял)");
    }
 
    private boolean дошёлДомой(BoryaEntity who, ServerLevel мир, HomeMemory.Дом дом) {
@@ -3132,7 +3132,7 @@ public final class Wood implements Task {
       } else {
          ServerPlayer ты = кому(who, мир, р);
          if (!р.мимоТебя && !"дождь".equals(р.бросил) && (this.сундукКуда == null || this.сундукШаг == 0) && ты != null && (double)ты.distanceTo(who) <= (double)60.0F) {
-            McFriend.LOGGER.info("Боря: дрова — нёс в сундук, а ты в {} бл: несу тебе", Math.round(ты.distanceTo(who)));
+            McFriendFabric.LOGGER.info("Боря: дрова — нёс в сундук, а ты в {} бл: несу тебе", Math.round(ты.distanceTo(who)));
             this.сундукКуда = null;
             р.шаг = Request.Шаг.ОТДАТЬ;
          } else if (!р.мимоТебя && ты != null && BoryaBed.вДоме(дом, ты.blockPosition()) && (double)ты.distanceTo(who) <= (double)60.0F) {
@@ -3141,7 +3141,7 @@ public final class Wood implements Task {
             if (this.сундукКуда == null) {
                if (this.домойНекуда) {
                   if (this.домойПослал > 5) {
-                     McFriend.LOGGER.info("Боря: дрова — домой не дойти: ношу с собой");
+                     McFriendFabric.LOGGER.info("Боря: дрова — домой не дойти: ношу с собой");
                      this.домойНекуда = false;
                      this.домойПослал = 0;
                      р.шаг = Request.Шаг.ПРИ_ВСТРЕЧЕ;
@@ -3160,11 +3160,11 @@ public final class Wood implements Task {
                if (this.сундукКуда == null) {
                   if (!this.дошёлДомой(who, мир, дом)) {
                      this.домойНекуда = true;
-                     McFriend.LOGGER.info("Боря: дрова — в доме нет сундука с местом: несу домой, там решу");
+                     McFriendFabric.LOGGER.info("Боря: дрова — в доме нет сундука с местом: несу домой, там решу");
                      return;
                   }
 
-                  McFriend.LOGGER.info("Боря: дрова — дома, сундука с местом нет, тебя нет: ношу с собой, жду у дома");
+                  McFriendFabric.LOGGER.info("Боря: дрова — дома, сундука с местом нет, тебя нет: ношу с собой, жду у дома");
                   р.шаг = Request.Шаг.ПРИ_ВСТРЕЧЕ;
                   return;
                }
@@ -3175,7 +3175,7 @@ public final class Wood implements Task {
             if (this.сундукШаг == 0) {
                if (!this.подойти(who, this.сундукКуда, 1.8)) {
                   if (this.стоитНаМесте(who, мир, 80) && тупик(who)) {
-                     McFriend.LOGGER.info("Боря: дрова — до сундука у {} не дойти: ношу с собой", this.сундукКуда.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: дрова — до сундука у {} не дойти: ношу с собой", this.сундукКуда.toShortString());
                      this.сундукКуда = null;
                      this.ношуССобой(мир, р);
                   }
@@ -3201,7 +3201,7 @@ public final class Wood implements Task {
                р.вСундуке += брёвен;
                this.сундукШаг = 2;
                this.паузаДо = мир.getGameTime() + 10L;
-               McFriend.LOGGER.info("Боря: дрова — положил в сундук {} брёвен у {}", брёвен, this.сундукКуда.toShortString());
+               McFriendFabric.LOGGER.info("Боря: дрова — положил в сундук {} брёвен у {}", брёвен, this.сундукКуда.toShortString());
             } else {
                Box.close(мир, this.сундукКуда);
                this.сундукКуда = null;
@@ -3246,7 +3246,7 @@ public final class Wood implements Task {
       }
 
       if (лучший == null) {
-         McFriend.LOGGER.info("Боря: дрова — сундуков у дома {}, вне дома {}; дом {}–{} по высоте, середина {}, {}", new Object[]{видел, вне, дом.низ(), дом.верх(), String.format("%.1f", дом.x()), String.format("%.1f", дом.z())});
+         McFriendFabric.LOGGER.info("Боря: дрова — сундуков у дома {}, вне дома {}; дом {}–{} по высоте, середина {}, {}", new Object[]{видел, вне, дом.низ(), дом.верх(), String.format("%.1f", дом.x()), String.format("%.1f", дом.z())});
       }
 
       return лучший;
@@ -3279,7 +3279,7 @@ public final class Wood implements Task {
             Box.close(мир, р.сундук);
          }
 
-         McFriend.LOGGER.info("Боря: дрова — пусть лежит в сундуке");
+         McFriendFabric.LOGGER.info("Боря: дрова — пусть лежит в сундуке");
          who.дрова((Request)null);
          this.кончил = true;
       } else if (!"сундук".equals(р.вопрос)) {
@@ -3287,7 +3287,7 @@ public final class Wood implements Task {
             this.кончил = true;
          } else if (!this.подойти(who, ты.blockPosition(), (double)3.5F)) {
             if (this.стоитНаМесте(who, мир, 40) && тупик(who)) {
-               McFriend.LOGGER.info("Боря: дрова — сказать про сундук: до тебя не дойти, скажу позже");
+               McFriendFabric.LOGGER.info("Боря: дрова — сказать про сундук: до тебя не дойти, скажу позже");
                р.неРаньше = мир.getGameTime() + 400L;
                this.кончил = true;
             }
@@ -3304,7 +3304,7 @@ public final class Wood implements Task {
       } else {
          this.смотреть(who, ты.getEyePosition());
          if (мир.getGameTime() % 10L == 0L && this.тыБрал(мир, р, ты)) {
-            McFriend.LOGGER.info("Боря: дрова — ты брал из сундука, пока я спрашивал: загляну");
+            McFriendFabric.LOGGER.info("Боря: дрова — ты брал из сундука, пока я спрашивал: загляну");
             this.отпуститьВзгляд(who);
             this.заглянуть = 1;
          } else {
@@ -3365,12 +3365,12 @@ public final class Wood implements Task {
             Box.close(мир, р.сундук);
             int осталось = брёвенВСундуке(мир, р);
             if (осталось == 0) {
-               McFriend.LOGGER.info("Боря: дрова — заглянул в сундук: пусто, ты уже забрал");
+               McFriendFabric.LOGGER.info("Боря: дрова — заглянул в сундук: пусто, ты уже забрал");
                this.заглянуть = 3;
                return;
             }
 
-            McFriend.LOGGER.info("Боря: дрова — заглянул в сундук: осталось {}", осталось);
+            McFriendFabric.LOGGER.info("Боря: дрова — заглянул в сундук: осталось {}", осталось);
             р.вСундуке = Math.min(р.вСундуке, Math.max(осталось, 0));
             this.лежалоПриВопросе = осталось;
             this.заглянуть = 0;
@@ -3396,7 +3396,7 @@ public final class Wood implements Task {
             this.смотреть(who, ты.getEyePosition());
          }
 
-         McFriend.LOGGER.info("Боря: дрова — сундук пуст, сказал тебе");
+         McFriendFabric.LOGGER.info("Боря: дрова — сундук пуст, сказал тебе");
          Remark.сказать(who, Lines.ДРОВА_ТЫ_ЗАБРАЛ, this);
          who.дрова((Request)null);
          this.кончил = true;
@@ -3432,12 +3432,12 @@ public final class Wood implements Task {
             Container ящик = Box.at(мир, р.сундук);
             int взял = ящик == null ? 0 : Box.move(ящик, who.bag(), (s) -> s.is(ItemTags.LOGS), р.вСундуке);
             who.swing(InteractionHand.MAIN_HAND);
-            McFriend.LOGGER.info("Боря: дрова — взял из сундука {} брёвен", взял);
+            McFriendFabric.LOGGER.info("Боря: дрова — взял из сундука {} брёвен", взял);
             if (взял == 0) {
                Box.close(мир, р.сундук);
                this.сундукШаг = 13;
                this.пустоИдётС = -1L;
-               McFriend.LOGGER.info("Боря: дрова — пришёл к сундуку, а там пусто: иду сказать тебе");
+               McFriendFabric.LOGGER.info("Боря: дрова — пришёл к сундуку, а там пусто: иду сказать тебе");
             } else {
                this.сундукШаг = 12;
                this.паузаДо = мир.getGameTime() + 10L;

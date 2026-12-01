@@ -15,7 +15,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -91,7 +91,7 @@ public final class Faint implements Task {
       who.stop();
       if (!дальше && !who.isInWater() && Remark.сказать(who, Lines.ПАДАЮ, this)) {
          this.падает = 0;
-         McFriend.LOGGER.info("Боря: силы кончаются — «падаю»");
+         McFriendFabric.LOGGER.info("Боря: силы кончаются — «падаю»");
       } else {
          this.упасть(who, дальше);
       }
@@ -103,7 +103,7 @@ public final class Faint implements Task {
       who.bubble().спит(true);
       who.setPose(Pose.SLEEPING);
       if (дальше) {
-         McFriend.LOGGER.info("Боря: перезашли — лежу в обмороке дальше");
+         McFriendFabric.LOGGER.info("Боря: перезашли — лежу в обмороке дальше");
       } else {
          long сейчас = who.level().getGameTime();
          who.diary().write(сейчас, "обморок", "упал в обморок", "", 1, this.name(), who.isInWater() ? "кончились силы в воде" : "кончились силы");
@@ -113,7 +113,7 @@ public final class Faint implements Task {
             мир.getServer().getPlayerList().broadcastSystemMessage(Component.translatable(who.isInWater() ? "mcfriend.faint.water" : "mcfriend.faint"), false);
          }
 
-         McFriend.LOGGER.info("Боря: ОБМОРОК — силы кончились{}", who.isInWater() ? " в воде" : "");
+         McFriendFabric.LOGGER.info("Боря: ОБМОРОК — силы кончились{}", who.isInWater() ? " в воде" : "");
       }
    }
 
@@ -157,9 +157,9 @@ public final class Faint implements Task {
                   }
 
                   if (this.нора != null) {
-                     McFriend.LOGGER.info("Боря: в обмороке — рядом {}, встаю и прячусь: {}", угроза.getType().getDescription().getString(), this.нора);
+                     McFriendFabric.LOGGER.info("Боря: в обмороке — рядом {}, встаю и прячусь: {}", угроза.getType().getDescription().getString(), this.нора);
                   } else {
-                     McFriend.LOGGER.info("Боря: в обмороке — рядом {}, встаю и бегу", угроза.getType().getDescription().getString());
+                     McFriendFabric.LOGGER.info("Боря: в обмороке — рядом {}, встаю и бегу", угроза.getType().getDescription().getString());
                      this.прочь(who, угроза);
                   }
                } else {
@@ -177,11 +177,11 @@ public final class Faint implements Task {
 
    private void прятаться(BoryaEntity who, ServerLevel мир, Mob угроза) {
       if (угроза != null && (double)угроза.distanceTo(who) < (double)2.0F && !this.нора.лёг) {
-         McFriend.LOGGER.info("Боря: прятался — {} настиг, бегу", угроза.getType().getDescription().getString());
+         McFriendFabric.LOGGER.info("Боря: прятался — {} настиг, бегу", угроза.getType().getDescription().getString());
          this.нора = null;
          this.прочь(who, угроза);
       } else if (!this.нора.tick(who, мир)) {
-         McFriend.LOGGER.info("Боря: спрятаться не вышло — {}", this.нора);
+         McFriendFabric.LOGGER.info("Боря: спрятаться не вышло — {}", this.нора);
          this.нора = null;
          this.неСпрятаться = true;
          who.stop();
@@ -213,7 +213,7 @@ public final class Faint implements Task {
             if (!this.неСпрятаться) {
                this.нора = Burrow.найти(who, мир);
                if (this.нора != null) {
-                  McFriend.LOGGER.info("Боря: отбежал — прячусь: {}", this.нора);
+                  McFriendFabric.LOGGER.info("Боря: отбежал — прячусь: {}", this.нора);
                   return;
                }
             }
@@ -223,7 +223,7 @@ public final class Faint implements Task {
             who.stop();
             who.bubble().спит(true);
             who.setPose(Pose.SLEEPING);
-            McFriend.LOGGER.info("Боря: угрозы нет — снова падаю");
+            McFriendFabric.LOGGER.info("Боря: угрозы нет — снова падаю");
          }
       }
    }
@@ -288,7 +288,7 @@ public final class Faint implements Task {
          }
 
          who.diary().write(сейчас, "обморок", выспался ? "очнулся" : "очнулся от удара", "", 1, this.name(), String.format(Locale.ROOT, "энергия %.1f", who.meters().value("энергия")));
-         McFriend.LOGGER.info("Боря: очнулся{} — энергия {}", выспался ? "" : " раньше времени", String.format(Locale.ROOT, "%.1f", who.meters().value("энергия")));
+         McFriendFabric.LOGGER.info("Боря: очнулся{} — энергия {}", выспался ? "" : " раньше времени", String.format(Locale.ROOT, "%.1f", who.meters().value("энергия")));
       }
    }
 }

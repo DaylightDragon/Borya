@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -123,7 +123,7 @@ public final class Инструменты {
       if (род != null && взято.from() != null && !ждётТопор(who)) {
          long сейчас = who.level().getGameTime();
          this.ждут.add(new Подарок(взято.what().copyWithCount(1), род, взято.from(), сейчас - (long)взято.возраст(), сейчас, false));
-         McFriend.LOGGER.info("Боря: инструмент {} от тебя — поднял", взято.what().getItem());
+         McFriendFabric.LOGGER.info("Боря: инструмент {} от тебя — поднял", взято.what().getItem());
       }
    }
 
@@ -147,7 +147,7 @@ public final class Инструменты {
             Toss.подНоги(who, s, ты != null ? ты.position() : who.position());
          }
 
-         McFriend.LOGGER.info("Боря: инструменты — вышел из игры, не кинув {} шт., кинул сейчас", this.послеЗагрузки.size());
+         McFriendFabric.LOGGER.info("Боря: инструменты — вышел из игры, не кинув {} шт., кинул сейчас", this.послеЗагрузки.size());
          this.послеЗагрузки.clear();
       }
 
@@ -257,7 +257,7 @@ public final class Инструменты {
                   e.discard();
                   this.некуда.add(взял);
                   this.ждут.add(new Подарок(взял, род, от, сейчас - (long)e.getAge(), сейчас, true));
-                  McFriend.LOGGER.info("Боря: инструмент {} от тебя — класть некуда, мешок полон: подержу и верну", взял.getItem());
+                  McFriendFabric.LOGGER.info("Боря: инструмент {} от тебя — класть некуда, мешок полон: подержу и верну", взял.getItem());
                }
             }
          }
@@ -474,7 +474,7 @@ public final class Инструменты {
          выбор.от().displayClientMessage(Component.translatable(ключ).withStyle(ChatFormatting.GRAY), false);
       }
 
-      McFriend.LOGGER.info("Боря: инструменты, {} — {}фраза {}, обратно {} шт.", new Object[]{режим, выбор.словами(), выбор.вид() == null ? "молча" : выбор.вид().getPath(), выбор.обратно().size()});
+      McFriendFabric.LOGGER.info("Боря: инструменты, {} — {}фраза {}, обратно {} шт.", new Object[]{режим, выбор.словами(), выбор.вид() == null ? "молча" : выбор.вид().getPath(), выбор.обратно().size()});
    }
 
    void кинуть(BoryaEntity who, Выбор выбор) {

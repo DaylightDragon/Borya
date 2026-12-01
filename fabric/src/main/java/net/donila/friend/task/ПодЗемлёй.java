@@ -52,7 +52,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Where;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.drop.Toss;
@@ -166,11 +166,11 @@ public final class ПодЗемлёй {
       } else {
          boolean много = п.нужно().contains("много");
          if (!много && руда(who.level().getBlockState(п.где())) == null) {
-            McFriend.LOGGER.info("Боря: под землёй — руды {} уже нет, молчу про неё", п.где().toShortString());
+            McFriendFabric.LOGGER.info("Боря: под землёй — руды {} уже нет, молчу про неё", п.где().toShortString());
             this.ждёт = null;
             return false;
          } else if (п.откуда() != null && who.position().distanceTo(п.откуда()) > отМеста) {
-            McFriend.LOGGER.info("Боря: под землёй — ушёл от места, где заметил руду {}, дальше {} бл, молчу про неё", п.где().toShortString(), (int)отМеста);
+            McFriendFabric.LOGGER.info("Боря: под землёй — ушёл от места, где заметил руду {}, дальше {} бл, молчу про неё", п.где().toShortString(), (int)отМеста);
             this.ждёт = null;
             return false;
          } else {
@@ -268,7 +268,7 @@ public final class ПодЗемлёй {
       Показ п = this.ждёт;
       if (п != null && !п.нужно().contains("много") && жила.stream().anyMatch((б) -> б.distSqr(п.где()) <= (double)9.0F)) {
          this.ждёт = null;
-         McFriend.LOGGER.info("Боря: под землёй — ты начал ломать руду {}, молчу про неё", где.toShortString());
+         McFriendFabric.LOGGER.info("Боря: под землёй — ты начал ломать руду {}, молчу про неё", где.toShortString());
       }
 
    }
@@ -280,7 +280,7 @@ public final class ПодЗемлёй {
          this.ждёт = new Показ(где.immutable(), Vec3.atCenterOf(где), какая == Кирка.Решение.ЛАВА_У ? Lines.ШАХТА_ЛАВА_У : Lines.ШАХТА_ЛАВА_ЗА, лаваМетки(мир, какая, где), Map.of("где", где(who, где), "руда", рл.название), сейчас, (String)null, (String)null, who.position());
          this.назвал(сейчас, рл, где);
          this.лаваВ = сейчас;
-         McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю, говорю сразу", new Object[]{рл.метка, где.toShortString(), какая == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
+         McFriendFabric.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю, говорю сразу", new Object[]{рл.метка, где.toShortString(), какая == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
          return true;
       } else {
          return false;
@@ -290,7 +290,7 @@ public final class ПодЗемлёй {
    static Set<String> лаваМетки(ServerLevel мир, Кирка.Решение какая, BlockPos где) {
       boolean под = какая == Кирка.Решение.ЛАВА_У && Кирка.жилаНадЛавой(мир, где);
       последняяЛаваПод = под;
-      McFriend.LOGGER.info("Боря: под землёй — лава у жилы {}: {}", где.toShortString(), под ? "под ней" : "сбоку");
+      McFriendFabric.LOGGER.info("Боря: под землёй — лава у жилы {}: {}", где.toShortString(), под ? "под ней" : "сбоку");
       return под ? Set.of("под") : Set.of();
    }
 
@@ -347,7 +347,7 @@ public final class ПодЗемлёй {
             if (Remark.сказать(who, Lines.ШАХТА_ВСКРЫЛ, this, есть, нужно)) {
                this.назвал(мир.getGameTime(), какая, лучшая);
                who.кирка().показал(who, лучшая, какая);
-               McFriend.LOGGER.info("Боря: под землёй — ты вскрыл руду: {} в {}", какая.метка, лучшая.toShortString());
+               McFriendFabric.LOGGER.info("Боря: под землёй — ты вскрыл руду: {} в {}", какая.метка, лучшая.toShortString());
             }
 
          }
@@ -450,7 +450,7 @@ public final class ПодЗемлёй {
                   this.ждёт = new Показ(уЛавы, Vec3.atCenterOf(уЛавы), какая == Кирка.Решение.ЛАВА_У ? Lines.ШАХТА_ЛАВА_У : Lines.ШАХТА_ЛАВА_ЗА, лаваМетки(мир, какая, уЛавы), Map.of("где", где(who, уЛавы), "руда", рл.название), сейчас, (String)null, (String)null, who.position());
                   this.назвал(сейчас, рл, уЛавы);
                   this.лаваВ = сейчас;
-                  McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю", new Object[]{рл.метка, уЛавы.toShortString(), какая == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
+                  McFriendFabric.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю", new Object[]{рл.метка, уЛавы.toShortString(), какая == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
                   return;
                }
             }
@@ -485,17 +485,17 @@ public final class ПодЗемлёй {
                         }
 
                         this.назвал(сейчас, какая, лучшая);
-                        McFriend.LOGGER.info("Боря: под землёй — заметил руду: {} в {}, жил {}", new Object[]{какая.метка, лучшая.toShortString(), жилы.size()});
+                        McFriendFabric.LOGGER.info("Боря: под землёй — заметил руду: {} в {}, жил {}", new Object[]{какая.метка, лучшая.toShortString(), жилы.size()});
                      } else {
                         намёкСейчас = false;
                         this.ждёт = new Показ(лучшая, Vec3.atCenterOf(лучшая), Lines.ШАХТА_НЕ_ВЗЯТЬ, Set.of(), Map.of("где", где(who, лучшая), "руда", какая.название, "кирка", Кирка.какаяНужна(какЕсть)), сейчас, (String)null, (String)null, who.position());
                         this.назвал(сейчас, какая, лучшая);
-                        McFriend.LOGGER.info("Боря: под землёй — {} в {}: была бы у меня {}", new Object[]{какая.метка, лучшая.toShortString(), Кирка.какаяНужна(какЕсть)});
+                        McFriendFabric.LOGGER.info("Боря: под землёй — {} в {}: была бы у меня {}", new Object[]{какая.метка, лучшая.toShortString(), Кирка.какаяНужна(какЕсть)});
                      }
                   } else {
                      this.ждёт = new Показ(лучшая, Vec3.atCenterOf(лучшая), решение == Кирка.Решение.ЛАВА_У ? Lines.ШАХТА_ЛАВА_У : Lines.ШАХТА_ЛАВА_ЗА, лаваМетки(мир, решение, лучшая), Map.of("где", где(who, лучшая), "руда", какая.название), сейчас, (String)null, (String)null, who.position());
                      this.назвал(сейчас, какая, лучшая);
-                     McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю", new Object[]{какая.метка, лучшая.toShortString(), решение == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
+                     McFriendFabric.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю", new Object[]{какая.метка, лучшая.toShortString(), решение == Кирка.Решение.ЛАВА_У ? "видна" : "за камнем"});
                   }
                }
             }
@@ -603,7 +603,7 @@ public final class ПодЗемлёй {
    public void подобрал(BoryaEntity who, Drops.Taken взял) {
       if (взял.from() == null && рудное(взял.what()) && who.tasks().current() instanceof ПодбираетРуду) {
          this.твоя.merge(взял.what().getItem(), взял.what().getCount(), Integer::sum);
-         McFriend.LOGGER.info("Боря: под землёй — подобрал твою руду: {} ×{}, отдам на выходе", взял.what().getHoverName().getString(), взял.what().getCount());
+         McFriendFabric.LOGGER.info("Боря: под землёй — подобрал твою руду: {} ×{}, отдам на выходе", взял.what().getHoverName().getString(), взял.what().getCount());
       }
    }
 
@@ -657,7 +657,7 @@ public final class ПодЗемлёй {
       this.тыНаверхуС = -1L;
       if (бросил > 0) {
          Remark.сказать(who, Lines.ШАХТА_ОТДАЮ, this);
-         McFriend.LOGGER.info("Боря: вышли наверх — отдал тебе руду, что подобрал за тобой: {} шт.", бросил);
+         McFriendFabric.LOGGER.info("Боря: вышли наверх — отдал тебе руду, что подобрал за тобой: {} шт.", бросил);
       }
 
       return бросил;
@@ -836,13 +836,13 @@ public final class ПодЗемлёй {
          double даль = доВас(who, м);
          String вид = видЗлого(м);
          if (даль > (double)16.0F) {
-            McFriend.LOGGER.info("Боря: под землёй вижу злого в темноте — {} в {} бл, дальше {}: молчу, подойдёт — скажу", new Object[]{вид, String.format(Locale.ROOT, "%.1f", даль), 16});
+            McFriendFabric.LOGGER.info("Боря: под землёй вижу злого в темноте — {} в {} бл, дальше {}: молчу, подойдёт — скажу", new Object[]{вид, String.format(Locale.ROOT, "%.1f", даль), 16});
             return false;
          } else {
             Long было = (Long)this.темнотаВид.get(вид);
             if (было != null && сейчас - было < 1800L) {
                this.темнотаПро.put(м.getUUID(), сейчас);
-               McFriend.LOGGER.info("Боря: под землёй вижу злого в темноте — {} в {} бл: про {} говорил {} с назад, молчу", new Object[]{вид, String.format(Locale.ROOT, "%.1f", даль), вид, (сейчас - было) / 20L});
+               McFriendFabric.LOGGER.info("Боря: под землёй вижу злого в темноте — {} в {} бл: про {} говорил {} с назад, молчу", new Object[]{вид, String.format(Locale.ROOT, "%.1f", даль), вид, (сейчас - было) / 20L});
                return false;
             } else {
                boolean небоится = небоится(who, м);
@@ -851,7 +851,7 @@ public final class ПодЗемлёй {
                } else {
                   this.темнотаПро.put(м.getUUID(), сейчас);
                   this.темнотаВид.put(вид, сейчас);
-                  McFriend.LOGGER.info("Боря: под землёй вижу злого в темноте, тебе не видно — {} в {} бл, {}", new Object[]{вид, String.format(Locale.ROOT, "%.1f", даль), небоится ? "не боюсь" : "тревожно"});
+                  McFriendFabric.LOGGER.info("Боря: под землёй вижу злого в темноте, тебе не видно — {} в {} бл, {}", new Object[]{вид, String.format(Locale.ROOT, "%.1f", даль), небоится ? "не боюсь" : "тревожно"});
                   return true;
                }
             }
@@ -934,7 +934,7 @@ public final class ПодЗемлёй {
 
    void прервана(ResourceLocation вид, String метка) {
       this.вспомнить.put(вид, метка);
-      McFriend.LOGGER.info("Боря: под землёй — первую встречу ({}) перебили, вспомню, когда будет спокойно", вид.getPath());
+      McFriendFabric.LOGGER.info("Боря: под землёй — первую встречу ({}) перебили, вспомню, когда будет спокойно", вид.getPath());
    }
 
    void состоялась(ResourceLocation вид) {
@@ -1021,7 +1021,7 @@ public final class ПодЗемлёй {
          if (злой != null) {
             if (мир.getGameTime() - this.злойЖдёмВ >= 100L) {
                this.злойЖдёмВ = мир.getGameTime();
-               McFriend.LOGGER.info("Боря: под землёй злой рядом — «впервые» подождёт ({} в {} бл)", злой.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", злой.distanceTo(who)));
+               McFriendFabric.LOGGER.info("Боря: под землёй злой рядом — «впервые» подождёт ({} в {} бл)", злой.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", злой.distanceTo(who)));
             }
 
          } else {
@@ -1078,7 +1078,7 @@ public final class ПодЗемлёй {
          who.met().встретил(вид);
          who.eyes().глянуть(зверь.getEyePosition());
          who.bubble().сказатьСЛицом(фраза, who.tasks().current(), вид.getPath());
-         McFriend.LOGGER.info("Боря: под землёй на ходу — {}: «{}»", вид.getPath(), фраза.текст());
+         McFriendFabric.LOGGER.info("Боря: под землёй на ходу — {}: «{}»", вид.getPath(), фраза.текст());
       }
    }
 
@@ -1201,7 +1201,7 @@ public final class ПодЗемлёй {
 
       if (Remark.сказать(who, Lines.ШАХТА_ПРИМЕТА, this, Set.of(метка), Set.of(метка))) {
          this.приметаВ.put(метка, who.level().getGameTime());
-         McFriend.LOGGER.info("Боря: под землёй примета — {}", метка);
+         McFriendFabric.LOGGER.info("Боря: под землёй примета — {}", метка);
       }
 
    }

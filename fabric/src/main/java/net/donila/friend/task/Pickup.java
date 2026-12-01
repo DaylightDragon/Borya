@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 
 
 import java.util.Locale;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.mind.Settings;
 public final class Pickup implements Task {
@@ -47,7 +47,7 @@ public final class Pickup implements Task {
          if (достаёт(who, this.что)) {
             if (!this.дотянулся) {
                this.дотянулся = true;
-               McFriend.LOGGER.info("Боря: дотянулся до {} — жду, когда можно поднять", this.что.getItem().getHoverName().getString());
+               McFriendFabric.LOGGER.info("Боря: дотянулся до {} — жду, когда можно поднять", this.что.getItem().getHoverName().getString());
             }
 
             who.stop();
@@ -56,7 +56,7 @@ public final class Pickup implements Task {
                this.куда = this.что.blockPosition();
                boolean пошёл = who.sendTo(this.куда);
                this.послалВ = who.tickCount;
-               McFriend.LOGGER.info("Боря: иду за {}, до неё {} бл{}", new Object[]{this.что.getItem().getHoverName().getString(), String.format(Locale.ROOT, "%.1f", this.что.distanceTo(who)), пошёл ? "" : " — ноги не пошли"});
+               McFriendFabric.LOGGER.info("Боря: иду за {}, до неё {} бл{}", new Object[]{this.что.getItem().getHoverName().getString(), String.format(Locale.ROOT, "%.1f", this.что.distanceTo(who)), пошёл ? "" : " — ноги не пошли"});
             }
 
          }
@@ -67,7 +67,7 @@ public final class Pickup implements Task {
       who.stop();
       Gaze.отпустить(who, this.что);
       if (this.что != null && this.что.isAlive() && who.tickCount - this.с > 200) {
-         McFriend.LOGGER.info("Боря: за {} не дошёл за 10 с (до неё {} бл{}), бросаю", new Object[]{this.что.getItem().getHoverName().getString(), String.format(Locale.ROOT, "%.1f", this.что.distanceTo(who)), this.дотянулся ? ", дотягивался" : ""});
+         McFriendFabric.LOGGER.info("Боря: за {} не дошёл за 10 с (до неё {} бл{}), бросаю", new Object[]{this.что.getItem().getHoverName().getString(), String.format(Locale.ROOT, "%.1f", this.что.distanceTo(who)), this.дотянулся ? ", дотягивался" : ""});
          who.броски().недойти(this.что);
       }
 

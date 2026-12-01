@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.nodes.Action;
@@ -118,7 +118,7 @@ public final class TalkAction implements Action {
 
             this.trip = -1;
             this.walked = 0;
-            McFriend.LOGGER.info("Боря: «{}» — за брошенным: {}", this.name, this.fetching.getItem().getHoverName().getString());
+            McFriendFabric.LOGGER.info("Боря: «{}» — за брошенным: {}", this.name, this.fetching.getItem().getHoverName().getString());
          }
 
          if (this.looking) {
@@ -184,7 +184,7 @@ public final class TalkAction implements Action {
    private void giveUp(BoryaEntity who, String why) {
       if (this.fetching != null) {
          this.refused.add(this.fetching);
-         McFriend.LOGGER.info("Боря: «{}» — за брошенным не пошёл: {}", this.name, why);
+         McFriendFabric.LOGGER.info("Боря: «{}» — за брошенным не пошёл: {}", this.name, why);
       }
 
       this.halt(who);

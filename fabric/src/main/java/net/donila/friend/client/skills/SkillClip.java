@@ -12,7 +12,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
@@ -94,7 +94,7 @@ final class SkillClip {
    }
 
    static SkillClip загрузить(ResourceManager ресурсы) {
-      Optional<Resource> r = ресурсы.getResource(McFriend.id("skills/clip.json"));
+      Optional<Resource> r = ресурсы.getResource(McFriendFabric.id("skills/clip.json"));
       if (r.isEmpty()) {
          return null;
       } else {
@@ -122,7 +122,7 @@ final class SkillClip {
 
             return var3;
          } catch (Exception беда) {
-            McFriend.LOGGER.warn("Навыки: удар меча не прочитался — {}", беда.toString());
+            McFriendFabric.LOGGER.warn("Навыки: удар меча не прочитался — {}", беда.toString());
             return null;
          }
       }

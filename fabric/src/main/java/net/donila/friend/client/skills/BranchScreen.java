@@ -21,7 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.fabricmc.api.EnvType;
@@ -246,13 +246,13 @@ public class BranchScreen extends Screen {
       g.flush();
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
-      g.blitSprite(McFriend.id("skills/branch_shadow"), cx - 26, cy - 24, 52, 52);
+      g.blitSprite(McFriendFabric.id("skills/branch_shadow"), cx - 26, cy - 24, 52, 52);
       Branches.Вид в = this.вид(n);
       if (в == Branches.Вид.ЕСТЬ) {
-         g.blitSprite(McFriend.id("skills/branch_gold_" + рост), cx - 24, cy - 24, 48, 48);
+         g.blitSprite(McFriendFabric.id("skills/branch_gold_" + рост), cx - 24, cy - 24, 48, 48);
       }
 
-      g.blitSprite(McFriend.id(в == Branches.Вид.ПУСТО ? "skills/branch_empty_" + рост : "skills/borya_3_" + рост), cx - 24, cy - 24, 48, 48);
+      g.blitSprite(McFriendFabric.id(в == Branches.Вид.ПУСТО ? "skills/branch_empty_" + рост : "skills/borya_3_" + рост), cx - 24, cy - 24, 48, 48);
    }
 
    private void значок(GuiGraphics g, Branches.Узел n, double f) {

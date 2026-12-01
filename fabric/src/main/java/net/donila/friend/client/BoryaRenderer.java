@@ -11,13 +11,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.model.HumanoidModel;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.WalkerEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class BoryaRenderer extends WalkerRenderer {
-   private static final ResourceLocation SKIN = McFriend.id("textures/entity/borya2.png");
+   private static final ResourceLocation SKIN = McFriendFabric.id("textures/entity/borya2.png");
 
    public BoryaRenderer(EntityRendererProvider.Context context) {
       super(context, SKIN, new BoryaModel(context.bakeLayer(ModelLayers.PLAYER_SLIM)));

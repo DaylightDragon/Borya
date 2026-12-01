@@ -80,7 +80,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.RouteReport;
 import net.donila.friend.debug.TickMeter;
 import net.donila.friend.diary.Where;
@@ -458,7 +458,7 @@ public class WalkerEntity extends PathfinderMob {
                   public void removed(Player who) {
                      super.removed(who);
                      if (WalkerEntity.this.goal != null) {
-                        McFriend.LOGGER.info(WalkerEntity.this.ярлык() + "Ходок: в мешке что-то поменяли — пересчитываю");
+                        McFriendFabric.LOGGER.info(WalkerEntity.this.ярлык() + "Ходок: в мешке что-то поменяли — пересчитываю");
                         WalkerEntity.this.replan();
                      }
 
@@ -486,7 +486,7 @@ public class WalkerEntity extends PathfinderMob {
          if (!(Math.abs(attribute.getBaseValue() - base) < 1.0E-6)) {
             double effective = run ? 0.3606 : 0.3163;
             if (loud) {
-               Logger var10000 = McFriend.LOGGER;
+               Logger var10000 = McFriendFabric.LOGGER;
                String var10001 = this.ярлык();
                var10000.info(var10001 + "Ходок: {} — база {}, действует {}, {} бл/тик, {} тиков на блок", new Object[]{run ? "БЕГОМ" : "ШАГОМ", String.format("%.4f", base), String.format("%.4f", effective), String.format("%.4f", (double)1.0F / ticksPerBlock(effective)), String.format("%.2f", ticksPerBlock(effective))});
             }
@@ -662,7 +662,7 @@ public class WalkerEntity extends PathfinderMob {
                   this.next = Route.NONE;
                   int по = this.step + 1;
                   this.route = new Route(List.copyOf(this.route.moves().subList(0, Math.min(по, this.route.size()))), false, this.route.visited(), false, this.route.clipped());
-                  McFriend.LOGGER.info(this.ярлык() + "Ходок: перецелился на ходу — {}, доделываю ход {} из {}, новую дорогу считаю от {}", new Object[]{куда.toShortString(), this.step + 1, this.route.size(), this.route.target(this.route.size() - 1).toShortString()});
+                  McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: перецелился на ходу — {}, доделываю ход {} из {}, новую дорогу считаю от {}", new Object[]{куда.toShortString(), this.step + 1, this.route.size(), this.route.target(this.route.size() - 1).toShortString()});
                   this.begin(this.runsNow(), "перецелился", false, true);
                   return true;
                }
@@ -918,7 +918,7 @@ public class WalkerEntity extends PathfinderMob {
          this.bag.setItem(take, held);
          this.setItemInHand(InteractionHand.MAIN_HAND, tool);
          this.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: беру {} под {}", tool.getHoverName().getString(), state.getBlock().getName().getString());
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: беру {} под {}", tool.getHoverName().getString(), state.getBlock().getName().getString());
       }
    }
 
@@ -1018,7 +1018,7 @@ public class WalkerEntity extends PathfinderMob {
 
    protected final void наШаг(String why) {
       if (this.running && this.goal != null && !this.fleeing && !this.leaping && !this.laying && this.breaking.isEmpty() && this.onGround() && this.rejoinAt < 0) {
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: НА ШАГ — {}", why);
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: НА ШАГ — {}", why);
          this.begin(false, why, false);
       }
    }
@@ -1108,7 +1108,7 @@ public class WalkerEntity extends PathfinderMob {
    private void begin(boolean run, String why, boolean trial, boolean keep, BlockPos from) {
       BlockPos target = this.standIn(this.goal);
       if (!keep && target != this.goal && from.equals(target)) {
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: в клетке цели {} не встать, стою у края в {} — дошёл", this.goal.toShortString(), target.toShortString());
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: в клетке цели {} не встать, стою у края в {} — дошёл", this.goal.toShortString(), target.toShortString());
          this.stop();
       } else if (this.сначалаНаружу(from)) {
          this.begin(run, why, trial, keep, from, this.выходНаверх != null ? this.выходНаверх : target);
@@ -1120,7 +1120,7 @@ public class WalkerEntity extends PathfinderMob {
       if (var3 instanceof ServerLevel server) {
          if (this.goal != null) {
             if (this.выходНаверх != null && !this.подЗемлёй(from)) {
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: уже наверху ({}) — к цели {}", from.toShortString(), this.goal.toShortString());
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: уже наверху ({}) — к цели {}", from.toShortString(), this.goal.toShortString());
                this.выходНаверх = null;
                this.closest = Double.MAX_VALUE;
                this.fruitless = 0;
@@ -1156,12 +1156,12 @@ public class WalkerEntity extends PathfinderMob {
 
                   this.выходИщу = true;
                   BlockPos цель = this.goal;
-                  McFriend.LOGGER.info(this.ярлык() + "Ходок: под землёй, цель далеко — ищу выход наверх по карте мира");
+                  McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: под землёй, цель далеко — ищу выход наверх по карте мира");
                   Surface.farLater(server, from).thenAcceptAsync((дальний) -> {
                      this.выходИщу = false;
                      if (this.goal != null && this.goal.equals(цель)) {
                         if (дальний == null) {
-                           McFriend.LOGGER.info(this.ярлык() + "Ходок: выхода наверх нет и по карте — иду к цели как есть");
+                           McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: выхода наверх нет и по карте — иду к цели как есть");
                            this.выходаНет = true;
                         } else {
                            this.наВыход(дальний, this.blockPosition());
@@ -1195,7 +1195,7 @@ public class WalkerEntity extends PathfinderMob {
       this.выходНаверх = выход.feet();
       this.closest = Double.MAX_VALUE;
       this.fruitless = 0;
-      McFriend.LOGGER.info(this.ярлык() + "Ходок: под землёй ({}), цель {} далеко — сперва наружу: {}, {}", new Object[]{from.toShortString(), this.goal.toShortString(), выход.how(), выход.feet().toShortString()});
+      McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: под землёй ({}), цель {} далеко — сперва наружу: {}, {}", new Object[]{from.toShortString(), this.goal.toShortString(), выход.how(), выход.feet().toShortString()});
    }
 
    private boolean подЗемлёй(BlockPos feet) {
@@ -1278,7 +1278,7 @@ public class WalkerEntity extends PathfinderMob {
                } else {
                   if (!best.equals(this.standInSaid)) {
                      this.standInSaid = best;
-                     McFriend.LOGGER.info(this.ярлык() + "Ходок: в клетке цели {} не встать — иду к ближайшей рядом, {}", goal.toShortString(), best.toShortString());
+                     McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: в клетке цели {} не встать — иду к ближайшей рядом, {}", goal.toShortString(), best.toShortString());
                   }
 
                   return best;
@@ -1317,7 +1317,7 @@ public class WalkerEntity extends PathfinderMob {
       boolean aiming = (this.mode == Mode.DIRECTION || короткий) && !trial;
       double cap = aiming ? (keep ? (double)2000.0F : (double)300.0F) : (double)0.0F;
       if (короткий) {
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: цель далеко ({} бл), не у дома — первый кусок коротко, остальное на бегу", String.format("%.0f", Math.sqrt(from.distSqr(where))));
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: цель далеко ({} бл), не у дома — первый кусок коротко, остальное на бегу", String.format("%.0f", Math.sqrt(from.distSqr(where))));
       }
 
       long snapped = System.nanoTime();
@@ -1386,12 +1386,12 @@ public class WalkerEntity extends PathfinderMob {
             if (closest < (double)0.5F) {
                int resume = best + 1;
                if (resume < this.route.size() && this.missed != null && this.route.move(resume).from().equals(this.missed.from()) && this.route.move(resume).to().equals(this.missed.to())) {
-                  McFriend.LOGGER.info(this.ярлык() + "Ходок: этот ход уже не вышел — не повторяю, считаю заново");
+                  McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: этот ход уже не вышел — не повторяю, считаю заново");
                   return false;
                } else {
                   this.step = resume;
                   this.stuck = 0;
-                  McFriend.LOGGER.info(this.ярлык() + "Ходок: сорвался, но стою на своём маршруте — иду с хода {}", this.step);
+                  McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: сорвался, но стою на своём маршруте — иду с хода {}", this.step);
                   if (this.step >= this.route.size()) {
                      this.arrived();
                   }
@@ -1399,7 +1399,7 @@ public class WalkerEntity extends PathfinderMob {
                   return true;
                }
             } else {
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: сорвался — возвращаюсь на маршрут, до хода {} из {} ({} бл)", new Object[]{best, this.route.size(), String.format("%.1f", closest)});
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: сорвался — возвращаюсь на маршрут, до хода {} из {} ({} бл)", new Object[]{best, this.route.size(), String.format("%.1f", closest)});
                this.rejoinAt = best;
                this.begin(this.running, "возврат на маршрут", false, true, here, this.route.target(best));
                return true;
@@ -1422,7 +1422,7 @@ public class WalkerEntity extends PathfinderMob {
             this.failures.put(leap, new Tally(times, 0L));
          } else {
             this.failures.put(leap, new Tally(times, now + 1200L));
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: ХОД ЗАПРЕЩЁН на минуту — {} {} -> {} ({}, попыток {})", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString(), why, times});
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: ХОД ЗАПРЕЩЁН на минуту — {} {} -> {} ({}, попыток {})", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString(), why, times});
          }
       }
    }
@@ -1483,7 +1483,7 @@ public class WalkerEntity extends PathfinderMob {
          }
 
          if (отсюда > 0) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: сдвинуло, пока думал — иду с хода {} из {}, а не с начала", отсюда, дорога.size());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: сдвинуло, пока думал — иду с хода {} из {}, а не с начала", отсюда, дорога.size());
          }
 
          return отсюда;
@@ -1523,21 +1523,21 @@ public class WalkerEntity extends PathfinderMob {
       this.searchCells = found.visited();
       ++this.searchesTotal;
       this.searchMillisTotal += spent;
-      Logger var10000 = McFriend.LOGGER;
+      Logger var10000 = McFriendFabric.LOGGER;
       String var10001 = this.ярлык();
       var10000.info(var10001 + "Ходок: {} {} ({}) — кусок {}, {} ходов, до цели {} бл, {} | клеток {}, {} мс В СТОРОНЕ, кусков мира {}{}", new Object[]{this.mode == Mode.DIRECTION ? "[направление]" : "[полный]", this.thinkingRun ? "БЕГОМ" : "ШАГОМ", this.thinkingWhy, found.isEmpty() ? "нет" : "до " + found.target(found.size() - 1).toShortString(), found.size(), String.format("%.0f", this.away()), found.why(), found.visited(), String.format("%.0f", spent), chunks, (keep ? " (в запас)" : "") + (edged ? " · упёрся в край мира" : "")});
       if (this.rejoinAt >= 0) {
          int back = this.rejoinAt;
          this.rejoinAt = -1;
          if (found.isEmpty()) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: вернуться на маршрут не вышло — считаю заново");
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: вернуться на маршрут не вышло — считаю заново");
             this.carryOn("возврат на маршрут не нашёлся");
          } else {
             this.route = found.splice(this.route, back + 1);
             this.step = 0;
             this.stuck = 0;
             this.traced = 0;
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: вернулся на маршрут — {} ходов дорожки, всего {}", found.size(), this.route.size());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: вернулся на маршрут — {} ходов дорожки, всего {}", found.size(), this.route.size());
          }
       } else {
          if (!keep && !this.mustReach()) {
@@ -1546,7 +1546,7 @@ public class WalkerEntity extends PathfinderMob {
          }
 
          if (!found.isEmpty() && !found.reached() && this.mustReach()) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: кусок в {} ходов до цели не доводит — в последней попытке такой не беру", found.size());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: кусок в {} ходов до цели не доводит — в последней попытке такой не беру", found.size());
             found = Route.NONE;
          }
 
@@ -1559,7 +1559,7 @@ public class WalkerEntity extends PathfinderMob {
          }
 
          if (found.reached() && this.goal != null && this.thinkingGoal != null && !this.thinkingGoal.equals(this.goal) && this.выходНаверх == null) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: досчитал к прежней цели {}, а цель уже {} — дойду и пойду дальше", this.thinkingGoal.toShortString(), this.goal.toShortString());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: досчитал к прежней цели {}, а цель уже {} — дойду и пойду дальше", this.thinkingGoal.toShortString(), this.goal.toShortString());
             found = new Route(found.moves(), false, found.visited(), found.exhausted(), found.clipped());
          }
 
@@ -1568,7 +1568,7 @@ public class WalkerEntity extends PathfinderMob {
             if (!found.isEmpty() && this.goal != null) {
                this.своя = found.moves();
                this.свояДошла = found.reached();
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: дорога к цели досчитана, пока отбегал ({} ходов), — возвращаюсь на неё", found.size());
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: дорога к цели досчитана, пока отбегал ({} ходов), — возвращаюсь на неё", found.size());
                if (this.вернуться()) {
                   return;
                }
@@ -1591,7 +1591,7 @@ public class WalkerEntity extends PathfinderMob {
                } else if (this.послеПоследней()) {
                   this.replan();
                } else {
-                  McFriend.LOGGER.info(this.ярлык() + "Ходок: продолжения нет, стою");
+                  McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: продолжения нет, стою");
                   this.tell("Отсюда туда дороги нет");
                   this.дорогиНет(this.goal);
                   this.stop();
@@ -1683,11 +1683,11 @@ public class WalkerEntity extends PathfinderMob {
 
    private void carryOn(String why) {
       this.счёт.пересчётов.merge(why, 1, Integer::sum);
-      McFriend.LOGGER.info(this.ярлык() + "Ходок: БРОСАЮ МАРШРУТ — {} | пройдено {} из {}, до цели {} бл", new Object[]{why, this.step, this.route.size(), String.format("%.0f", this.away())});
-      McFriend.LOGGER.info(this.ярлык() + "Ходок: рядом — {}", this.ктоРядом());
+      McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: БРОСАЮ МАРШРУТ — {} | пройдено {} из {}, до цели {} бл", new Object[]{why, this.step, this.route.size(), String.format("%.0f", this.away())});
+      McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: рядом — {}", this.ктоРядом());
       double now = this.away();
       if (this.next.isEmpty() && this.thinking != null) {
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: кусок кончился, продолжение ЕЩЁ СЧИТАЕТСЯ — стою");
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: кусок кончился, продолжение ЕЩЁ СЧИТАЕТСЯ — стою");
       }
 
       int patience = this.mode == Mode.DIRECTION ? 12 : 3;
@@ -1708,7 +1708,7 @@ public class WalkerEntity extends PathfinderMob {
             return;
          }
 
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: ближе {} блоков не подобраться, стою", String.format("%.0f", now));
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: ближе {} блоков не подобраться, стою", String.format("%.0f", now));
          this.stop();
          return;
       }
@@ -1729,12 +1729,12 @@ public class WalkerEntity extends PathfinderMob {
             boolean fits = ((Move)ready.moves().get(0)).from().equals(this.blockPosition());
             if (!fits && можноЖдать && this.ещёСкользит()) {
                this.ждуЗапасС = this.tickCount;
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: кусок кончился, запас от {}, стою в {} — ещё скольжу, жду, пока встану", ((Move)ready.moves().get(0)).from().toShortString(), this.blockPosition().toShortString());
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: кусок кончился, запас от {}, стою в {} — ещё скольжу, жду, пока встану", ((Move)ready.moves().get(0)).from().toShortString(), this.blockPosition().toShortString());
                return;
             }
 
             this.next = Route.NONE;
-            Logger var10000 = McFriend.LOGGER;
+            Logger var10000 = McFriendFabric.LOGGER;
             String var10001 = this.ярлык();
             var10000.info(var10001 + "Ходок: кусок кончился, запас {} (запас от {}, стою в {})", new Object[]{fits ? "ГОДЕН — иду дальше" : "не годится, считаю заново", ((Move)ready.moves().get(0)).from().toShortString(), this.blockPosition().toShortString()});
             if (fits) {
@@ -1755,7 +1755,7 @@ public class WalkerEntity extends PathfinderMob {
          }
 
          if (!this.replan()) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: продолжения нет, стою");
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: продолжения нет, стою");
             this.stop();
          }
 
@@ -1890,24 +1890,24 @@ public class WalkerEntity extends PathfinderMob {
          if (!this.route.isEmpty() && this.step < this.route.size()) {
             Move move = this.route.move(this.step);
             if (!this.leaping && this.onGround() && !this.isInWater() && this.getY() < Terrain.footHeight(this.level(), move.from()) - (double)0.5F && this.getY() < Terrain.footHeight(this.level(), move.to()) - (double)0.5F) {
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: ход {} начинается в {}, а я стою ниже ({}) — пересчитываю от себя", new Object[]{move.kind(), move.from().toShortString(), String.format(Locale.ROOT, "%.2f", this.getY())});
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: ход {} начинается в {}, а я стою ниже ({}) — пересчитываю от себя", new Object[]{move.kind(), move.from().toShortString(), String.format(Locale.ROOT, "%.2f", this.getY())});
                this.стартОтНог = true;
                this.carryOn("план не там, где тело");
             } else if (Moves.ВОДА_ЧИНИТЬ && !this.leaping && this.isInWater() && (move.kind() == Move.Kind.WALK || move.kind() == Move.Kind.DIAGONAL || move.kind() == Move.Kind.ASCEND || move.kind() == Move.Kind.DESCEND) && this.мимоХода(move) > 1.3) {
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: в воде снесло с хода {} {} -> {} на {} бл — пересчитываю от себя", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString(), String.format(Locale.ROOT, "%.1f", this.мимоХода(move))});
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: в воде снесло с хода {} {} -> {} на {} бл — пересчитываю от себя", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString(), String.format(Locale.ROOT, "%.1f", this.мимоХода(move))});
                this.carryOn("снесло с хода в воде");
             } else {
                this.hold(move);
                this.створкуСДороги(move);
                if (!this.leaping && !this.fleeing && !this.злойБлизко() && this.постоять(move)) {
                   if (this.стоялТиков++ == 0) {
-                     McFriend.LOGGER.info(this.ярлык() + "Ходок: СТОЮ перед ходом {} {} -> {}", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString()});
+                     McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: СТОЮ перед ходом {} {} -> {}", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString()});
                   }
 
                   this.стоять(move);
                } else {
                   if (this.стоялТиков > 0) {
-                     McFriend.LOGGER.info(this.ярлык() + "Ходок: постоял {} тиков, иду дальше", this.стоялТиков);
+                     McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: постоял {} тиков, иду дальше", this.стоялТиков);
                      this.стоялТиков = 0;
                   }
 
@@ -2029,13 +2029,13 @@ public class WalkerEntity extends PathfinderMob {
             if (var4 instanceof ButtonBlock) {
                ButtonBlock button = (ButtonBlock)var4;
                button.press(state, this.level(), this.toPress, (Player)null);
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: нажал кнопку {}", this.toPress.toShortString());
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: нажал кнопку {}", this.toPress.toShortString());
             } else {
                var4 = state.getBlock();
                if (var4 instanceof LeverBlock) {
                   LeverBlock lever = (LeverBlock)var4;
                   lever.pull(state, this.level(), this.toPress, (Player)null);
-                  McFriend.LOGGER.info(this.ярлык() + "Ходок: дёрнул рычаг {}", this.toPress.toShortString());
+                  McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: дёрнул рычаг {}", this.toPress.toShortString());
                }
             }
 
@@ -2160,10 +2160,10 @@ public class WalkerEntity extends PathfinderMob {
             if (Terrain.openableDoor(state) && !Terrain.shut(state)) {
                this.swing(InteractionHand.MAIN_HAND);
                ((DoorBlock)state.getBlock()).setOpen(this, this.level(), state, this.opened, false);
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: закрыл за собой дверь {}", this.opened.toShortString());
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: закрыл за собой дверь {}", this.opened.toShortString());
                BlockPos вторая = !this.закрыватьЗаСобой && !this.дверьДела ? null : вторая(this.level(), this.opened, state);
                if (вторая != null) {
-                  McFriend.LOGGER.info(this.ярлык() + "Ходок: двойная — закрываю и вторую створку {}", вторая.toShortString());
+                  McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: двойная — закрываю и вторую створку {}", вторая.toShortString());
                   this.opened = вторая;
                   this.turning = 6;
                   return true;
@@ -2172,7 +2172,7 @@ public class WalkerEntity extends PathfinderMob {
                this.swing(InteractionHand.MAIN_HAND);
                this.level().setBlock(this.opened, (BlockState)state.setValue(FenceGateBlock.OPEN, false), 10);
                this.level().playSound((Player)null, this.opened, SoundEvents.FENCE_GATE_CLOSE, SoundSource.BLOCKS, 1.0F, 1.0F);
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: закрыл за собой калитку {}", this.opened.toShortString());
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: закрыл за собой калитку {}", this.opened.toShortString());
             }
 
             this.opened = null;
@@ -2276,7 +2276,7 @@ public class WalkerEntity extends PathfinderMob {
       BlockPos наНельзя = мешают.isEmpty() && !вязнет ? this.стоитНаНельзя() : null;
       if (мешают.isEmpty() && !вязнет && наНельзя == null) {
          if (this.выбираюсь > 0) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: выбрался за {} тиков, стою в {}", this.выбираюсь, this.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: выбрался за {} тиков, стою в {}", this.выбираюсь, this.blockPosition().toShortString());
             this.выбираюсь = 0;
             this.полегку = 0;
             this.выход = null;
@@ -2289,7 +2289,7 @@ public class WalkerEntity extends PathfinderMob {
                if (this.пережидаю < 40 && this.неУлеглось()) {
                   ++this.пережидаю;
                } else {
-                  McFriend.LOGGER.info(this.ярлык() + "Ходок: вокруг улеглось за {} тиков — считаю путь", this.пережидаю);
+                  McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: вокруг улеглось за {} тиков — считаю путь", this.пережидаю);
                   this.пережидаю = -1;
                   this.replan();
                }
@@ -2301,7 +2301,7 @@ public class WalkerEntity extends PathfinderMob {
          return false;
       } else {
          if (this.выбираюсь++ == 0) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: ЗАСТРЯЛ в {} — {}", this.blockPosition().toShortString(), наНельзя != null ? "стою на " + this.level().getBlockState(наНельзя).getBlock().getName().getString() + ", поиску тут стоять нельзя — схожу" : (мешают.isEmpty() ? "вязну" : "в блоке " + this.level().getBlockState((BlockPos)мешают.get(0)).getBlock().getName().getString() + (мешают.size() > 1 ? " и ещё " + (мешают.size() - 1) : "")));
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: ЗАСТРЯЛ в {} — {}", this.blockPosition().toShortString(), наНельзя != null ? "стою на " + this.level().getBlockState(наНельзя).getBlock().getName().getString() + ", поиску тут стоять нельзя — схожу" : (мешают.isEmpty() ? "вязну" : "в блоке " + this.level().getBlockState((BlockPos)мешают.get(0)).getBlock().getName().getString() + (мешают.size() > 1 ? " и ещё " + (мешают.size() - 1) : "")));
             if (this.thinking != null) {
                this.thinking.drop();
                this.thinking = null;
@@ -2357,7 +2357,7 @@ public class WalkerEntity extends PathfinderMob {
 
          if (this.level().getGameTime() - this.некудаКогда >= 100L) {
             this.некудаКогда = this.level().getGameTime();
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: ЗАСТРЯЛ в {} — и выбраться некуда: кругом неломаемое", this.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: ЗАСТРЯЛ в {} — и выбраться некуда: кругом неломаемое", this.blockPosition().toShortString());
          }
 
          this.getNavigation().stop();
@@ -2392,7 +2392,7 @@ public class WalkerEntity extends PathfinderMob {
          this.stopDigging();
          this.digging = клетка;
          this.takeBestFor(state);
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: выкапываюсь — ломаю {} в {}", state.getBlock().getName().getString(), клетка.toShortString());
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: выкапываюсь — ломаю {} в {}", state.getBlock().getName().getString(), клетка.toShortString());
       }
 
       Vec3 centre = Vec3.atCenterOf(клетка);
@@ -2544,7 +2544,7 @@ public class WalkerEntity extends PathfinderMob {
       if (tracing && this.traced < 600) {
          ++this.traced;
          Vec3 v = this.getDeltaMovement();
-         McFriend.LOGGER.info("след {} | ход {}/{} {} | скорость {} | до цели {} | земля={} | упёрся={} | смотрит {} | идёт {}", new Object[]{String.format("%3d", this.traced), this.step, this.route.size(), what, String.format("%.4f", Math.sqrt(v.x * v.x + v.z * v.z)), String.format("%.3f", gap), this.onGround(), this.horizontalCollision, String.format("%+.0f", this.getYRot()), String.format("%+.0f", Math.toDegrees(Math.atan2(v.z, v.x)) - (double)90.0F)});
+         McFriendFabric.LOGGER.info("след {} | ход {}/{} {} | скорость {} | до цели {} | земля={} | упёрся={} | смотрит {} | идёт {}", new Object[]{String.format("%3d", this.traced), this.step, this.route.size(), what, String.format("%.4f", Math.sqrt(v.x * v.x + v.z * v.z)), String.format("%.3f", gap), this.onGround(), this.horizontalCollision, String.format("%+.0f", this.getYRot()), String.format("%+.0f", Math.toDegrees(Math.atan2(v.z, v.x)) - (double)90.0F)});
       }
    }
 
@@ -2560,7 +2560,7 @@ public class WalkerEntity extends PathfinderMob {
 
          ItemStack brick = this.brick();
          if (brick.isEmpty()) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: стелить нечем, пересчитываю");
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: стелить нечем, пересчитываю");
             this.laying = false;
             this.carryOn("блоки кончились");
             return true;
@@ -2653,13 +2653,13 @@ public class WalkerEntity extends PathfinderMob {
 
                      this.takeBrick(brick);
                      if (!this.place(this.getMainHandItem(), against, side)) {
-                        McFriend.LOGGER.info(this.ярлык() + "Ходок: не дал положить блок в {} — пересчитываю", cell.toShortString());
+                        McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: не дал положить блок в {} — пересчитываю", cell.toShortString());
                         this.laying = false;
                         this.carryOn("блок не лёг");
                         return true;
                      } else {
                         this.swing(InteractionHand.MAIN_HAND);
-                        McFriend.LOGGER.info(this.ярлык() + "Ходок: положил блок в {} ({})", cell.toShortString(), move.kind() == Move.Kind.PILLAR ? "столб" : (move.kind() == Move.Kind.STEP_OUT ? "из воды" : "мост"));
+                        McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: положил блок в {} ({})", cell.toShortString(), move.kind() == Move.Kind.PILLAR ? "столб" : (move.kind() == Move.Kind.STEP_OUT ? "из воды" : "мост"));
                         this.положил(cell.immutable());
                         this.laying = false;
                         this.applySpeed(false);
@@ -2755,7 +2755,7 @@ public class WalkerEntity extends PathfinderMob {
                   this.stopDigging();
                   this.digging = cell;
                   if (move.to().equals(move.from().below())) {
-                     McFriend.LOGGER.info(this.ярлык() + "Ходок: копаю ПОД СЕБЯ — {} в {}", state.getBlock().getName().getString(), cell.toShortString());
+                     McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: копаю ПОД СЕБЯ — {} в {}", state.getBlock().getName().getString(), cell.toShortString());
                   }
 
                   this.takeBestFor(state);
@@ -2769,7 +2769,7 @@ public class WalkerEntity extends PathfinderMob {
 
                double ticks = Breaking.ticks(this.level(), cell, state, (LivingEntity)this);
                if (ticks >= (double)1000000.0F) {
-                  McFriend.LOGGER.info(this.ярлык() + "Ходок: {} не ломается — пересчитываю", cell.toShortString());
+                  McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: {} не ломается — пересчитываю", cell.toShortString());
                   this.stopDigging();
                   this.carryOn("блок не ломается");
                   return true;
@@ -2794,9 +2794,9 @@ public class WalkerEntity extends PathfinderMob {
                      this.pickUp(cell);
                      this.stopDigging();
                      if (armed && this.getMainHandItem().isEmpty()) {
-                        McFriend.LOGGER.info(this.ярлык() + "Ходок: инструмент сломался — пересчитываю");
+                        McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: инструмент сломался — пересчитываю");
                         if (!this.replan()) {
-                           McFriend.LOGGER.info(this.ярлык() + "Ходок: без инструмента дороги нет, стою");
+                           McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: без инструмента дороги нет, стою");
                            this.stop();
                         }
                      }
@@ -3212,12 +3212,12 @@ public class WalkerEntity extends PathfinderMob {
          why = "идёт, но не приближается — цель хода недостижима с этого места";
       }
 
-      McFriend.LOGGER.info(this.ярлык() + "Ходок: ЗАСТРЯЛ на ходу {} из {} | {} {} -> {}", new Object[]{this.step, this.route.size(), move.kind(), move.from().toShortString(), move.to().toShortString()});
-      McFriend.LOGGER.info("   где он:     {} = клетка {}", String.format("%.2f, %.2f, %.2f", this.getX(), this.getY(), this.getZ()), where.toShortString());
-      McFriend.LOGGER.info("   полы:       под ним {} | у начала хода {} | у цели {}", new Object[]{String.format("%.2f", floor), String.format("%.2f", from), String.format("%.2f", to)});
-      McFriend.LOGGER.info("   подъём:     {} | переступает {} | прыжок берёт {}", new Object[]{String.format("%+.2f", rise), String.format("%.2f", this.getAttributeValue(Attributes.STEP_HEIGHT)), String.format("%.2f", (double)1.25F)});
-      McFriend.LOGGER.info("   ход:        до цели {} | скорость {} | земля {} | упёрся {}", new Object[]{String.format("%.2f", gap), String.format("%.3f", speed), this.onGround(), this.horizontalCollision});
-      McFriend.LOGGER.info("   ВЫВОД:      {}", why);
+      McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: ЗАСТРЯЛ на ходу {} из {} | {} {} -> {}", new Object[]{this.step, this.route.size(), move.kind(), move.from().toShortString(), move.to().toShortString()});
+      McFriendFabric.LOGGER.info("   где он:     {} = клетка {}", String.format("%.2f, %.2f, %.2f", this.getX(), this.getY(), this.getZ()), where.toShortString());
+      McFriendFabric.LOGGER.info("   полы:       под ним {} | у начала хода {} | у цели {}", new Object[]{String.format("%.2f", floor), String.format("%.2f", from), String.format("%.2f", to)});
+      McFriendFabric.LOGGER.info("   подъём:     {} | переступает {} | прыжок берёт {}", new Object[]{String.format("%+.2f", rise), String.format("%.2f", this.getAttributeValue(Attributes.STEP_HEIGHT)), String.format("%.2f", (double)1.25F)});
+      McFriendFabric.LOGGER.info("   ход:        до цели {} | скорость {} | земля {} | упёрся {}", new Object[]{String.format("%.2f", gap), String.format("%.3f", speed), this.onGround(), this.horizontalCollision});
+      McFriendFabric.LOGGER.info("   ВЫВОД:      {}", why);
    }
 
    private double approach(Move move, double dx, double dz) {
@@ -3319,7 +3319,7 @@ public class WalkerEntity extends PathfinderMob {
    private void lookAhead() {
       if (!this.route.isEmpty() && !this.route.reached()) {
          if (this.thinking == null && this.next.isEmpty()) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: кусок кончается ({} из {}) — считаю продолжение от {}", new Object[]{this.step, this.route.size(), this.route.target(this.route.size() - 1).toShortString()});
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: кусок кончается ({} из {}) — считаю продолжение от {}", new Object[]{this.step, this.route.size(), this.route.target(this.route.size() - 1).toShortString()});
             this.begin(this.running, "продолжение", false, true);
          }
       }
@@ -3353,17 +3353,17 @@ public class WalkerEntity extends PathfinderMob {
 
    private void arrived() {
       if (this.fleeing) {
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: отошёл от опасности в {}", this.blockPosition().toShortString());
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: отошёл от опасности в {}", this.blockPosition().toShortString());
          this.calm();
       } else if (this.route.reached()) {
          if (this.выходНаверх != null && !this.наверхПоход) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: выбрался наверх в {} — теперь к цели {}", this.выходНаверх.toShortString(), this.goal.toShortString());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: выбрался наверх в {} — теперь к цели {}", this.выходНаверх.toShortString(), this.goal.toShortString());
             this.выходНаверх = null;
             this.closest = Double.MAX_VALUE;
             this.fruitless = 0;
             this.replan();
          } else {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: дошёл до {}", this.goal.toShortString());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: дошёл до {}", this.goal.toShortString());
             this.stop();
          }
       } else {
@@ -3470,7 +3470,7 @@ public class WalkerEntity extends PathfinderMob {
       this.объездВ = сейчас;
       this.сменаНаХоду = true;
       ++this.объездов;
-      McFriend.LOGGER.info(this.ярлык() + "Ходок: злой у дороги (ход {} из {}) — объезд на ходу от {} {}", new Object[]{вход + 1, this.route.size(), от.toShortString(), куда == null ? "до цели: за злым своей дороги нет" : "до своей дороги в " + куда.toShortString()});
+      McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: злой у дороги (ход {} из {}) — объезд на ходу от {} {}", new Object[]{вход + 1, this.route.size(), от.toShortString(), куда == null ? "до цели: за злым своей дороги нет" : "до своей дороги в " + куда.toShortString()});
       this.next = Route.NONE;
       this.route = new Route(List.copyOf(this.route.moves().subList(0, резать + 1)), false, this.route.visited(), false, this.route.clipped());
       this.closest = Double.MAX_VALUE;
@@ -3492,7 +3492,7 @@ public class WalkerEntity extends PathfinderMob {
       double мс = (double)(System.nanoTime() - начал) / (double)1000000.0F;
       TickMeter.searched(мс);
       if (прочь.moves().isEmpty()) {
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: злой в {} бл, а отбежать некуда", String.format(Locale.ROOT, "%.0f", доМеня));
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: злой в {} бл, а отбежать некуда", String.format(Locale.ROOT, "%.0f", доМеня));
       } else {
          boolean идёт = !this.route.isEmpty() && this.step < this.route.size();
          boolean считается = СПОСОБ_ЗЛЫЕ >= 5 && !идёт && this.thinking != null && this.rejoinAt < 0 && !this.объездИдёт;
@@ -3538,7 +3538,7 @@ public class WalkerEntity extends PathfinderMob {
          this.ближеТик = сейчас;
          this.running = true;
          this.applyDefaultSpeed();
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: злой в {} бл — отбегаю в {} ({} ходов; отбег сосчитан за {} мс в тике, клеток {}), {}", new Object[]{String.format(Locale.ROOT, "%.0f", доМеня), this.route.target(this.route.size() - 1).toShortString(), this.route.size(), String.format(Locale.ROOT, "%.1f", мс), прочь.visited(), считается ? "дорога к цели считается дальше — вернусь на неё" : (!this.своя.isEmpty() ? "потом на свою дорогу" : "дорогу к цели считаю оттуда")});
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: злой в {} бл — отбегаю в {} ({} ходов; отбег сосчитан за {} мс в тике, клеток {}), {}", new Object[]{String.format(Locale.ROOT, "%.0f", доМеня), this.route.target(this.route.size() - 1).toShortString(), this.route.size(), String.format(Locale.ROOT, "%.1f", мс), прочь.visited(), считается ? "дорога к цели считается дальше — вернусь на неё" : (!this.своя.isEmpty() ? "потом на свою дорогу" : "дорогу к цели считаю оттуда")});
          if (!считается) {
             if (this.своя.isEmpty() || !this.вернуться()) {
                this.begin(true, "от злого", false, true);
@@ -3567,12 +3567,12 @@ public class WalkerEntity extends PathfinderMob {
          }
 
          if (куда < 0) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: вся своя дорога у злых ({} ходов) — считаю новую", this.своя.size());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: вся своя дорога у злых ({} ходов) — считаю новую", this.своя.size());
             this.своя = List.of();
             return false;
          } else {
             BlockPos клетка = ((Move)this.своя.get(куда)).to();
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: на свою дорогу — от {} до её хода {} из {} в {} ({} бл)", new Object[]{от.toShortString(), куда + 1, this.своя.size(), клетка.toShortString(), String.format(Locale.ROOT, "%.0f", лучше)});
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: на свою дорогу — от {} до её хода {} из {} в {} ({} бл)", new Object[]{от.toShortString(), куда + 1, this.своя.size(), клетка.toShortString(), String.format(Locale.ROOT, "%.0f", лучше)});
             this.объездХвост = List.copyOf(this.своя.subList(куда + 1, this.своя.size()));
             this.объездДошёлБы = this.свояДошла;
             this.объездДоСвоей = true;
@@ -3628,14 +3628,14 @@ public class WalkerEntity extends PathfinderMob {
                   if (hot != null && this.heatReplanCell != null && hot.distSqr(this.heatReplanCell) <= (double)4.0F && this.level().getGameTime() - this.heatReplanAt < 200L) {
                      if (!this.heatSameSaid) {
                         this.heatSameSaid = true;
-                        McFriend.LOGGER.info(this.ярлык() + "Ходок: у огня {} обхода нет — иду той же дорогой", hot.toShortString());
+                        McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: у огня {} обхода нет — иду той же дорогой", hot.toShortString());
                      }
                   } else if (hot != null) {
                      this.heatReplanAt = this.level().getGameTime();
                      this.heatReplanCell = hot.immutable();
                      this.heatSameSaid = false;
                      ++обходовОгня;
-                     McFriend.LOGGER.info(this.ярлык() + "Ходок: на пути огонь у {} — ищу дорогу в обход", hot.toShortString());
+                     McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: на пути огонь у {} — ищу дорогу в обход", hot.toShortString());
                      this.replan();
                   }
                }
@@ -3749,7 +3749,7 @@ public class WalkerEntity extends PathfinderMob {
       if (escape.moves().isEmpty()) {
          if (this.level().getGameTime() - this.nowhereAt >= 40L) {
             this.nowhereAt = this.level().getGameTime();
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: ОПАСНО — {}, а отойти некуда", why);
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: ОПАСНО — {}, а отойти некуда", why);
          }
 
          return false;
@@ -3776,7 +3776,7 @@ public class WalkerEntity extends PathfinderMob {
          this.running = true;
          this.applyDefaultSpeed();
          this.fled();
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: ОПАСНО — {}, отхожу в {} ({} ходов)", new Object[]{why, this.goal.toShortString(), escape.moves().size()});
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: ОПАСНО — {}, отхожу в {} ({} ходов)", new Object[]{why, this.goal.toShortString(), escape.moves().size()});
          return true;
       }
    }
@@ -3800,7 +3800,7 @@ public class WalkerEntity extends PathfinderMob {
       this.stop();
       if (goal != null) {
          Player who = owner == null ? null : this.level().getPlayerByUUID(owner);
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: продолжаю путь к {}", goal.toShortString());
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: продолжаю путь к {}", goal.toShortString());
          this.sendTo(goal, who);
       }
 
@@ -3885,16 +3885,16 @@ public class WalkerEntity extends PathfinderMob {
          why = "ни одна из известных причин не подходит";
       }
 
-      McFriend.LOGGER.info(this.ярлык() + "Ходок: УДАР на тике {} | ход {} {} -> {}", new Object[]{this.airTicks, move.kind(), move.from().toShortString(), move.to().toShortString()});
-      McFriend.LOGGER.info("   задел:      {}", touched.isEmpty() ? "ничего" : touched.toString());
+      McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: УДАР на тике {} | ход {} {} -> {}", new Object[]{this.airTicks, move.kind(), move.from().toShortString(), move.to().toShortString()});
+      McFriendFabric.LOGGER.info("   задел:      {}", touched.isEmpty() ? "ничего" : touched.toString());
       if (guilty != null) {
-         McFriend.LOGGER.info("   это:        {} | в коридоре: {}", this.level().getBlockState(guilty).getBlock().getName().getString(), known ? "ДА" : "нет");
+         McFriendFabric.LOGGER.info("   это:        {} | в коридоре: {}", this.level().getBlockState(guilty).getBlock().getName().getString(), known ? "ДА" : "нет");
       }
 
-      McFriend.LOGGER.info("   где он:     {} | вбок {} | прошёл {} из {}", new Object[]{String.format("%.2f, %.2f, %.2f", this.getX(), this.getY(), this.getZ()), String.format("%+.2f", side), String.format("%.2f", along), String.format("%.2f", flat)});
-      McFriend.LOGGER.info("   высота:     ноги {} | пол отрыва {} | пол посадки {}", new Object[]{String.format("%.2f", this.getY()), String.format("%.2f", takeoff), String.format("%.2f", landing)});
-      McFriend.LOGGER.info("   скорость:   оторвался {} | план закладывал {}", String.format("%.3f", this.launchSpeed), String.format("%.3f", planned));
-      McFriend.LOGGER.info("   ВЫВОД:      {}", why);
+      McFriendFabric.LOGGER.info("   где он:     {} | вбок {} | прошёл {} из {}", new Object[]{String.format("%.2f, %.2f, %.2f", this.getX(), this.getY(), this.getZ()), String.format("%+.2f", side), String.format("%.2f", along), String.format("%.2f", flat)});
+      McFriendFabric.LOGGER.info("   высота:     ноги {} | пол отрыва {} | пол посадки {}", new Object[]{String.format("%.2f", this.getY()), String.format("%.2f", takeoff), String.format("%.2f", landing)});
+      McFriendFabric.LOGGER.info("   скорость:   оторвался {} | план закладывал {}", String.format("%.3f", this.launchSpeed), String.format("%.3f", planned));
+      McFriendFabric.LOGGER.info("   ВЫВОД:      {}", why);
    }
 
    private void afloat(Move move) {
@@ -3906,14 +3906,14 @@ public class WalkerEntity extends PathfinderMob {
          }
 
       } else if (this.getY() < Terrain.footHeight(this.level(), move.from()) - (double)0.5F) {
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: сорвался в воду с {} перед прыжком, пересчитываю", move.from().toShortString());
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: сорвался в воду с {} перед прыжком, пересчитываю", move.from().toShortString());
          this.blame(move, "сорвался в воду перед прыжком");
          this.carryOn("сорвался в воду перед прыжком");
       } else if (move.kind() == Move.Kind.DROP) {
          this.drive(move);
       } else {
          if (++this.stuck > 40) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: из воды не прыгнуть на {}, пересчитываю", move.to().toShortString());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: из воды не прыгнуть на {}, пересчитываю", move.to().toShortString());
             this.blame(move, "прыжок из воды");
             this.carryOn("прыжок из воды");
          }
@@ -3943,7 +3943,7 @@ public class WalkerEntity extends PathfinderMob {
          } else {
             Vec3 from = Vec3.atBottomCenterOf(move.from());
             if (this.getY() < Terrain.footHeight(this.level(), move.from()) - (double)0.5F) {
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: сорвался с {} перед прыжком, пересчитываю", move.from().toShortString());
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: сорвался с {} перед прыжком, пересчитываю", move.from().toShortString());
                this.blame(move, "сорвался с кромки перед прыжком");
                this.carryOn("сорвался с кромки перед прыжком");
             } else {
@@ -4010,7 +4010,7 @@ public class WalkerEntity extends PathfinderMob {
                   this.leapX = flat < 1.0E-4 ? (double)0.0F : dx / flat;
                   this.leapZ = flat < 1.0E-4 ? (double)0.0F : dz / flat;
                   this.trace("ОТРЫВ", flat);
-                  McFriend.LOGGER.info("Ходок: ОТРЫВ {} -> {} | мимо середины {} | вбок {} | лететь {} | скорость {} | полёт {} тиков (было бы 11,0) | тормоз={}", new Object[]{move.from().toShortString(), move.to().toShortString(), String.format("%+.3f", along), String.format("%+.3f", side), String.format("%.2f", flat), String.format("%.3f", speed), String.format("%.1f", air), this.braking});
+                  McFriendFabric.LOGGER.info("Ходок: ОТРЫВ {} -> {} | мимо середины {} | вбок {} | лететь {} | скорость {} | полёт {} тиков (было бы 11,0) | тормоз={}", new Object[]{move.from().toShortString(), move.to().toShortString(), String.format("%+.3f", along), String.format("%+.3f", side), String.format("%.2f", flat), String.format("%.3f", speed), String.format("%.1f", air), this.braking});
                }
             }
          }
@@ -4032,7 +4032,7 @@ public class WalkerEntity extends PathfinderMob {
                }
             } else {
                ++this.счёт.промахов;
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: промахнулся мимо {}, не долетел {} бл", move.to().toShortString(), String.format("%.1f", flat));
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: промахнулся мимо {}, не долетел {} бл", move.to().toShortString(), String.format("%.1f", flat));
                this.missed = move;
                this.blame(move, "промахнулся мимо посадки");
                if (!this.rejoin()) {
@@ -4043,7 +4043,7 @@ public class WalkerEntity extends PathfinderMob {
          } else if (this.airTicks > 40) {
             ++this.счёт.завис;
             this.leaping = false;
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: завис в воздухе, пересчитываю");
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: завис в воздухе, пересчитываю");
             this.carryOn("завис в воздухе");
          } else if (this.horizontalCollision && !this.crashed) {
             this.crashed = true;
@@ -4062,7 +4062,7 @@ public class WalkerEntity extends PathfinderMob {
 
    public boolean hurt(DamageSource source, float amount) {
       if (!this.level().isClientSide) {
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: УРОН {} от «{}» | здоровье {} -> {} | стоял {} | ход {} из {} | в прыжке={}", new Object[]{String.format("%.1f", amount), source.getMsgId(), String.format("%.1f", this.getHealth()), String.format("%.1f", Math.max(0.0F, this.getHealth() - amount)), this.blockPosition().toShortString(), this.step, this.route.size(), this.leaping});
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: УРОН {} от «{}» | здоровье {} -> {} | стоял {} | ход {} из {} | в прыжке={}", new Object[]{String.format("%.1f", amount), source.getMsgId(), String.format("%.1f", this.getHealth()), String.format("%.1f", Math.max(0.0F, this.getHealth() - amount)), this.blockPosition().toShortString(), this.step, this.route.size(), this.leaping});
       }
 
       return super.hurt(source, amount);
@@ -4079,7 +4079,7 @@ public class WalkerEntity extends PathfinderMob {
          if (цела && this.getAirSupply() < this.getMaxAirSupply()) {
             if (this.isEyeInFluid(FluidTags.WATER)) {
                if (++this.пузырьМокро > 20) {
-                  McFriend.LOGGER.info(this.ярлык() + "Ходок: в пузыре {} голова в воде (воздуха {}) — пузырь не вышел, решаю заново", this.пузырь.toShortString(), this.getAirSupply());
+                  McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: в пузыре {} голова в воде (воздуха {}) — пузырь не вышел, решаю заново", this.пузырь.toShortString(), this.getAirSupply());
                   this.пузырь = null;
                   this.пузырьМокро = 0;
                   return false;
@@ -4091,7 +4091,7 @@ public class WalkerEntity extends PathfinderMob {
             this.держаться();
             return true;
          } else {
-            Logger var19 = McFriend.LOGGER;
+            Logger var19 = McFriendFabric.LOGGER;
             String var20 = this.ярлык();
             var19.info(var20 + "Ходок: {} в {} — иду дальше", цела ? "отдышался" : "пузыря нет", this.пузырь.toShortString());
             this.пузырь = null;
@@ -4105,7 +4105,7 @@ public class WalkerEntity extends PathfinderMob {
          if (this.доПолного) {
             if (this.getAirSupply() >= this.getMaxAirSupply() || this.onGround() && !this.isInWater()) {
                this.доПолного = false;
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: отдышался наверху ({} из {}) — снова в путь", this.getAirSupply(), this.getMaxAirSupply());
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: отдышался наверху ({} из {}) — снова в путь", this.getAirSupply(), this.getMaxAirSupply());
                if (this.goal != null) {
                   this.carryOn("отдышался наверху");
                }
@@ -4158,7 +4158,7 @@ public class WalkerEntity extends PathfinderMob {
                return this.пузырьТут(at, воздух);
             } else if (кДну) {
                if (!this.ныряю) {
-                  Logger var10000 = McFriend.LOGGER;
+                  Logger var10000 = McFriendFabric.LOGGER;
                   String var10001 = this.ярлык();
                   var10000.info(var10001 + "Ходок: воздуха {} из {}, до дна {} бл — {}, иду ко дну за пузырём", new Object[]{воздух, this.getMaxAirSupply(), дно, можноВниз ? "успею" : "не успеть никуда, ко дну ближе"});
                   this.ныряю = true;
@@ -4170,7 +4170,7 @@ public class WalkerEntity extends PathfinderMob {
                this.goDownInWater();
                return true;
             } else {
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: воздуха {} из {}, до дна {}, до поверхности {} — {}, наверх и дышать до полного", new Object[]{воздух, this.getMaxAirSupply(), дно < 0 ? "не найти" : дно + " бл", поверхность < 0 ? "не выплыть" : поверхность + " бл", можноВверх ? "ко дну не успею" : "не успеть никуда, наверх ближе"});
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: воздуха {} из {}, до дна {}, до поверхности {} — {}, наверх и дышать до полного", new Object[]{воздух, this.getMaxAirSupply(), дно < 0 ? "не найти" : дно + " бл", поверхность < 0 ? "не выплыть" : поверхность + " бл", можноВверх ? "ко дну не успею" : "не успеть никуда, наверх ближе"});
                this.ныряю = false;
                this.доПолного = true;
                this.всплылY = this.getY();
@@ -4248,7 +4248,7 @@ public class WalkerEntity extends PathfinderMob {
          this.goDownInWater();
          return true;
       } else if (this.дверь(at)) {
-         McFriend.LOGGER.info(this.ярлык() + "Ходок: воздуха {} из {} — дверь-пузырь в {}", new Object[]{воздух, this.getMaxAirSupply(), at.toShortString()});
+         McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: воздуха {} из {} — дверь-пузырь в {}", new Object[]{воздух, this.getMaxAirSupply(), at.toShortString()});
          this.ныряю = false;
          this.пузырь = at;
          this.держаться();
@@ -4264,7 +4264,7 @@ public class WalkerEntity extends PathfinderMob {
          if (++this.всплылТиков <= 20) {
             return false;
          } else {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: всплываю, а выше не поднимаюсь ({}, воздуха {}) — наверх тут не выплыть, ищу дно", this.blockPosition().toShortString(), this.getAirSupply());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: всплываю, а выше не поднимаюсь ({}, воздуха {}) — наверх тут не выплыть, ищу дно", this.blockPosition().toShortString(), this.getAirSupply());
             this.вверхЗакрыто = this.level().getGameTime() + 200L;
             this.доПолного = false;
             this.всплылТиков = 0;
@@ -4435,7 +4435,7 @@ public class WalkerEntity extends PathfinderMob {
                      if (!this.створкаЗадевает(другой, низГде, выход) && !this.створкаЗадевает(другой, низГде, тело)) {
                         level.setBlock(низГде, другой, 3);
                         level.setBlock(низГде.above(), (BlockState)другой.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 3);
-                        McFriend.LOGGER.info(this.ярлык() + "Ходок: створка двери в {} на дороге ({} {}) — повернул дверь", new Object[]{низГде.toShortString(), move.kind(), move.to().toShortString()});
+                        McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: створка двери в {} на дороге ({} {}) — повернул дверь", new Object[]{низГде.toShortString(), move.kind(), move.to().toShortString()});
                         return;
                      }
                   }
@@ -4462,14 +4462,14 @@ public class WalkerEntity extends PathfinderMob {
          } else {
             Vec3 середина = Vec3.atBottomCenterOf(at);
             if (!this.дверьСтанет(at)) {
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — двери не на что встать, пересчитываю", at.toShortString());
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — двери не на что встать, пересчитываю", at.toShortString());
                this.carryOn("сухая шахта: двери не на что встать");
                return true;
             } else if (!this.дверь(at)) {
                this.getMoveControl().setWantedPosition(середина.x, this.getY(), середина.z, (double)0.5F);
                return true;
             } else {
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — дверь-пузырь, обкладываю землёй", at.toShortString());
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — дверь-пузырь, обкладываю землёй", at.toShortString());
                this.шахтаШаг = 1;
                this.шахтаПауза = 0;
                this.держаться();
@@ -4507,12 +4507,12 @@ public class WalkerEntity extends PathfinderMob {
       } else {
          if (this.шахтаШаг == 2) {
             if (!level.getFluidState(at).isEmpty() || !level.getFluidState(at.above()).isEmpty()) {
-               McFriend.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — натекло, ещё раз", at.toShortString());
+               McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — натекло, ещё раз", at.toShortString());
                this.шахтаШаг = 0;
                return true;
             }
 
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — сухо, копаю дно", at.toShortString());
+            McFriendFabric.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — сухо, копаю дно", at.toShortString());
             this.шахтаШаг = 3;
          }
 

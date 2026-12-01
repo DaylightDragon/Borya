@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.skills.SkillTiers;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -40,24 +40,24 @@ public final class SkillsPanel {
          String код = WeatherPanel.кодОкна();
          StringBuilder файл = new StringBuilder("Окно ступеней навыков. Код: " + код + "\n\n");
          String здесь = "http://127.0.0.1:" + port + "/navyki";
-         McFriend.LOGGER.info("Навыки, окно ступеней на этом компьютере: {}", здесь);
+         McFriendFabric.LOGGER.info("Навыки, окно ступеней на этом компьютере: {}", здесь);
          файл.append("На этом компьютере: ").append(здесь).append('\n');
 
          for(String host : сети) {
             String там = "http://" + host + ":" + port + "/navyki?k=" + код;
-            McFriend.LOGGER.info("Навыки, окно ступеней с телефона (тот же вайфай): {}", там);
+            McFriendFabric.LOGGER.info("Навыки, окно ступеней с телефона (тот же вайфай): {}", там);
             файл.append("С телефона (тот же вайфай): ").append(там).append('\n');
          }
 
          записать("окно-навыков.txt", файл.toString());
          StringBuilder файл2 = new StringBuilder("Окно повышения навыков. Код: " + код + "\n\n");
          String здесь2 = "http://127.0.0.1:" + port + "/povyshenie";
-         McFriend.LOGGER.info("Навыки, окно повышения на этом компьютере: {}", здесь2);
+         McFriendFabric.LOGGER.info("Навыки, окно повышения на этом компьютере: {}", здесь2);
          файл2.append("На этом компьютере: ").append(здесь2).append('\n');
 
          for(String host : сети) {
             String там = "http://" + host + ":" + port + "/povyshenie?k=" + код;
-            McFriend.LOGGER.info("Навыки, окно повышения с телефона (тот же вайфай): {}", там);
+            McFriendFabric.LOGGER.info("Навыки, окно повышения с телефона (тот же вайфай): {}", там);
             файл2.append("С телефона (тот же вайфай): ").append(там).append('\n');
          }
 
@@ -71,7 +71,7 @@ public final class SkillsPanel {
          Files.createDirectories(путь.getParent());
          Files.writeString(путь, текст, StandardCharsets.UTF_8);
       } catch (IOException беда) {
-         McFriend.LOGGER.warn("Навыки: не записал {} — {}", имя, беда.getMessage());
+         McFriendFabric.LOGGER.warn("Навыки: не записал {} — {}", имя, беда.getMessage());
       }
 
    }

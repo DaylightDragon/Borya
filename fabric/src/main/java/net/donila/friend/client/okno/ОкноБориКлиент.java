@@ -7,7 +7,7 @@ import net.minecraft.client.KeyMapping;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.okno.ОкноБори;
 import net.donila.friend.okno.ОкноБориМир;
 import net.donila.friend.okno.ОкноБориОткрыть;
@@ -60,6 +60,6 @@ public final class ОкноБориКлиент {
       ClientPlayNetworking.registerGlobalReceiver(ОкноБориФигура.TYPE, (фигура, context) -> context.client().execute(() -> ОкноБориScreen.фигура(фигура)));
       ClientPlayNetworking.registerGlobalReceiver(ОкноБориМир.TYPE, (мир, context) -> context.client().execute(() -> МирКопия.принять(мир)));
       ClientPlayNetworking.registerGlobalReceiver(ОкноБориСущества.TYPE, (кто, context) -> context.client().execute(() -> СуществаВОкне.принять(кто)));
-      CoreShaderRegistrationCallback.EVENT.register((CoreShaderRegistrationCallback)(контекст) -> контекст.register(McFriend.id("okno_mir"), DefaultVertexFormat.BLOCK, (шейдер) -> КамераБори.шейдер = шейдер));
+      CoreShaderRegistrationCallback.EVENT.register((CoreShaderRegistrationCallback)(контекст) -> контекст.register(McFriendFabric.id("okno_mir"), DefaultVertexFormat.BLOCK, (шейдер) -> КамераБори.шейдер = шейдер));
    }
 }

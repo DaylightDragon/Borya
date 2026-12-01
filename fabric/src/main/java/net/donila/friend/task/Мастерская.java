@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
 import net.donila.friend.talk.Lines;
@@ -147,7 +147,7 @@ final class Мастерская {
                      }
 
                      мир.playSound((Player)null, who.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3F, 1.5F);
-                     McFriend.LOGGER.info("Боря: добыча — сделал {} у верстака {}", в.имя(), this.верстак.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: добыча — сделал {} у верстака {}", в.имя(), this.верстак.toShortString());
                      this.фраза = null;
                      this.фразуЖдёт = 0;
                      if (!this.безФразы && ДеревянныеВещи.тыРядом(who) != null) {
@@ -177,7 +177,7 @@ final class Мастерская {
                   ++this.тиков;
                   boolean говорит = this.фраза != null && who.bubble().моя(this.фраза);
                   if (говорит && who.bubble().чья() != this.фраза && ++this.фразуЖдёт >= 200) {
-                     McFriend.LOGGER.info("Боря: добыча — фраза про {} не дождалась очереди за {} с: не говорю", ((ДеревянныеВещи.Изделие)this.очередь.peek()).имя(), 10);
+                     McFriendFabric.LOGGER.info("Боря: добыча — фраза про {} не дождалась очереди за {} с: не говорю", ((ДеревянныеВещи.Изделие)this.очередь.peek()).имя(), 10);
                      this.фразуПрочь(who);
                      говорит = false;
                   }
@@ -217,7 +217,7 @@ final class Мастерская {
       this.фразуПрочь(who);
       this.убратьПоказ(who);
       this.отпуститьВзгляд(who);
-      McFriend.LOGGER.info("Боря: добыча — за верстаком не вышло: {}", почему);
+      McFriendFabric.LOGGER.info("Боря: добыча — за верстаком не вышло: {}", почему);
       return true;
    }
 
@@ -233,7 +233,7 @@ final class Мастерская {
                мешок.setItem(i, вЛапе);
                who.setItemInHand(InteractionHand.MAIN_HAND, s);
                who.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
-               McFriend.LOGGER.info("Боря: добыча — {} в лапу вместо {}", s.getHoverName().getString(), вЛапе.getHoverName().getString());
+               McFriendFabric.LOGGER.info("Боря: добыча — {} в лапу вместо {}", s.getHoverName().getString(), вЛапе.getHoverName().getString());
                return;
             }
          }

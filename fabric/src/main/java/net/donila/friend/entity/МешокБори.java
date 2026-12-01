@@ -14,7 +14,7 @@ import net.minecraft.world.item.Items;
 
 
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.item.КиркаХозяйки;
 import net.donila.friend.item.Чары;
 import net.donila.friend.skills.OpenSkills;
@@ -93,17 +93,17 @@ public final class МешокБори extends SimpleContainer {
                var10000 = ResourceLocation.withDefaultNamespace("item/empty_slot_sword");
                break;
             case 32:
-               var10000 = McFriend.id("item/empty_slot_bow");
+               var10000 = McFriendFabric.id("item/empty_slot_bow");
                break;
             case 33:
-               var10000 = McFriend.id("item/empty_slot_arrows");
+               var10000 = McFriendFabric.id("item/empty_slot_arrows");
                break;
             case 34:
                var10000 = ResourceLocation.withDefaultNamespace("item/empty_armor_slot_shield");
                break;
             case 35:
             case 36:
-               var10000 = McFriend.id("item/empty_slot_blocks");
+               var10000 = McFriendFabric.id("item/empty_slot_blocks");
                break;
             default:
                var10000 = null;

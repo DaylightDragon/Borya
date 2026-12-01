@@ -78,7 +78,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.ActionLog;
 import net.donila.friend.debug.Panel;
 import net.donila.friend.debug.WeatherPanel;
@@ -873,7 +873,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
    private void загорелся() {
       boolean сказал = !this.isSleeping() && !this.вОбмороке() && Remark.сказать(this, Lines.ГОРИТ, (Object)null);
-      McFriend.LOGGER.info("Боря: загорелся — {}", сказал ? "фраза про огонь" : "молча");
+      McFriendFabric.LOGGER.info("Боря: загорелся — {}", сказал ? "фраза про огонь" : "молча");
    }
 
    public boolean hurt(DamageSource откуда, float сколько) {
@@ -1194,7 +1194,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                this.подойдёшьВид = null;
                this.подойдёшьКому = null;
                this.ворчать(вид, Set.of(), ты);
-               McFriend.LOGGER.info("Боря: ты подошёл — «{}»", вид.getPath());
+               McFriendFabric.LOGGER.info("Боря: ты подошёл — «{}»", вид.getPath());
             }
          } else {
             this.подойдёшьВид = null;
@@ -1371,7 +1371,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
    public void послеДраки(Player ты) {
       if (!this.level().isClientSide() && ты != null && !this.isSleeping() && !this.вОбмороке()) {
-         McFriend.LOGGER.info("Боря: после драки — гляжу на тебя");
+         McFriendFabric.LOGGER.info("Боря: после драки — гляжу на тебя");
          this.послеДракиКто = ты;
          this.послеДракиС = this.level().getGameTime();
          this.послеДракиДоехал = -1L;
@@ -1414,7 +1414,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                this.eyes().оглянуться(ты.getEyePosition(), 2);
             }
          } else {
-            McFriend.LOGGER.info("Боря: после драки глядеть не вышло — {}", !ты.isAlive() ? "тебя нет" : (this.isSleeping() ? "спит" : (this.вОбмороке() ? "в обмороке" : "ты далеко")));
+            McFriendFabric.LOGGER.info("Боря: после драки глядеть не вышло — {}", !ты.isAlive() ? "тебя нет" : (this.isSleeping() ? "спит" : (this.вОбмороке() ? "в обмороке" : "ты далеко")));
             this.послеДракиКто = null;
          }
       }
@@ -1661,7 +1661,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                if (this.level().noCollision(this, this.лёжаТело(где, куда, уши))) {
                   if (где != тут) {
                      this.setPos(где.x, где.y, где.z);
-                     McFriend.LOGGER.info("Боря: лёг — сдвинулся на середину клетки");
+                     McFriendFabric.LOGGER.info("Боря: лёг — сдвинулся на середину клетки");
                   }
 
                   return куда;
@@ -1688,7 +1688,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
          }
       }
 
-      McFriend.LOGGER.info("Боря: лёг — тесно со всех сторон, головой на {} (упёрся в {})", лучше.getName(), меньше);
+      McFriendFabric.LOGGER.info("Боря: лёг — тесно со всех сторон, головой на {} (упёрся в {})", лучше.getName(), меньше);
       return лучше;
    }
 
@@ -1742,7 +1742,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                         this.сдачиКому = null;
                         this.сдачиДогоняетС = -1L;
                         this.скажуКогдаПодойдёшь(Lines.НЕ_ДОГНАЛ, кому, 2400L);
-                        McFriend.LOGGER.info("Боря: сдачи — не догнал ({} бл)", String.format(Locale.ROOT, "%.1f", даль));
+                        McFriendFabric.LOGGER.info("Боря: сдачи — не догнал ({} бл)", String.format(Locale.ROOT, "%.1f", даль));
                      }
 
                   } else {
@@ -1756,7 +1756,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                         кому.hurtMarked = true;
                      }
 
-                     McFriend.LOGGER.info("Боря: третий удар во сне — дал сдачи{}", ранил ? "" : " (толчком, без урона)");
+                     McFriendFabric.LOGGER.info("Боря: третий удар во сне — дал сдачи{}", ранил ? "" : " (толчком, без урона)");
                   }
                } else {
                   this.сдачиКому = null;
@@ -1765,7 +1765,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             } else {
                this.сдачиКому = null;
                this.сдачиДогоняетС = -1L;
-               McFriend.LOGGER.info("Боря: сдачи — не стал: «Ах так?!» оборвали или упал");
+               McFriendFabric.LOGGER.info("Боря: сдачи — не стал: «Ах так?!» оборвали или упал");
             }
          }
       }
@@ -1849,7 +1849,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
    public Entity changeDimension(DimensionTransition переход) {
       if (!ДругойМир.верхний(переход.newLevel())) {
-         McFriend.LOGGER.info("Боря: в {} меня не перенести — порталы и переносы в другой мир на меня не работают", переход.newLevel().dimension().location().getPath());
+         McFriendFabric.LOGGER.info("Боря: в {} меня не перенести — порталы и переносы в другой мир на меня не работают", переход.newLevel().dimension().location().getPath());
          return null;
       } else {
          return super.changeDimension(переход);
@@ -1861,7 +1861,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       if (var2 instanceof ServerLevel мир) {
          if (!ДругойМир.верхний(мир)) {
             if (!this.изЗаписи) {
-               McFriend.LOGGER.info("Боря: появиться в {} не могу — только в обычном мире", мир.dimension().location().getPath());
+               McFriendFabric.LOGGER.info("Боря: появиться в {} не могу — только в обычном мире", мир.dimension().location().getPath());
                this.discard();
                return true;
             }
@@ -1871,7 +1871,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             BlockPos куда = дом != null ? BlockPos.containing(дом.x(), (double)дом.низ(), дом.z()) : верх.getSharedSpawnPos();
             верх.getChunk(куда);
             int y = верх.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, куда.getX(), куда.getZ());
-            McFriend.LOGGER.info("Боря: я в {} — назад в обычный мир, {}", мир.dimension().location().getPath(), куда.toShortString());
+            McFriendFabric.LOGGER.info("Боря: я в {} — назад в обычный мир, {}", мир.dimension().location().getPath(), куда.toShortString());
             this.changeDimension(new DimensionTransition(верх, new Vec3((double)куда.getX() + (double)0.5F, дом != null ? (double)куда.getY() : (double)y, (double)куда.getZ() + (double)0.5F), Vec3.ZERO, this.getYRot(), this.getXRot(), DimensionTransition.DO_NOTHING));
             return true;
          }
@@ -1911,7 +1911,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
    public void onEquippedItemBroken(Item что, EquipmentSlot место) {
       super.onEquippedItemBroken(что, место);
       if (!this.level().isClientSide && место.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
-         McFriend.LOGGER.info("Боря: сломалась броня — {}", что);
+         McFriendFabric.LOGGER.info("Боря: сломалась броня — {}", что);
          Remark.сказать(this, Lines.БОЙ_СЛОМАЛОСЬ, (Object)null, Set.of("броня"));
          Снаряжение.надеть(this);
       }
@@ -1960,9 +1960,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             int очко = BoryaProgress.новоеОчко();
             if (очко > 0) {
                if (!BoryaProgress.естьНаЧтоПотратить()) {
-                  McFriend.LOGGER.info("Боря: новое очко ветки Бори, заработано {}, неистрачено {} — потратить не на что, молчу", очко, BoryaProgress.очки());
+                  McFriendFabric.LOGGER.info("Боря: новое очко ветки Бори, заработано {}, неистрачено {} — потратить не на что, молчу", очко, BoryaProgress.очки());
                } else {
-                  McFriend.LOGGER.info("Боря: новое очко ветки Бори, заработано {}, неистрачено {}", очко, BoryaProgress.очки());
+                  McFriendFabric.LOGGER.info("Боря: новое очко ветки Бори, заработано {}, неистрачено {}", очко, BoryaProgress.очки());
                   мир.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + (double)1.0F, this.getZ(), 40, (double)0.5F, 0.9, (double)0.5F, 0.05);
                   this.показалУровень();
 
@@ -2034,7 +2034,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
          мир.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("mcfriend.fell", new Object[]{причина, где.getX(), где.getY(), где.getZ()}), false);
       }
 
-      McFriend.LOGGER.info("Боря: ЗДОРОВЬЕ КОНЧИЛОСЬ — без сознания, {} ({})", где.toShortString(), причина.getString());
+      McFriendFabric.LOGGER.info("Боря: ЗДОРОВЬЕ КОНЧИЛОСЬ — без сознания, {} ({})", где.toShortString(), причина.getString());
    }
 
    public void очнуться() {
@@ -2042,7 +2042,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
          this.погиб = false;
          this.setHealth(this.getMaxHealth());
          this.пострадалВ = -4611686018427387904L;
-         McFriend.LOGGER.info("Боря: очнулся (/боря очнись)");
+         McFriendFabric.LOGGER.info("Боря: очнулся (/боря очнись)");
       }
    }
 
@@ -2171,16 +2171,16 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             double он = Math.hypot(this.getX() - var9.x(), this.getZ() - var9.z());
             if (!this.заМнойДалеко && ты_ > (double)100.0F && он > (double)100.0F) {
                this.заМнойДалеко = true;
-               McFriend.LOGGER.info("Боря: мы с кнопкой далеко от дома (ты в {} бл, я в {} бл) — «Иди за мной» заперта, пока оба не вернёмся к дому", String.format(Locale.ROOT, "%.0f", ты_), String.format(Locale.ROOT, "%.0f", он));
+               McFriendFabric.LOGGER.info("Боря: мы с кнопкой далеко от дома (ты в {} бл, я в {} бл) — «Иди за мной» заперта, пока оба не вернёмся к дому", String.format(Locale.ROOT, "%.0f", ты_), String.format(Locale.ROOT, "%.0f", он));
             } else if (this.заМнойДалеко && ты_ <= (double)32.0F && он <= (double)32.0F) {
                this.заМнойДалеко = false;
-               McFriend.LOGGER.info("Боря: мы оба у дома — «Иди за мной» снова можно выключить");
+               McFriendFabric.LOGGER.info("Боря: мы оба у дома — «Иди за мной» снова можно выключить");
             }
 
          } else {
             if (this.заМнойДалеко) {
                this.заМнойДалеко = false;
-               McFriend.LOGGER.info("Боря: кнопка «Иди за мной» далеко от дома больше не заперта — {}", var9 == null ? "дома нет" : (!кнопка ? "кнопка выключена" : "тебя в этом мире нет"));
+               McFriendFabric.LOGGER.info("Боря: кнопка «Иди за мной» далеко от дома больше не заперта — {}", var9 == null ? "дома нет" : (!кнопка ? "кнопка выключена" : "тебя в этом мире нет"));
             }
 
          }
@@ -2350,7 +2350,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       this.домойРазошлись = false;
       this.домДошёл = false;
       this.уДома = true;
-      McFriend.LOGGER.info("Боря: «Иди домой» — иду домой сам");
+      McFriendFabric.LOGGER.info("Боря: «Иди домой» — иду домой сам");
    }
 
    public boolean молчитБезТебя() {
@@ -2465,17 +2465,17 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
          this.домойПоКнопке = false;
          this.домойРазошлись = false;
-         McFriend.LOGGER.info("Боря: «Иди домой» — всё, {}", !домЕсть ? "дома нет" : (this.switched("ходить за мной") ? "«Иди за мной»" : "ты пришёл"));
+         McFriendFabric.LOGGER.info("Боря: «Иди домой» — всё, {}", !домЕсть ? "дома нет" : (this.switched("ходить за мной") ? "«Иди за мной»" : "ты пришёл"));
       }
 
       if ((this.былЗанят || наблюдаешь || this.шахта.пораДомой(this)) && !занят && !рядом && домЕсть && !this.switched("ходить за мной") && !this.уДома && !умер && !this.пешкомПослеСмерти && !this.свояШахта.вПоходе()) {
          this.уДома = true;
-         McFriend.LOGGER.info("Боря: освободился без тебя — буду у дома");
+         McFriendFabric.LOGGER.info("Боря: освободился без тебя — буду у дома");
       }
 
       if (this.уДома && (рядом || this.switched("ходить за мной") || !домЕсть)) {
          this.уДома = false;
-         McFriend.LOGGER.info("Боря: у дома — всё, {}", рядом ? "ты пришёл" : (this.switched("ходить за мной") ? "«Иди за мной»" : "дома нет"));
+         McFriendFabric.LOGGER.info("Боря: у дома — всё, {}", рядом ? "ты пришёл" : (this.switched("ходить за мной") ? "«Иди за мной»" : "дома нет"));
       }
 
       this.былЗанят = занят;
@@ -2511,7 +2511,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                   if (даль > (double)60.0F) {
                      this.пешкомПослеСмерти = true;
                      this.былРядом = false;
-                     McFriend.LOGGER.info("Боря: ты умер — иду к тебе пешком, без телепорта, пока не подойду ближе {} (ты в {} бл)", String.format("%.0f", (double)60.0F), String.format("%.0f", даль));
+                     McFriendFabric.LOGGER.info("Боря: ты умер — иду к тебе пешком, без телепорта, пока не подойду ближе {} (ты в {} бл)", String.format("%.0f", (double)60.0F), String.format("%.0f", даль));
                   }
                }
             } else {
@@ -2520,7 +2520,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
             if (this.пешкомПослеСмерти && даль <= (double)60.0F) {
                this.пешкомПослеСмерти = false;
-               McFriend.LOGGER.info("Боря: дошёл до тебя после твоей смерти (в {} бл) — телепорт снова можно", String.format("%.0f", даль));
+               McFriendFabric.LOGGER.info("Боря: дошёл до тебя после твоей смерти (в {} бл) — телепорт снова можно", String.format("%.0f", даль));
             }
 
          }
@@ -2535,7 +2535,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             Player ты = this.level().getNearestPlayer(this.getX(), this.getY(), this.getZ(), (double)-1.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
             if (ты != null && (double)this.distanceTo(ты) <= (double)60.0F) {
                this.былРядом = true;
-               McFriend.LOGGER.info("Боря: рядом с тобой — отстану, догоню телепортом");
+               McFriendFabric.LOGGER.info("Боря: рядом с тобой — отстану, догоню телепортом");
             }
          }
 
@@ -2585,7 +2585,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
       this.усталость.tick(this);
       if (this.ordered && Tiredness.безСил(this)) {
-         McFriend.LOGGER.info("Боря: сил нет — приказ бросаю");
+         McFriendFabric.LOGGER.info("Боря: сил нет — приказ бросаю");
          this.stop();
          Remark.сказать(this, Lines.БЕЗ_СИЛ, (Object)null);
       }
@@ -2605,7 +2605,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       }
 
       for(Meters.Change change : this.meters.tick()) {
-         McFriend.LOGGER.info("Боря: {} {} — пояс {} из {}", new Object[]{change.meter().name(), change.down() ? "упало до" : "поднялось до", change.to(), change.meter().levels() - 1});
+         McFriendFabric.LOGGER.info("Боря: {} {} — пояс {} из {}", new Object[]{change.meter().name(), change.down() ? "упало до" : "поднялось до", change.to(), change.meter().levels() - 1});
       }
 
       this.уши().небо(this);
@@ -2858,7 +2858,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
          this.присел = false;
          return super.sendTo(destination, owner);
       } else {
-         McFriend.LOGGER.info("Боря: приказ не беру — сил нет");
+         McFriendFabric.LOGGER.info("Боря: приказ не беру — сил нет");
          Remark.сказать(this, Lines.НЕ_ПОЙДУ, (Object)null);
          return false;
       }
@@ -3117,13 +3117,13 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             BlockPos над = new BlockPos(x, мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             if (Teleport.наверх(this, над)) {
                this.наверхЖдуС = -1L;
-               McFriend.LOGGER.info("Боря: выбираюсь наверх, а кирки нет — камень рукой не ломаю: наверх над собой, в {}, дальше пешком", this.blockPosition().toShortString());
+               McFriendFabric.LOGGER.info("Боря: выбираюсь наверх, а кирки нет — камень рукой не ломаю: наверх над собой, в {}, дальше пешком", this.blockPosition().toShortString());
                return true;
             }
 
             if (this.наверхЖдуС < 0L) {
                this.наверхЖдуС = var8;
-               McFriend.LOGGER.info("Боря: выбираюсь наверх, а кирки нет — наверх перенестись не вышло (ты видишь или места нет): жду");
+               McFriendFabric.LOGGER.info("Боря: выбираюсь наверх, а кирки нет — наверх перенестись не вышло (ты видишь или места нет): жду");
             }
 
             return true;
@@ -3166,14 +3166,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                this.кругБлижеТик = this.ближеТик();
                if (this.круговБезТолку >= 2) {
                   this.круговБезТолку = 0;
-                  McFriend.LOGGER.info("Боря: поиск обшарил всё, дороги нет и с копанием, второй круг подряд — сдаюсь сразу");
+                  McFriendFabric.LOGGER.info("Боря: поиск обшарил всё, дороги нет и с копанием, второй круг подряд — сдаюсь сразу");
                   return false;
                }
             } else {
                this.круговБезТолку = 0;
             }
 
-            McFriend.LOGGER.info("Боря: последняя попытка пути до цели не дала — снова обычный поиск");
+            McFriendFabric.LOGGER.info("Боря: последняя попытка пути до цели не дала — снова обычный поиск");
             return true;
          } else {
             return false;
@@ -3186,7 +3186,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
          return false;
       } else if (this.строитьЕслиНет && !this.строить && !this.подСебя) {
          this.строить = true;
-         McFriend.LOGGER.info("Боря: {} — пешком к тебе не пройти, строю дорогу", why);
+         McFriendFabric.LOGGER.info("Боря: {} — пешком к тебе не пройти, строю дорогу", why);
          return true;
       } else {
          if (!this.подЗемлёйКопает && !this.подСебя) {
@@ -3196,7 +3196,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                if (Where.подЗемлёй(мирПодЗемлёй, this.blockPosition()) && this.подЗемлёйКопатьЕсть()) {
                   this.подЗемлёйКопает = true;
                   this.digging = true;
-                  McFriend.LOGGER.info("Боря: {} — под землёй дороги нет: копаю {}, строю тем, что есть, твоё не трогаю", why, this.естьКирка() ? "всё, кроме твоего" : "рукой (земля, песок, гравий)");
+                  McFriendFabric.LOGGER.info("Боря: {} — под землёй дороги нет: копаю {}, строю тем, что есть, твоё не трогаю", why, this.естьКирка() ? "всё, кроме твоего" : "рукой (земля, песок, гравий)");
                   return true;
                }
             }
@@ -3206,19 +3206,19 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             if (!this.ordered && !this.digging) {
                if (this.копатьЗаБлоками) {
                   this.digging = true;
-                  McFriend.LOGGER.info("Боря: {} — иду за блоками: прокапываю природное, твоё не трогаю", why);
+                  McFriendFabric.LOGGER.info("Боря: {} — иду за блоками: прокапываю природное, твоё не трогаю", why);
                   return true;
                } else if (!this.застрял()) {
-                  McFriend.LOGGER.info("Боря: {} — но я не застрял, копать не стану", why);
+                  McFriendFabric.LOGGER.info("Боря: {} — но я не застрял, копать не стану", why);
                   return false;
                } else {
                   this.digging = true;
-                  McFriend.LOGGER.info("Боря: {} — застрял, пробую ещё раз, с лопатой (только природное)", why);
+                  McFriendFabric.LOGGER.info("Боря: {} — застрял, пробую ещё раз, с лопатой (только природное)", why);
                   return true;
                }
             } else {
                this.подСебя = true;
-               McFriend.LOGGER.info("Боря: {} — последняя попытка: копать под себя, без стройки", why);
+               McFriendFabric.LOGGER.info("Боря: {} — последняя попытка: копать под себя, без стройки", why);
                return true;
             }
          } else {
@@ -3472,8 +3472,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       LOOKS = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.BOOLEAN);
       TIGHT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.BOOLEAN);
       HUNT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.FLOAT);
-      ЩИТ_МЕДЛЕННО = McFriend.id("shield_slow");
-      СДАЧИ_ВИД = ResourceKey.create(Registries.DAMAGE_TYPE, McFriend.id("borya_hit"));
+      ЩИТ_МЕДЛЕННО = McFriendFabric.id("shield_slow");
+      СДАЧИ_ВИД = ResourceKey.create(Registries.DAMAGE_TYPE, McFriendFabric.id("borya_hit"));
       Diary.класс("сказал игроку", Diary.Класс.ТЫ_И_ОН);
       Diary.класс("сказал зверю игрока", Diary.Класс.ТЫ_И_ОН);
       Diary.класс("сказал зверю", Diary.Класс.ВПЕЧАТЛЕНИЯ);

@@ -10,7 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.player.Player;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.Появление;
@@ -61,7 +61,7 @@ public final class СамПросится {
          this.оповещение = "mcfriend.ask." + какое + "." + n;
          ++this.оповещений;
          игрок.displayClientMessage(Component.translatable(this.оповещение, new Object[]{Component.keybind("key.mcfriend.wheel")}).withStyle(ChatFormatting.GREEN), false);
-         McFriend.LOGGER.info("Боря: оповещение тебе в чат — {}", this.оповещение);
+         McFriendFabric.LOGGER.info("Боря: оповещение тебе в чат — {}", this.оповещение);
       }
    }
 
@@ -78,7 +78,7 @@ public final class СамПросится {
 
          if (Sleep.ночь(мир) && who.tasks().current() instanceof Fight && this.ночьДраки != день(мир) && who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)32.0F, (кто) -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive()) != null) {
             this.ночьДраки = день(мир);
-            McFriend.LOGGER.info("Боря: ночью дерусь, а ты рядом — дрались вместе: этой и следующей ночью тренироваться не прошусь");
+            McFriendFabric.LOGGER.info("Боря: ночью дерусь, а ты рядом — дрались вместе: этой и следующей ночью тренироваться не прошусь");
          }
 
       }
@@ -96,7 +96,7 @@ public final class СамПросится {
             if (this.ночьЖребия != ночь) {
                this.ночьЖребия = ночь;
                this.хочетДраться = !НА_СТЕНДЕ && who.getRandom().nextBoolean();
-               McFriend.LOGGER.info("Боря: жребий ночи {} — тренироваться драться {}", ночь, this.хочетДраться ? "попрошусь" : "не прошусь");
+               McFriendFabric.LOGGER.info("Боря: жребий ночи {} — тренироваться драться {}", ночь, this.хочетДраться ? "попрошусь" : "не прошусь");
             }
 
             if (this.хочетДраться && (this.ночьДраки < 0L || this.ночьДраки < ночь - 1L)) {
@@ -132,7 +132,7 @@ public final class СамПросится {
    void неПопросилсяНочью(BoryaEntity who, String почему) {
       this.проситсяДраться = false;
       this.хочетДраться = false;
-      McFriend.LOGGER.info("Боря: шёл проситься тренироваться — {}: этой ночью не прошусь", почему);
+      McFriendFabric.LOGGER.info("Боря: шёл проситься тренироваться — {}: этой ночью не прошусь", почему);
    }
 
    void проситьНочьюСнова() {
@@ -239,7 +239,7 @@ public final class СамПросится {
             if (this.деньЖребия != сегодня) {
                this.деньЖребия = сегодня;
                this.хочетВШахту = !НА_СТЕНДЕ && who.getRandom().nextBoolean();
-               McFriend.LOGGER.info("Боря: жребий дня {} — в шахту сегодня {}", сегодня, this.хочетВШахту ? "попрошусь" : "не прошусь");
+               McFriendFabric.LOGGER.info("Боря: жребий дня {} — в шахту сегодня {}", сегодня, this.хочетВШахту ? "попрошусь" : "не прошусь");
             }
 
             if (!this.хочетВШахту) {
@@ -305,10 +305,10 @@ public final class СамПросится {
          if (пошли) {
             who.flip("ходить за мной", true);
             Remark.сказать(who, Lines.ШАХТА_ДНЁМ_ПОШЛИ, (Object)null);
-            McFriend.LOGGER.info("Боря: колесо — «Пошли»: «Иди за мной» включена, идём в шахту");
+            McFriendFabric.LOGGER.info("Боря: колесо — «Пошли»: «Иди за мной» включена, идём в шахту");
          } else {
             Remark.сказать(who, Lines.ШАХТА_ДНЁМ_НЕТ, (Object)null);
-            McFriend.LOGGER.info("Боря: колесо — «Нет»: в шахту сегодня больше не прошусь");
+            McFriendFabric.LOGGER.info("Боря: колесо — «Нет»: в шахту сегодня больше не прошусь");
          }
       }
    }
@@ -317,14 +317,14 @@ public final class СамПросится {
       if (this.просится) {
          boolean сказал = Remark.сказать(who, Lines.ШАХТА_ДНЁМ_НЕТ, (Object)null);
          this.кончил();
-         McFriend.LOGGER.info("Боря: просился в шахту — не ответил за {} секунд: как «Нет», {}; сегодня больше не прошусь", 20L, сказал ? "фраза, как на «Нет»" : "фразу сказать не вышло");
+         McFriendFabric.LOGGER.info("Боря: просился в шахту — не ответил за {} секунд: как «Нет», {}; сегодня больше не прошусь", 20L, сказал ? "фраза, как на «Нет»" : "фразу сказать не вышло");
       }
    }
 
    void неОтветил(BoryaEntity who, String почему) {
       if (this.просится) {
          this.кончил();
-         McFriend.LOGGER.info("Боря: просился в шахту — {}: как «Нет», молча; сегодня больше не прошусь", почему);
+         McFriendFabric.LOGGER.info("Боря: просился в шахту — {}: как «Нет», молча; сегодня больше не прошусь", почему);
       }
    }
 

@@ -9,10 +9,10 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 public record WheelShow(String вопрос, List<Ответ> ответы, long кровать) implements CustomPacketPayload {
    public static final String ПАПКА = "папка:";
-   public static final CustomPacketPayload.Type<WheelShow> TYPE = new CustomPacketPayload.Type(McFriend.id("wheel_show"));
+   public static final CustomPacketPayload.Type<WheelShow> TYPE = new CustomPacketPayload.Type(McFriendFabric.id("wheel_show"));
    public static final StreamCodec<FriendlyByteBuf, WheelShow> CODEC = CustomPacketPayload.codec(WheelShow::write, WheelShow::read);
 
    public static List<Ответ> вПапке(List<Ответ> все, String папка) {

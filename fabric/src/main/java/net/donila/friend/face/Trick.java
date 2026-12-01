@@ -11,7 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 
 public final class Trick {
    public static final int НЕТ = 0;
@@ -119,14 +119,14 @@ public final class Trick {
                      if (!имя.isEmpty() && были.add(имя)) {
                         свои.add(new Своё(имя, new float[]{веко(ч, "лвв"), наклон(ч, "лвн"), веко(ч, "лнв"), наклон(ч, "лнн"), веко(ч, "пвв"), наклон(ч, "пвн"), веко(ч, "пнв"), наклон(ч, "пнн"), Math.max(40.0F, Math.min(150.0F, число(ч, "размер", 100.0F))) / 100.0F, Math.max(-130.0F, Math.min(130.0F, число(ч, "зу", 0.0F)))}));
                      } else {
-                        McFriend.LOGGER.warn("Лица: «{}» — пустое имя или уже есть, пропускаю", имя);
+                        McFriendFabric.LOGGER.warn("Лица: «{}» — пустое имя или уже есть, пропускаю", имя);
                      }
                   } catch (RuntimeException беда) {
-                     McFriend.LOGGER.warn("Лица: запись {} не разобрал — {}", э, беда.toString());
+                     McFriendFabric.LOGGER.warn("Лица: запись {} не разобрал — {}", э, беда.toString());
                   }
                }
 
-               McFriend.LOGGER.info("Лица: своих {} из {}", свои.size(), файл);
+               McFriendFabric.LOGGER.info("Лица: своих {} из {}", свои.size(), файл);
             } catch (Throwable var12) {
                if (in != null) {
                   try {
@@ -152,7 +152,7 @@ public final class Trick {
 
          return var14;
       } catch (Exception беда) {
-         McFriend.LOGGER.warn("Лица: {} не прочитался — {}", файл, беда.toString());
+         McFriendFabric.LOGGER.warn("Лица: {} не прочитался — {}", файл, беда.toString());
          return List.copyOf(свои);
       }
    }

@@ -1,7 +1,7 @@
 package net.donila.friend.okno;
 
 import com.mojang.authlib.GameProfile;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.mixin.SynchedEntityDataAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,7 +29,7 @@ import java.util.Comparator;
 import java.util.List;
 
 public record ОкноБориСущества(List<Существо> кто) implements CustomPacketPayload {
-   public static final CustomPacketPayload.Type<ОкноБориСущества> TYPE = new CustomPacketPayload.Type<>(McFriend.id("borya_window_beings"));
+   public static final CustomPacketPayload.Type<ОкноБориСущества> TYPE = new CustomPacketPayload.Type<>(McFriendFabric.id("borya_window_beings"));
    public static final StreamCodec<RegistryFriendlyByteBuf, ОкноБориСущества> CODEC = StreamCodec.of(ОкноБориСущества::записать, ОкноБориСущества::прочитать);
    public static final double ВОКРУГ = 30.0D;
    public static final int НЕ_БОЛЬШЕ = 48;

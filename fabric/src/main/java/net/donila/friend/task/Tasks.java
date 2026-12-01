@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.nodes.built.Built;
 
@@ -142,7 +142,7 @@ public final class Tasks {
                }
 
                this.current = task;
-               McFriend.LOGGER.info("Боря: взялся за «{}»", task.name());
+               McFriendFabric.LOGGER.info("Боря: взялся за «{}»", task.name());
                task.begin(who);
                break;
             }
@@ -168,7 +168,7 @@ public final class Tasks {
       if (this.current != null) {
          Task was = this.current;
          this.current = null;
-         McFriend.LOGGER.info("Боря: бросил «{}» — {}", was.name(), why);
+         McFriendFabric.LOGGER.info("Боря: бросил «{}» — {}", was.name(), why);
          if (прервали && (!(was instanceof Foe) || !(this.вытесняет instanceof Fight))) {
             who.bubble().оборвать(was);
          }
@@ -181,14 +181,14 @@ public final class Tasks {
       Task was = this.current;
       this.current = null;
       this.broken = 600;
-      McFriend.LOGGER.error("Боря: ДЕЛО УПАЛО{} — дела стоят {} с", new Object[]{was == null ? "" : " в «" + was.name() + "»", 30, fault});
+      McFriendFabric.LOGGER.error("Боря: ДЕЛО УПАЛО{} — дела стоят {} с", new Object[]{was == null ? "" : " в «" + was.name() + "»", 30, fault});
       if (was != null) {
          who.bubble().оборвать(was);
 
          try {
             was.end(who);
          } catch (RuntimeException again) {
-            McFriend.LOGGER.error("Боря: и убрать за делом не вышло", again);
+            McFriendFabric.LOGGER.error("Боря: и убрать за делом не вышло", again);
          }
 
       }

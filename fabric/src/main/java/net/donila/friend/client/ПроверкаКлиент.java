@@ -20,7 +20,7 @@ import net.minecraft.world.level.GameType;
 
 import java.io.IOException;
 import java.util.function.Function;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.Проверка;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -113,7 +113,7 @@ public final class ПроверкаКлиент {
             boolean var2;
             try {
                доступ.deleteLevel();
-               McFriend.LOGGER.info("ПРОВЕРКА | мусорный мир «{}» удалён", "Боря: проверка ухода");
+               McFriendFabric.LOGGER.info("ПРОВЕРКА | мусорный мир «{}» удалён", "Боря: проверка ухода");
                var2 = true;
             } catch (Throwable var5) {
                if (доступ != null) {
@@ -133,7 +133,7 @@ public final class ПроверкаКлиент {
 
             return var2;
          } catch (RuntimeException | IOException беда) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | мусорный мир «{}» не удалил: {}", "Боря: проверка ухода", ((Exception)беда).toString());
+            McFriendFabric.LOGGER.warn("ПРОВЕРКА | мусорный мир «{}» не удалил: {}", "Боря: проверка ухода", ((Exception)беда).toString());
             return false;
          }
       }

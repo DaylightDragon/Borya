@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 public final class Разгрузка implements Task {
    static final int RANK = 1;
@@ -72,7 +72,7 @@ public final class Разгрузка implements Task {
       if (this.решено == null) {
          this.кончил = true;
       } else {
-         McFriend.LOGGER.info("Боря: инвентарь — лишнего {} мест, несу в сундук {}", Лишнее.мест(who), this.решено.toShortString());
+         McFriendFabric.LOGGER.info("Боря: инвентарь — лишнего {} мест, несу в сундук {}", Лишнее.мест(who), this.решено.toShortString());
          this.поход.начать(who, this.решено, сейчас);
          this.решено = null;
       }

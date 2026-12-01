@@ -5,7 +5,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 final class ИзРощиДомой {
@@ -17,7 +17,7 @@ final class ИзРощиДомой {
    void начать(BoryaEntity who) {
       this.начал = who.tickCount;
       this.посылка.сброс();
-      McFriend.LOGGER.info("Боря: роща — посадил всё, иду домой");
+      McFriendFabric.LOGGER.info("Боря: роща — посадил всё, иду домой");
    }
 
    boolean тик(ServerLevel мир, BoryaEntity who) {
@@ -29,7 +29,7 @@ final class ИзРощиДомой {
          this.посылка.к(who, ц, Vec3.atBottomCenterOf(ц), (double)2.0F);
          return false;
       } else {
-         McFriend.LOGGER.info("Боря: роща — {}", who.tickCount - this.начал > 2400 ? "домой не дошёл за 2 минуты" : "дома");
+         McFriendFabric.LOGGER.info("Боря: роща — {}", who.tickCount - this.начал > 2400 ? "домой не дошёл за 2 минуты" : "дома");
          this.стоп(who);
          return true;
       }

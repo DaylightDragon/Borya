@@ -22,7 +22,7 @@ import net.minecraft.world.entity.vehicle.Minecart;
 
 import java.lang.reflect.Field;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.OwnLoading;
 import net.donila.friend.mind.Settings;
@@ -176,7 +176,7 @@ public final class ПроверкаДвенадцатое {
          поле.setAccessible(true);
          поле.setBoolean(б, false);
       } catch (ReflectiveOperationException e) {
-         McFriend.LOGGER.warn("ПРОВЕРКА | былРядом не снять: {}", e.toString());
+         McFriendFabric.LOGGER.warn("ПРОВЕРКА | былРядом не снять: {}", e.toString());
       }
 
    }

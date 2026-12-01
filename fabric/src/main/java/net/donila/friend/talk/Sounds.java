@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.task.Постройки;
 public final class Sounds {
    private static final Map<String, List<SoundEvent>> ГОЛОСА = new LinkedHashMap();
@@ -71,7 +71,7 @@ public final class Sounds {
       List<SoundEvent> голоса = new ArrayList();
 
       for(int номер = 1; номер <= сколько; ++номер) {
-         ResourceLocation имя = McFriend.id(файл + номер);
+         ResourceLocation имя = McFriendFabric.id(файл + номер);
          голоса.add((SoundEvent)Registry.register(BuiltInRegistries.SOUND_EVENT, имя, SoundEvent.createVariableRangeEvent(имя)));
       }
 

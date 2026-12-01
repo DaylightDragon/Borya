@@ -6,16 +6,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.RandomSource;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 final class SkillSounds {
    static final RandomSource СЛУЧАЙ = RandomSource.create();
-   static final SoundEvent МУРЧАНИЕ = SoundEvent.createVariableRangeEvent(McFriend.id("skills.purr"));
-   static final SoundEvent АМЕТИСТ = SoundEvent.createVariableRangeEvent(McFriend.id("skills.amethyst"));
-   static final SoundEvent РАЙЗЕР = SoundEvent.createVariableRangeEvent(McFriend.id("skills.riser"));
-   static final SoundEvent СТУК = SoundEvent.createVariableRangeEvent(McFriend.id("skills.stone_hit"));
+   static final SoundEvent МУРЧАНИЕ = SoundEvent.createVariableRangeEvent(McFriendFabric.id("skills.purr"));
+   static final SoundEvent АМЕТИСТ = SoundEvent.createVariableRangeEvent(McFriendFabric.id("skills.amethyst"));
+   static final SoundEvent РАЙЗЕР = SoundEvent.createVariableRangeEvent(McFriendFabric.id("skills.riser"));
+   static final SoundEvent СТУК = SoundEvent.createVariableRangeEvent(McFriendFabric.id("skills.stone_hit"));
    static Слух слух;
 
    private SkillSounds() {

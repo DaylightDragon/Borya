@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.move.Terrain;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -84,7 +84,7 @@ public final class SpeedTest {
          say(player, "Тропа коротка: нужно хотя бы 8 блоков, лучше 30");
       } else {
          active = test;
-         McFriend.LOGGER.info("=== ЗАМЕР СКОРОСТИ: {} -> {}, длина {} бл ===", new Object[]{from.toShortString(), to.toShortString(), String.format("%.2f", test.length)});
+         McFriendFabric.LOGGER.info("=== ЗАМЕР СКОРОСТИ: {} -> {}, длина {} бл ===", new Object[]{from.toShortString(), to.toShortString(), String.format("%.2f", test.length)});
          test.beginLeg(0);
       }
    }
@@ -102,7 +102,7 @@ public final class SpeedTest {
       if (this.walker != null) {
          this.walker.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.27738461538461534);
          this.walker.applyDefaultSpeed();
-         McFriend.LOGGER.info("Ходок возвращён в боевое: база {} + признак бега", String.format("%.4f", 0.27738461538461534));
+         McFriendFabric.LOGGER.info("Ходок возвращён в боевое: база {} + признак бега", String.format("%.4f", 0.27738461538461534));
       }
    }
 
@@ -194,7 +194,7 @@ public final class SpeedTest {
       double speed = ((double[])this.samples.get(this.samples.size() - 1))[1];
       if (Leg.values()[this.legIndex] == Leg.WALK_TO_SPRINT && this.samples.size() == 25) {
          ServerPlayNetworking.send(this.player, new HoldKeys(true, true, false));
-         McFriend.LOGGER.info("--- НАЖАЛИ БЕГ на тике {}, скорость была {} ---", 25, String.format("%.4f", speed));
+         McFriendFabric.LOGGER.info("--- НАЖАЛИ БЕГ на тике {}, скорость была {} ---", 25, String.format("%.4f", speed));
       }
 
       if (speed > 0.004) {
@@ -253,8 +253,8 @@ public final class SpeedTest {
 
    private void report() {
       Leg leg = Leg.values()[this.legIndex];
-      McFriend.LOGGER.info("--- {} ---", name(leg));
-      McFriend.LOGGER.info("тик | скорость бл/тик | пройдено бл | фаза");
+      McFriendFabric.LOGGER.info("--- {} ---", name(leg));
+      McFriendFabric.LOGGER.info("тик | скорость бл/тик | пройдено бл | фаза");
       double max = (double)0.0F;
 
       for(double[] s : this.samples) {
@@ -282,16 +282,16 @@ public final class SpeedTest {
             ++brakeTicks;
          }
 
-         McFriend.LOGGER.info("{} | {} | {} | {}", new Object[]{String.format("%3d", i + 1), String.format("%.4f", s[1]), String.format("%7.3f", s[0]), moving ? "ход" : "торможение"});
+         McFriendFabric.LOGGER.info("{} | {} | {} | {}", new Object[]{String.format("%3d", i + 1), String.format("%.4f", s[1]), String.format("%7.3f", s[0]), moving ? "ход" : "торможение"});
       }
 
       double perBlock = max < 1.0E-6 ? (double)0.0F : (double)1.0F / max;
-      McFriend.LOGGER.info("ИТОГ {}: предел {} бл/тик = {} бл/сек = {} тиков на блок", new Object[]{name(leg), String.format("%.4f", max), String.format("%.3f", max * (double)20.0F), String.format("%.2f", perBlock)});
+      McFriendFabric.LOGGER.info("ИТОГ {}: предел {} бл/тик = {} бл/сек = {} тиков на блок", new Object[]{name(leg), String.format("%.4f", max), String.format("%.3f", max * (double)20.0F), String.format("%.2f", perBlock)});
       double brakeDistance = Math.max((double)0.0F, brakeTo - brakeFrom);
       double accelBlocks = accelTicks > 0 && accelTicks <= this.samples.size() ? ((double[])this.samples.get(accelTicks - 1))[0] : (double)-1.0F;
-      McFriend.LOGGER.info("разгон: до 95% предела за {} тиков = {} бл пути | торможение: {} тиков, проехал {} бл", new Object[]{accelTicks < 0 ? "?" : accelTicks, accelBlocks < (double)0.0F ? "?" : String.format("%.2f", accelBlocks), brakeTicks, String.format("%.3f", brakeDistance)});
+      McFriendFabric.LOGGER.info("разгон: до 95% предела за {} тиков = {} бл пути | торможение: {} тиков, проехал {} бл", new Object[]{accelTicks < 0 ? "?" : accelTicks, accelBlocks < (double)0.0F ? "?" : String.format("%.2f", accelBlocks), brakeTicks, String.format("%.3f", brakeDistance)});
       if (max > 0.1 && brakeDistance < 0.15) {
-         McFriend.LOGGER.info("ВНИМАНИЕ: торможение НЕ замерено — упёрся в преграду. Нужно 3-4 блока свободного пола за финишем.");
+         McFriendFabric.LOGGER.info("ВНИМАНИЕ: торможение НЕ замерено — упёрся в преграду. Нужно 3-4 блока свободного пола за финишем.");
       }
 
       if (isWalker(leg)) {
@@ -302,13 +302,13 @@ public final class SpeedTest {
    }
 
    private void finish() {
-      McFriend.LOGGER.info("=== ЗАМЕР ЗАКОНЧЕН ===");
+      McFriendFabric.LOGGER.info("=== ЗАМЕР ЗАКОНЧЕН ===");
 
       for(String line : this.summary) {
-         McFriend.LOGGER.info(line);
+         McFriendFabric.LOGGER.info(line);
       }
 
-      McFriend.LOGGER.info("В ценах сейчас стоит {} тиков на блок", String.format("%.2f", WalkerEntity.defaultBody().walkCost()));
+      McFriendFabric.LOGGER.info("В ценах сейчас стоит {} тиков на блок", String.format("%.2f", WalkerEntity.defaultBody().walkCost()));
       this.reportCurve();
       say(this.player, "Замер закончен — числа в логе");
       this.restoreWalker();
@@ -318,18 +318,18 @@ public final class SpeedTest {
 
    private void reportCurve() {
       if (this.curve.size() >= 2) {
-         McFriend.LOGGER.info("--- Ходок: атрибут против скорости ---");
-         McFriend.LOGGER.info("атрибут | бл/тик | тиков на блок | во сколько раз к атрибуту");
+         McFriendFabric.LOGGER.info("--- Ходок: атрибут против скорости ---");
+         McFriendFabric.LOGGER.info("атрибут | бл/тик | тиков на блок | во сколько раз к атрибуту");
 
          for(double[] point : this.curve) {
-            McFriend.LOGGER.info("{} | {} | {} | {}", new Object[]{String.format("%7.4f", point[0]), String.format("%.4f", point[1]), String.format("%6.2f", point[1] < 1.0E-6 ? (double)0.0F : (double)1.0F / point[1]), String.format("%.3f", point[1] / point[0])});
+            McFriendFabric.LOGGER.info("{} | {} | {} | {}", new Object[]{String.format("%7.4f", point[0]), String.format("%.4f", point[1]), String.format("%6.2f", point[1] < 1.0E-6 ? (double)0.0F : (double)1.0F / point[1]), String.format("%.3f", point[1] / point[0])});
          }
 
          double first = ((double[])this.curve.get(0))[1] / ((double[])this.curve.get(0))[0];
          double last = ((double[])this.curve.get(this.curve.size() - 1))[1] / ((double[])this.curve.get(this.curve.size() - 1))[0];
          boolean straight = Math.abs(first - last) / Math.max(first, last) < 0.05;
-         McFriend.LOGGER.info("связь {}", straight ? "ПРЯМАЯ — можно считать делением" : "НЕ прямая — нужное значение придётся подбирать по таблице");
-         McFriend.LOGGER.info("для бега нужна скорость 0.2806 бл/тик — смотри, между какими строками она лежит");
+         McFriendFabric.LOGGER.info("связь {}", straight ? "ПРЯМАЯ — можно считать делением" : "НЕ прямая — нужное значение придётся подбирать по таблице");
+         McFriendFabric.LOGGER.info("для бега нужна скорость 0.2806 бл/тик — смотри, между какими строками она лежит");
       }
    }
 
@@ -345,7 +345,7 @@ public final class SpeedTest {
          }
       }
 
-      McFriend.LOGGER.info("Замер: некуда отставить второго — рядом нет свободного места");
+      McFriendFabric.LOGGER.info("Замер: некуда отставить второго — рядом нет свободного места");
       return null;
    }
 

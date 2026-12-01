@@ -8,7 +8,7 @@ import net.minecraft.core.Vec3i;
 
 
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Tiredness;
@@ -55,7 +55,7 @@ public final class УВхода implements Task {
       this.делает = "";
       this.строю = false;
       this.смерил = false;
-      McFriend.LOGGER.info("Боря: ты внизу — жду у входа {}", who.шахта().вход().toShortString());
+      McFriendFabric.LOGGER.info("Боря: ты внизу — жду у входа {}", who.шахта().вход().toShortString());
    }
 
    public void tick(BoryaEntity who) {
@@ -156,7 +156,7 @@ public final class УВхода implements Task {
                this.строю = true;
                who.строить(true);
                this.trip = who.sendTo(вход) ? who.trip() : -1;
-               McFriend.LOGGER.info("Боря: ко входу {} пешком {} бл в обход, по прямой {} — лезу напрямик, блоки ставлю, как за тобой; я в {}", new Object[]{вход.toShortString(), Math.round(пешком), Math.round(прямо), who.blockPosition().toShortString()});
+               McFriendFabric.LOGGER.info("Боря: ко входу {} пешком {} бл в обход, по прямой {} — лезу напрямик, блоки ставлю, как за тобой; я в {}", new Object[]{вход.toShortString(), Math.round(пешком), Math.round(прямо), who.blockPosition().toShortString()});
             }
          }
       }

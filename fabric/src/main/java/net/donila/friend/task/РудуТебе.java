@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
@@ -56,7 +56,7 @@ public final class РудуТебе implements Task {
       this.кончил = this.ты == null || who.кирка().своя(who).isEmpty();
       who.кирка().рудуТебеВ = -1L;
       if (!this.кончил) {
-         McFriend.LOGGER.info("Боря: «Отдай мне руду» — несу тебе свою руду: {}", who.кирка().своя(who));
+         McFriendFabric.LOGGER.info("Боря: «Отдай мне руду» — несу тебе свою руду: {}", who.кирка().своя(who));
       }
 
    }
@@ -66,7 +66,7 @@ public final class РудуТебе implements Task {
          boolean долго = who.tickCount - this.с > 300;
          if (!((double)who.distanceTo(this.ты) <= (double)2.5F) && (!долго || !((double)who.distanceTo(this.ты) <= (double)5.0F))) {
             if (долго) {
-               McFriend.LOGGER.info("Боря: «Отдай мне руду» — до тебя не дошёл, руда пока у меня");
+               McFriendFabric.LOGGER.info("Боря: «Отдай мне руду» — до тебя не дошёл, руда пока у меня");
                this.кончил = true;
             } else {
                if (this.посылка.пора(who, this.ты.position(), (double)2.0F)) {
@@ -115,7 +115,7 @@ public final class РудуТебе implements Task {
          Remark.сказать(who, Lines.ШАХТА_ОСТАВИЛ_СЕБЕ, (Object)null);
       }
 
-      McFriend.LOGGER.info("Боря: «Отдай мне руду» — кинул тебе {} шт., себе оставил {}", кинул, себе);
+      McFriendFabric.LOGGER.info("Боря: «Отдай мне руду» — кинул тебе {} шт., себе оставил {}", кинул, себе);
    }
 
    public boolean done(BoryaEntity who) {

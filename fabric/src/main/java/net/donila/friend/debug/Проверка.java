@@ -47,7 +47,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.entity.Появление;
@@ -211,7 +211,7 @@ public final class Проверка {
          боря.шахта().сам().жребийНочи(боря, false);
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | поставил «{}», ты {}, Боря {}", new Object[]{пункт.имя(), ты.blockPosition().toShortString(), боря == null ? "не появился" : боря.blockPosition().toShortString()});
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | поставил «{}», ты {}, Боря {}", new Object[]{пункт.имя(), ты.blockPosition().toShortString(), боря == null ? "не появился" : боря.blockPosition().toShortString()});
       return боря;
    }
 
@@ -303,7 +303,7 @@ public final class Проверка {
 
          for(int i = 0; !СЕЙЧАС_ПЕРВЫЙ.isEmpty() && i < круг.size(); ++i) {
             if (((ВКруге)круг.get(i)).сцена().equals(((ВКруге)СЕЙЧАС_ПЕРВЫЙ.get(0)).сцена())) {
-               McFriend.LOGGER.info("ПРОВЕРКА | старое место {} (было {}) — с первой сцены первого чата: {}", new Object[]{n, было, ((ВКруге)круг.get(i)).пункт()});
+               McFriendFabric.LOGGER.info("ПРОВЕРКА | старое место {} (было {}) — с первой сцены первого чата: {}", new Object[]{n, было, ((ВКруге)круг.get(i)).пункт()});
                return i;
             }
          }
@@ -360,7 +360,7 @@ public final class Проверка {
       try {
          Files.writeString(файл, "сцена: " + ((ВКруге)круг.get(номер)).сцена() + "\nпункт: " + ((ВКруге)круг.get(номер)).пункт() + "\nкруг: " + String.valueOf(порядок) + "\n", StandardCharsets.UTF_8);
       } catch (IOException беда) {
-         McFriend.LOGGER.warn("ПРОВЕРКА | не записал место в круге: {}", беда.toString());
+         McFriendFabric.LOGGER.warn("ПРОВЕРКА | не записал место в круге: {}", беда.toString());
       }
 
    }
@@ -415,7 +415,7 @@ public final class Проверка {
             }
 
             ((ConfiguredFeature)this.мир.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(TreeFeatures.OAK)).place(this.мир, this.мир.getChunkSource().getGenerator(), RandomSource.create(низ.asLong()), низ);
-            McFriend.LOGGER.info("ПРОВЕРКА | дерево {} выросло заново", низ.toShortString());
+            McFriendFabric.LOGGER.info("ПРОВЕРКА | дерево {} выросло заново", низ.toShortString());
          }
 
          return this;

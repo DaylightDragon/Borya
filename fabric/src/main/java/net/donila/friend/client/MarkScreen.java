@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 import java.util.Objects;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.Отметка;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,7 +32,7 @@ public final class MarkScreen extends Screen {
 
    public static void открыть(Minecraft игра) {
       int номер = Отметка.следующая();
-      McFriend.LOGGER.info("ОТМЕТКА {} | ==== нажал клавишу, {} ====", номер, игра.fpsString);
+      McFriendFabric.LOGGER.info("ОТМЕТКА {} | ==== нажал клавишу, {} ====", номер, игра.fpsString);
       IntegratedServer сервер = игра.getSingleplayerServer();
       if (сервер != null) {
          сервер.execute(() -> Отметка.снимок(сервер, номер));

@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Tiredness;
@@ -161,11 +161,11 @@ public final class Water {
       who.eyes().смотреть(this.наВоду, false);
       int тиков = Math.max(40, 20 + Math.round(this.передВодой.держать(0) * 20.0F));
       this.лицо(who, this.передВодой.взглядНачала(), (float)тиков / 20.0F);
-      McFriend.LOGGER.info("Боря: вода — мнусь у края {}, впереди вода {}", move.from().toShortString(), move.to().toShortString());
+      McFriendFabric.LOGGER.info("Боря: вода — мнусь у края {}, впереди вода {}", move.from().toShortString(), move.to().toShortString());
    }
 
    private void хватит(BoryaEntity who, String почему) {
-      McFriend.LOGGER.info("Боря: вода — мялся {} тиков, {}", who.level().getGameTime() - this.мнётсяС, почему);
+      McFriendFabric.LOGGER.info("Боря: вода — мялся {} тиков, {}", who.level().getGameTime() - this.мнётсяС, почему);
       if (!this.сказал) {
          who.eyes().погасить(this.взгляд);
          this.записать(who, "мялся у воды", "молча — " + почему, "дорога легла через воду", who.level().getGameTime());
@@ -289,11 +289,11 @@ public final class Water {
          Sounds.ай(who);
          this.последний = "спасался";
          this.записать(who, "прыгнул в воду от огня", "одно «ай»", "огонь рядом", сейчас);
-         McFriend.LOGGER.info("Боря: вода — плюхнулся, спасаясь от жара: одно «ай»");
+         McFriendFabric.LOGGER.info("Боря: вода — плюхнулся, спасаясь от жара: одно «ай»");
       } else if (Tiredness.безСил(who) && Remark.сказать(who, Lines.В_ВОДЕ_БЕЗ_СИЛ, (Object)null)) {
          this.последний = "без сил";
          this.записать(who, событие, "«сил плыть нет»", почему, сейчас);
-         McFriend.LOGGER.info("Боря: вода — плюхнулся без сил: «сил плыть нет»");
+         McFriendFabric.LOGGER.info("Боря: вода — плюхнулся без сил: «сил плыть нет»");
       } else {
          Player толкнул = who.толкнул(40L);
          if (толкнул != null) {
@@ -303,14 +303,14 @@ public final class Water {
             this.скажетВылез = true;
             this.столкнул = толкнул;
             this.записать(who, "упал в воду", "«ай» и злость", "столкнул " + толкнул.getName().getString() + ": удар или толчок не раньше 2 с", сейчас);
-            McFriend.LOGGER.info("Боря: вода — меня столкнул {}: «ай» и злость, вылезу — скажу", толкнул.getName().getString());
+            McFriendFabric.LOGGER.info("Боря: вода — меня столкнул {}: «ай» и злость, вылезу — скажу", толкнул.getName().getString());
          } else {
             if (!послеЗаминки) {
                if (!who.said().можно(Lines.ПЕРЕД_ВОДОЙ, сейчас)) {
                   Sounds.ай(who);
                   this.последний = "перерыв";
                   this.записать(who, событие, "молча, одно «ай» — пяти минут не прошло", почему, сейчас);
-                  McFriend.LOGGER.info("Боря: вода — плюхнулся, пяти минут не прошло: одно «ай»");
+                  McFriendFabric.LOGGER.info("Боря: вода — плюхнулся, пяти минут не прошло: одно «ай»");
                   return;
                }
 
@@ -328,7 +328,7 @@ public final class Water {
             this.лицо(who, ф.взглядНачала(), ф.пусто() ? 2.0F : ф.держать(0));
             if (ф.пусто()) {
                this.записать(who, событие, "«ай» и обида, молча — фраз нет", почему, сейчас);
-               McFriend.LOGGER.info("Боря: вода — плюхнулся: «ай» и злость, фраз в water_in.md нет");
+               McFriendFabric.LOGGER.info("Боря: вода — плюхнулся: «ай» и злость, фраз в water_in.md нет");
             } else {
                this.сказать(who, ф, Lines.ПЛЮХ, событие, почему, сейчас);
             }
@@ -387,7 +387,7 @@ public final class Water {
          this.столкнул = null;
          who.обиделсяЗаВоду(сейчас + 1200L);
          who.дуться(столкнул, сейчас + 1200L);
-         McFriend.LOGGER.info("Боря: вода — {} меня столкнул: минуту злюсь и дуюсь", столкнул.getName().getString());
+         McFriendFabric.LOGGER.info("Боря: вода — {} меня столкнул: минуту злюсь и дуюсь", столкнул.getName().getString());
       }
 
    }
@@ -592,7 +592,7 @@ public final class Water {
       this.кусок = -1;
       ++this.фраз;
       who.diary().write(сейчас, ф.тебе() ? "сказал игроку" : событие, "«" + ф.текст() + "»", "", 1, дело(who), почему);
-      McFriend.LOGGER.info("Боря: вода — «{}» ({})", ф.текст(), почему);
+      McFriendFabric.LOGGER.info("Боря: вода — «{}» ({})", ф.текст(), почему);
    }
 
    private void записать(BoryaEntity who, String событие, String что, String почему, long сейчас) {

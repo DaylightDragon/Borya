@@ -32,7 +32,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
@@ -483,7 +483,7 @@ public final class Sleep implements Task {
       this.лёгСТобой = false;
       if (Tiredness.отдыхает(who) && who.switched("ходить за мной") && естьГдеЛечь(who) && !who.шахта().заперта() && !who.заМнойДалеко()) {
          who.flip("ходить за мной", false);
-         McFriend.LOGGER.info("Боря: сил нет — иду спать, «ходи за мной» снял");
+         McFriendFabric.LOGGER.info("Боря: сил нет — иду спать, «ходи за мной» снял");
       }
 
       this.лёг = who.isSleeping();
@@ -502,7 +502,7 @@ public final class Sleep implements Task {
 
          this.тыПоставил = false;
          who.bubble().спит(true);
-         McFriend.LOGGER.info("Боря: сплю дальше");
+         McFriendFabric.LOGGER.info("Боря: сплю дальше");
       } else {
          this.кровать = this.найдена;
          this.лёгВ = -1L;
@@ -527,7 +527,7 @@ public final class Sleep implements Task {
                if (BoryaBed.изголовье(мир, this.кровать) && !свободна(мир, this.кровать)) {
                   BlockPos пара = парная(мир, this.кровать);
                   if (пара != null && свободна(мир, пара) && !занятаЖителем(мир, this.кровать)) {
-                     McFriend.LOGGER.info("Боря: на моей половине двойной лежат — лягу на другую {}", пара.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: на моей половине двойной лежат — лягу на другую {}", пара.toShortString());
                      this.кровать = пара;
                      this.чужая = true;
                      who.кровать().замена(мир, пара);
@@ -556,7 +556,7 @@ public final class Sleep implements Task {
                   this.пожелал |= Remark.сказать(who, Lines.ИДУ_СПАТЬ, ИДУ_СПАТЬ_ЧЬЯ);
                }
 
-               McFriend.LOGGER.info("Боря: иду спать — кровать {}", this.кровать.toShortString());
+               McFriendFabric.LOGGER.info("Боря: иду спать — кровать {}", this.кровать.toShortString());
                return;
             }
          }
@@ -583,7 +583,7 @@ public final class Sleep implements Task {
 
                   this.навес.бросить();
                   this.кончил = true;
-                  McFriend.LOGGER.info("Боря: не пора спать — не иду (утро, или ты встал)");
+                  McFriendFabric.LOGGER.info("Боря: не пора спать — не иду (утро, или ты встал)");
                   return;
                }
 
@@ -631,7 +631,7 @@ public final class Sleep implements Task {
                         Remark.сказать(who, Lines.КРОВАТЬ_СМЕНИЛАСЬ_В_ПУТИ, (Object)null);
                      }
 
-                     McFriend.LOGGER.info("Боря: кровать {} больше не моя — иду к своей", this.кровать.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: кровать {} больше не моя — иду к своей", this.кровать.toShortString());
                      return;
                   }
                }
@@ -718,7 +718,7 @@ public final class Sleep implements Task {
                         this.искал = 0;
                         this.смотрел = 0;
                         this.навес.искать(who, this.кровать, Set.of());
-                        McFriend.LOGGER.info("Боря: на кровать {} льёт — ищу навес", this.кровать.toShortString());
+                        McFriendFabric.LOGGER.info("Боря: на кровать {} льёт — ищу навес", this.кровать.toShortString());
                         return;
                      }
                   }
@@ -806,7 +806,7 @@ public final class Sleep implements Task {
       } else if (!BoryaBed.подДождём(мир, this.кровать)) {
          this.ищет = false;
          this.навес.бросить();
-         McFriend.LOGGER.info("Боря: дождь над кроватью кончился — ложусь");
+         McFriendFabric.LOGGER.info("Боря: дождь над кроватью кончился — ложусь");
          this.лечь(who);
       } else {
          BlockState s = мир.getBlockState(this.кровать);
@@ -910,7 +910,7 @@ public final class Sleep implements Task {
          if (!свободна(мир, this.кровать)) {
             if (!this.вместо(who, мир)) {
                this.кончил = true;
-               McFriend.LOGGER.info("Боря: в моей кровати лежат, а другой свободной нет — не сплю");
+               McFriendFabric.LOGGER.info("Боря: в моей кровати лежат, а другой свободной нет — не сплю");
             }
 
          }
@@ -929,7 +929,7 @@ public final class Sleep implements Task {
             return false;
          } else {
             this.trip = who.trip();
-            McFriend.LOGGER.info("Боря: иду спать в другую — {}", куда.toShortString());
+            McFriendFabric.LOGGER.info("Боря: иду спать в другую — {}", куда.toShortString());
             return true;
          }
       } else {
@@ -948,7 +948,7 @@ public final class Sleep implements Task {
       if (монстр != null) {
          if (!this.немогуЛечь) {
             this.немогуЛечь = true;
-            McFriend.LOGGER.info("Боря: у кровати {} — не могу лечь", монстр.getType().getDescription().getString());
+            McFriendFabric.LOGGER.info("Боря: у кровати {} — не могу лечь", монстр.getType().getDescription().getString());
             Remark.сказать(who, Lines.БОЙ_НЕ_ЛЕЧЬ, this);
          }
 
@@ -962,7 +962,7 @@ public final class Sleep implements Task {
          if (this.немогуЛечь) {
             this.немогуЛечь = false;
             this.неГлядеть(who);
-            McFriend.LOGGER.info("Боря: монстры ушли — ложусь");
+            McFriendFabric.LOGGER.info("Боря: монстры ушли — ложусь");
          }
 
          if (!this.чужая) {
@@ -1017,7 +1017,7 @@ public final class Sleep implements Task {
                this.лёгСухим = !var10001;
                this.промок = false;
                who.ждётНочиУ((BlockPos)null);
-               McFriend.LOGGER.info("Боря: лёг спать — кровать {}", this.кровать.toShortString());
+               McFriendFabric.LOGGER.info("Боря: лёг спать — кровать {}", this.кровать.toShortString());
             }
          }
       }
@@ -1055,7 +1055,7 @@ public final class Sleep implements Task {
                who.met().встретил(вид);
                who.bubble().сказатьСЛицом(фраза, this);
                who.diary().write(сейчас, "сказал игроку", "«" + фраза.текст() + "»", "", 1, this.name(), "ты уже лёг спать, и я лёг");
-               McFriend.LOGGER.info("Боря: «{}» — ты уже лежишь", фраза.текст());
+               McFriendFabric.LOGGER.info("Боря: «{}» — ты уже лежишь", фраза.текст());
                return true;
             }
          } else {
@@ -1090,7 +1090,7 @@ public final class Sleep implements Task {
             });
             this.гонит = -1;
             this.неГлядеть(who);
-            McFriend.LOGGER.info("Боря: прогнал жителя из {} кровати {}", this.чужая ? "чужой" : "своей", this.кровать.toShortString());
+            McFriendFabric.LOGGER.info("Боря: прогнал жителя из {} кровати {}", this.чужая ? "чужой" : "своей", this.кровать.toShortString());
          }
       } else {
          this.гонит = -1;
@@ -1103,7 +1103,7 @@ public final class Sleep implements Task {
       who.ждётНочиУ(this.кровать);
       this.неГлядеть(who);
       this.кончил = true;
-      McFriend.LOGGER.info("Боря: устал — жду ночи у кровати {}, брожу рядом", this.кровать.toShortString());
+      McFriendFabric.LOGGER.info("Боря: устал — жду ночи у кровати {}, брожу рядом", this.кровать.toShortString());
       if (!уже) {
          Remark.сказать(who, Lines.ЖДУ_НОЧИ, (Object)null);
       }
@@ -1224,7 +1224,7 @@ public final class Sleep implements Task {
          this.уступил = null;
          this.неГлядеть(who);
          BlockPos другая = (BlockPos)мир.getPoiManager().findClosest((тип) -> тип.is(PoiTypes.HOME), (где) -> !где.equals(была) && свободна(мир, где) && who.кровать().доступна(где, мир) && !who.кровать().уступлена(где, сейчас) && !this.плохие(мир).contains(где), была, 48, PoiManager.Occupancy.HAS_SPACE).orElse(null);
-         McFriend.LOGGER.info("Боря: ты хочешь в кровать {}, где я сплю, — уступаю, {}", была.toShortString(), другая == null ? "другой нет, стою" : "иду в " + другая.toShortString());
+         McFriendFabric.LOGGER.info("Боря: ты хочешь в кровать {}, где я сплю, — уступаю, {}", была.toShortString(), другая == null ? "другой нет, стою" : "иду в " + другая.toShortString());
          if (другая != null && who.sendTo(другая)) {
             this.кровать = другая;
             this.чужая = !другая.equals(who.кровать().где());
@@ -1249,7 +1249,7 @@ public final class Sleep implements Task {
       who.bubble().спит(false);
       this.лёг = false;
       this.кончил = true;
-      McFriend.LOGGER.info("Боря: проснулся — {}", почему);
+      McFriendFabric.LOGGER.info("Боря: проснулся — {}", почему);
    }
 
    private void глядеть(BoryaEntity who, Vec3 куда) {
@@ -1278,7 +1278,7 @@ public final class Sleep implements Task {
          Remark.сказать(who, Lines.КРОВАТЬ_УЖЕ_НЕ_МОЯ, (Object)null);
       }
 
-      McFriend.LOGGER.info("Боря: у самой кровати {} — уже не моя", this.кровать.toShortString());
+      McFriendFabric.LOGGER.info("Боря: у самой кровати {} — уже не моя", this.кровать.toShortString());
    }
 
    private void неДошёл(BoryaEntity who, String почему) {
@@ -1292,7 +1292,7 @@ public final class Sleep implements Task {
          }
       }
 
-      McFriend.LOGGER.info("Боря: до кровати {} не дошёл — {}", this.кровать.toShortString(), почему);
+      McFriendFabric.LOGGER.info("Боря: до кровати {} не дошёл — {}", this.кровать.toShortString(), почему);
    }
 
    public void end(BoryaEntity who) {

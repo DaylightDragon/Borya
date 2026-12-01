@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 
 
 import java.util.Locale;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 public final class Ashore implements Task {
@@ -50,7 +50,7 @@ public final class Ashore implements Task {
             who.безЛопаты(true);
             who.sendTo(куда);
             this.trip = who.trip();
-            McFriend.LOGGER.info("Боря: вылез из воды — подхожу к тебе, ты в {} бл", String.format(Locale.ROOT, "%.1f", who.distanceTo(this.ты)));
+            McFriendFabric.LOGGER.info("Боря: вылез из воды — подхожу к тебе, ты в {} бл", String.format(Locale.ROOT, "%.1f", who.distanceTo(this.ты)));
          }
       } else {
          this.фраза = null;

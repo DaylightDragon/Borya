@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
 import net.donila.friend.home.HomeGuess;
@@ -457,7 +457,7 @@ public final class Burrow {
       } else {
          if (this.trip < 0 || who.trip() != this.trip) {
             if (this.trip >= 0 || !who.sendTo(this.стоять)) {
-               McFriend.LOGGER.info("Боря: прячусь — до {} не дойти", this);
+               McFriendFabric.LOGGER.info("Боря: прячусь — до {} не дойти", this);
                return false;
             }
 
@@ -466,7 +466,7 @@ public final class Burrow {
 
          if (++this.шёл > 400) {
             who.stop();
-            McFriend.LOGGER.info("Боря: прячусь — до {} не дошёл за {} с", this, 20);
+            McFriendFabric.LOGGER.info("Боря: прячусь — до {} не дошёл за {} с", this, 20);
             return false;
          } else {
             return true;
@@ -521,7 +521,7 @@ public final class Burrow {
       } else {
          if (this.trip < 0 || who.trip() != this.trip) {
             if (this.trip >= 0 || !who.sendTo(this.лечь)) {
-               McFriend.LOGGER.info("Боря: прячусь — в {} не зайти", this);
+               McFriendFabric.LOGGER.info("Боря: прячусь — в {} не зайти", this);
                return false;
             }
 
@@ -555,7 +555,7 @@ public final class Burrow {
             }
 
             this.шаг = Шаг.ЛЕЖИТ;
-            McFriend.LOGGER.info("Боря: спрятался — {}", this);
+            McFriendFabric.LOGGER.info("Боря: спрятался — {}", this);
             return true;
          } else {
             BlockPos куда = null;
@@ -587,13 +587,13 @@ public final class Burrow {
                   BlockPos своя = who.blockPosition();
                   who.moveTo((double)своя.getX() + (double)0.5F, who.getY(), (double)своя.getZ() + (double)0.5F, who.getYRot(), who.getXRot());
                   if (who.getBoundingBox().intersects(new AABB(куда))) {
-                     McFriend.LOGGER.info("Боря: прячусь — блок встал бы в меня, {}", this);
+                     McFriendFabric.LOGGER.info("Боря: прячусь — блок встал бы в меня, {}", this);
                      return false;
                   }
                }
 
                if (!поставить(who, мир, куда)) {
-                  McFriend.LOGGER.info("Боря: закрыться нечем — лежу как есть, {}", this);
+                  McFriendFabric.LOGGER.info("Боря: закрыться нечем — лежу как есть, {}", this);
                   who.нораОткрыть(this.открыть);
                   who.нораВход(this.закрыть);
                   this.шаг = Шаг.ЛЕЖИТ;

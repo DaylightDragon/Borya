@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.move.Moves;
 public final class Slice {
    private static final int WIDE = 4;
@@ -28,14 +28,14 @@ public final class Slice {
       Direction look = player.getDirection();
       boolean alongX = look.getAxis() == Direction.Axis.X;
       Map<String, String> found = new LinkedHashMap();
-      McFriend.LOGGER.info("=== СРЕЗ вокруг {} · вдоль {} · смотришь на {} ===", new Object[]{centre.toShortString(), alongX ? "X" : "Z", side(look)});
+      McFriendFabric.LOGGER.info("=== СРЕЗ вокруг {} · вдоль {} · смотришь на {} ===", new Object[]{centre.toShortString(), alongX ? "X" : "Z", side(look)});
       StringBuilder head = new StringBuilder("        ");
 
       for(int d = -4; d <= 4; ++d) {
          head.append(String.format("%4d", (alongX ? centre.getX() : centre.getZ()) + d));
       }
 
-      McFriend.LOGGER.info(head.toString());
+      McFriendFabric.LOGGER.info(head.toString());
 
       for(int y = centre.getY() + 5; y >= centre.getY() - 2; --y) {
          StringBuilder row = new StringBuilder(String.format("%6d  ", y));
@@ -52,33 +52,33 @@ public final class Slice {
             row.append(String.format(hit ? " [%s]" : "  %s ", mark));
          }
 
-         McFriend.LOGGER.info(row.toString());
+         McFriendFabric.LOGGER.info(row.toString());
       }
 
-      McFriend.LOGGER.info("        неподвижная ось: {} = {}", alongX ? "z" : "x", alongX ? centre.getZ() : centre.getX());
+      McFriendFabric.LOGGER.info("        неподвижная ось: {} = {}", alongX ? "z" : "x", alongX ? centre.getZ() : centre.getX());
       layers(level, centre, found);
-      McFriend.LOGGER.info("--- что стоит ---");
+      McFriendFabric.LOGGER.info("--- что стоит ---");
 
       for(Map.Entry<String, String> e : found.entrySet()) {
-         McFriend.LOGGER.info("{}  {}", e.getKey(), e.getValue());
+         McFriendFabric.LOGGER.info("{}  {}", e.getKey(), e.getValue());
       }
 
       if (found.isEmpty()) {
-         McFriend.LOGGER.info("пусто, один воздух");
+         McFriendFabric.LOGGER.info("пусто, один воздух");
       }
 
-      McFriend.LOGGER.info("--- знаки ---");
-      McFriend.LOGGER.info(".  воздух    ~ проходимо, но не воздух    # полный блок");
-      McFriend.LOGGER.info("=  верх 0,5..1    _ низкий, до 0,5    ^ висит сверху    T выше своей клетки");
+      McFriendFabric.LOGGER.info("--- знаки ---");
+      McFriendFabric.LOGGER.info(".  воздух    ~ проходимо, но не воздух    # полный блок");
+      McFriendFabric.LOGGER.info("=  верх 0,5..1    _ низкий, до 0,5    ^ висит сверху    T выше своей клетки");
       player.displayClientMessage(Component.literal("[срез вокруг " + centre.toShortString() + " — в логе]"), true);
    }
 
    private static void layers(Level level, BlockPos centre, Map<String, String> found) {
-      McFriend.LOGGER.info("--- то же слоями, вид сверху ---");
-      McFriend.LOGGER.info("столбцы: x от {} до {} · строки: z от {} до {}", new Object[]{centre.getX() - 4, centre.getX() + 4, centre.getZ() - 4, centre.getZ() + 4});
+      McFriendFabric.LOGGER.info("--- то же слоями, вид сверху ---");
+      McFriendFabric.LOGGER.info("столбцы: x от {} до {} · строки: z от {} до {}", new Object[]{centre.getX() - 4, centre.getX() + 4, centre.getZ() - 4, centre.getZ() + 4});
 
       for(int y = centre.getY() + 5; y >= centre.getY() - 2; --y) {
-         McFriend.LOGGER.info("слой y={}:", y);
+         McFriendFabric.LOGGER.info("слой y={}:", y);
 
          for(int z = centre.getZ() - 4; z <= centre.getZ() + 4; ++z) {
             StringBuilder row = new StringBuilder("  ");
@@ -94,7 +94,7 @@ public final class Slice {
                row.append(' ').append(sign);
             }
 
-            McFriend.LOGGER.info(row.toString());
+            McFriendFabric.LOGGER.info(row.toString());
          }
       }
 

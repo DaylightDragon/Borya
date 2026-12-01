@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Predicate;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.Появление;
@@ -364,7 +364,7 @@ public class NothingToDo implements Task {
       who.hurry(false);
       who.безЛопаты(false);
       if (!this.company) {
-         McFriend.LOGGER.info("Боря: игрока нет ближе {} блоков — стою, жду", String.format("%.0f", (double)64.0F));
+         McFriendFabric.LOGGER.info("Боря: игрока нет ближе {} блоков — стою, жду", String.format("%.0f", (double)64.0F));
       }
 
       this.idle.halt();
@@ -454,7 +454,7 @@ public class NothingToDo implements Task {
       if (visit.spot() == null) {
          this.lookAt(who);
       } else {
-         McFriend.LOGGER.info("Боря: пойду посмотрю — {} в {}", this.sight.what(), this.sight.where().toShortString());
+         McFriendFabric.LOGGER.info("Боря: пойду посмотрю — {} в {}", this.sight.what(), this.sight.where().toShortString());
          if (this.sight.animal() != null) {
             who.eyes().смотреть(this.sight.animal());
             this.зверьБыл = this.sight.animal().position();
@@ -599,7 +599,7 @@ public class NothingToDo implements Task {
                   this.бросить(who, this.sight.what() + " ушла туда, где не встать рядом");
                   return true;
                } else {
-                  McFriend.LOGGER.info("Боря: {} ушла — перестраиваю дорогу к {}", this.sight.what(), где.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: {} ушла — перестраиваю дорогу к {}", this.sight.what(), где.toShortString());
                   this.зверьБыл = зверь.position();
                   int сколько = this.догоняем;
                   this.go(who, где, Phase.LOOK_GO);
@@ -707,7 +707,7 @@ public class NothingToDo implements Task {
          this.вЖурнал(who, зверь, реплика, впервые);
          this.кусок = 0;
          this.слушает(who);
-         McFriend.LOGGER.info("Боря: заметил {} — «{}»", Lines.имя(зверь), реплика.текст());
+         McFriendFabric.LOGGER.info("Боря: заметил {} — «{}»", Lines.имя(зверь), реплика.текст());
       }
    }
 
@@ -887,7 +887,7 @@ public class NothingToDo implements Task {
       if (звук != null && who.tickCount >= this.неОглядыватьсяДо && !who.eyes().оглядывается() && this.phase != Phase.EYE && this.можноОтвлечься(who)) {
          who.eyes().оглянуться(звук.где(), 30);
          this.неОглядыватьсяДо = who.tickCount + 160;
-         McFriend.LOGGER.info("Боря: послышалось — {}, оглянулся", Ears.словами(звук.что()));
+         McFriendFabric.LOGGER.info("Боря: послышалось — {}, оглянулся", Ears.словами(звук.что()));
       }
    }
 
@@ -911,7 +911,7 @@ public class NothingToDo implements Task {
                who.eyes().оглянуться(this.тыСмотришь, 40);
                this.неТудаЖеДо = who.tickCount + 400;
                this.тыСмотришьТиков = 0;
-               McFriend.LOGGER.info("Боря: ты куда-то смотришь — глянул туда же");
+               McFriendFabric.LOGGER.info("Боря: ты куда-то смотришь — глянул туда же");
             }
          } else {
             this.тыСмотришь = куда;
@@ -950,7 +950,7 @@ public class NothingToDo implements Task {
       this.реплика = null;
       this.взгляд = 0;
       who.eyes().смотреть(this.player);
-      McFriend.LOGGER.info("Боря: на меня смотрят — смотрю в ответ");
+      McFriendFabric.LOGGER.info("Боря: на меня смотрят — смотрю в ответ");
    }
 
    private void глядитВОтвет(BoryaEntity who) {
@@ -1001,7 +1001,7 @@ public class NothingToDo implements Task {
             who.diary().write(сейчас, "сказал игроку", "«" + фраза.текст() + "»", "", 1, this.name(), "игрок смотрел на меня долго не отрываясь");
             this.началоФразы(who, фраза);
             this.кусок = 0;
-            McFriend.LOGGER.info("Боря: на меня уставились — «{}»", фраза.текст());
+            McFriendFabric.LOGGER.info("Боря: на меня уставились — «{}»", фраза.текст());
          }
       }
    }
@@ -1053,7 +1053,7 @@ public class NothingToDo implements Task {
          who.said().сказал(Lines.МЫСЛЬ, who.level().getGameTime());
          who.met().встретил(Lines.МЫСЛЬ);
          this.left = Math.round(фраза.длится() * 20.0F) + 60;
-         McFriend.LOGGER.info("Боря: мысль вслух — «{}»", фраза.текст());
+         McFriendFabric.LOGGER.info("Боря: мысль вслух — «{}»", фраза.текст());
       }
    }
 
@@ -1114,7 +1114,7 @@ public class NothingToDo implements Task {
          who.eyes().мимоходом(this.взгляд, держать);
       }
 
-      McFriend.LOGGER.info("Боря: смотрит на {}{}", луна ? "луну" : "солнце", this.хочуСказать ? " и скажет" : "");
+      McFriendFabric.LOGGER.info("Боря: смотрит на {}{}", луна ? "луну" : "солнце", this.хочуСказать ? " и скажет" : "");
    }
 
    private void смотритНаНебо(BoryaEntity who) {
@@ -1149,7 +1149,7 @@ public class NothingToDo implements Task {
       var10000.write(var10001, "сказал про небо", "«" + var10003 + "»", "", 1, this.name(), Lines.ЛУНА.equals(this.небо) ? "посмотрел на луну" : "посмотрел на солнце");
       this.сказал = true;
       this.кусок = 0;
-      McFriend.LOGGER.info("Боря: про {} — «{}»", this.небо.getPath(), this.реплика.текст());
+      McFriendFabric.LOGGER.info("Боря: про {} — «{}»", this.небо.getPath(), this.реплика.текст());
    }
 
    static Vec3 кСолнцу(Level мир) {
@@ -1219,7 +1219,7 @@ public class NothingToDo implements Task {
             if (spot == null) {
                this.pause(who, "некуда пойти");
             } else {
-               McFriend.LOGGER.info("Боря: брожу — к {} ({} бл)", spot.toShortString(), String.format("%.0f", Math.sqrt(spot.distToCenterSqr(who.position()))));
+               McFriendFabric.LOGGER.info("Боря: брожу — к {} ({} бл)", spot.toShortString(), String.format("%.0f", Math.sqrt(spot.distToCenterSqr(who.position()))));
                this.go(who, spot, Phase.WANDER);
             }
          }
@@ -1248,7 +1248,7 @@ public class NothingToDo implements Task {
          if (встать != null) {
             this.кПримете = п;
             this.seen.put(п.где(), who.tickCount + 6000);
-            McFriend.LOGGER.info("Боря: брожу — к приметному, {} у {}", п.вид().словами, п.где().toShortString());
+            McFriendFabric.LOGGER.info("Боря: брожу — к приметному, {} у {}", п.вид().словами, п.где().toShortString());
             this.go(who, встать, Phase.WANDER);
             return true;
          }
@@ -1300,12 +1300,12 @@ public class NothingToDo implements Task {
       this.phase = Phase.PAUSE;
       this.left = Math.min(600, 40 << Math.min(this.fails - 1, 10));
       this.idle.reset(who, this.columns(who));
-      McFriend.LOGGER.info("Боря: {} — передышка {} с", why, this.left / 20);
+      McFriendFabric.LOGGER.info("Боря: {} — передышка {} с", why, this.left / 20);
    }
 
    private void поПросьбе(BoryaEntity who, ResourceLocation вид) {
       if (who.вода().занят(who)) {
-         McFriend.LOGGER.info("Боря: просили посмотреть на {}, а он занят водой", вид.getPath());
+         McFriendFabric.LOGGER.info("Боря: просили посмотреть на {}, а он занят водой", вид.getPath());
       } else if (!Lines.СОЛНЦЕ.equals(вид) && !Lines.ЛУНА.equals(вид)) {
          Entity ближний = null;
          double ближе = (double)576.0F;
@@ -1321,7 +1321,7 @@ public class NothingToDo implements Task {
          }
 
          if (ближний == null) {
-            McFriend.LOGGER.info("Боря: просили посмотреть на «{}», а рядом таких нет", вид);
+            McFriendFabric.LOGGER.info("Боря: просили посмотреть на «{}», а рядом таких нет", вид);
          } else {
             Sights.Thing вещь = new Sights.Thing(ближний.getType().getDescription().getString(), (BlockPos)null, ближний);
             if (this.отсюда(who, вещь)) {
@@ -1330,7 +1330,7 @@ public class NothingToDo implements Task {
             } else {
                BlockPos где = this.гдеВстать(who, вещь.where(), вещь.animal());
                if (где == null) {
-                  McFriend.LOGGER.info("Боря: к «{}» не подойти — встать негде", вид);
+                  McFriendFabric.LOGGER.info("Боря: к «{}» не подойти — встать негде", вид);
                } else {
                   this.inspect(who, new Visit(вещь, где));
                   this.велели = true;
@@ -1340,11 +1340,11 @@ public class NothingToDo implements Task {
       } else {
          boolean видно = Lines.ЛУНА.equals(вид) ? лунаВидна(who) : солнцеВидно(who);
          if (who.bubble().говорит()) {
-            McFriend.LOGGER.info("Боря: просили посмотреть на {}, а он договаривает", вид.getPath());
+            McFriendFabric.LOGGER.info("Боря: просили посмотреть на {}, а он договаривает", вид.getPath());
          } else if (видно) {
             this.наНебо(who, вид);
          } else {
-            McFriend.LOGGER.info("Боря: просили посмотреть на {}, а не видно", вид.getPath());
+            McFriendFabric.LOGGER.info("Боря: просили посмотреть на {}, а не видно", вид.getPath());
          }
 
       }
@@ -1419,12 +1419,12 @@ public class NothingToDo implements Task {
    private Walk walk(BoryaEntity who, int limit) {
       if (this.walking(who)) {
          if (!who.hurrying() && who.isSprinting()) {
-            McFriend.LOGGER.info("Боря: шагом до {} не дойти, а бегом незачем — бросаю", this.target.toShortString());
+            McFriendFabric.LOGGER.info("Боря: шагом до {} не дойти, а бегом незачем — бросаю", this.target.toShortString());
             return this.quit(who);
          } else if (++this.walked <= limit) {
             return Walk.GOING;
          } else {
-            McFriend.LOGGER.info("Боря: шёл {} с и не дошёл до {} — бросаю", limit / 20, this.target.toShortString());
+            McFriendFabric.LOGGER.info("Боря: шёл {} с и не дошёл до {} — бросаю", limit / 20, this.target.toShortString());
             return this.quit(who);
          }
       } else {

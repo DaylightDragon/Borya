@@ -25,7 +25,7 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
 import java.util.function.Consumer;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
@@ -370,12 +370,12 @@ public final class ПроверкаГолод {
          BlockPos где = new BlockPos(x, y, z);
          if (мир.getFluidState(где).isEmpty() && мир.getFluidState(где.below()).isEmpty() && Math.abs((double)y - б.getY()) <= (double)6.0F) {
             EntityType.COW.spawn(мир, где, MobSpawnType.COMMAND);
-            McFriend.LOGGER.info("ПРОВЕРКА | корова в {} бл от него: {}", даль, где.toShortString());
+            McFriendFabric.LOGGER.info("ПРОВЕРКА | корова в {} бл от него: {}", даль, где.toShortString());
             return;
          }
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | суши в {} бл от него не нашлось: корову не поставил", даль);
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | суши в {} бл от него не нашлось: корову не поставил", даль);
    }
 
    private static void корова(BoryaEntity б, int dx, int dz, boolean загон) {
@@ -453,12 +453,12 @@ public final class ПроверкаГолод {
 
    static void поджечьНадолго(BoryaEntity б) {
       б.setRemainingFireTicks(200);
-      McFriend.LOGGER.info("ПРОВЕРКА | Боря подожжён в драке на 10 с");
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | Боря подожжён в драке на 10 с");
    }
 
    static void поджечь(BoryaEntity б) {
       б.setRemainingFireTicks(160);
-      McFriend.LOGGER.info("ПРОВЕРКА | Боря подожжён на 8 с");
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | Боря подожжён на 8 с");
    }
 
    static void пруд(ServerLevel мир, BlockPos середина) {
@@ -550,7 +550,7 @@ public final class ПроверкаГолод {
    static void сказатьПроРыбу(BoryaEntity б) {
       Lines.Фраза фраза = (Lines.Фраза)Lines.все(Lines.УСТАВИЛСЯ).stream().filter(Рыба::проРыбу).findFirst().orElse(null);
       if (фраза == null) {
-         McFriend.LOGGER.warn("ПРОВЕРКА | фразы про рыбу в stare.md нет");
+         McFriendFabric.LOGGER.warn("ПРОВЕРКА | фразы про рыбу в stare.md нет");
       } else {
          б.рыба().сброс();
          б.said().сказал(Lines.УСТАВИЛСЯ, б.level().getGameTime());

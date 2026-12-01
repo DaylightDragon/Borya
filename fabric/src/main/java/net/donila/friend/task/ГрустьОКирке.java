@@ -5,7 +5,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 public final class ГрустьОКирке implements Task {
    static final int RANK = 12;
@@ -48,7 +48,7 @@ public final class ГрустьОКирке implements Task {
       who.stop();
       this.рука = УчитсяКопать.гдеРука(who);
       who.eyes().смотреть(this.рука, false);
-      McFriend.LOGGER.info("Боря: кирка хозяйки сломалась — стою, грущу");
+      McFriendFabric.LOGGER.info("Боря: кирка хозяйки сломалась — стою, грущу");
    }
 
    public void tick(BoryaEntity who) {
@@ -72,6 +72,6 @@ public final class ГрустьОКирке implements Task {
       }
 
       this.рука = null;
-      McFriend.LOGGER.info("Боря: погрустил о кирке хозяйки {} с", (who.level().getGameTime() - this.с) / 20L);
+      McFriendFabric.LOGGER.info("Боря: погрустил о кирке хозяйки {} с", (who.level().getGameTime() - this.с) / 20L);
    }
 }

@@ -14,7 +14,7 @@ import net.minecraft.world.Container;
 
 
 import java.util.function.Predicate;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 public final class Инвентарь {
@@ -98,11 +98,11 @@ public final class Инвентарь {
          } else {
             ItemStack выкинул = Лишнее.выкинуть(who);
             if (выкинул.isEmpty()) {
-               McFriend.LOGGER.info("Боря: инвентарь забит, {} не влезает, выкинуть нечего — лежит", что);
+               McFriendFabric.LOGGER.info("Боря: инвентарь забит, {} не влезает, выкинуть нечего — лежит", что);
                this.некудаПро = e;
                this.некудаДо = сейчас + 100L;
             } else {
-               McFriend.LOGGER.info("Боря: инвентарь забит, до сундука не дойти — выкинул {} ×{}, беру {}", new Object[]{выкинул.getHoverName().getString(), выкинул.getCount(), что});
+               McFriendFabric.LOGGER.info("Боря: инвентарь забит, до сундука не дойти — выкинул {} ×{}, беру {}", new Object[]{выкинул.getHoverName().getString(), выкинул.getCount(), что});
                who.притянуть(e);
                Player ты = ты(who);
                if (ты != null && сейчас - this.выкинулФразаВ >= 1200L && !who.злится() && who.ответить(Lines.ИНВ_ВЫКИНУЛ, ты)) {
@@ -113,7 +113,7 @@ public final class Инвентарь {
          }
       } else {
          this.запрос = new Запрос(e, сейчас, даль, кнопка);
-         McFriend.LOGGER.info("Боря: инвентарь забит, {} не влезает — схожу разгрузиться в сундук {}{}", new Object[]{что, сундук.toShortString(), кнопка ? " (с «Иди за мной», догоню)" : ""});
+         McFriendFabric.LOGGER.info("Боря: инвентарь забит, {} не влезает — схожу разгрузиться в сундук {}{}", new Object[]{что, сундук.toShortString(), кнопка ? " (с «Иди за мной», догоню)" : ""});
       }
    }
 
@@ -126,7 +126,7 @@ public final class Инвентарь {
             if (ты != null && Лишнее.мест(who) != 0 && this.сундук(who, мир, (double)32.0F) == null) {
                if (who.ответить(Lines.ИНВ_ЗАБИТ, ты)) {
                   this.предупредил = true;
-                  McFriend.LOGGER.info("Боря: инвентарь забит, дом далеко — сказал тебе, что неплохо бы домой разгрузиться");
+                  McFriendFabric.LOGGER.info("Боря: инвентарь забит, дом далеко — сказал тебе, что неплохо бы домой разгрузиться");
                }
 
             }

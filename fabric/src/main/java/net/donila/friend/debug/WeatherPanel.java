@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicReference;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.perception.Weather;
 import net.donila.friend.task.RainTalk;
@@ -75,12 +75,12 @@ public final class WeatherPanel {
          WeatherPanel.сети = List.copyOf(сети);
          StringBuilder файл = new StringBuilder("Окно погоды. Код: " + код + "\n\n");
          String здесь = "http://127.0.0.1:" + port + "/pogoda";
-         McFriend.LOGGER.info("Погода, окно на этом компьютере: {}", здесь);
+         McFriendFabric.LOGGER.info("Погода, окно на этом компьютере: {}", здесь);
          файл.append("На этом компьютере: ").append(здесь).append('\n');
 
          for(String host : сети) {
             String там = "http://" + host + ":" + port + "/pogoda?k=" + код;
-            McFriend.LOGGER.info("Погода, окно с телефона (тот же вайфай): {}", там);
+            McFriendFabric.LOGGER.info("Погода, окно с телефона (тот же вайфай): {}", там);
             файл.append("С телефона (тот же вайфай): ").append(там).append('\n');
          }
 
@@ -89,7 +89,7 @@ public final class WeatherPanel {
             Files.createDirectories(путь.getParent());
             Files.writeString(путь, файл.toString(), StandardCharsets.UTF_8);
          } catch (IOException беда) {
-            McFriend.LOGGER.warn("Погода: не записал окно-погоды.txt — {}", беда.getMessage());
+            McFriendFabric.LOGGER.warn("Погода: не записал окно-погоды.txt — {}", беда.getMessage());
          }
 
       }
@@ -164,7 +164,7 @@ public final class WeatherPanel {
                return;
          }
 
-         McFriend.LOGGER.info("Погода: из окна — {}", кнопка);
+         McFriendFabric.LOGGER.info("Погода: из окна — {}", кнопка);
       }
    }
 
@@ -187,7 +187,7 @@ public final class WeatherPanel {
       }
 
       if (боря == null) {
-         McFriend.LOGGER.info("Погода: молния из окна — Бори в мире нет, не бью");
+         McFriendFabric.LOGGER.info("Погода: молния из окна — Бори в мире нет, не бью");
       } else {
          Vec3 он = боря.position();
          Vec3 прочь = ты == null ? Vec3.ZERO : new Vec3(он.x - ты.getX(), (double)0.0F, он.z - ты.getZ());
@@ -200,7 +200,7 @@ public final class WeatherPanel {
             удар.moveTo((double)x + (double)0.5F, (double)y, (double)z + (double)0.5F);
             удар.setVisualOnly(true);
             мир.addFreshEntity(удар);
-            McFriend.LOGGER.info("Погода: молния из окна — {} блоков от Бори, в {} {} {}", new Object[]{даль, x, y, z});
+            McFriendFabric.LOGGER.info("Погода: молния из окна — {} блоков от Бори, в {} {} {}", new Object[]{даль, x, y, z});
          }
       }
    }

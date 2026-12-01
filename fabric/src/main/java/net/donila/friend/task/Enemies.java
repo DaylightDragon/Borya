@@ -44,7 +44,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
@@ -731,7 +731,7 @@ public final class Enemies {
                   }
 
                   if (!this.тыДрался) {
-                     McFriend.LOGGER.info("Боря: ты дерёшься рядом — {}", м.getType().getDescription().getString());
+                     McFriendFabric.LOGGER.info("Боря: ты дерёшься рядом — {}", м.getType().getDescription().getString());
                   }
 
                   this.тыДрался = true;
@@ -740,7 +740,7 @@ public final class Enemies {
 
             if (this.тыДрался && !this.злыеУ(ты) && !(who.tasks().current() instanceof Foe)) {
                this.тыДрался = false;
-               McFriend.LOGGER.info("Боря: злые у тебя кончились — гляну на тебя");
+               McFriendFabric.LOGGER.info("Боря: злые у тебя кончились — гляну на тебя");
                who.послеДраки(ты);
             }
 
@@ -762,7 +762,7 @@ public final class Enemies {
          if (who.стеречьМожно() && !who.дерётсяСейчас()) {
             Long с = (Long)this.обернулсяЗаТебя.get(кто);
             if (с == null) {
-               McFriend.LOGGER.info("Боря: злой у тебя за спиной, а я его не вижу — оборачиваюсь ({})", м.getType().getDescription().getString());
+               McFriendFabric.LOGGER.info("Боря: злой у тебя за спиной, а я его не вижу — оборачиваюсь ({})", м.getType().getDescription().getString());
                this.обернулсяЗаТебя.put(кто, this.сейчас);
                с = this.сейчас;
             }

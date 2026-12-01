@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.talk.Lines;
@@ -97,7 +97,7 @@ final class ИграетСКристаллами implements Task {
 
             Collections.shuffle(пол, new Random(who.getRandom().nextLong()));
             this.куда = пол.subList(0, Math.min(5, пол.size()));
-            McFriend.LOGGER.info("Боря: жеода — зазвенело под лапой{}, бегаю: {} мест", сказал ? ", сказал" : "", this.куда.size());
+            McFriendFabric.LOGGER.info("Боря: жеода — зазвенело под лапой{}, бегаю: {} мест", сказал ? ", сказал" : "", this.куда.size());
             this.дальше(who);
          } else {
             this.как = Как.ИГРАЕТ;
@@ -108,7 +108,7 @@ final class ИграетСКристаллами implements Task {
             this.кончил = this.кристалл == null;
             if (!this.кончил) {
                this.подойти(who);
-               McFriend.LOGGER.info("Боря: жеода — ты стоишь, играю с кристаллом {}", this.кристалл.toShortString());
+               McFriendFabric.LOGGER.info("Боря: жеода — ты стоишь, играю с кристаллом {}", this.кристалл.toShortString());
             }
 
          }
@@ -154,7 +154,7 @@ final class ИграетСКристаллами implements Task {
       BlockPos другой = this.следующий(who, this.кристалл);
       if (другой != null) {
          Gaze.отпустить(who, Vec3.atCenterOf(this.кристалл));
-         McFriend.LOGGER.info("Боря: жеода — потрогал {} {} раза, к другому кристаллу {}", new Object[]{this.кристалл.toShortString(), 3, другой.toShortString()});
+         McFriendFabric.LOGGER.info("Боря: жеода — потрогал {} {} раза, к другому кристаллу {}", new Object[]{this.кристалл.toShortString(), 3, другой.toShortString()});
          this.кристалл = другой;
          who.присесть(false);
          this.подойти(who);
@@ -182,7 +182,7 @@ final class ИграетСКристаллами implements Task {
    private void недостать(BoryaEntity who, double даль) {
       this.недостал.add(this.кристалл);
       BlockPos другой = this.следующий(who, this.кристалл);
-      McFriend.LOGGER.info("Боря: жеода — до кристалла {} не достать, {} бл; {}", new Object[]{this.кристалл.toShortString(), String.format(Locale.ROOT, "%.2f", даль), другой == null ? "других нет, кончил" : "к другому " + другой.toShortString()});
+      McFriendFabric.LOGGER.info("Боря: жеода — до кристалла {} не достать, {} бл; {}", new Object[]{this.кристалл.toShortString(), String.format(Locale.ROOT, "%.2f", даль), другой == null ? "других нет, кончил" : "к другому " + другой.toShortString()});
       if (другой == null) {
          this.кончил = true;
       } else {
@@ -198,7 +198,7 @@ final class ИграетСКристаллами implements Task {
       float какПриХодьбе = 0.5F + who.getRandom().nextFloat() * 1.2F;
       who.level().playSound((Player)null, где, SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.BLOCKS, 1.0F, 1.0F);
       who.level().playSound((Player)null, где, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.3F, какПриХодьбе);
-      McFriend.LOGGER.info("Боря: жеода — шаг по аметисту и звон в {} ({}), высота {}", new Object[]{где.toShortString(), this.как == Как.БЕГАЕТ ? "бегает" : "трогает лапой", String.format(Locale.ROOT, "%.2f", какПриХодьбе)});
+      McFriendFabric.LOGGER.info("Боря: жеода — шаг по аметисту и звон в {} ({}), высота {}", new Object[]{где.toShortString(), this.как == Как.БЕГАЕТ ? "бегает" : "трогает лапой", String.format(Locale.ROOT, "%.2f", какПриХодьбе)});
    }
 
    public void tick(BoryaEntity who) {

@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.RouteReport;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.move.Moves;
@@ -79,13 +79,13 @@ public class Marker extends Item {
 
    private static void report(Player player, List<BlockPos> points) {
       Moves.Body body = WalkerEntity.defaultBody().jumping();
-      McFriend.LOGGER.info("=== РАЗМЕТКА ЧЕЛОВЕКА: {} точек ===", points.size());
+      McFriendFabric.LOGGER.info("=== РАЗМЕТКА ЧЕЛОВЕКА: {} точек ===", points.size());
 
       for(int i = 0; i < points.size(); ++i) {
-         McFriend.LOGGER.info("точка {}: {}", i + 1, ((BlockPos)points.get(i)).toShortString());
+         McFriendFabric.LOGGER.info("точка {}: {}", i + 1, ((BlockPos)points.get(i)).toShortString());
       }
 
-      McFriend.LOGGER.info("--- проверка по отрезкам ---");
+      McFriendFabric.LOGGER.info("--- проверка по отрезкам ---");
       int passed = 0;
       double total = (double)0.0F;
 
@@ -98,15 +98,15 @@ public class Marker extends Item {
             total += leg.cost();
          }
 
-         McFriend.LOGGER.info("отрезок {} ({} -> {}): {} | {} ходов, цена {}, клеток {}", new Object[]{i + 1, from.toShortString(), to.toShortString(), leg.why(), leg.size(), String.format("%.1f", leg.cost()), leg.visited()});
+         McFriendFabric.LOGGER.info("отрезок {} ({} -> {}): {} | {} ходов, цена {}, клеток {}", new Object[]{i + 1, from.toShortString(), to.toShortString(), leg.why(), leg.size(), String.format("%.1f", leg.cost()), leg.visited()});
       }
 
       int legs = points.size() - 1;
-      McFriend.LOGGER.info("ИТОГ РАЗМЕТКИ: прошло {} отрезков из {}, суммарная цена {} тиков", new Object[]{passed, legs, String.format("%.1f", total)});
+      McFriendFabric.LOGGER.info("ИТОГ РАЗМЕТКИ: прошло {} отрезков из {}, суммарная цена {} тиков", new Object[]{passed, legs, String.format("%.1f", total)});
       if (passed == legs) {
-         McFriend.LOGGER.info("ВЫВОД: по частям дорога есть вся. Значит целиком её не находит сам ПОИСК, а не мир.");
+         McFriendFabric.LOGGER.info("ВЫВОД: по частям дорога есть вся. Значит целиком её не находит сам ПОИСК, а не мир.");
       } else {
-         McFriend.LOGGER.info("ВЫВОД: {} отрезков не проходятся и по отдельности. Значит дело в каталоге ходов, а не в поиске.", legs - passed);
+         McFriendFabric.LOGGER.info("ВЫВОД: {} отрезков не проходятся и по отдельности. Значит дело в каталоге ходов, а не в поиске.", legs - passed);
       }
 
    }

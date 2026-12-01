@@ -12,11 +12,11 @@ import net.minecraft.core.Direction;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.mixin.SynchedEntityDataAccess;
 public record ОкноБориФигура(int боря, double x, double y, double z, int тик, List<SynchedEntityData.DataValue<?>> числа, List<ItemStack> вещи, float замах, boolean правой, int боль, int смерть, float плавает, boolean вВоде, int тянет, int кровать, float поворот, float наклон, float тело, float голова) implements CustomPacketPayload {
-   public static final CustomPacketPayload.Type<ОкноБориФигура> TYPE = new CustomPacketPayload.Type(McFriend.id("borya_window_figure"));
+   public static final CustomPacketPayload.Type<ОкноБориФигура> TYPE = new CustomPacketPayload.Type(McFriendFabric.id("borya_window_figure"));
    public static final StreamCodec<RegistryFriendlyByteBuf, ОкноБориФигура> CODEC = StreamCodec.of(ОкноБориФигура::записать, ОкноБориФигура::прочитать);
    public static final List<EquipmentSlot> МЕСТА;
    private static final int КОНЕЦ = 255;

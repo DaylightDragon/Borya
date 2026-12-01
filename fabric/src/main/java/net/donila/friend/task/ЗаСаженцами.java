@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.talk.Lines;
@@ -110,7 +110,7 @@ public final class ЗаСаженцами implements Task {
             List<AABB> var5 = this.цель.stream().map(Роща.Срубленное::рамка).toList();
             who.хочу("собирает саженцы", (e) -> var5.stream().anyMatch((р) -> р.contains(e.position())) && Wood.упавшееСДерева(e.getItem()) && !(e.getOwner() instanceof Player), мир.getGameTime() + (long)this.собирать + 200L);
             boolean ещёРаз = this.цель.stream().allMatch((с) -> с.заходов() > 0);
-            McFriend.LOGGER.info("Боря: роща — иду за саженцами к деревьям ({}): {}{}{}", new Object[]{this.цель.size(), this.цель.stream().map((с) -> с.низ().toShortString()).collect(Collectors.joining("; ")), ещёРаз ? ", ещё раз: нападало после" : "", this.цель.stream().anyMatch(Роща.Срубленное::вРоще) ? " (есть в роще)" : ""});
+            McFriendFabric.LOGGER.info("Боря: роща — иду за саженцами к деревьям ({}): {}{}{}", new Object[]{this.цель.size(), this.цель.stream().map((с) -> с.низ().toShortString()).collect(Collectors.joining("; ")), ещёРаз ? ", ещё раз: нападало после" : "", this.цель.stream().anyMatch(Роща.Срубленное::вРоще) ? " (есть в роще)" : ""});
             if (!ещёРаз && Роща.тыРядом(who)) {
                Remark.сказать(who, Lines.САЖЕНЦЫ_ИДУ, this, who.роща().метки());
             }
@@ -129,7 +129,7 @@ public final class ЗаСаженцами implements Task {
             switch (this.шаг.ordinal()) {
                case 1:
                   if (this.сажалка.тик(мир, who, who.роща())) {
-                     McFriend.LOGGER.info("Боря: роща — посадил у срубленного {}, саженцев с собой {}", this.сажалка.посадил(), Роща.вМешке(who));
+                     McFriendFabric.LOGGER.info("Боря: роща — посадил у срубленного {}, саженцев с собой {}", this.сажалка.посадил(), Роща.вМешке(who));
                      this.дальше(мир, who);
                   }
                   break;
@@ -154,7 +154,7 @@ public final class ЗаСаженцами implements Task {
                      who.stop();
                   }
 
-                  McFriend.LOGGER.info("Боря: роща — собрал у деревьев ({}), саженцев с собой {}{}", new Object[]{this.цель.size(), Роща.вМешке(who), лежит.isEmpty() ? "" : ", остальное не достал"});
+                  McFriendFabric.LOGGER.info("Боря: роща — собрал у деревьев ({}), саженцев с собой {}{}", new Object[]{this.цель.size(), Роща.вМешке(who), лежит.isEmpty() ? "" : ", остальное не достал"});
                   if (this.цель.stream().anyMatch(Роща.Срубленное::вРоще) && Роща.вМешке(who) > 0) {
                      this.сажалка.начать(мир, who, who.роща());
                      if (!this.сажалка.пусто()) {

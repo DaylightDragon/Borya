@@ -27,7 +27,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.food.Food;
 import net.donila.friend.meter.Meter;
@@ -215,7 +215,7 @@ public final class Ягоды implements Task {
       if (!this.кончил) {
          who.строить(true);
          who.копатьЗаБлоками(true);
-         McFriend.LOGGER.info("Боря: под землёй {} — рву светящиеся ягоды, {}", this.впервые ? "впервые вижу" : "голоден", this.лоза.toShortString());
+         McFriendFabric.LOGGER.info("Боря: под землёй {} — рву светящиеся ягоды, {}", this.впервые ? "впервые вижу" : "голоден", this.лоза.toShortString());
       }
 
    }
@@ -285,7 +285,7 @@ public final class Ягоды implements Task {
             }
 
             if (this.впервые && this.ты != null && (double)who.distanceTo(this.ты) > (double)8.0F && !who.bubble().моя(this)) {
-               McFriend.LOGGER.info("Боря: ягоды впервые — ты в {} бл, бросаю, иду к тебе", String.format(Locale.ROOT, "%.0f", who.distanceTo(this.ты)));
+               McFriendFabric.LOGGER.info("Боря: ягоды впервые — ты в {} бл, бросаю, иду к тебе", String.format(Locale.ROOT, "%.0f", who.distanceTo(this.ты)));
                this.бросить(who, мир);
                return;
             }
@@ -338,7 +338,7 @@ public final class Ягоды implements Task {
 
                      who.stop();
                      this.шаг = Шаг.СТРОИТ;
-                     McFriend.LOGGER.info("Боря: ягоды высоко — строю столб в {} под лозой, {}", высота, this.низ.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: ягоды высоко — строю столб в {} под лозой, {}", высота, this.низ.toShortString());
                      return;
                   }
 
@@ -421,7 +421,7 @@ public final class Ягоды implements Task {
 
    private void недостать(BoryaEntity who, ServerLevel мир, String почему) {
       НЕ_ДОСТАТЬ.put(this.лоза, мир.getGameTime() + 1200L);
-      McFriend.LOGGER.info("Боря: до ягод в {} не достать — {}", this.лоза.toShortString(), почему);
+      McFriendFabric.LOGGER.info("Боря: до ягод в {} не достать — {}", this.лоза.toShortString(), почему);
       if (this.столб != null && !this.столб.блоки.isEmpty()) {
          this.шаг = Шаг.РАЗБИРАЕТ;
       } else {
@@ -466,7 +466,7 @@ public final class Ягоды implements Task {
       this.шаг = Шаг.ПОДБИРАЕТ;
       Vec3 откуда = Vec3.atCenterOf(this.лоза);
       who.хочу("ягоды", (лежит) -> лежит.getItem().is(Items.GLOW_BERRIES) && лежит.position().distanceTo(откуда) <= (double)6.0F, this.сбилВ + 800L);
-      McFriend.LOGGER.info("Боря: сбил светящуюся ягоду с лозы {} — подниму и съем", this.лоза.toShortString());
+      McFriendFabric.LOGGER.info("Боря: сбил светящуюся ягоду с лозы {} — подниму и съем", this.лоза.toShortString());
    }
 
    private ItemEntity упавшая(ServerLevel мир, BoryaEntity who) {
@@ -500,7 +500,7 @@ public final class Ягоды implements Task {
                if (лежит.onGround()) {
                   if (this.столб != null) {
                      if (лежит.getY() < who.getY() - 0.6) {
-                        McFriend.LOGGER.info("Боря: ягода упала мимо столба — слезаю за ней");
+                        McFriendFabric.LOGGER.info("Боря: ягода упала мимо столба — слезаю за ней");
                         this.ягодаВнизу = true;
                         this.шаг = Шаг.РАЗБИРАЕТ;
                      }
@@ -519,7 +519,7 @@ public final class Ягоды implements Task {
             }
          } else {
             who.неХочу("ягоды");
-            McFriend.LOGGER.info("Боря: сбитую ягоду не поднял — {}", лежит == null ? "её нет" : "не достать, в " + лежит.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: сбитую ягоду не поднял — {}", лежит == null ? "её нет" : "не достать, в " + лежит.blockPosition().toShortString());
             this.слезтьИли(who, мир);
          }
       }
@@ -537,7 +537,7 @@ public final class Ягоды implements Task {
       }
 
       if (this.вМешке.isEmpty()) {
-         McFriend.LOGGER.info("Боря: поднятой ягоды в мешке нет — без неё");
+         McFriendFabric.LOGGER.info("Боря: поднятой ягоды в мешке нет — без неё");
          this.слезтьИли(who, мир);
       } else {
          if (this.trip >= 0 && who.trip() == this.trip) {
@@ -563,7 +563,7 @@ public final class Ягоды implements Task {
          this.ждал = 0;
          this.жевал = 0;
          this.жевать = Math.max(1, Food.chewTicks(this.вМешке) - 1);
-         McFriend.LOGGER.info("Боря: поднял светящуюся ягоду — жую");
+         McFriendFabric.LOGGER.info("Боря: поднял светящуюся ягоду — жую");
       }
    }
 
@@ -600,7 +600,7 @@ public final class Ягоды implements Task {
             this.съел = true;
             ++this.съедено;
             this.шаг = Шаг.РВЁТ;
-            McFriend.LOGGER.info("Боря: съел светящуюся ягоду — сытости прибыло {}, стало {}", String.format(Locale.ROOT, "%.1f", даёт), String.format(Locale.ROOT, "%.1f", Поесть.сытость(who)));
+            McFriendFabric.LOGGER.info("Боря: съел светящуюся ягоду — сытости прибыло {}, стало {}", String.format(Locale.ROOT, "%.1f", даёт), String.format(Locale.ROOT, "%.1f", Поесть.сытость(who)));
             boolean послеВопроса = who.met().встреч(Lines.ШАХТА_ЯГОДЫ_СЪЕЛ) == 0 || this.засвечусь;
             if (послеВопроса || who.getRandom().nextInt(3) == 0) {
                Set<String> метки = this.засвечусь ? Set.of("засвечусь") : Set.of();

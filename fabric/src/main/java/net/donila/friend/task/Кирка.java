@@ -41,7 +41,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
@@ -145,11 +145,11 @@ public final class Кирка {
                   boolean было = пораУчиться();
                   long стало = MineProgress.плюсВместе(20L);
                   if (стало % 1200L < 20L) {
-                     McFriend.LOGGER.info("Боря: учёба кирке — вместе в шахте {} мин, руд {} {}", new Object[]{стало / 1200L, MineProgress.рудыУчёбы().size(), MineProgress.рудыУчёбы()});
+                     McFriendFabric.LOGGER.info("Боря: учёба кирке — вместе в шахте {} мин, руд {} {}", new Object[]{стало / 1200L, MineProgress.рудыУчёбы().size(), MineProgress.рудыУчёбы()});
                   }
 
                   if (!было && пораУчиться()) {
-                     McFriend.LOGGER.info("Боря: учёба кирке — пора: вместе {} мин, руды {}", стало / 1200L, MineProgress.рудыУчёбы());
+                     McFriendFabric.LOGGER.info("Боря: учёба кирке — пора: вместе {} мин, руды {}", стало / 1200L, MineProgress.рудыУчёбы());
                   }
                }
             }
@@ -222,7 +222,7 @@ public final class Кирка {
       if (OpenSkills.шахта() && вместе(мир, who, ты)) {
          if (!MineProgress.взят("к3")) {
             int уровень = MineProgress.добавитьОпыт(1);
-            McFriend.LOGGER.info("Боря: шахта — ты добыл руду при мне, +1 опыта ({} из {}{})", new Object[]{MineProgress.опыт(), MineProgress.нужноОпыта(), уровень > 0 ? ", уровень " + уровень : ""});
+            McFriendFabric.LOGGER.info("Боря: шахта — ты добыл руду при мне, +1 опыта ({} из {}{})", new Object[]{MineProgress.опыт(), MineProgress.нужноОпыта(), уровень > 0 ? ", уровень " + уровень : ""});
          }
 
          ПодЗемлёй.Руда какая = ПодЗемлёй.руда(что);
@@ -230,7 +230,7 @@ public final class Кирка {
             for(Показанная п : this.показал) {
                if (п.какая() == какая && близко(п.где(), где)) {
                   if (MineProgress.плюсРуда(какая.метка)) {
-                     McFriend.LOGGER.info("Боря: учёба кирке — ты добыл руду, что я показал: {} (всего {} {})", new Object[]{какая.метка, MineProgress.рудыУчёбы().size(), MineProgress.рудыУчёбы()});
+                     McFriendFabric.LOGGER.info("Боря: учёба кирке — ты добыл руду, что я показал: {} (всего {} {})", new Object[]{какая.метка, MineProgress.рудыУчёбы().size(), MineProgress.рудыУчёбы()});
                   }
 
                   return;
@@ -810,7 +810,7 @@ public final class Кирка {
                if (!итог.equals(this.самЛог) && who.tickCount - this.самЛогВ >= 200) {
                   this.самЛог = итог;
                   this.самЛогВ = who.tickCount;
-                  McFriend.LOGGER.info("Боря: добыча — руда не дальше {} бл от моего хода: {}; не беру; я в {}, смотрю от {}", new Object[]{16, итог, who.blockPosition().toShortString(), this.самОт.toShortString()});
+                  McFriendFabric.LOGGER.info("Боря: добыча — руда не дальше {} бл от моего хода: {}; не беру; я в {}, смотрю от {}", new Object[]{16, итог, who.blockPosition().toShortString(), this.самОт.toShortString()});
                }
             }
 
@@ -852,7 +852,7 @@ public final class Кирка {
          this.отложены.clear();
          this.нашёл = null;
          this.искалВ = -1073741824;
-         McFriend.LOGGER.info("Боря: добыча — беру жилу: {} в {}, блоков {}, ты в {} бл", new Object[]{какая.метка, начало.toShortString(), this.жила.блоки.size(), String.format(Locale.ROOT, "%.0f", Math.sqrt(начало.distToCenterSqr(who.position())))});
+         McFriendFabric.LOGGER.info("Боря: добыча — беру жилу: {} в {}, блоков {}, ты в {} бл", new Object[]{какая.метка, начало.toShortString(), this.жила.блоки.size(), String.format(Locale.ROOT, "%.0f", Math.sqrt(начало.distToCenterSqr(who.position())))});
          return true;
       }
    }
@@ -906,7 +906,7 @@ public final class Кирка {
             this.неТрогать.put(б, до);
          }
 
-         McFriend.LOGGER.info("Боря: добыча — бросаю жилу ({}): {}, добыл {}, копал {} с", new Object[]{почему, this.жила.какая.метка, this.жила.добыто, this.жила.тиков / 20});
+         McFriendFabric.LOGGER.info("Боря: добыча — бросаю жилу ({}): {}, добыл {}, копал {} с", new Object[]{почему, this.жила.какая.метка, this.жила.добыто, this.жила.тиков / 20});
          this.отложены.clear();
          this.жила = null;
       }
@@ -1193,7 +1193,7 @@ public final class Кирка {
             }
 
             Remark.сказать(who, хозяйкина ? Lines.ШАХТА_КИРКА_ХОЗЯЙКИ_ВСЁ : Lines.ШАХТА_КИРКА_ВСЁ, (Object)null);
-            McFriend.LOGGER.info("Боря: кирка сломалась — {}", хозяйкина ? "кирка хозяйки" : что);
+            McFriendFabric.LOGGER.info("Боря: кирка сломалась — {}", хозяйкина ? "кирка хозяйки" : что);
             return;
          }
       }
@@ -1212,7 +1212,7 @@ public final class Кирка {
          } else if (умеет() && who.шахта().заперта() && !this.просилЗаСпуск && мир.getGameTime() - this.сломаласьВ >= 1200L && ПодЗемлёй.свободен(who) && !who.bubble().говорит() && ты(мир, who, (double)24.0F) != null) {
             if (Remark.сказать(who, Lines.ШАХТА_ДАЙ_КИРКУ, (Object)null, Set.of(), Set.of(), Map.of("кирка", какойУмеет()))) {
                this.просилЗаСпуск = true;
-               McFriend.LOGGER.info("Боря: кирка сломалась минуту назад, новой нет — прошу у тебя ({})", какойУмеет());
+               McFriendFabric.LOGGER.info("Боря: кирка сломалась минуту назад, новой нет — прошу у тебя ({})", какойУмеет());
             }
 
          }
@@ -1240,7 +1240,7 @@ public final class Кирка {
       this.кроватьПослеСна = кровать == null ? null : кровать.immutable();
       this.тыБылТут = ты != null && (double)who.distanceTo(ты) <= (double)8.0F;
       this.проснулсяВ = мир.getGameTime();
-      McFriend.LOGGER.info("Боря: сон в шахте — выспался до 7, ты {}", ты == null ? "далеко" : String.format(Locale.ROOT, "в %.0f бл", who.distanceTo(ты)));
+      McFriendFabric.LOGGER.info("Боря: сон в шахте — выспался до 7, ты {}", ты == null ? "далеко" : String.format(Locale.ROOT, "в %.0f бл", who.distanceTo(ты)));
    }
 
    private void нетВторой(ServerLevel мир, BoryaEntity who) {
@@ -1248,7 +1248,7 @@ public final class Кирка {
          if (!this.сказалНетВторой && Sleep.кудаЛечь(мир, who) == null && !who.bubble().говорит()) {
             this.сказалНетВторой = Remark.сказать(who, Lines.СОН_НЕТ_ВТОРОЙ, (Object)null);
             if (this.сказалНетВторой) {
-               McFriend.LOGGER.info("Боря: сон в шахте — ты лёг, а второй кровати рядом нет");
+               McFriendFabric.LOGGER.info("Боря: сон в шахте — ты лёг, а второй кровати рядом нет");
             }
 
          }

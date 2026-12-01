@@ -5,9 +5,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.FriendlyByteBuf;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 public record ОкноШахты() implements CustomPacketPayload {
-   public static final CustomPacketPayload.Type<ОкноШахты> TYPE = new CustomPacketPayload.Type(McFriend.id("mine_window_open"));
+   public static final CustomPacketPayload.Type<ОкноШахты> TYPE = new CustomPacketPayload.Type(McFriendFabric.id("mine_window_open"));
    public static final StreamCodec<FriendlyByteBuf, ОкноШахты> CODEC = CustomPacketPayload.codec(ОкноШахты::write, ОкноШахты::read);
 
    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {

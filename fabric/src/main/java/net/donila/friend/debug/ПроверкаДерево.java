@@ -26,7 +26,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
@@ -105,7 +105,7 @@ final class ПроверкаДерево {
 
             Files.delete(файл);
          } catch (IOException e) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | дерево: навыки не вернул", e);
+            McFriendFabric.LOGGER.warn("ПРОВЕРКА | дерево: навыки не вернул", e);
          }
       }
 
@@ -187,7 +187,7 @@ final class ПроверкаДерево {
       try {
          Files.write(файлНавыков(мир), открыл);
       } catch (IOException e) {
-         McFriend.LOGGER.warn("ПРОВЕРКА | дерево: список навыков не записал", e);
+         McFriendFabric.LOGGER.warn("ПРОВЕРКА | дерево: список навыков не записал", e);
       }
 
    }

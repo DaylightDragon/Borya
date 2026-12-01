@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 final class Сажалка {
    static final double РУКА = (double)4.0F;
@@ -23,7 +23,7 @@ final class Сажалка {
    void начать(ServerLevel мир, BoryaEntity who, Роща роща) {
       this.сброс();
       this.план.addAll(роща.план(мир, who, who.getRandom()));
-      McFriend.LOGGER.info("Боря: роща — сажать {} лунок, саженцев с собой {}", this.план.size(), Роща.вМешке(who));
+      McFriendFabric.LOGGER.info("Боря: роща — сажать {} лунок, саженцев с собой {}", this.план.size(), Роща.вМешке(who));
    }
 
    boolean пусто() {
@@ -68,7 +68,7 @@ final class Сажалка {
          Vec3 куда = this.сейчас.где().size() > 1 ? Vec3.atLowerCornerOf(ц).add((double)1.0F, (double)0.5F, (double)1.0F) : Vec3.atCenterOf(ц);
          if (who.getEyePosition().distanceTo(куда) > (double)4.0F) {
             if (who.tickCount - this.начал > 400) {
-               McFriend.LOGGER.info("Боря: роща — до лунки {} не дошёл, следующая", ц.toShortString());
+               McFriendFabric.LOGGER.info("Боря: роща — до лунки {} не дошёл, следующая", ц.toShortString());
                this.сейчас = null;
                return false;
             } else {

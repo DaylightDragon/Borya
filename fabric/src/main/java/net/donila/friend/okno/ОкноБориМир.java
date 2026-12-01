@@ -7,9 +7,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 public record ОкноБориМир(int боря, List<Кусок> куски, long[] убрать) implements CustomPacketPayload {
-   public static final CustomPacketPayload.Type<ОкноБориМир> TYPE = new CustomPacketPayload.Type(McFriend.id("borya_window_world"));
+   public static final CustomPacketPayload.Type<ОкноБориМир> TYPE = new CustomPacketPayload.Type(McFriendFabric.id("borya_window_world"));
    public static final StreamCodec<RegistryFriendlyByteBuf, ОкноБориМир> CODEC = StreamCodec.of(ОкноБориМир::записать, ОкноБориМир::прочитать);
 
    private static void записать(RegistryFriendlyByteBuf buf, ОкноБориМир м) {

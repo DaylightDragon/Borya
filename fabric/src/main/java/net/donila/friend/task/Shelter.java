@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
@@ -507,7 +507,7 @@ public final class Shelter {
             if (!this.выход(мир, м.где(), (double)who.getBbHeight())) {
                this.кандидаты.remove(0);
                if (!знаю) {
-                  McFriend.LOGGER.info("Боря: укрытие {} в {} — выхода на улицу нет", м.вид().слово, м.где().toShortString());
+                  McFriendFabric.LOGGER.info("Боря: укрытие {} в {} — выхода на улицу нет", м.вид().слово, м.где().toShortString());
                }
                continue;
             }
@@ -631,7 +631,7 @@ public final class Shelter {
          if (ответ.reached()) {
             this.нашёл(who, new Место(this.пробуем.где(), this.пробуем.вид(), this.пробуем.даль(), ответ.size()));
          } else {
-            McFriend.LOGGER.info("Боря: укрытие {} в {} — не дойти: {}", new Object[]{this.пробуем.вид().слово, this.пробуем.где().toShortString(), ответ.why()});
+            McFriendFabric.LOGGER.info("Боря: укрытие {} в {} — не дойти: {}", new Object[]{this.пробуем.вид().слово, this.пробуем.где().toShortString(), ответ.why()});
             this.неудачи.add(this.пробуем.где());
             if (this.шаг == Шаг.ДОМ) {
                if (сухоТут(who)) {
@@ -651,13 +651,13 @@ public final class Shelter {
       this.нашёл = место;
       this.шаг = Шаг.НАШЁЛ;
       this.итог = "";
-      McFriend.LOGGER.info("Боря: укрытие — {} ({}; столбов {}, путей {})", new Object[]{место.словами(), место.где().toShortString(), this.столбов, this.путей});
+      McFriendFabric.LOGGER.info("Боря: укрытие — {} ({}; столбов {}, путей {})", new Object[]{место.словами(), место.где().toShortString(), this.столбов, this.путей});
    }
 
    private void кончить(BoryaEntity who, String почему) {
       this.шаг = Шаг.НЕТ;
       this.итог = почему;
-      McFriend.LOGGER.info("Боря: укрытия нет — {}", почему);
+      McFriendFabric.LOGGER.info("Боря: укрытия нет — {}", почему);
    }
 
    static {

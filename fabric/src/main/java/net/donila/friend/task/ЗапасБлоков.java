@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
 import net.donila.friend.home.BoryaBed;
@@ -135,7 +135,7 @@ public final class ЗапасБлоков {
       this.отпущен = true;
       this.отпустилВ = 0L;
       this.тутВ = -1L;
-      McFriend.LOGGER.info("Боря: блоки — ты отпустил: не в походе, рядом с тобой не копаю");
+      McFriendFabric.LOGGER.info("Боря: блоки — ты отпустил: не в походе, рядом с тобой не копаю");
    }
 
    Player тыБлизко() {
@@ -176,7 +176,7 @@ public final class ЗапасБлоков {
    void плохоеМесто() {
       if (this.место != null) {
          this.плохие.add(this.место.центр);
-         McFriend.LOGGER.info("Боря: блоки — до места {} не дойти, ищу другое", this.место.центр.toShortString());
+         McFriendFabric.LOGGER.info("Боря: блоки — до места {} не дойти, ищу другое", this.место.центр.toShortString());
          this.место = null;
          this.искалВ = -1200L;
       }
@@ -186,7 +186,7 @@ public final class ЗапасБлоков {
    void плохоеУВхода() {
       if (this.ямаУВхода != null) {
          this.плохие.add(this.ямаУВхода.центр);
-         McFriend.LOGGER.info("Боря: блоки — у входа место {} не выходит, ищу другое", this.ямаУВхода.центр.toShortString());
+         McFriendFabric.LOGGER.info("Боря: блоки — у входа место {} не выходит, ищу другое", this.ямаУВхода.центр.toShortString());
          this.ямаУВхода = null;
          this.искалУВходаВ = -1200L;
       }
@@ -226,13 +226,13 @@ public final class ЗапасБлоков {
                int всего = всего(who);
                if (всего < 16 && !this.нужда) {
                   this.нужда = true;
-                  McFriend.LOGGER.info("Боря: блоки — осталось {}, нужны", всего);
+                  McFriendFabric.LOGGER.info("Боря: блоки — осталось {}, нужны", всего);
                }
 
                if (всего >= 128 && this.нужда) {
                   this.нужда = false;
                   this.сказалУход = false;
-                  McFriend.LOGGER.info("Боря: блоки — полно, {}", всего);
+                  McFriendFabric.LOGGER.info("Боря: блоки — полно, {}", всего);
                }
 
                if (всего >= 16) {
@@ -245,7 +245,7 @@ public final class ЗапасБлоков {
 
                if (this.отпущен && (who.switched("ходить за мной") || who.tasks().current() instanceof Follow) && мир.getGameTime() - this.отпустилВ > 40L) {
                   this.отпущен = false;
-                  McFriend.LOGGER.info("Боря: блоки — снова за тобой: поход");
+                  McFriendFabric.LOGGER.info("Боря: блоки — снова за тобой: поход");
                }
 
                if (!who.шахта().ждётУВхода(who)) {
@@ -395,7 +395,7 @@ public final class ЗапасБлоков {
                if (тут.годных(мир, who.дом().дом(), (Player)null, 4) >= 4) {
                   this.ямаУВхода = тут;
                   this.входЯмы = вход.immutable();
-                  McFriend.LOGGER.info("Боря: блоки — у входа {} места нет, копаю ямой вокруг себя", вход.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: блоки — у входа {} места нет, копаю ямой вокруг себя", вход.toShortString());
                   return this.ямаУВхода;
                }
             }
@@ -403,16 +403,16 @@ public final class ЗапасБлоков {
             if (ц == null) {
                if (this.неясно) {
                   this.искалУВходаВ = сейчас - 1200L + 200L;
-                  McFriend.LOGGER.info("Боря: блоки — у входа {} не понял, куда дойду, жду", вход.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: блоки — у входа {} не понял, куда дойду, жду", вход.toShortString());
                } else {
-                  McFriend.LOGGER.info("Боря: блоки — у входа {} земли до {} блоков нет", вход.toShortString(), 64);
+                  McFriendFabric.LOGGER.info("Боря: блоки — у входа {} земли до {} блоков нет", вход.toShortString(), 64);
                }
 
                return null;
             } else {
                this.ямаУВхода = Яма.снять(мир, ц, 8, 2, 2);
                this.входЯмы = вход.immutable();
-               McFriend.LOGGER.info("Боря: блоки — место у входа в шахту {}, от входа {} бл", ц.toShortString(), String.format("%.0f", Math.hypot((double)(ц.getX() - вход.getX()), (double)(ц.getZ() - вход.getZ()))));
+               McFriendFabric.LOGGER.info("Боря: блоки — место у входа в шахту {}, от входа {} бл", ц.toShortString(), String.format("%.0f", Math.hypot((double)(ц.getX() - вход.getX()), (double)(ц.getZ() - вход.getZ()))));
                return this.ямаУВхода;
             }
          }
@@ -427,7 +427,7 @@ public final class ЗапасБлоков {
             if (ты instanceof ServerPlayer && !ты.isSpectator() && who.hasLineOfSight(ты)) {
                if (who.ответить(Lines.БЛОКИ_ДАЙ, ты)) {
                   this.просил = true;
-                  McFriend.LOGGER.info("Боря: блоки — земли рядом нет, попросил у тебя");
+                  McFriendFabric.LOGGER.info("Боря: блоки — земли рядом нет, попросил у тебя");
                }
 
             }
@@ -439,13 +439,13 @@ public final class ЗапасБлоков {
       if (п.от() != null && МешокБори.блок(п.что())) {
          int до = всего(who) - п.что().getCount();
          if (ЗапасДерева.камняНеХватало(who, п, who.запасДерева().нужны())) {
-            McFriend.LOGGER.info("Боря: блоки — ты дал {} {}, было {}: спасибо — за камень на вещи", new Object[]{п.что().getCount(), п.что().getItem(), до});
+            McFriendFabric.LOGGER.info("Боря: блоки — ты дал {} {}, было {}: спасибо — за камень на вещи", new Object[]{п.что().getCount(), п.что().getItem(), до});
          } else {
             Level var5 = who.level();
             if (var5 instanceof ServerLevel) {
                ServerLevel мир = (ServerLevel)var5;
                if (who.запасЖелеза().каменьНаПечку(who, мир, п)) {
-                  McFriend.LOGGER.info("Боря: блоки — ты дал {} {}, было {}: спасибо — за булыжник на печку", new Object[]{п.что().getCount(), п.что().getItem(), до});
+                  McFriendFabric.LOGGER.info("Боря: блоки — ты дал {} {}, было {}: спасибо — за булыжник на печку", new Object[]{п.что().getCount(), п.что().getItem(), до});
                   return;
                }
             }
@@ -456,7 +456,7 @@ public final class ЗапасБлоков {
                who.ответить(Lines.БЛОКИ_МНОГО, п.от());
             }
 
-            McFriend.LOGGER.info("Боря: блоки — ты дал {} {}, было {}", new Object[]{п.что().getCount(), п.что().getItem(), до});
+            McFriendFabric.LOGGER.info("Боря: блоки — ты дал {} {}, было {}", new Object[]{п.что().getCount(), п.что().getItem(), до});
          }
       }
    }
@@ -525,7 +525,7 @@ public final class ЗапасБлоков {
    Яма место(BoryaEntity who, ServerLevel мир, HomeMemory.Дом дом) {
       if (this.место != null) {
          if (отКраяДома(дом, (double)this.место.центр.getX() + (double)0.5F, (double)this.место.центр.getZ() + (double)0.5F) <= (double)32.0F) {
-            McFriend.LOGGER.info("Боря: блоки — дом подрос, моё место {} теперь у дома, ищу новое", this.место.центр.toShortString());
+            McFriendFabric.LOGGER.info("Боря: блоки — дом подрос, моё место {} теперь у дома, ищу новое", this.место.центр.toShortString());
             this.место = null;
             this.переехало = true;
             this.искалВ = -1200L;
@@ -534,7 +534,7 @@ public final class ЗапасБлоков {
                return this.место;
             }
 
-            McFriend.LOGGER.info("Боря: блоки — место {} выкопано, ищу новое", this.место.центр.toShortString());
+            McFriendFabric.LOGGER.info("Боря: блоки — место {} выкопано, ищу новое", this.место.центр.toShortString());
             this.место = null;
             this.искалВ = -1200L;
          }
@@ -551,7 +551,7 @@ public final class ЗапасБлоков {
             return null;
          } else if (ц == null) {
             if (!this.негде) {
-               McFriend.LOGGER.info("Боря: блоки — земли до {} блоков от дома нет", 64);
+               McFriendFabric.LOGGER.info("Боря: блоки — земли до {} блоков от дома нет", 64);
             }
 
             this.негде = true;
@@ -559,7 +559,7 @@ public final class ЗапасБлоков {
          } else {
             this.негде = false;
             this.место = Яма.снять(мир, ц, 8, 2, 2);
-            McFriend.LOGGER.info("Боря: блоки — место копать {}, от дома {} бл", ц.toShortString(), String.format("%.0f", отКраяДома(дом, (double)ц.getX() + (double)0.5F, (double)ц.getZ() + (double)0.5F)));
+            McFriendFabric.LOGGER.info("Боря: блоки — место копать {}, от дома {} бл", ц.toShortString(), String.format("%.0f", отКраяДома(дом, (double)ц.getX() + (double)0.5F, (double)ц.getZ() + (double)0.5F)));
             return this.место;
          }
       }
@@ -740,7 +740,7 @@ public final class ЗапасБлоков {
 
          BlockPos где = дверь != null ? дверь : проём;
          if (где != null) {
-            McFriend.LOGGER.info("Боря: блоки — я в доме, место ищу от {} {}", дверь != null ? "двери" : "проёма", где.toShortString());
+            McFriendFabric.LOGGER.info("Боря: блоки — я в доме, место ищу от {} {}", дверь != null ? "двери" : "проёма", где.toShortString());
          }
 
          return где;

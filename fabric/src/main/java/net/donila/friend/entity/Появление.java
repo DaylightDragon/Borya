@@ -19,7 +19,7 @@ import net.minecraft.util.datafix.DataFixTypes;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.item.КиркаХозяйки;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -84,7 +84,7 @@ public final class Появление extends SavedData {
          for(Player игрок : боря.level().players()) {
             if (игрок.isAlive() && !игрок.isSpectator() && загружен(игрок) && Teleport.наЭкране(игрок, боря) && Remark.сказать(боря, Lines.ПЕРВАЯ_ФРАЗА, (Object)null)) {
                боря.поздороваться(false);
-               McFriend.LOGGER.info("Боря: новый мир — ты меня увидел, первая фраза");
+               McFriendFabric.LOGGER.info("Боря: новый мир — ты меня увидел, первая фраза");
                return;
             }
          }
@@ -114,7 +114,7 @@ public final class Появление extends SavedData {
    public static BoryaEntity появиться(ServerPlayer игрок) {
       ServerLevel мир = игрок.serverLevel();
       if (Уход.ушёл(мир)) {
-         McFriend.LOGGER.info("Боря: ушёл из этого мира навсегда — не появляюсь");
+         McFriendFabric.LOGGER.info("Боря: ушёл из этого мира навсегда — не появляюсь");
          return null;
       } else {
          BoryaEntity боря = (BoryaEntity)ModEntities.BORYA.create(мир);
@@ -132,7 +132,7 @@ public final class Появление extends SavedData {
             боря.setYHeadRot(поворот);
             боря.finalizeSpawn(мир, мир.getCurrentDifficultyAt(боря.blockPosition()), MobSpawnType.COMMAND, (SpawnGroupData)null);
             мир.addFreshEntity(боря);
-            McFriend.LOGGER.info("Боря: новый мир — появился рядом с тобой, {}", боря.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: новый мир — появился рядом с тобой, {}", боря.blockPosition().toShortString());
             return боря;
          }
       }

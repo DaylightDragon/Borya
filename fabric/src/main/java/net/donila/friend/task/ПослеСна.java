@@ -19,7 +19,7 @@ import net.minecraft.world.Container;
 
 
 import java.util.Locale;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
@@ -90,13 +90,13 @@ public final class ПослеСна implements Task {
                   Remark.сказать(who, Lines.СОН_ТЫ_ТУТ, (Object)null);
                }
 
-               McFriend.LOGGER.info("Боря: сон в шахте — проснулся, ты рядом: кровать оставил");
+               McFriendFabric.LOGGER.info("Боря: сон в шахте — проснулся, ты рядом: кровать оставил");
                this.кончил = true;
                return;
             }
 
             if (!this.снять(who, мир, var4.кроватьПослеСна)) {
-               McFriend.LOGGER.info("Боря: сон в шахте — проснулся, тебя нет, а кровати уже нет: иду к тебе");
+               McFriendFabric.LOGGER.info("Боря: сон в шахте — проснулся, тебя нет, а кровати уже нет: иду к тебе");
                this.кончил = true;
                return;
             }
@@ -105,7 +105,7 @@ public final class ПослеСна implements Task {
          }
 
          this.показать(who);
-         McFriend.LOGGER.info("Боря: сон в шахте — несу тебе кровать, ты в {} бл", String.format(Locale.ROOT, "%.0f", who.distanceTo(this.ты)));
+         McFriendFabric.LOGGER.info("Боря: сон в шахте — несу тебе кровать, ты в {} бл", String.format(Locale.ROOT, "%.0f", who.distanceTo(this.ты)));
          if ((double)who.distanceTo(this.ты) > (double)60.0F) {
             this.перенестись(who);
          }
@@ -150,7 +150,7 @@ public final class ПослеСна implements Task {
                   }
 
                   мешок.addItem(кровать);
-                  McFriend.LOGGER.info("Боря: сон в шахте — снял кровать {}, несу тебе", голова.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: сон в шахте — снял кровать {}, несу тебе", голова.toShortString());
                   return true;
                }
             }
@@ -213,7 +213,7 @@ public final class ПослеСна implements Task {
          Gaze.at(who, this.ты.getEyePosition());
          Remark.сказать(who, Lines.СОН_ОДИН_ДАЛЕКО, (Object)null);
          this.кинуть(who);
-         McFriend.LOGGER.info("Боря: сон в шахте — проснулся один, ты далеко: перенёсся к тебе с кроватью");
+         McFriendFabric.LOGGER.info("Боря: сон в шахте — проснулся один, ты далеко: перенёсся к тебе с кроватью");
          return true;
       }
    }
@@ -227,7 +227,7 @@ public final class ПослеСна implements Task {
             ItemStack одна = s.split(1);
             who.bag().setItem(i, s.isEmpty() ? ItemStack.EMPTY : s);
             ItemEntity лежит = Toss.подНоги(who, одна, this.ты.position());
-            McFriend.LOGGER.info("Боря: сон в шахте — кинул тебе кровать {}", лежит == null ? "(не вышло)" : лежит.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: сон в шахте — кинул тебе кровать {}", лежит == null ? "(не вышло)" : лежит.blockPosition().toShortString());
             break;
          }
       }

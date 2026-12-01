@@ -13,7 +13,7 @@ import net.minecraft.core.Direction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 public final class ЗапасДерева {
@@ -63,7 +63,7 @@ public final class ЗапасДерева {
 
    public void камняНетРядом(ServerLevel мир) {
       this.камняНетДо = мир.getGameTime() + 12000L;
-      McFriend.LOGGER.info("Боря: добыча — камня до 64 блоков от дома нет, не ищу до {}", this.камняНетДо);
+      McFriendFabric.LOGGER.info("Боря: добыча — камня до 64 блоков от дома нет, не ищу до {}", this.камняНетДо);
    }
 
    boolean камняПросил() {
@@ -204,7 +204,7 @@ public final class ЗапасДерева {
 
    public void нетДеревьев(ServerLevel мир) {
       this.нетДеревьевДо = мир.getGameTime() + 12000L;
-      McFriend.LOGGER.info("Боря: добыча — деревьев нет, в поход не раньше {}", this.нетДеревьевДо);
+      McFriendFabric.LOGGER.info("Боря: добыча — деревьев нет, в поход не раньше {}", this.нетДеревьевДо);
    }
 
    boolean просилДерево() {
@@ -247,7 +247,7 @@ public final class ЗапасДерева {
 
             if (теперь != null) {
                if (!теперь.equals(this.нужны)) {
-                  McFriend.LOGGER.info("Боря: добыча — нужно {} (было {})", теперь, this.нужны);
+                  McFriendFabric.LOGGER.info("Боря: добыча — нужно {} (было {})", теперь, this.нужны);
                   this.нужны.clear();
                   this.нужны.addAll(теперь);
                   ++this.перемен;
@@ -342,7 +342,7 @@ public final class ЗапасДерева {
                who.ответить(Lines.КАМЕНЬ_СПАСИБО, п.от());
             }
 
-            McFriend.LOGGER.info("Боря: добыча — ты дал камня {} {}, у меня теперь {}", new Object[]{п.что().getCount(), п.что().getItem(), ДеревянныеВещи.камняУНего(who)});
+            McFriendFabric.LOGGER.info("Боря: добыча — ты дал камня {} {}, у меня теперь {}", new Object[]{п.что().getCount(), п.что().getItem(), ДеревянныеВещи.камняУНего(who)});
          } else if (ДеревянныеВещи.дерево(п.что())) {
             ДеревянныеВещи.Дерево сейчас = ДеревянныеВещи.вМешке(who);
             int было = Math.max(0, сейчас.вДосках() - вДосках(п.что()));
@@ -350,7 +350,7 @@ public final class ЗапасДерева {
                who.ответить(Lines.ИНСТР_СПАСИБО, п.от());
             }
 
-            McFriend.LOGGER.info("Боря: добыча — ты дал {} {}, досок было {}", new Object[]{п.что().getCount(), п.что().getItem(), было});
+            McFriendFabric.LOGGER.info("Боря: добыча — ты дал {} {}, досок было {}", new Object[]{п.что().getCount(), п.что().getItem(), было});
          }
       }
    }

@@ -61,7 +61,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Met;
@@ -164,7 +164,7 @@ public final class Постройки {
             this.тьма = вТьме(who);
             if (была != this.тьма) {
                who.applyDefaultSpeed();
-               McFriend.LOGGER.info("Боря: {}", this.тьма ? "вошёл в глубокую тьму" : "вышел из глубокой тьмы");
+               McFriendFabric.LOGGER.info("Боря: {}", this.тьма ? "вошёл в глубокую тьму" : "вышел из глубокой тьмы");
             }
 
             this.следитьЗаТобой(who, var6);
@@ -638,7 +638,7 @@ public final class Постройки {
             who.смотретьПокаГоворит((Vec3)линия.get(0), this);
             if (Remark.сказать(who, Lines.ШАХТА_РЕЛЬСЫ, this)) {
                this.сказано.add("r:" + ключ(шахта));
-               McFriend.LOGGER.info("Боря: рельсы — гляжу вдоль, {} точек, от {}", линия.size(), BlockPos.containing((Position)линия.get(0)).toShortString());
+               McFriendFabric.LOGGER.info("Боря: рельсы — гляжу вдоль, {} точек, от {}", линия.size(), BlockPos.containing((Position)линия.get(0)).toShortString());
                return;
             }
 
@@ -765,7 +765,7 @@ public final class Постройки {
       String метка = var10000;
       who.смотретьПокаГоворит(Vec3.atCenterOf(где), this);
       boolean сказал = "minecraft:cave_spider".equals(чей) ? Remark.сказать(who, Lines.ШАХТА_СПАВНЕР_ПАУКОВ, this) : метка != null && Remark.сказать(who, Lines.ШАХТА_СПАВНЕР, this, Set.of(метка), Set.of(метка));
-      McFriend.LOGGER.info("Боря: спавнер {} ({}) — {}", new Object[]{где.toShortString(), чей, сказал ? "сказал" : "фраз нет, молчу"});
+      McFriendFabric.LOGGER.info("Боря: спавнер {} ({}) — {}", new Object[]{где.toShortString(), чей, сказал ? "сказал" : "фраз нет, молчу"});
       return сказал;
    }
 
@@ -776,7 +776,7 @@ public final class Постройки {
             who.смотретьПокаГоворит(Vec3.atCenterOf(лезут), this);
             if (Remark.сказать(who, Lines.ШАХТА_ФАКЕЛ, this)) {
                who.met().встретил(Lines.ШАХТА_ФАКЕЛ);
-               McFriend.LOGGER.info("Боря: из спавнера {} лезут — про факел", лезут.toShortString());
+               McFriendFabric.LOGGER.info("Боря: из спавнера {} лезут — про факел", лезут.toShortString());
             }
 
          }
@@ -858,7 +858,7 @@ public final class Постройки {
          if (who.level().getBlockState(ноги).is(Blocks.COBWEB) || who.level().getBlockState(ноги.above()).is(Blocks.COBWEB)) {
             if (Remark.сказать(who, Lines.ШАХТА_ПАУТИНА, this)) {
                this.паутинаВ = сейчас;
-               McFriend.LOGGER.info("Боря: застрял в паутине");
+               McFriendFabric.LOGGER.info("Боря: застрял в паутине");
             }
 
          }
@@ -875,7 +875,7 @@ public final class Постройки {
                if (было != стало && стало == TrialSpawnerState.ACTIVE) {
                   who.смотретьПокаГоворит(Vec3.atCenterOf(где), this);
                   Remark.сказать(who, Lines.ШАХТА_ИСПЫТАНИЕ, this);
-                  McFriend.LOGGER.info("Боря: испытательный спавнер {} ожил", где.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: испытательный спавнер {} ожил", где.toShortString());
                   return;
                }
             }
@@ -889,7 +889,7 @@ public final class Постройки {
                if (было != null && было != стало && стало == VaultState.UNLOCKING) {
                   who.смотретьПокаГоворит(Vec3.atCenterOf(где), this);
                   Remark.сказать(who, Lines.ШАХТА_ХРАНИЛИЩЕ, this);
-                  McFriend.LOGGER.info("Боря: хранилище {} открылось ключом", где.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: хранилище {} открылось ключом", где.toShortString());
                   return;
                }
             }
@@ -994,7 +994,7 @@ public final class Постройки {
          if (Lines.ШАХТА_ВАРДЕН.equals(вид)) {
             if (сейчас - who.постройки().варденВ >= 200L && Remark.сказать(who, вид, чья)) {
                who.постройки().варденВ = сейчас;
-               McFriend.LOGGER.info("Боря: Варден — «уходим»");
+               McFriendFabric.LOGGER.info("Боря: Варден — «уходим»");
             }
 
             who.подЗемлёй().сказалПро(м);
@@ -1004,7 +1004,7 @@ public final class Постройки {
          } else if (Remark.сказать(who, вид, (Object)null)) {
             who.met().встретил(вид);
             who.подЗемлёй().сказалПро(м);
-            McFriend.LOGGER.info("Боря: {} впервые", вид.getPath());
+            McFriendFabric.LOGGER.info("Боря: {} впервые", вид.getPath());
             return true;
          } else {
             return false;
@@ -1022,7 +1022,7 @@ public final class Постройки {
       }
 
       if (ПодЗемлёй.ты(who) != null && Remark.сказать(who, Lines.ШАХТА_СПАВНЕР_СЛОМАН, this)) {
-         McFriend.LOGGER.info("Боря: ты сломал спавнер {} ({}) — рад", где.toShortString(), чей);
+         McFriendFabric.LOGGER.info("Боря: ты сломал спавнер {} ({}) — рад", где.toShortString(), чей);
       }
 
    }
@@ -1030,7 +1030,7 @@ public final class Постройки {
    void чешуйница(BoryaEntity who) {
       if (who.met().встреч(Lines.ШАХТА_ЧЕШУЙНИЦА) == 0 && ПодЗемлёй.ты(who) != null && Remark.сказать(who, Lines.ШАХТА_ЧЕШУЙНИЦА, this)) {
          who.met().встретил(Lines.ШАХТА_ЧЕШУЙНИЦА);
-         McFriend.LOGGER.info("Боря: чешуйница из камня в крепости");
+         McFriendFabric.LOGGER.info("Боря: чешуйница из камня в крепости");
       }
 
    }
@@ -1040,7 +1040,7 @@ public final class Постройки {
          who.смотретьПокаГоворит(Vec3.atCenterOf(где), this);
          boolean дом = who.дом().дом() != null;
          boolean сказал = край ? Remark.сказать(who, Lines.ШАХТА_ПОРТАЛ_КРАЙ, this, дом ? Set.of("дом") : Set.of()) : Remark.сказать(who, Lines.ШАХТА_ПОРТАЛ_АД, this);
-         McFriend.LOGGER.info("Боря: портал {} открылся у {} — {}", new Object[]{край ? "в Край" : "в ад", где.toShortString(), сказал ? "сказал" : "не сказал"});
+         McFriendFabric.LOGGER.info("Боря: портал {} открылся у {} — {}", new Object[]{край ? "в Край" : "в ад", где.toShortString(), сказал ? "сказал" : "не сказал"});
       }
    }
 

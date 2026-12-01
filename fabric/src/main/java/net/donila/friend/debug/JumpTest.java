@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.WalkerEntity;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 public final class JumpTest {
@@ -62,8 +62,8 @@ public final class JumpTest {
          say(player, "Разбег коротковат: нужно хотя бы 5 блоков");
       } else {
          active = test;
-         McFriend.LOGGER.info("=== ЗАМЕР ПРЫЖКА: разбег {} бл от {} до черты {} ===", new Object[]{String.format("%.2f", test.runup), from.toShortString(), line.toShortString()});
-         McFriend.LOGGER.info("За чертой нужен ровный пол — он приземлится дальше неё");
+         McFriendFabric.LOGGER.info("=== ЗАМЕР ПРЫЖКА: разбег {} бл от {} до черты {} ===", new Object[]{String.format("%.2f", test.runup), from.toShortString(), line.toShortString()});
+         McFriendFabric.LOGGER.info("За чертой нужен ровный пол — он приземлится дальше неё");
          test.beginLeg(0);
       }
    }
@@ -258,23 +258,23 @@ public final class JumpTest {
    }
 
    private void report(double distance, double drop) {
-      McFriend.LOGGER.info("--- {} ---", this.name());
-      McFriend.LOGGER.info("тик | пролетел бл | скорость бл/тик | высота над отрывом");
+      McFriendFabric.LOGGER.info("--- {} ---", this.name());
+      McFriendFabric.LOGGER.info("тик | пролетел бл | скорость бл/тик | высота над отрывом");
 
       for(int i = 0; i < this.flight.size(); ++i) {
          double[] f = (double[])this.flight.get(i);
-         McFriend.LOGGER.info("{} | {} | {} | {}", new Object[]{String.format("%2d", i + 1), String.format("%7.3f", f[0]), String.format("%.4f", f[1]), String.format("%+.3f", f[2])});
+         McFriendFabric.LOGGER.info("{} | {} | {} | {}", new Object[]{String.format("%2d", i + 1), String.format("%7.3f", f[0]), String.format("%.4f", f[1]), String.format("%+.3f", f[2])});
       }
 
       int air = this.flight.size();
       double up = this.peak - this.launchAt.y;
-      McFriend.LOGGER.info("ИТОГ {}: скорость толчка {} бл/тик | в воздухе {} тиков", new Object[]{this.name(), String.format("%.4f", this.launchSpeed), air});
-      McFriend.LOGGER.info("улетел {} бл | поднялся на {} | сел на {} относительно отрыва", new Object[]{String.format("%.3f", distance), String.format("%.3f", up), String.format("%+.3f", drop)});
-      McFriend.LOGGER.info("скорость × тики = {} — сравни с настоящим {}", String.format("%.3f", this.launchSpeed * (double)air), String.format("%.3f", distance));
+      McFriendFabric.LOGGER.info("ИТОГ {}: скорость толчка {} бл/тик | в воздухе {} тиков", new Object[]{this.name(), String.format("%.4f", this.launchSpeed), air});
+      McFriendFabric.LOGGER.info("улетел {} бл | поднялся на {} | сел на {} относительно отрыва", new Object[]{String.format("%.3f", distance), String.format("%.3f", up), String.format("%+.3f", drop)});
+      McFriendFabric.LOGGER.info("скорость × тики = {} — сравни с настоящим {}", String.format("%.3f", this.launchSpeed * (double)air), String.format("%.3f", distance));
       if (!this.flight.isEmpty()) {
          double first = ((double[])this.flight.get(0))[1];
          double bonus = first - this.launchSpeed;
-         McFriend.LOGGER.info("ПИНОК: первый тик {} против наземных {} — надбавка {} {}", new Object[]{String.format("%.4f", first), String.format("%.4f", this.launchSpeed), String.format("%+.4f", bonus), bonus > 0.05 ? "← ЕСТЬ" : (bonus < -0.02 ? "← нет, наоборот просел" : "← нет")});
+         McFriendFabric.LOGGER.info("ПИНОК: первый тик {} против наземных {} — надбавка {} {}", new Object[]{String.format("%.4f", first), String.format("%.4f", this.launchSpeed), String.format("%+.4f", bonus), bonus > 0.05 ? "← ЕСТЬ" : (bonus < -0.02 ? "← нет, наоборот просел" : "← нет")});
          this.summary.add(String.format("   надбавка при отрыве: %+.4f", bonus));
       }
 
@@ -282,10 +282,10 @@ public final class JumpTest {
    }
 
    private void finish() {
-      McFriend.LOGGER.info("=== ЗАМЕР ПРЫЖКА ЗАКОНЧЕН ===");
+      McFriendFabric.LOGGER.info("=== ЗАМЕР ПРЫЖКА ЗАКОНЧЕН ===");
 
       for(String line : this.summary) {
-         McFriend.LOGGER.info(line);
+         McFriendFabric.LOGGER.info(line);
       }
 
       say(this.player, "Замер прыжка закончен — числа в логе");

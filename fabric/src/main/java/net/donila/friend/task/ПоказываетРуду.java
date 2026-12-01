@@ -8,7 +8,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.talk.Lines;
@@ -81,7 +81,7 @@ public final class ПоказываетРуду implements Task {
             this.кончил = true;
          } else {
             who.кирка().показал(who, this.показ.где(), ПодЗемлёй.руда(who.level().getBlockState(this.показ.где())));
-            McFriend.LOGGER.info("Боря: под землёй — показываю руду {}, {}", this.показ.нужно(), this.показ.где().toShortString());
+            McFriendFabric.LOGGER.info("Боря: под землёй — показываю руду {}, {}", this.показ.нужно(), this.показ.где().toShortString());
          }
       }
    }

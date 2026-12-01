@@ -43,7 +43,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.Откуда;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
@@ -412,12 +412,12 @@ public final class Foe implements Task {
             return;
          }
 
-         McFriend.LOGGER.info("Боря: сбили с места — коробку бросаю");
+         McFriendFabric.LOGGER.info("Боря: сбили с места — коробку бросаю");
          this.коробка = null;
       }
 
       if (!who.нораОткрыть().isEmpty()) {
-         McFriend.LOGGER.info("Боря: перезашли — сижу в норе дальше");
+         McFriendFabric.LOGGER.info("Боря: перезашли — сижу в норе дальше");
          this.лечь(who);
          this.наШаг(who.нораСтоя() ? Шаг.В_КОРОБКЕ : Шаг.В_НОРЕ);
       } else {
@@ -428,7 +428,7 @@ public final class Foe implements Task {
                return;
             }
 
-            McFriend.LOGGER.info("Боря: сбили со столба — бросаю его");
+            McFriendFabric.LOGGER.info("Боря: сбили со столба — бросаю его");
             this.столб = null;
          }
 
@@ -437,7 +437,7 @@ public final class Foe implements Task {
                this.наШаг(Шаг.ПРОСИТ);
                if (this.проситьСнова) {
                   this.проситьСнова = false;
-                  McFriend.LOGGER.info("Боря: опасность кончилась — прошу снова");
+                  McFriendFabric.LOGGER.info("Боря: опасность кончилась — прошу снова");
                   Remark.сказать(who, who.дом().дом() != null ? Lines.БОЙ_ПРОВОДИ_СНОВА : Lines.БОЙ_С_ТОБОЙ_СНОВА, this);
                }
 
@@ -766,7 +766,7 @@ public final class Foe implements Task {
       вздрогнуть(who, м);
       this.сказал = false;
       this.сказатьЗаметил = true;
-      McFriend.LOGGER.info("Боря: заметил злого — {} в {} бл", м.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", м.distanceTo(who)));
+      McFriendFabric.LOGGER.info("Боря: заметил злого — {} в {} бл", м.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", м.distanceTo(who)));
    }
 
    private void сказатьКакДоехал(BoryaEntity who) {
@@ -856,7 +856,7 @@ public final class Foe implements Task {
          this.рывком(who);
       }
 
-      McFriend.LOGGER.info("Боря: услышал злого — {}, оборачиваюсь{}", м.getType().getDescription().getString(), близко ? " рывком" : "");
+      McFriendFabric.LOGGER.info("Боря: услышал злого — {}, оборачиваюсь{}", м.getType().getDescription().getString(), близко ? " рывком" : "");
    }
 
    private void рывком(BoryaEntity who) {
@@ -901,7 +901,7 @@ public final class Foe implements Task {
                вздрогнуть(who, услышан);
             }
 
-            McFriend.LOGGER.info("Боря: услышал злого на бегу — {}", услышан.getType().getDescription().getString());
+            McFriendFabric.LOGGER.info("Боря: услышал злого на бегу — {}", услышан.getType().getDescription().getString());
             return услышан.getEyePosition();
          }
       } else {
@@ -932,7 +932,7 @@ public final class Foe implements Task {
             who.подЗемлёй().сказалПро(новый);
          }
 
-         McFriend.LOGGER.info("Боря: заметил злого на бегу — {} в {} бл{}", new Object[]{новый.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", новый.distanceTo(who)), сказал ? ", сказал" : ""});
+         McFriendFabric.LOGGER.info("Боря: заметил злого на бегу — {} в {} бл{}", new Object[]{новый.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", новый.distanceTo(who)), сказал ? ", сказал" : ""});
          return новый.getEyePosition();
       }
    }
@@ -976,7 +976,7 @@ public final class Foe implements Task {
             who.крадётся(false);
             if (!хватит) {
                if (Threat.наКого(м) == who) {
-                  McFriend.LOGGER.info("Боря: пятиться {} — бегу", this.тиков > 200 ? "долго" : "некуда");
+                  McFriendFabric.LOGGER.info("Боря: пятиться {} — бегу", this.тиков > 200 ? "долго" : "некуда");
                   враги.заметил(м);
                   this.бежать(who, м, (ResourceLocation)null);
                   return;
@@ -1173,19 +1173,19 @@ public final class Foe implements Task {
 
          Set<BlockPos> места = домМожно ? домРядом(who, мир) : Set.of();
          if (места.contains(who.blockPosition())) {
-            McFriend.LOGGER.info(who.враги().вДоме(who, места) == null ? "Боря: злой нацелился — я дома, сижу дома" : "Боря: злой нацелился — я дома, и он в доме");
+            McFriendFabric.LOGGER.info(who.враги().вДоме(who, места) == null ? "Боря: злой нацелился — я дома, сижу дома" : "Боря: злой нацелился — я дома, и он в доме");
             this.дом = места;
             this.закрыватьДвери = true;
             this.вДоме(who);
          } else {
             if (битУТебя(who)) {
-               McFriend.LOGGER.info("Боря: у тебя бьют, а я ранен — бегу без тебя");
+               McFriendFabric.LOGGER.info("Боря: у тебя бьют, а я ранен — бегу без тебя");
                this.кТебеНельзяДо = мир.getGameTime() + 600L;
             }
 
             Player ты = мир.getGameTime() >= this.кТебеНельзяДо && !who.вПутиДомой() ? игрок(who, (double)32.0F) : null;
             if (ты != null) {
-               McFriend.LOGGER.info("Боря: злой нацелился — бегу к тебе");
+               McFriendFabric.LOGGER.info("Боря: злой нацелился — бегу к тебе");
                this.наШаг(Шаг.К_ТЕБЕ);
                this.тиков = 0;
                this.куда = null;
@@ -1214,7 +1214,7 @@ public final class Foe implements Task {
                }
 
                if (место != null) {
-                  McFriend.LOGGER.info("Боря: злой нацелился — бегу домой, {}", место.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: злой нацелился — бегу домой, {}", место.toShortString());
                   this.наШаг(Шаг.ДОМОЙ);
                   this.тиков = 0;
                   this.комнатаВыбрана = false;
@@ -1230,7 +1230,7 @@ public final class Foe implements Task {
                      return;
                   }
 
-                  McFriend.LOGGER.info("Боря: домой не добежать — дальше");
+                  McFriendFabric.LOGGER.info("Боря: домой не добежать — дальше");
                   this.домНеДоверяетДо = мир.getGameTime() + 1200L;
                }
 
@@ -1430,7 +1430,7 @@ public final class Foe implements Task {
                return false;
             }
 
-            McFriend.LOGGER.info("Боря: стрела на бегу к тебе, до тебя {} бл — дальше не бегу, прячусь на месте", доТебя);
+            McFriendFabric.LOGGER.info("Боря: стрела на бегу к тебе, до тебя {} бл — дальше не бегу, прячусь на месте", доТебя);
             this.кТебеНельзяДо = мир.getGameTime() + 600L;
             return true;
          }
@@ -1471,7 +1471,7 @@ public final class Foe implements Task {
                Mob страшный = this.страшный(who, ты);
                this.замеритьТебя(who, ты, страшный);
                if (this.тыУбегаешь(who) && (double)ты.distanceTo(who) > (double)24.0F) {
-                  McFriend.LOGGER.info("Боря: ты убежал — не догнать, бегу без тебя");
+                  McFriendFabric.LOGGER.info("Боря: ты убежал — не догнать, бегу без тебя");
                   this.кТебеНельзяДо = сейчас + 600L;
                   Mob м = this.страшный(who, (Player)null);
                   if (м != null) {
@@ -1493,7 +1493,7 @@ public final class Foe implements Task {
 
                      if (this.неДошёл >= 3) {
                         if (добежал(who, ты)) {
-                           McFriend.LOGGER.info("Боря: на место не встать, но я рядом с тобой, в {} бл — за спину", String.format(Locale.ROOT, "%.1f", ты.distanceTo(who)));
+                           McFriendFabric.LOGGER.info("Боря: на место не встать, но я рядом с тобой, в {} бл — за спину", String.format(Locale.ROOT, "%.1f", ты.distanceTo(who)));
                            this.неДошёл = 0;
                            this.через = null;
                            this.куда = who.blockPosition();
@@ -1507,7 +1507,7 @@ public final class Foe implements Task {
                            who.удирает(false);
                            this.отдатьМобов(who, ты);
                         } else {
-                           McFriend.LOGGER.info("Боря: к тебе не пройти — бегу без тебя");
+                           McFriendFabric.LOGGER.info("Боря: к тебе не пройти — бегу без тебя");
                            this.кТебеНельзяДо = сейчас + 600L;
                            this.неДошёл = 0;
                            Mob м = this.страшный(who, (Player)null);
@@ -1576,7 +1576,7 @@ public final class Foe implements Task {
                         }
                      }
                   } else {
-                     McFriend.LOGGER.info("Боря: обход не вышел, {} — прямо к тебе", this.через.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: обход не вышел, {} — прямо к тебе", this.через.toShortString());
                      this.через = null;
                      this.безОбхода = true;
                      this.неДошёл = 0;
@@ -1633,7 +1633,7 @@ public final class Foe implements Task {
          }
 
          if (сколько > 0) {
-            McFriend.LOGGER.info("Боря: добежал за спину — мобы на тебя ({})", сколько);
+            McFriendFabric.LOGGER.info("Боря: добежал за спину — мобы на тебя ({})", сколько);
          }
 
       }
@@ -1660,7 +1660,7 @@ public final class Foe implements Task {
             Set<BlockPos> комната = this.комнатаГде(who.blockPosition());
             if (this.куда != null && !комната.contains(this.куда)) {
                BlockPos сюда = Burrow.серединаДома(комната);
-               McFriend.LOGGER.info("Боря: вошёл, дверь за собой закрыл — вглубь не иду, встану в {}", сюда.toShortString());
+               McFriendFabric.LOGGER.info("Боря: вошёл, дверь за собой закрыл — вглубь не иду, встану в {}", сюда.toShortString());
                this.послать(who, сюда);
             }
          }
@@ -1668,18 +1668,18 @@ public final class Foe implements Task {
          if (!this.дом.contains(who.blockPosition()) || this.идёт(who) && this.куда != null && (!(who.position().distanceTo(Vec3.atBottomCenterOf(this.куда)) <= (double)1.0F) || who.закроетЗаСобой())) {
             if (!this.самДомой || this.идёт(who) && this.тиков <= 600) {
                if (!this.идёт(who) || this.тиков > 600) {
-                  McFriend.LOGGER.info("Боря: до дома не добежал — дальше");
+                  McFriendFabric.LOGGER.info("Боря: до дома не добежал — дальше");
                   ЗлойВШахте.неДобежал(who, this.куда);
                   this.домНеДоверяетДо = мир.getGameTime() + 1200L;
                   this.бежать(who, this.страшный(who, игрок(who, (double)32.0F)), (ResourceLocation)null);
                }
 
             } else {
-               McFriend.LOGGER.info("Боря: сам до дома не дошёл — дальше как было");
+               McFriendFabric.LOGGER.info("Боря: сам до дома не дошёл — дальше как было");
                this.кончить(who);
             }
          } else if (this.самДомой) {
-            McFriend.LOGGER.info("Боря: сам добежал домой");
+            McFriendFabric.LOGGER.info("Боря: сам добежал домой");
             this.кончить(who);
          } else {
             this.закрыватьДвери = true;
@@ -1758,7 +1758,7 @@ public final class Foe implements Task {
                who.eyes().выходка(15, 1.0F);
             }
 
-            McFriend.LOGGER.info("Боря: дома — стонут за стеной, гляжу на {} {}", мир.getBlockState(BlockPos.containing(куда)).getBlock() instanceof DoorBlock ? "дверь" : "окно", BlockPos.containing(куда).toShortString());
+            McFriendFabric.LOGGER.info("Боря: дома — стонут за стеной, гляжу на {} {}", мир.getBlockState(BlockPos.containing(куда)).getBlock() instanceof DoorBlock ? "дверь" : "окно", BlockPos.containing(куда).toShortString());
          }
       }
 
@@ -1946,7 +1946,7 @@ public final class Foe implements Task {
    }
 
    private void изДома(BoryaEntity who, Mob вДоме, Mob нацелился, boolean настиг) {
-      McFriend.LOGGER.info("Боря: дома опасно ({}) — бегу дальше", вДоме != null ? "злой в доме" : (настиг ? "настиг" : "я не дома"));
+      McFriendFabric.LOGGER.info("Боря: дома опасно ({}) — бегу дальше", вДоме != null ? "злой в доме" : (настиг ? "настиг" : "я не дома"));
       this.отДвери(who);
       this.домНеДоверяетДо = who.level().getGameTime() + 1200L;
       this.бежать(who, вДоме != null ? вДоме : (нацелился != null ? нацелился : this.моб), вДоме != null ? Lines.БОЙ_В_ДОМЕ : null);
@@ -2091,7 +2091,7 @@ public final class Foe implements Task {
    }
 
    private void вКомнату(BoryaEntity who, BlockPos[] где, Mob вДоме) {
-      McFriend.LOGGER.info("Боря: злой в доме — прячусь в другой комнате, за дверью {}", где[0].toShortString());
+      McFriendFabric.LOGGER.info("Боря: злой в доме — прячусь в другой комнате, за дверью {}", где[0].toShortString());
       who.неЗакрывать(this.дверь);
       this.дверь = где[0];
       this.уДвери = где[1];
@@ -2139,7 +2139,7 @@ public final class Foe implements Task {
 
                if (!(Boolean)s.getValue(DoorBlock.OPEN)) {
                   if (наМесте) {
-                     McFriend.LOGGER.info("Боря: спрятался за дверью {}", this.дверь.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: спрятался за дверью {}", this.дверь.toShortString());
                      this.неВышло.add(this.дверь);
                      this.отДвери(who);
                      this.вДоме(who);
@@ -2196,7 +2196,7 @@ public final class Foe implements Task {
 
                this.trip = -1;
             } else if (!this.послать(who, найдена[1])) {
-               McFriend.LOGGER.info("Боря: к двери не пройти — сижу дома как есть");
+               McFriendFabric.LOGGER.info("Боря: к двери не пройти — сижу дома как есть");
                this.неВышло.add(найдена[0]);
                this.отДвери(who);
                this.вДоме(who);
@@ -2224,7 +2224,7 @@ public final class Foe implements Task {
          }
       } else if (итог.вид() == Breach.Вид.ДЫРЯВЫЙ && п.двери.isEmpty() && !this.дырявый && this.дом.contains(who.blockPosition())) {
          this.дырявый = true;
-         McFriend.LOGGER.info("Боря: дом дырявый — с улицы дойдут мимо дверей, двери не трогаю (заливка {} клеток)", п.клеток);
+         McFriendFabric.LOGGER.info("Боря: дом дырявый — с улицы дойдут мимо дверей, двери не трогаю (заливка {} клеток)", п.клеток);
       }
 
       this.поиск = null;
@@ -2243,7 +2243,7 @@ public final class Foe implements Task {
             if (тыУ(мир, д.дверь())) {
                if (!д.дверь().equals(this.ждётУ)) {
                   this.ждётУ = д.дверь();
-                  McFriend.LOGGER.info("Боря: ты у двери {} — жду, пока отойдёшь", д.дверь().toShortString());
+                  McFriendFabric.LOGGER.info("Боря: ты у двери {} — жду, пока отойдёшь", д.дверь().toShortString());
                }
             } else {
                double даль = who.distanceToSqr(Vec3.atBottomCenterOf(д.изнутри()));
@@ -2259,7 +2259,7 @@ public final class Foe implements Task {
          return null;
       } else {
          this.ждётУ = null;
-         McFriend.LOGGER.info("Боря: с улицы дойдут через дверь {} — иду закрыть (дверей {}, заливок {} по тику, {} клеток, {} мс)", new Object[]{лучше.дверь().toShortString(), п.двери.size(), п.заливок, п.клеток, String.format(Locale.ROOT, "%.2f", (double)п.нс / (double)1000000.0F)});
+         McFriendFabric.LOGGER.info("Боря: с улицы дойдут через дверь {} — иду закрыть (дверей {}, заливок {} по тику, {} клеток, {} мс)", new Object[]{лучше.дверь().toShortString(), п.двери.size(), п.заливок, п.клеток, String.format(Locale.ROOT, "%.2f", (double)п.нс / (double)1000000.0F)});
          return new BlockPos[]{лучше.дверь(), лучше.изнутри()};
       }
    }
@@ -2284,7 +2284,7 @@ public final class Foe implements Task {
             if (var4 instanceof ServerLevel) {
                ServerLevel мир = (ServerLevel)var4;
                if (тыУ(мир, this.дверь)) {
-                  McFriend.LOGGER.info("Боря: ты у двери {} — жду, пока отойдёшь", this.дверь.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: ты у двери {} — жду, пока отойдёшь", this.дверь.toShortString());
                   this.ждётУ = this.дверь;
                   this.отДвери(who);
                   this.вДоме(who);
@@ -2298,7 +2298,7 @@ public final class Foe implements Task {
                   boolean уДвери = доДвери(who, this.дверь) <= 1.6;
                   if (!this.идёт(who) || уДвери) {
                      if (!уДвери && доДвери(who, this.дверь) > 2.2) {
-                        McFriend.LOGGER.info("Боря: до двери {} не дошёл — сижу дома как есть", this.дверь.toShortString());
+                        McFriendFabric.LOGGER.info("Боря: до двери {} не дошёл — сижу дома как есть", this.дверь.toShortString());
                         this.неВышло.add(this.дверь);
                         this.отДвери(who);
                         this.вДоме(who);
@@ -2318,13 +2318,13 @@ public final class Foe implements Task {
                   }
                }
             } else {
-               McFriend.LOGGER.info("Боря: дверь {} закрыть не вышло — сижу дома как есть", this.дверь.toShortString());
+               McFriendFabric.LOGGER.info("Боря: дверь {} закрыть не вышло — сижу дома как есть", this.дверь.toShortString());
                this.неВышло.add(this.дверь);
                this.отДвери(who);
                this.вДоме(who);
             }
          } else {
-            McFriend.LOGGER.info("Боря: дверь {} закрыта — сижу дома", this.дверь.toShortString());
+            McFriendFabric.LOGGER.info("Боря: дверь {} закрыта — сижу дома", this.дверь.toShortString());
             this.отДвери(who);
             this.вДоме(who);
          }
@@ -2348,7 +2348,7 @@ public final class Foe implements Task {
       if (this.зарыться(who, мир, говорить)) {
          return true;
       } else {
-         McFriend.LOGGER.info("Боря: злой нацелился — спрятаться негде, бегу прочь");
+         McFriendFabric.LOGGER.info("Боря: злой нацелился — спрятаться негде, бегу прочь");
          this.прочь(who);
          return false;
       }
@@ -2359,7 +2359,7 @@ public final class Foe implements Task {
       if (нора == null) {
          return false;
       } else {
-         McFriend.LOGGER.info("Боря: злой нацелился — прячусь: {}", нора);
+         McFriendFabric.LOGGER.info("Боря: злой нацелился — прячусь: {}", нора);
          if (говорить) {
             Set<String> метки = new HashSet(Enemies.про(this.моб));
             метки.addAll(небо(who));
@@ -2384,7 +2384,7 @@ public final class Foe implements Task {
          this.нора = null;
          this.моб = нацелился;
          if (!this.наСтолб(who, мир, нацелился)) {
-            McFriend.LOGGER.info("Боря: прятался — настиг, бегу");
+            McFriendFabric.LOGGER.info("Боря: прятался — настиг, бегу");
             this.прочь(who);
          }
       } else {
@@ -2395,7 +2395,7 @@ public final class Foe implements Task {
          }
 
          if (!this.нора.tick(who, мир)) {
-            McFriend.LOGGER.info("Боря: спрятаться не вышло — {}", this.нора);
+            McFriendFabric.LOGGER.info("Боря: спрятаться не вышло — {}", this.нора);
             this.нора = null;
             this.нораСноваВ = мир.getGameTime() + 100L;
             this.прочь(who);
@@ -2452,7 +2452,7 @@ public final class Foe implements Task {
             }
          }
 
-         McFriend.LOGGER.info("Боря: {} в {} бл — окапываюсь в {}", new Object[]{от != null ? от.getType().getDescription().getString() : "злых нет", от != null ? String.format(Locale.ROOT, "%.1f", от.distanceTo(who)) : "-", коробка.низ.toShortString()});
+         McFriendFabric.LOGGER.info("Боря: {} в {} бл — окапываюсь в {}", new Object[]{от != null ? от.getType().getDescription().getString() : "злых нет", от != null ? String.format(Locale.ROOT, "%.1f", от.distanceTo(who)) : "-", коробка.низ.toShortString()});
          if (говорить) {
             Remark.сказать(who, Lines.БОЙ_КОРОБКА, this, от != null ? Enemies.про(от) : Set.of());
          }
@@ -2479,7 +2479,7 @@ public final class Foe implements Task {
 
    private void строитКоробку(BoryaEntity who, ServerLevel мир) {
       if (this.коробка.готов()) {
-         McFriend.LOGGER.info("Боря: окопался — {} блоков, {}", this.коробка.поставлено.size(), this.коробка.низ.toShortString());
+         McFriendFabric.LOGGER.info("Боря: окопался — {} блоков, {}", this.коробка.поставлено.size(), this.коробка.низ.toShortString());
          List<BlockPos> ломать = new ArrayList(who.нораОткрыть());
          ломать.addAll(this.коробка.чтоЛомать(who, мир));
          who.нораОткрыть(ломать);
@@ -2499,7 +2499,7 @@ public final class Foe implements Task {
          }
 
       } else {
-         McFriend.LOGGER.info("Боря: коробка не вышла — поставил {}", this.коробка.поставлено.size());
+         McFriendFabric.LOGGER.info("Боря: коробка не вышла — поставил {}", this.коробка.поставлено.size());
          this.толкнул = this.коробка.толкнул;
          this.коробка = null;
          Mob нацелился = who.враги().нацелился(who);
@@ -2517,7 +2517,7 @@ public final class Foe implements Task {
    private boolean пробита(BoryaEntity who, ServerLevel мир) {
       if (who.tickCount % 10 == 0 && this.дыра(who, мир)) {
          Mob от = who.враги().нацелился(who);
-         McFriend.LOGGER.info("Боря: коробку пробили");
+         McFriendFabric.LOGGER.info("Боря: коробку пробили");
          if (this.вКоробку(who, мир, от, false)) {
             return true;
          } else {
@@ -2551,7 +2551,7 @@ public final class Foe implements Task {
       if (столб == null) {
          return false;
       } else {
-         McFriend.LOGGER.info("Боря: {} в {} бл — ставлю столб в {} блока", new Object[]{от.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", от.distanceTo(who)), столб.высота});
+         McFriendFabric.LOGGER.info("Боря: {} в {} бл — ставлю столб в {} блока", new Object[]{от.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", от.distanceTo(who)), столб.высота});
          this.столб = столб;
          this.наШаг(Шаг.СТОЛБ);
          this.тиков = 0;
@@ -2567,7 +2567,7 @@ public final class Foe implements Task {
 
    private void строитСтолб(BoryaEntity who, ServerLevel мир) {
       if (this.столб.готов()) {
-         McFriend.LOGGER.info("Боря: на столбе — сижу, пока не уйдёт");
+         McFriendFabric.LOGGER.info("Боря: на столбе — сижу, пока не уйдёт");
          if (!this.столб.сказал) {
             this.столб.сказал = true;
             Remark.сказать(who, Lines.БОЙ_НА_СТОЛБЕ, this, Enemies.про(this.моб));
@@ -2583,7 +2583,7 @@ public final class Foe implements Task {
          }
 
       } else {
-         McFriend.LOGGER.info("Боря: столб не вышел — бегу");
+         McFriendFabric.LOGGER.info("Боря: столб не вышел — бегу");
          this.столб = null;
          this.прочь(who);
       }
@@ -2599,14 +2599,14 @@ public final class Foe implements Task {
             Gaze.глазами(who, (Entity)внизу);
          } else {
             if (тихоРядом(who) && !злойУСтолба(who)) {
-               McFriend.LOGGER.info("Боря: ушёл — слезаю, разбирая столб");
+               McFriendFabric.LOGGER.info("Боря: ушёл — слезаю, разбирая столб");
                this.наШаг(Шаг.СЛЕЗАЕТ);
                this.тиков = 0;
             }
 
          }
       } else {
-         McFriend.LOGGER.info("Боря: со столба — {}", достаёт != null ? "достаёт " + достаёт.getType().getDescription().getString() : "сбили");
+         McFriendFabric.LOGGER.info("Боря: со столба — {}", достаёт != null ? "достаёт " + достаёт.getType().getDescription().getString() : "сбили");
          this.столб = null;
          Mob от = достаёт != null ? достаёт : who.враги().нацелился(who);
          if (от != null) {
@@ -2630,11 +2630,11 @@ public final class Foe implements Task {
 
    private void слезает(BoryaEntity who, ServerLevel мир) {
       if (who.враги().нацелился(who) != null) {
-         McFriend.LOGGER.info("Боря: слезал — снова нацелился, наверх");
+         McFriendFabric.LOGGER.info("Боря: слезал — снова нацелился, наверх");
          this.наШаг(Шаг.СТОЛБ);
       } else {
          if (this.столб.разобрать(who, мир)) {
-            McFriend.LOGGER.info("Боря: слез, столб разобрал");
+            McFriendFabric.LOGGER.info("Боря: слез, столб разобрал");
             this.столб = null;
             this.спасся(who);
          }
@@ -2681,7 +2681,7 @@ public final class Foe implements Task {
 
       who.осматриваться();
       if (who.tickCount - this.вНореБыл > 40) {
-         McFriend.LOGGER.info("Боря: в норе — {}, голова по сторонам, лицо страх", this.лёжа ? "лёжа" : "присел");
+         McFriendFabric.LOGGER.info("Боря: в норе — {}, голова по сторонам, лицо страх", this.лёжа ? "лёжа" : "присел");
       }
 
       this.вНореБыл = who.tickCount;
@@ -2786,7 +2786,7 @@ public final class Foe implements Task {
          if (вход.stream().noneMatch((где) -> мир.getBlockState(где).isAir())) {
             return false;
          } else {
-            McFriend.LOGGER.info("Боря: ты меня откопал");
+            McFriendFabric.LOGGER.info("Боря: ты меня откопал");
             List<Mob> злые = who.враги().уНоры(who, ты);
             if (!злые.isEmpty() && Burrow.вРост(who)) {
                who.нораОткрыть(List.of());
@@ -2806,7 +2806,7 @@ public final class Foe implements Task {
    }
 
    private void вылезКТебе(BoryaEntity who, ServerLevel мир, Player ты) {
-      McFriend.LOGGER.info("Боря: вылез к тебе{}", this.приТебе ? ", зарылся при тебе" : "");
+      McFriendFabric.LOGGER.info("Боря: вылез к тебе{}", this.приТебе ? ", зарылся при тебе" : "");
       if (мир.getGameTime() - this.кричалТутВ < 100L || !Remark.сказать(who, Lines.БОЙ_ВЫЛЕЗ, this, this.тыПришёл())) {
          who.eyes().выходка(9, 1.0F);
       }
@@ -2855,12 +2855,12 @@ public final class Foe implements Task {
          if (тихо && !this.крикнулТут && даль > (double)4.0F && сейчас - this.ближеС >= 40L) {
             this.крикнулТут = true;
             this.кричалТутВ = сейчас;
-            McFriend.LOGGER.info("Боря: из норы тебе — «я тут»");
+            McFriendFabric.LOGGER.info("Боря: из норы тебе — «я тут»");
             Remark.сказать(who, Lines.БОЙ_Я_ТУТ, this, this.тыПришёл());
          } else if (!тихо && !this.крикнулОнТут && this.тиков >= 10) {
             this.крикнулОнТут = true;
             int злых = who.враги().уНоры(who, ты).size();
-            McFriend.LOGGER.info("Боря: из норы тебе — «он ещё тут», злых {}", злых);
+            McFriendFabric.LOGGER.info("Боря: из норы тебе — «он ещё тут», злых {}", злых);
             Remark.сказать(who, Lines.БОЙ_ОН_ТУТ, this, Set.of(злых > 1 ? "много злых" : "один злой"));
          }
 
@@ -2868,7 +2868,7 @@ public final class Foe implements Task {
          this.ближеС = -1L;
          if (даль > (double)10.0F && this.кНореШёл) {
             if (!this.кНореПодошёл) {
-               McFriend.LOGGER.info("Боря: из норы тебе — «не уходи»");
+               McFriendFabric.LOGGER.info("Боря: из норы тебе — «не уходи»");
                Remark.сказать(who, Lines.БОЙ_НЕ_УХОДИ, this);
             }
 
@@ -2914,7 +2914,7 @@ public final class Foe implements Task {
 
    private void выходит(BoryaEntity who, ServerLevel мир) {
       if (who.нораСтоя() && who.враги().нацелился(who) != null && this.вКоробку(who, мир, who.враги().нацелился(who), false)) {
-         McFriend.LOGGER.info("Боря: выходил из коробки — снова нацелился, закрываюсь");
+         McFriendFabric.LOGGER.info("Боря: выходил из коробки — снова нацелился, закрываюсь");
       } else if (!Burrow.открыть(who, мир, this)) {
          this.лечь(who);
       } else {
@@ -2939,7 +2939,7 @@ public final class Foe implements Task {
       Mob стрелок = who.враги().стрелок(who);
       BlockPos укрытие = стрелок != null ? укрытие(who, стрелок) : null;
       if (укрытие != null) {
-         McFriend.LOGGER.info("Боря: стреляют — в укрытие {}", укрытие.toShortString());
+         McFriendFabric.LOGGER.info("Боря: стреляют — в укрытие {}", укрытие.toShortString());
          Remark.сказать(who, Lines.БОЙ_СТРЕЛЯЕТ, this);
          this.моб = стрелок;
          this.наШаг(Шаг.УКРЫТИЕ);
@@ -2983,7 +2983,7 @@ public final class Foe implements Task {
          } else {
             who.удирает(false);
             if (!был) {
-               McFriend.LOGGER.info("Боря: бежать прочь некуда, зарыться негде — стою, гляжу на него");
+               McFriendFabric.LOGGER.info("Боря: бежать прочь некуда, зарыться негде — стою, гляжу на него");
             }
 
          }
@@ -3057,7 +3057,7 @@ public final class Foe implements Task {
       } else {
          boolean знакомый = взрыв.кто() instanceof Creeper && who.враги().помнит(взрыв.кто().getUUID());
          if (знакомый && !Boom.опасноРядом(who) && !this.claims(who)) {
-            McFriend.LOGGER.info("Боря: рванул крипер, больше никого — гляну, где рванул ({})", this.шаг.label);
+            McFriendFabric.LOGGER.info("Боря: рванул крипер, больше никого — гляну, где рванул ({})", this.шаг.label);
             Player ты = игрок(who, (double)16.0F);
             if (ты != null) {
                who.послеДраки(ты);
@@ -3070,7 +3070,7 @@ public final class Foe implements Task {
             return true;
          } else {
             who.уши().взять(сейчас, (з) -> з == взрыв);
-            McFriend.LOGGER.info("Боря: грохнуло в бою — вздрогнул ({})", this.шаг.label);
+            McFriendFabric.LOGGER.info("Боря: грохнуло в бою — вздрогнул ({})", this.шаг.label);
             Boom.вздрогнутьВБою(who, взрыв.где());
             return false;
          }
@@ -3106,7 +3106,7 @@ public final class Foe implements Task {
    }
 
    private void отКрипера(BoryaEntity who, Mob крипер) {
-      McFriend.LOGGER.info("Боря: крипер шипит в {} бл — прочь", String.format(Locale.ROOT, "%.1f", крипер.distanceTo(who)));
+      McFriendFabric.LOGGER.info("Боря: крипер шипит в {} бл — прочь", String.format(Locale.ROOT, "%.1f", крипер.distanceTo(who)));
       this.наШаг(Шаг.ОТ_КРИПЕРА);
       this.моб = крипер;
       this.тиков = 0;
@@ -3165,7 +3165,7 @@ public final class Foe implements Task {
       if (this.шаг != Шаг.ОТ_ВЫЗЫВАТЕЛЯ) {
          this.отВызывателяДаль = (double)26.0F;
          this.отВызывателяУдар = who.getLastHurtByMobTimestamp();
-         McFriend.LOGGER.info("Боря: вызыватель в {} бл — отхожу от клыков", String.format(Locale.ROOT, "%.1f", м.distanceTo(who)));
+         McFriendFabric.LOGGER.info("Боря: вызыватель в {} бл — отхожу от клыков", String.format(Locale.ROOT, "%.1f", м.distanceTo(who)));
       }
 
       this.наШаг(Шаг.ОТ_ВЫЗЫВАТЕЛЯ);
@@ -3203,7 +3203,7 @@ public final class Foe implements Task {
                if (who.getLastHurtByMobTimestamp() != this.отВызывателяУдар && who.getLastHurtByMob() instanceof Evoker) {
                   this.отВызывателяУдар = who.getLastHurtByMobTimestamp();
                   this.отВызывателяДаль = Math.min((double)42.0F, this.отВызывателяДаль + (double)8.0F);
-                  McFriend.LOGGER.info("Боря: клыки задели и тут — отхожу дальше, на {} бл", (int)this.отВызывателяДаль);
+                  McFriendFabric.LOGGER.info("Боря: клыки задели и тут — отхожу дальше, на {} бл", (int)this.отВызывателяДаль);
                   who.удирает(true);
                   this.отВызывателяНоги(who, вызыватель);
                   return;
@@ -3228,7 +3228,7 @@ public final class Foe implements Task {
             }
          }
 
-         McFriend.LOGGER.info("Боря: вызывателя не стало — дальше как было");
+         McFriendFabric.LOGGER.info("Боря: вызывателя не стало — дальше как было");
          who.удирает(false);
          this.кончить(who);
       }
@@ -3325,7 +3325,7 @@ public final class Foe implements Task {
          if (this.сразуИдём) {
             this.сразуИдём = false;
             who.проводить(BoryaEntity.Проводить.ПРОВОЖАЮТ);
-            McFriend.LOGGER.info("Боря: позвал колесом у норы — выкопался, идём");
+            McFriendFabric.LOGGER.info("Боря: позвал колесом у норы — выкопался, идём");
             Remark.сказать(who, Lines.БОЙ_ПОШЛИ, this);
             this.проводыНачались(who);
             this.провожают(who);
@@ -3334,13 +3334,13 @@ public final class Foe implements Task {
             if (who.switched("ходить за мной") && рядом != null) {
                this.вылезКТебе(who, мир, рядом);
             } else if (доДома(who) <= домСам && this.домойСам(who, мир)) {
-               McFriend.LOGGER.info("Боря: ночью в норе — ты пришёл, дом близко, бегу домой сам");
+               McFriendFabric.LOGGER.info("Боря: ночью в норе — ты пришёл, дом близко, бегу домой сам");
                Remark.сказать(who, Lines.БОЙ_ИЗ_НОРЫ_ДОМОЙ, this);
             } else {
                who.проводить(BoryaEntity.Проводить.ПРОСИТ);
                this.наШаг(Шаг.ПРОСИТ);
                this.тиков = 0;
-               McFriend.LOGGER.info("Боря: ночью в норе — ты пришёл, выкопался, прошу {}", who.дом().дом() != null ? "проводить" : "с тобой");
+               McFriendFabric.LOGGER.info("Боря: ночью в норе — ты пришёл, выкопался, прошу {}", who.дом().дом() != null ? "проводить" : "с тобой");
                if (!who.бросили() || !Remark.сказать(who, Lines.БОЙ_БРОСИЛ, this)) {
                   Remark.сказать(who, who.дом().дом() != null ? Lines.БОЙ_ПРОВОДИ : Lines.БОЙ_С_ТОБОЙ, this);
                }
@@ -3360,14 +3360,14 @@ public final class Foe implements Task {
             String ответ = who.ответПроводить();
             if ("провожу".equals(ответ)) {
                who.проводить(BoryaEntity.Проводить.ПРОВОЖАЮТ);
-               McFriend.LOGGER.info("Боря: «Провожу» — идём домой");
+               McFriendFabric.LOGGER.info("Боря: «Провожу» — идём домой");
                Remark.сказать(who, Lines.БОЙ_ПОШЛИ, this);
                this.проводыНачались(who);
                this.провожают(who);
             } else if ("не_провожу".equals(ответ)) {
                who.проводить(BoryaEntity.Проводить.НЕТ);
                who.отказалиПроводить(true);
-               McFriend.LOGGER.info("Боря: «Нет» — зарываюсь обратно до утра");
+               McFriendFabric.LOGGER.info("Боря: «Нет» — зарываюсь обратно до утра");
                Remark.сказать(who, Lines.БОЙ_НЕ_ПРОВОДИЛ, this);
                this.вНору(who, мир, false);
             }
@@ -3375,7 +3375,7 @@ public final class Foe implements Task {
          } else {
             who.проводить(BoryaEntity.Проводить.НЕТ);
             if (мир.isNight()) {
-               McFriend.LOGGER.info("Боря: ты ушёл, не ответив — зарываюсь обратно");
+               McFriendFabric.LOGGER.info("Боря: ты ушёл, не ответив — зарываюсь обратно");
                this.вНору(who, мир, false);
             } else {
                this.кончить(who);
@@ -3423,9 +3423,9 @@ public final class Foe implements Task {
          if (былПуст && !this.дом.isEmpty()) {
             this.доДомаВНачале = доДома(who);
             this.неТудаСказал = false;
-            McFriend.LOGGER.info("Боря: провожаешь — дом появился, мест {}", this.дом.size());
+            McFriendFabric.LOGGER.info("Боря: провожаешь — дом появился, мест {}", this.дом.size());
          } else if (!былПуст && this.дом.isEmpty()) {
-            McFriend.LOGGER.info("Боря: провожаешь — дома больше нет, иду с тобой дальше");
+            McFriendFabric.LOGGER.info("Боря: провожаешь — дома больше нет, иду с тобой дальше");
          }
 
       }
@@ -3461,20 +3461,20 @@ public final class Foe implements Task {
       if (!this.бежатьЕсли(who)) {
          if (Sleep.тыЛёг(мир, who)) {
             this.проводыКончились(who);
-            McFriend.LOGGER.info("Боря: провожал — ты лёг, ложусь и я");
+            McFriendFabric.LOGGER.info("Боря: провожал — ты лёг, ложусь и я");
             who.бросили(false);
             this.кончить(who);
          } else {
             this.освежитьДом(who, мир);
             if (this.дом.contains(who.blockPosition()) && this.домСтоит(who, мир) && this.дом.contains(who.blockPosition())) {
                this.проводыКончились(who);
-               McFriend.LOGGER.info("Боря: проводил — дома");
+               McFriendFabric.LOGGER.info("Боря: проводил — дома");
                who.бросили(false);
                Remark.сказать(who, Lines.БОЙ_ДОШЛИ, this);
                this.кончить(who);
             } else if (!мир.isNight()) {
                this.проводыКончились(who);
-               McFriend.LOGGER.info("Боря: провожал — утро, дальше сам");
+               McFriendFabric.LOGGER.info("Боря: провожал — утро, дальше сам");
                who.бросили(false);
                Remark.сказать(who, Lines.БОЙ_УТРО, this, небо(who));
                this.кончить(who);
@@ -3483,12 +3483,12 @@ public final class Foe implements Task {
                if (ты != null && !((double)ты.distanceTo(who) > (double)24.0F)) {
                   if (!this.дом.isEmpty() && доДома(who) <= домСамПроводы && тихоРядом(who) && this.домСтоит(who, мир) && this.домойСам(who, мир)) {
                      this.проводыКончились(who);
-                     McFriend.LOGGER.info("Боря: провожал — дом рядом, дальше сам");
+                     McFriendFabric.LOGGER.info("Боря: провожал — дом рядом, дальше сам");
                      Remark.сказать(who, Lines.БОЙ_ДАЛЬШЕ_САМ, this);
                   } else {
                      if (!this.неТудаСказал && !this.дом.isEmpty() && доДома(who) >= this.доДомаВНачале + (double)16.0F) {
                         this.неТудаСказал = true;
-                        McFriend.LOGGER.info("Боря: провожаешь не к дому — спрашиваю");
+                        McFriendFabric.LOGGER.info("Боря: провожаешь не к дому — спрашиваю");
                         Remark.сказать(who, Lines.БОЙ_НЕ_ТУДА, this);
                      }
 
@@ -3508,7 +3508,7 @@ public final class Foe implements Task {
 
                      Mob отКого = пятиться(who);
                      if (отКого != null) {
-                        McFriend.LOGGER.info("Боря: провожаешь — злой рядом, пячусь, как без проводов");
+                        McFriendFabric.LOGGER.info("Боря: провожаешь — злой рядом, пячусь, как без проводов");
                         this.пятиться(who, отКого);
                      } else {
                         if (who.isInWater() && !Tiredness.устал(who)) {
@@ -3548,7 +3548,7 @@ public final class Foe implements Task {
                   }
                } else {
                   this.проводыКончились(who);
-                  McFriend.LOGGER.info("Боря: провожал — ты ушёл, не успел; зарываюсь");
+                  McFriendFabric.LOGGER.info("Боря: провожал — ты ушёл, не успел; зарываюсь");
                   Player далеко = мир.getNearestPlayer(who.getX(), who.getY(), who.getZ(), (double)512.0F, EntitySelector.NO_SPECTATORS);
                   if (далеко != null) {
                      далеко.displayClientMessage(Component.translatable("mcfriend.escort.lost", new Object[]{who.getBlockX(), who.getBlockY(), who.getBlockZ()}), false);
@@ -3644,7 +3644,7 @@ public final class Foe implements Task {
    }
 
    private void спасся(BoryaEntity who) {
-      McFriend.LOGGER.info("Боря: опасность кончилась ({})", this.шаг.label);
+      McFriendFabric.LOGGER.info("Боря: опасность кончилась ({})", this.шаг.label);
       Player ты = игрок(who, (double)16.0F);
       if (ты != null && тыДрался(ты)) {
          who.послеДраки(ты);

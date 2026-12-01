@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
@@ -140,7 +140,7 @@ public final class ПроверкаКирки {
       }
 
       int снял = неТвоё(мир, жила);
-      McFriend.LOGGER.info("ПРОВЕРКА | кирки: жила {} блоков, вернул углём {}, снял «твоё» {}", new Object[]{жила.size(), поставил, снял});
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: жила {} блоков, вернул углём {}, снял «твоё» {}", new Object[]{жила.size(), поставил, снял});
    }
 
    static int неТвоё(ServerLevel мир, List<BlockPos> откуда) {
@@ -213,7 +213,7 @@ public final class ПроверкаКирки {
          }
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | кирки: стена у ниши");
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: стена у ниши");
    }
 
    static void комната(ServerLevel мир, Стенка стенка) {
@@ -270,7 +270,7 @@ public final class ПроверкаКирки {
          в.discard();
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | кирки: комната для копания, стенка {}", стенка);
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: комната для копания, стенка {}", стенка);
    }
 
    static Проверка.Сцена вКомнате(Проверка.Сцена с, Стенка стенка, Consumer<BoryaEntity> ещё) {
@@ -362,7 +362,7 @@ public final class ПроверкаКирки {
          в.discard();
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | кирки: место над стеной с углём, сменил блоков {}", сменил);
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: место над стеной с углём, сменил блоков {}", сменил);
    }
 
    static void надСтенойБезУгля(ServerLevel мир) {
@@ -435,7 +435,7 @@ public final class ПроверкаКирки {
       скелет.setTarget(б);
       мир.addFreshEntity(скелет);
       стрелок = скелет;
-      McFriend.LOGGER.info("ПРОВЕРКА | стрела: Боря в {}, скелет в {}", б.blockPosition().toShortString(), скелет.blockPosition().toShortString());
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | стрела: Боря в {}, скелет в {}", б.blockPosition().toShortString(), скелет.blockPosition().toShortString());
    }
 
    static void стрела(BoryaEntity б) {
@@ -448,7 +448,7 @@ public final class ПроверкаКирки {
             стрела.setPos(б.getX() - var4.x * (double)2.0F, б.getY() + (double)б.getBbHeight() * 0.6, б.getZ() - var4.z * (double)2.0F);
             стрела.shoot(var4.x, (double)0.0F, var4.z, 2.0F, 0.0F);
             мир.addFreshEntity(стрела);
-            McFriend.LOGGER.info("ПРОВЕРКА | стрела: пущена в Борю на бегу, он в {}", б.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("ПРОВЕРКА | стрела: пущена в Борю на бегу, он в {}", б.blockPosition().toShortString());
             return;
          }
       }
@@ -457,7 +457,7 @@ public final class ПроверкаКирки {
 
    static void бегСчёт(BoryaEntity б, int секундБега, int секундНеВСчёт, boolean второй) {
       б.долгийБег().поставить((long)секундБега * 20L, (long)секундНеВСчёт * 20L, второй);
-      McFriend.LOGGER.info("ПРОВЕРКА | долгий бег: в счёт {} с бега, подряд не в счёт {} с, {}", new Object[]{секундБега, секундНеВСчёт, второй ? "первая фраза уже была" : "первой фразы ещё не было"});
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | долгий бег: в счёт {} с бега, подряд не в счёт {} с, {}", new Object[]{секундБега, секундНеВСчёт, второй ? "первая фраза уже была" : "первой фразы ещё не было"});
    }
 
    static void безСледовНаПолосе(ServerLevel мир) {
@@ -487,7 +487,7 @@ public final class ПроверкаКирки {
             }
          }
 
-         McFriend.LOGGER.info("ПРОВЕРКА | домик сцены «Долгий бег: у дома» у полосы убран");
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | домик сцены «Долгий бег: у дома» у полосы убран");
       }
    }
 
@@ -560,7 +560,7 @@ public final class ПроверкаКирки {
          в.discard();
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | уступ в 2 блока у {}, {}: сменил блоков {}", new Object[]{4653, -3094, сменил});
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | уступ в 2 блока у {}, {}: сменил блоков {}", new Object[]{4653, -3094, сменил});
    }
 
    static void ступенька(Проверка.Сцена с, int земли) {
@@ -622,7 +622,7 @@ public final class ПроверкаКирки {
       зомби.setHealth(6.0F);
       зомби.setTarget(с.ты);
       с.мир.addFreshEntity(зомби);
-      McFriend.LOGGER.info("ПРОВЕРКА | ночная просьба: зомби у двери, {}", зомби.blockPosition().toShortString());
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | ночная просьба: зомби у двери, {}", зомби.blockPosition().toShortString());
    }
 
    static void голоден(BoryaEntity б) {
@@ -677,7 +677,7 @@ public final class ПроверкаКирки {
          }
 
          б.teleportTo((double)x + (double)0.5F, (double)(верх - 4), (double)z + (double)0.5F);
-         McFriend.LOGGER.info("ПРОВЕРКА | колодец: дно {} {} {}, земля наверху на {}", new Object[]{x, верх - 4, z, верх});
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | колодец: дно {} {} {}, земля наверху на {}", new Object[]{x, верх - 4, z, верх});
          ещё.accept(б);
       });
    }
@@ -712,7 +712,7 @@ public final class ПроверкаКирки {
       }
 
       мир.setBlock(к, Blocks.LAVA.defaultBlockState(), 2);
-      McFriend.LOGGER.info("ПРОВЕРКА | кирки: ямка лавы в {}", к.toShortString());
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: ямка лавы в {}", к.toShortString());
    }
 
    static BlockPos лаваВплотную(ServerLevel мир, BlockPos руда, BlockPos ты) {
@@ -736,13 +736,13 @@ public final class ПроверкаКирки {
 
             if (закрыта) {
                мир.setBlock(к, Blocks.LAVA.defaultBlockState(), 2);
-               McFriend.LOGGER.info("ПРОВЕРКА | кирки: лава вплотную за углём {} — в {}", руда.toShortString(), к.toShortString());
+               McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: лава вплотную за углём {} — в {}", руда.toShortString(), к.toShortString());
                return к.immutable();
             }
          }
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | кирки: за углём {} места для лавы нет", руда.toShortString());
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: за углём {} места для лавы нет", руда.toShortString());
       return null;
    }
 
@@ -776,7 +776,7 @@ public final class ПроверкаКирки {
                         if (открытыйПол(мир, ям) && Math.max(Math.abs(ям.getX() - ГЛУБОКО.getX()), Math.abs(ям.getZ() - ГЛУБОКО.getZ())) >= 3) {
                            мир.setBlock(пол, Blocks.COAL_ORE.defaultBlockState(), 2);
                            ямкаЛавы(мир, ям);
-                           McFriend.LOGGER.info("ПРОВЕРКА | кирки: уголь в полу {}, ямка лавы вплотную {}", пол.toShortString(), ям.toShortString());
+                           McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: уголь в полу {}, ямка лавы вплотную {}", пол.toShortString(), ям.toShortString());
                            return пол;
                         }
                      }
@@ -826,7 +826,7 @@ public final class ПроверкаКирки {
       безКроватей(с.мир, руда);
       BlockPos ты = ПроверкаПостройки.рядом(с.мир, руда, от, до);
       if (ты == null) {
-         McFriend.LOGGER.warn("ПРОВЕРКА | кирки: у руды {} негде встать", руда.toShortString());
+         McFriendFabric.LOGGER.warn("ПРОВЕРКА | кирки: у руды {} негде встать", руда.toShortString());
          return с;
       } else {
          float лицом = (float)(Math.atan2((double)(руда.getZ() - ты.getZ()), (double)(руда.getX() - ты.getX())) * (double)180.0F / Math.PI) - 90.0F;
@@ -854,7 +854,7 @@ public final class ПроверкаКирки {
       }
 
       if (убрал > 0) {
-         McFriend.LOGGER.info("ПРОВЕРКА | кирки: убрал кроватей прошлых проб {}", убрал / 2);
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: убрал кроватей прошлых проб {}", убрал / 2);
       }
 
    }
@@ -894,7 +894,7 @@ public final class ПроверкаКирки {
          отметки.снять(к);
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | кирки: жила {} блоков ({}), вернул {}", new Object[]{где.size(), руда.getName().getString(), поставил});
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: жила {} блоков ({}), вернул {}", new Object[]{где.size(), руда.getName().getString(), поставил});
    }
 
    static void толькоНуВот(BoryaEntity б) {
@@ -983,13 +983,13 @@ public final class ПроверкаКирки {
 
             if (закрыта) {
                мир.setBlock(к, Blocks.LAVA.defaultBlockState(), 2);
-               McFriend.LOGGER.info("ПРОВЕРКА | кирки: лава за камнем у угля {} — в {}", руда.toShortString(), к.toShortString());
+               McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: лава за камнем у угля {} — в {}", руда.toShortString(), к.toShortString());
                return к.immutable();
             }
          }
       }
 
-      McFriend.LOGGER.warn("ПРОВЕРКА | кирки: за углём {} не нашлось камня под лаву", руда.toShortString());
+      McFriendFabric.LOGGER.warn("ПРОВЕРКА | кирки: за углём {} не нашлось камня под лаву", руда.toShortString());
       return null;
    }
 
@@ -1009,7 +1009,7 @@ public final class ПроверкаКирки {
       Проверка.ждать((кто) -> кто.isSleeping(), (кто) -> Проверка.через(400, (б2) -> {
             if (б2.isSleeping()) {
                б2.meters().set("энергия", сил);
-               McFriend.LOGGER.info("ПРОВЕРКА | кирки: спит 20 с — сил {}", сил);
+               McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: спит 20 с — сил {}", сил);
             }
 
          }));
@@ -1022,7 +1022,7 @@ public final class ПроверкаКирки {
             ПроверкаШахта.прогрузить(с.мир, new BlockPos(x, 0, z));
             int y = с.мир.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             с.ты.teleportTo(с.мир, (double)x + (double)0.5F, (double)y, (double)z + (double)0.5F, 0.0F, 0.0F);
-            McFriend.LOGGER.info("ПРОВЕРКА | кирки: ты унесён наверх, {} {} {}", new Object[]{x, y, z});
+            McFriendFabric.LOGGER.info("ПРОВЕРКА | кирки: ты унесён наверх, {} {} {}", new Object[]{x, y, z});
          }));
    }
 
@@ -1305,7 +1305,7 @@ public final class ПроверкаКирки {
          }, "м1")), new Проверка.Пункт("Ночная просьба: сильно устал, не просится", "Вечер, домик, две кровати: твоя слева, Борина справа. У Бори открыт навык боя, железным мечом он ещё не умеет. Через 7 секунд стемнеет. Боря сильно устал: сил 2 из 10. Стой и смотри 20 секунд.", "Боря драться не зовёт. Идёт к своей кровати и ложится.", (с) -> проситсяНочью(с, (б) -> б.meters().set("энергия", (double)2.0F), "м1")), new Проверка.Пункт("Крыша: голодный в домике", "Утро, домик из досок с крышей, ты у двери внутри, Боря посередине. Боря голоден, еды у него нет. Стой и смотри 20 секунд.", "Боря выходит в дверь и идёт искать еду по земле. На крышу не лезет, столбик у двери не ставит.", (с) -> подКрышей(с, false, ПроверкаКирки::голоден)), new Проверка.Пункт("Крыша: Добудь дерева в домике", "Утро, домик из досок с крышей, ты у двери внутри, Боря посередине. У Бори топор. За дверью, в 12 блоках на холме, дуб. Нажми R, «Попросить…», «Добудь дерева».", "Боря выходит в дверь и идёт к дубу. На крышу не лезет, столбик у двери не ставит.", (с) -> подКрышей(с, false, ПроверкаКирки::сТопором)), new Проверка.Пункт("Крыша: голодный в землянке", "Утро, землянка: домик со стенами и крышей из земли, ты у двери внутри, Боря посередине. Боря голоден, еды у него нет. Стой и смотри 20 секунд.", "Боря выходит в дверь и идёт искать еду по земле. На крышу не лезет, стены и крышу не копает.", (с) -> подКрышей(с, true, ПроверкаКирки::голоден)), new Проверка.Пункт("Крыша: Добудь дерева в землянке", "Утро, землянка: домик со стенами и крышей из земли, ты у двери внутри, Боря посередине. У Бори топор. За дверью, в 12 блоках на холме, дуб. Нажми R, «Попросить…», «Добудь дерева».", "Боря выходит в дверь и идёт к дубу. На крышу не лезет, стены и крышу не копает.", (с) -> подКрышей(с, true, ПроверкаКирки::сТопором)), new Проверка.Пункт("Крыша: дыра в крыше над головой", "Утро, домик из досок с крышей, ты у двери внутри, Боря посередине. Над Борей в крыше дыра в один блок. Боря голоден, еды у него нет. Стой и смотри 20 секунд.", "Боря выходит в дверь и идёт искать еду по земле. На крышу не лезет.", (с) -> подКрышей(с, false, ПроверкаКирки::голоден).через(1, (б) -> {
             BlockPos над = б.blockPosition().above(4);
             с.мир.setBlock(над, Blocks.AIR.defaultBlockState(), 3);
-            McFriend.LOGGER.info("ПРОВЕРКА | крыша: дыра над головой в {}", над.toShortString());
+            McFriendFabric.LOGGER.info("ПРОВЕРКА | крыша: дыра над головой в {}", над.toShortString());
          })), new Проверка.Пункт("Колодец: голодный на дне", "Утро, поле. Боря в 6 блоках перед тобой на дне своего колодца в 4 блока глубиной, над ним небо. Он голоден, еды нет, в мешке земля. Стой и смотри.", "Боря сперва вылезает из колодца: ставит под себя блоки. Потом идёт искать еду.", (с) -> вКолодце(с, ПроверкаКирки::голоден)), new Проверка.Пункт("Колодец: Добудь дерева на дне", "Утро, поле. Боря в 6 блоках перед тобой на дне своего колодца в 4 блока глубиной, над ним небо. У него топор и земля. Рядом дуб. Нажми R, «Попросить…», «Добудь дерева».", "Боря сперва вылезает из колодца: ставит под себя блоки. Потом идёт к дубу.", (с) -> вКолодце(с, ПроверкаКирки::сТопором).деревоНаЗемле(4634, -3076)), new Проверка.Пункт("Пещера: дыра в небо над головой", "Ты и Боря в настоящей пещере в 12 блоках под землёй. Над головой Бори дыра в один блок до самого неба. Боря голоден, еды нет. Стой и смотри.", "Боря сперва выбирается наверх. В глубь пещеры за едой не уходит.", (с) -> {
          ПроверкаПостройки.пещера(с, ПроверкаПостройки.ПОД_ПОЛЕМ, false, false);
          с.через(1, (б) -> {
@@ -1317,7 +1317,7 @@ public final class ПроверкаКирки {
                с.мир.setBlock(new BlockPos(ноги.getX(), y, ноги.getZ()), Blocks.AIR.defaultBlockState(), 3);
             }
 
-            McFriend.LOGGER.info("ПРОВЕРКА | пещера: дыра в небо над {} до {}", ноги.toShortString(), верх);
+            McFriendFabric.LOGGER.info("ПРОВЕРКА | пещера: дыра в небо над {} до {}", ноги.toShortString(), верх);
             голоден(б);
          });
       }), new Проверка.Пункт("Взгляд: чего смотришь, когда идёт за тобой", "Ты и Боря в каменной комнате, «Иди за мной» включена. Боря подойдёт и встанет блоках в шести. Стой на месте и смотри ему в лицо, не отводя взгляд, секунд 10.", "Боря смотрит в ответ, а секунд через 6 говорит «Че?», «чего смотришь?» или похожее. Смотришь дальше: ближайшую минуту про взгляд молчит.", (с) -> вКомнате(с, Стенка.НЕТ, (б) -> {

@@ -19,7 +19,7 @@ import net.minecraft.world.Container;
 
 import java.util.HashSet;
 import java.util.Set;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
@@ -237,7 +237,7 @@ public final class Блоки implements Task {
             case 1:
                this.сундук = дом == null ? null : сундукДома(who, мир, дом, this.шаг == Шаг.ПОЛОЖИТЬ);
                this.кончил = this.сундук == null;
-               McFriend.LOGGER.info("Боря: блоки — {} {}", this.шаг == Шаг.ВЗЯТЬ ? "иду взять из сундука" : "несу лишнее в сундук", this.сундук == null ? "—" : this.сундук.toShortString());
+               McFriendFabric.LOGGER.info("Боря: блоки — {} {}", this.шаг == Шаг.ВЗЯТЬ ? "иду взять из сундука" : "несу лишнее в сундук", this.сундук == null ? "—" : this.сундук.toShortString());
                break;
             case 2:
                this.яма = дом == null ? null : var6.место(who, мир, дом);
@@ -251,7 +251,7 @@ public final class Блоки implements Task {
                   var6.сказалУход(true);
                }
 
-               McFriend.LOGGER.info("Боря: блоки — иду копать землю на своё место {}, блоков {}", this.яма == null ? "—" : this.яма.центр.toShortString(), ЗапасБлоков.всего(who));
+               McFriendFabric.LOGGER.info("Боря: блоки — иду копать землю на своё место {}, блоков {}", this.яма == null ? "—" : this.яма.центр.toShortString(), ЗапасБлоков.всего(who));
                break;
             case 3:
                BlockPos где = this.ты != null ? this.ты.blockPosition() : (var6.тутГде() != null ? var6.тутГде() : who.blockPosition());
@@ -260,12 +260,12 @@ public final class Блоки implements Task {
                   who.ответить(Lines.БЛОКИ_РЯДОМ, this.ты);
                }
 
-               McFriend.LOGGER.info("Боря: блоки — копаю рядом {}, блоков {}", this.ты != null ? "с тобой" : "с собой: ты отпустил", ЗапасБлоков.всего(who));
+               McFriendFabric.LOGGER.info("Боря: блоки — копаю рядом {}, блоков {}", this.ты != null ? "с тобой" : "с собой: ты отпустил", ЗапасБлоков.всего(who));
                break;
             case 4:
                this.яма = var6.ямаУВхода(мир, who);
                this.кончил = this.яма == null;
-               McFriend.LOGGER.info("Боря: блоки — иду копать у входа в шахту {}, блоков {}", this.яма == null ? "—" : this.яма.центр.toShortString(), ЗапасБлоков.всего(who));
+               McFriendFabric.LOGGER.info("Боря: блоки — иду копать у входа в шахту {}, блоков {}", this.яма == null ? "—" : this.яма.центр.toShortString(), ЗапасБлоков.всего(who));
          }
 
          BlockPos куда = this.сундук != null ? this.сундук : (this.яма != null ? this.яма.центр : null);
@@ -328,7 +328,7 @@ public final class Блоки implements Task {
                      }
 
                      this.ты = null;
-                     McFriend.LOGGER.info("Боря: блоки — ты отпустил, пока копал рядом с тобой: копаю тут же, молча");
+                     McFriendFabric.LOGGER.info("Боря: блоки — ты отпустил, пока копал рядом с тобой: копаю тут же, молча");
                   }
 
                   if (this.ты == null) {
@@ -367,7 +367,7 @@ public final class Блоки implements Task {
       }
 
       if (this.выкопал > 0) {
-         McFriend.LOGGER.info("Боря: блоки — выкопал {}, блоков {}", this.выкопал, ЗапасБлоков.всего(who));
+         McFriendFabric.LOGGER.info("Боря: блоки — выкопал {}, блоков {}", this.выкопал, ЗапасБлоков.всего(who));
       }
 
       who.hurry(false);
@@ -433,7 +433,7 @@ public final class Блоки implements Task {
                this.паузаДо = сейчас + 10L;
             } else {
                if (сейчас - this.шагС > (long)this.дойти || this.неВышло >= 3) {
-                  McFriend.LOGGER.info("Боря: блоки — до сундука {} не дошёл", this.сундук.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: блоки — до сундука {} не дошёл", this.сундук.toShortString());
                   this.кончил = true;
                }
 
@@ -448,7 +448,7 @@ public final class Блоки implements Task {
                      if (var7 instanceof МешокБори) {
                         МешокБори мешок = (МешокБори)var7;
                         int сколько = this.шаг == Шаг.ВЗЯТЬ ? взять(ящик, мешок, 128 - ЗапасБлоков.всего(who)) : положить(мешок, ящик, ЗапасБлоков.всего(who) - 128);
-                        McFriend.LOGGER.info("Боря: блоки — {} {} шт., блоков {}", new Object[]{this.шаг == Шаг.ВЗЯТЬ ? "взял из сундука" : "положил в сундук", сколько, ЗапасБлоков.всего(who)});
+                        McFriendFabric.LOGGER.info("Боря: блоки — {} {} шт., блоков {}", new Object[]{this.шаг == Шаг.ВЗЯТЬ ? "взял из сундука" : "положил в сундук", сколько, ЗапасБлоков.всего(who)});
                      }
                   }
 
@@ -584,7 +584,7 @@ public final class Блоки implements Task {
             }
 
             if (сейчас - this.выкопалВ > 600L) {
-               McFriend.LOGGER.info("Боря: блоки — {} с ни одного блока, тут не выходит", 30);
+               McFriendFabric.LOGGER.info("Боря: блоки — {} с ни одного блока, тут не выходит", 30);
                this.плохое(who);
                this.кончил = true;
                return;
@@ -592,7 +592,7 @@ public final class Блоки implements Task {
 
             this.цель = this.яма.следующая(мир, who, дом, this.ты);
             if (this.цель == null) {
-               McFriend.LOGGER.info("Боря: блоки — тут копать больше нечего, {}", this.яма.центр.toShortString());
+               McFriendFabric.LOGGER.info("Боря: блоки — тут копать больше нечего, {}", this.яма.центр.toShortString());
                this.кончил = true;
                return;
             }

@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Remark;
 public final class Цветок implements Task {
@@ -190,7 +190,7 @@ public final class Цветок implements Task {
             }
 
             if (!Remark.сказать(who, выбор.вид(), this, выбор.есть())) {
-               McFriend.LOGGER.info("Боря: цветок, сказать не вышло: {}", выбор.вид().getPath());
+               McFriendFabric.LOGGER.info("Боря: цветок, сказать не вышло: {}", выбор.вид().getPath());
                this.лицо(who, запасное);
             } else {
                цветы.сказал(who, выбор);

@@ -36,7 +36,7 @@ import net.minecraft.tags.StructureTags;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.skills.OpenSkills;
@@ -318,7 +318,7 @@ public final class ПроверкаПостройки {
          }
       }
 
-      McFriend.LOGGER.warn("ПРОВЕРКА | постройки: жеода впервые — рядом с тобой нет клетки, откуда Боре не видно аметиста; ставлю как всегда");
+      McFriendFabric.LOGGER.warn("ПРОВЕРКА | постройки: жеода впервые — рядом с тобой нет клетки, откуда Боре не видно аметиста; ставлю как всегда");
       боряРядом(с, б);
    }
 
@@ -367,7 +367,7 @@ public final class ПроверкаПостройки {
             с.setEntityId(чей, мир.getRandom());
          }
 
-         McFriend.LOGGER.info("ПРОВЕРКА | постройки: спавнер {} на месте снова ({})", где.toShortString(), EntityType.getKey(чей));
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | постройки: спавнер {} на месте снова ({})", где.toShortString(), EntityType.getKey(чей));
       }
    }
 
@@ -376,7 +376,7 @@ public final class ПроверкаПостройки {
       BlockState был = мир.getBlockState(КРИКУН);
       if (!был.is(Blocks.SCULK_SHRIEKER)) {
          мир.setBlock(КРИКУН, (BlockState)Blocks.SCULK_SHRIEKER.defaultBlockState().setValue(SculkShriekerBlock.CAN_SUMMON, true), 3);
-         McFriend.LOGGER.info("ПРОВЕРКА | постройки: крикун {} на месте снова (был {})", КРИКУН.toShortString(), был);
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | постройки: крикун {} на месте снова (был {})", КРИКУН.toShortString(), был);
       }
    }
 
@@ -415,7 +415,7 @@ public final class ПроверкаПостройки {
       if (к != null) {
          return true;
       } else {
-         McFriend.LOGGER.warn("ПРОВЕРКА | постройки: места для «{}» не нашлось", что);
+         McFriendFabric.LOGGER.warn("ПРОВЕРКА | постройки: места для «{}» не нашлось", что);
          с.ты.displayClientMessage(Component.literal("Сцена «" + что + "»: места не нашлось."), false);
          return false;
       }
@@ -458,7 +458,7 @@ public final class ПроверкаПостройки {
             BlockPos ты = наПоле(с.мир, ДОМИК.getX() + 1, ДОМИК.getZ() + 6);
             с.ты.teleportTo(с.мир, (double)ты.getX() + (double)0.5F, (double)ты.getY(), (double)ты.getZ() + (double)0.5F, 0.0F, 10.0F);
             б.teleportTo((double)ты.getX() + (double)2.5F, (double)наПоле(с.мир, ты.getX() + 2, ты.getZ()).getY(), (double)ты.getZ() + (double)0.5F);
-            McFriend.LOGGER.info("ПРОВЕРКА | постройки: далеко от дома — через 30 с вы оба у домика, {}", ты.toShortString());
+            McFriendFabric.LOGGER.info("ПРОВЕРКА | постройки: далеко от дома — через 30 с вы оба у домика, {}", ты.toShortString());
          });
       } else {
          годно(с, (BlockPos)null, "Постройки: далеко от дома, место в 300 блоках от домика (" + вдали.toShortString() + ") в воде");
@@ -614,7 +614,7 @@ public final class ПроверкаПостройки {
             ПроверкаГолод.сытость(б, (double)4.0F);
          }
 
-         McFriend.LOGGER.info("ПРОВЕРКА | пещера {}: ниже рельефа на {}", где.toShortString(), верх - где.getY());
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | пещера {}: ниже рельефа на {}", где.toShortString(), верх - где.getY());
       });
    }
 

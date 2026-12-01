@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.perception.Ears;
 final class Следит {
@@ -99,10 +99,10 @@ final class Следит {
             this.надоело = true;
             this.блоки.clear();
             this.перестать(who, глазаМои);
-            McFriend.LOGGER.info("Боря: насмотрелся на тебя за {} с, занимаюсь своим", this.копилка / 20);
+            McFriendFabric.LOGGER.info("Боря: насмотрелся на тебя за {} с, занимаюсь своим", this.копилка / 20);
          } else {
             if (!this.смотрит) {
-               McFriend.LOGGER.info("Боря: слежу за тобой — {}", наБлок ? "твой блок" : (работаешь ? "ты строишь" : "ты бегаешь рядом"));
+               McFriendFabric.LOGGER.info("Боря: слежу за тобой — {}", наБлок ? "твой блок" : (работаешь ? "ты строишь" : "ты бегаешь рядом"));
             }
 
             this.смотрит = true;
@@ -110,7 +110,7 @@ final class Следит {
                this.присел = работаешь;
                this.сел = работаешь;
                who.присесть(работаешь);
-               McFriend.LOGGER.info("Боря: {}", работаешь ? "присел смотреть, как ты строишь" : "встал: ты больше не строишь");
+               McFriendFabric.LOGGER.info("Боря: {}", работаешь ? "присел смотреть, как ты строишь" : "встал: ты больше не строишь");
             }
 
             if (!наБлок && ты != null) {

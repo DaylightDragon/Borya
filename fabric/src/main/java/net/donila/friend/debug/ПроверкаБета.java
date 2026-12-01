@@ -26,7 +26,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
@@ -180,7 +180,7 @@ public final class ПроверкаБета {
          отметки.снять(BlockPos.of(к));
       }
 
-      McFriend.LOGGER.info("ПРОВЕРКА | у деревни убрал твоих блоков прошлых сцен: {}", убрано);
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | у деревни убрал твоих блоков прошлых сцен: {}", убрано);
    }
 
    private static void наЗемлю(BoryaEntity б, int x, int z) {

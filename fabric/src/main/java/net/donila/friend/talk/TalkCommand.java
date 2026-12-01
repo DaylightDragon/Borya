@@ -33,11 +33,11 @@ public final class TalkCommand {
    }
 
    private static int test(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-      ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
+      ServerPlayer player = context.getSource().getPlayerOrException();
       BoryaEntity who = null;
-      double best = (double)1024.0F;
+      double best = 1024.0D;
 
-      for(BoryaEntity one : player.serverLevel().getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate((double)32.0F))) {
+      for (BoryaEntity one : player.serverLevel().getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(32.0D))) {
          double distance = one.distanceToSqr(player);
          if (distance < best) {
             best = distance;
@@ -48,13 +48,23 @@ public final class TalkCommand {
       if (who == null) {
          player.sendSystemMessage(Component.literal("(Бори рядом нет)").withStyle(ChatFormatting.GRAY));
          return 0;
-      } else {
-         Talk.Line line = Talk.begin(who, player, "проверка", "Проверка разговора. Выбери ответ или промолчи.", List.of("да", "нет", "не знаю"), true, 20, who.switched("говорить через ЛЛМ"), (Object)null);
-         line.then = (answer) -> {
-            String var10001 = who.getName().getString();
-            player.sendSystemMessage(Component.literal("<" + var10001 + "> понял: «" + answer + "»"));
-         };
-         return 1;
       }
+
+      final BoryaEntity цель = who;
+      Talk.Line line = Talk.begin(
+              цель,
+              player,
+              "проверка",
+              "Проверка разговора. Выбери ответ или промолчи.",
+              List.of("да", "нет", "не знаю"),
+              true,
+              20,
+              цель.switched("говорить через ЛЛМ"),
+              null
+      );
+      line.then = answer -> player.sendSystemMessage(
+              Component.literal("<" + цель.getName().getString() + "> понял: «" + answer + "»")
+      );
+      return 1;
    }
 }

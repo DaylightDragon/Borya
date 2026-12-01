@@ -64,14 +64,15 @@ public final class BoryaCommand {
    private static int очнись(CommandSourceStack откуда) {
       int сколько = 0;
 
-      for(ServerLevel мир : откуда.getServer().getAllLevels()) {
-         for(BoryaEntity боря : мир.getEntities(ModEntities.BORYA, BoryaEntity::погиб)) {
+      for (ServerLevel мир : откуда.getServer().getAllLevels()) {
+         for (BoryaEntity боря : мир.getEntities(ModEntities.BORYA, BoryaEntity::погиб)) {
             боря.очнуться();
             ++сколько;
          }
       }
 
-      откуда.sendSuccess(() -> Component.literal(сколько == 0 ? "Боря и так в сознании" : "Боря очнулся"), false);
+      boolean разбудили = сколько > 0;
+      откуда.sendSuccess(() -> Component.literal(разбудили ? "Боря очнулся" : "Боря и так в сознании"), false);
       return сколько;
    }
 

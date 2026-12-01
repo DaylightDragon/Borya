@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicLong;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.fabricmc.loader.api.FabricLoader;
 
 public final class FacePanel {
@@ -131,12 +131,12 @@ public final class FacePanel {
          }
 
          if (server == null) {
-            McFriend.LOGGER.warn("Глаза: окно не поднялось, свободного порта не нашлось");
+            McFriendFabric.LOGGER.warn("Глаза: окно не поднялось, свободного порта не нашлось");
          } else {
-            McFriend.LOGGER.info("Глаза, окно на этом компьютере: http://127.0.0.1:{}/", port);
+            McFriendFabric.LOGGER.info("Глаза, окно на этом компьютере: http://127.0.0.1:{}/", port);
 
             for(String host : lanAddresses()) {
-               McFriend.LOGGER.info("Глаза, окно с телефона (тот же вайфай): http://{}:{}/", host, port);
+               McFriendFabric.LOGGER.info("Глаза, окно с телефона (тот же вайфай): http://{}:{}/", host, port);
             }
 
          }
@@ -325,7 +325,7 @@ public final class FacePanel {
                also = " и в собранную";
             }
 
-            McFriend.LOGGER.info("Шкура Лупоглазыча переписана из окна: {}", source);
+            McFriendFabric.LOGGER.info("Шкура Лупоглазыча переписана из окна: {}", source);
             send(exchange, 200, "text/plain; charset=utf-8", ("записано" + also).getBytes(StandardCharsets.UTF_8));
          } else {
             send(exchange, 400, "text/plain; charset=utf-8", "это не похоже на PNG".getBytes(StandardCharsets.UTF_8));

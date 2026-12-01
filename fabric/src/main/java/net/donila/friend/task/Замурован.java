@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
 import net.donila.friend.move.Breaking;
@@ -150,11 +150,11 @@ public final class Замурован implements Task {
                      Player ты = мир.getNearestPlayer((double)блок.getX() + (double)0.5F, (double)блок.getY() + (double)0.5F, (double)блок.getZ() + (double)0.5F, (double)32.0F, false);
                      if (!внутри(клетки, ты)) {
                         who.замуровал(блок, ты == null ? null : ты.getUUID());
-                        McFriend.LOGGER.info("Боря: замуровал — блок {} закрыл последний выход, я в {}", блок.toShortString(), who.blockPosition().toShortString());
+                        McFriendFabric.LOGGER.info("Боря: замуровал — блок {} закрыл последний выход, я в {}", блок.toShortString(), who.blockPosition().toShortString());
                         return true;
                      }
 
-                     McFriend.LOGGER.info("Боря: блок {} закрыл выход, но ты внутри со мной — укрытие", блок.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: блок {} закрыл выход, но ты внутри со мной — укрытие", блок.toShortString());
                   }
                }
 
@@ -235,11 +235,11 @@ public final class Замурован implements Task {
                               if (следующий(мир, who) == null && !можноВыкопать(мир, who)) {
                                  this.фаза = Фаза.ВОРЧИТ;
                                  this.ворчалВ = сейчас;
-                                 McFriend.LOGGER.info("Боря: замуровал — сломать нечего, ворчу");
+                                 McFriendFabric.LOGGER.info("Боря: замуровал — сломать нечего, ворчу");
                               } else {
                                  this.фаза = Фаза.ЛОМАЕТ;
                                  who.ворчатьНеГлядя(Lines.ЗАМУРОВАН_ЛОМАЮ);
-                                 McFriend.LOGGER.info("Боря: замуровал — не открыл, ломаю сам");
+                                 McFriendFabric.LOGGER.info("Боря: замуровал — не открыл, ломаю сам");
                               }
                            }
                            break;
@@ -282,7 +282,7 @@ public final class Замурован implements Task {
 
    private void простил(BoryaEntity who) {
       who.обиделсяДо(this.обидаБыла);
-      McFriend.LOGGER.info("Боря: замуровал — ты сам откопал, не злюсь");
+      McFriendFabric.LOGGER.info("Боря: замуровал — ты сам откопал, не злюсь");
    }
 
    private void выходЕсть(BoryaEntity who, ServerLevel мир) {
@@ -292,13 +292,13 @@ public final class Замурован implements Task {
 
       BlockPos от = this.сломал != null ? this.сломал : who.замуровал();
       BlockPos куда = от != null && this.карман != null ? наружу(мир, who.blockPosition(), от, this.карман) : null;
-      McFriend.LOGGER.info("Боря: замуровал — выход есть{}", куда == null ? ", всё" : ", выхожу в " + куда.toShortString());
+      McFriendFabric.LOGGER.info("Боря: замуровал — выход есть{}", куда == null ? ", всё" : ", выхожу в " + куда.toShortString());
       this.уйти(who, мир, куда);
    }
 
    private void выкопаться(BoryaEntity who, ServerLevel мир) {
       BlockPos куда = наверху(мир, who.blockPosition());
-      McFriend.LOGGER.info("Боря: замуровал — выкапываюсь{}", куда == null ? ", некуда" : " в " + куда.toShortString());
+      McFriendFabric.LOGGER.info("Боря: замуровал — выкапываюсь{}", куда == null ? ", некуда" : " в " + куда.toShortString());
       this.уйти(who, мир, куда);
    }
 
@@ -322,7 +322,7 @@ public final class Замурован implements Task {
       if (можноВыкопать(мир, who)) {
          this.выкопаться(who, мир);
       } else {
-         McFriend.LOGGER.info("Боря: замуровал — сломать нечего, ворчу");
+         McFriendFabric.LOGGER.info("Боря: замуровал — сломать нечего, ворчу");
          this.фаза = Фаза.ВОРЧИТ;
          this.ворчалВ = мир.getGameTime();
       }
@@ -337,7 +337,7 @@ public final class Замурован implements Task {
          LongOpenHashSet клетки = свежие.isEmpty() ? null : закрыт(мир, who.blockPosition(), (BlockPos)null);
          BlockPos твой = клетки == null ? null : закрывший(мир, who, свежие);
          if (твой != null) {
-            McFriend.LOGGER.info("Боря: замуровал — выхожу, а ты закрыл проход блоком {}: ломаю его", твой.toShortString());
+            McFriendFabric.LOGGER.info("Боря: замуровал — выхожу, а ты закрыл проход блоком {}: ломаю его", твой.toShortString());
             this.снова(who, мир, клетки, твой);
             return;
          }
@@ -351,12 +351,12 @@ public final class Замурован implements Task {
          this.поход = -1;
          LongOpenHashSet клетки = дошёл ? null : закрыт(мир, who.blockPosition(), (BlockPos)null);
          if (клетки != null) {
-            McFriend.LOGGER.info("Боря: замуровал — встал в {}, а выхода нет: не вышел, ломаю дальше", who.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: замуровал — встал в {}, а выхода нет: не вышел, ломаю дальше", who.blockPosition().toShortString());
             this.снова(who, мир, клетки, (BlockPos)null);
             return;
          }
 
-         McFriend.LOGGER.info("Боря: замуровал — вышел, я в {}", who.blockPosition().toShortString());
+         McFriendFabric.LOGGER.info("Боря: замуровал — вышел, я в {}", who.blockPosition().toShortString());
          this.фаза = Фаза.ЖДЁТ;
          this.конецИстории("вышел");
       }
@@ -413,7 +413,7 @@ public final class Замурован implements Task {
             return;
          }
 
-         McFriend.LOGGER.info("Боря: замуровал — ломаю {}", this.цель.toShortString());
+         McFriendFabric.LOGGER.info("Боря: замуровал — ломаю {}", this.цель.toShortString());
       }
 
       BlockPos где = this.цель;
@@ -461,7 +461,7 @@ public final class Замурован implements Task {
                this.пробил.add(где.asLong());
                if (this.заложено.contains(где.asLong())) {
                   this.сломалЗаложенное = true;
-                  McFriend.LOGGER.info("Боря: замуровал — снова сломал то, что ты заложил после предупреждения");
+                  McFriendFabric.LOGGER.info("Боря: замуровал — снова сломал то, что ты заложил после предупреждения");
                }
             }
 
@@ -605,12 +605,12 @@ public final class Замурован implements Task {
       this.сломалЗаложенное = false;
       this.карманНачала = закрыт(мир, who.blockPosition(), (BlockPos)null);
       this.закладСмотрелВ = сейчас;
-      McFriend.LOGGER.info("Боря: замуровал — история со стеной началась");
+      McFriendFabric.LOGGER.info("Боря: замуровал — история со стеной началась");
    }
 
    private void конецИстории(String почему) {
       if (this.история) {
-         McFriend.LOGGER.info("Боря: замуровал — история со стеной кончилась ({}), предупреждение забыто", почему);
+         McFriendFabric.LOGGER.info("Боря: замуровал — история со стеной кончилась ({}), предупреждение забыто", почему);
       }
 
       this.история = false;
@@ -632,7 +632,7 @@ public final class Замурован implements Task {
       if (!внутри(клетки, ты)) {
          return false;
       } else {
-         McFriend.LOGGER.info("Боря: замуровал — ты запрыгнул ко мне: укрытие, не злюсь");
+         McFriendFabric.LOGGER.info("Боря: замуровал — ты запрыгнул ко мне: укрытие, не злюсь");
          if (this.цель != null) {
             мир.destroyBlockProgress(who.getId(), this.цель, -1);
             this.цель = null;
@@ -694,7 +694,7 @@ public final class Замурован implements Task {
          long сейчас = мир.getGameTime();
          if (this.предупредилВ >= 0L && this.договорилВ < 0L && who.bubble().фразаСейчас() != this.предупреждение) {
             this.договорилВ = сейчас;
-            McFriend.LOGGER.info("Боря: замуровал — договорил предупреждение: дальше заклад в счёт");
+            McFriendFabric.LOGGER.info("Боря: замуровал — договорил предупреждение: дальше заклад в счёт");
          }
 
          List<BlockPos> свежие = Placed.of(мир).свежие(who.blockPosition(), 32, this.закладСмотрелВ);
@@ -705,16 +705,16 @@ public final class Замурован implements Task {
                Player ты = мир.getNearestPlayer((double)где.getX() + (double)0.5F, (double)где.getY() + (double)0.5F, (double)где.getZ() + (double)0.5F, (double)32.0F, false);
                LongOpenHashSet клетки = закрыт(мир, who.blockPosition(), (BlockPos)null);
                if (внутри(клетки, ты)) {
-                  McFriend.LOGGER.info("Боря: заклад {} — ты внутри со мной, укрытие, не в счёт", где.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: заклад {} — ты внутри со мной, укрытие, не в счёт", где.toShortString());
                } else if (злойРядом(who, ты)) {
-                  McFriend.LOGGER.info("Боря: заклад {} — рядом злой, ты мог закрывать от него, не в счёт", где.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: заклад {} — рядом злой, ты мог закрывать от него, не в счёт", где.toShortString());
                } else if (лаваУ(мир, где)) {
-                  McFriend.LOGGER.info("Боря: заклад {} — у прохода лава или огонь, не в счёт", где.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: заклад {} — у прохода лава или огонь, не в счёт", где.toShortString());
                } else if (this.предупредилВ < 0L) {
                   this.предупредилВ = сейчас;
                   this.заложено.add(где.asLong());
                   this.сломалЗаложенное = false;
-                  McFriend.LOGGER.info("Боря: заклад {} — ты заложил мой проход, предупреждаю", где.toShortString());
+                  McFriendFabric.LOGGER.info("Боря: заклад {} — ты заложил мой проход, предупреждаю", где.toShortString());
                   Уход.предупредить(who, ты);
                   this.предупреждение = who.bubble().фразаСейчас();
                   this.договорилВ = this.предупреждение == null ? сейчас : -1L;
@@ -725,7 +725,7 @@ public final class Замурован implements Task {
                   }
 
                   this.заложено.add(где.asLong());
-                  McFriend.LOGGER.info("Боря: заклад {} — {}", где.toShortString(), this.договорилВ < 0L ? "ещё говорю предупреждение, за тот же раз" : (сейчас - this.предупредилВ < 100L ? "одним махом с прошлым, одно предупреждение" : "заложенное ещё не сломал, не в счёт"));
+                  McFriendFabric.LOGGER.info("Боря: заклад {} — {}", где.toShortString(), this.договорилВ < 0L ? "ещё говорю предупреждение, за тот же раз" : (сейчас - this.предупредилВ < 100L ? "одним махом с прошлым, одно предупреждение" : "заложенное ещё не сломал, не в счёт"));
                }
             }
          }
@@ -735,7 +735,7 @@ public final class Замурован implements Task {
    }
 
    private void уходить(BoryaEntity who, ServerLevel мир, Player ты) {
-      McFriend.LOGGER.info("Боря: ты снова заложил мой проход после предупреждения — ухожу навсегда");
+      McFriendFabric.LOGGER.info("Боря: ты снова заложил мой проход после предупреждения — ухожу навсегда");
       if (this.цель != null) {
          мир.destroyBlockProgress(who.getId(), this.цель, -1);
          this.цель = null;

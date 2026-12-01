@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Tiredness;
 final class Survey {
@@ -528,7 +528,7 @@ final class Survey {
             this.отворачивается = true;
             this.отворачиваетсяС = who.tickCount;
             this.туда(who, куда, 60, "отворачивается от стены", false);
-            McFriend.LOGGER.info("Боря: встал лицом к стене ({} бл) — поворачиваюсь на {}°, там открыто на {} бл", new Object[]{String.format(Locale.ROOT, "%.1f", this.открыто(who, who.yBodyRot)), Math.round(Mth.wrapDegrees((float)лучше * 360.0F / 16.0F)), String.format(Locale.ROOT, "%.0f", даль[лучше])});
+            McFriendFabric.LOGGER.info("Боря: встал лицом к стене ({} бл) — поворачиваюсь на {}°, там открыто на {} бл", new Object[]{String.format(Locale.ROOT, "%.1f", this.открыто(who, who.yBodyRot)), Math.round(Mth.wrapDegrees((float)лучше * 360.0F / 16.0F)), String.format(Locale.ROOT, "%.0f", даль[лучше])});
             return true;
          }
       }

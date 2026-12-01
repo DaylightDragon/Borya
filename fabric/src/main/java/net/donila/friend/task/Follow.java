@@ -14,7 +14,7 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Predicate;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.Появление;
 import net.donila.friend.meter.Tiredness;
@@ -235,7 +235,7 @@ final class Follow implements Task {
                      this.впередиДо = who.tickCount + 40;
                      return true;
                   } else {
-                     McFriend.LOGGER.info("Боря: в тоннеле встал сбоку, {} — пропускаю тебя", this.сбоку.toShortString());
+                     McFriendFabric.LOGGER.info("Боря: в тоннеле встал сбоку, {} — пропускаю тебя", this.сбоку.toShortString());
                      this.сбоку = null;
                      who.stop();
                      this.walking = false;
@@ -265,9 +265,9 @@ final class Follow implements Task {
                                  BlockPos сбоку = дорога.сбоку(путь, он, 4);
                                  BlockPos цель = сбоку != null ? сбоку : (BlockPos)путь.get(Math.min(он + 3, путь.size() - 1));
                                  if (сбоку != null) {
-                                    McFriend.LOGGER.info("Боря: в тоннеле ты идёшь на меня — отхожу в сторону, {}, пропущу тебя", сбоку.toShortString());
+                                    McFriendFabric.LOGGER.info("Боря: в тоннеле ты идёшь на меня — отхожу в сторону, {}, пропущу тебя", сбоку.toShortString());
                                  } else if (!ведёт) {
-                                    McFriend.LOGGER.info("Боря: в тоннеле ты идёшь на меня — иду к выходу первым, {}", цель.toShortString());
+                                    McFriendFabric.LOGGER.info("Боря: в тоннеле ты идёшь на меня — иду к выходу первым, {}", цель.toShortString());
                                  }
 
                                  who.hurry(false);
@@ -300,7 +300,7 @@ final class Follow implements Task {
                         return ведёт;
                      }
                   } else {
-                     McFriend.LOGGER.info("Боря: в тоннеле ты встал — встал и я");
+                     McFriendFabric.LOGGER.info("Боря: в тоннеле ты встал — встал и я");
                      who.stop();
                      this.walking = false;
                      this.впередиДо = 0;
@@ -406,9 +406,9 @@ final class Follow implements Task {
       this.отсталС = -1L;
       this.глянулКуда = null;
       if (this.догнать) {
-         McFriend.LOGGER.info("Боря: догоняю тебя — ты в {} бл", String.format("%.0f", who.distanceTo(this.player)));
+         McFriendFabric.LOGGER.info("Боря: догоняю тебя — ты в {} бл", String.format("%.0f", who.distanceTo(this.player)));
       } else {
-         McFriend.LOGGER.info("Боря: иду за тобой");
+         McFriendFabric.LOGGER.info("Боря: иду за тобой");
       }
 
    }
@@ -472,7 +472,7 @@ final class Follow implements Task {
 
    public void tick(BoryaEntity who) {
       if (this.player != null && this.player.level() != who.level()) {
-         McFriend.LOGGER.info("Боря: ты в другом мире — к тебе не иду");
+         McFriendFabric.LOGGER.info("Боря: ты в другом мире — к тебе не иду");
          this.player = null;
          this.nextLook = who.tickCount;
       }
@@ -542,7 +542,7 @@ final class Follow implements Task {
                } else {
                   who.flip("ходить за мной", false);
                   Remark.сказать(who, Lines.ЗА_МНОЙ_ХВАТИТ, this);
-                  McFriend.LOGGER.info("Боря: ты остановился — «иди за мной» выключилась, живу рядом сам");
+                  McFriendFabric.LOGGER.info("Боря: ты остановился — «иди за мной» выключилась, живу рядом сам");
                   return true;
                }
             } else {
@@ -571,7 +571,7 @@ final class Follow implements Task {
             who.flip("ходить за мной", false);
             who.скажуКогдаПодойдёшь(Lines.ОТСТАЛ, this.player, 6000L);
             this.player.displayClientMessage(Component.translatable("mcfriend.follow.tired", new Object[]{who.getBlockX(), who.getBlockY(), who.getBlockZ()}), false);
-            McFriend.LOGGER.info("Боря: ты убежал — отстал, за тобой больше не иду (ты в {} бл)", String.format(Locale.ROOT, "%.0f", who.distanceTo(this.player)));
+            McFriendFabric.LOGGER.info("Боря: ты убежал — отстал, за тобой больше не иду (ты в {} бл)", String.format(Locale.ROOT, "%.0f", who.distanceTo(this.player)));
             return true;
          }
       } else {
@@ -697,12 +697,12 @@ final class Follow implements Task {
       if (++this.walked > 1200) {
          double даль = (double)who.distanceTo(this.player);
          if (!(this.минутаДаль >= (double)0.0F) || !(this.минутаДаль - даль >= (double)30.0F)) {
-            McFriend.LOGGER.info("Боря: за тобой не поспеть, пережду (за минуту ближе на {} бл)", this.минутаДаль >= (double)0.0F ? String.valueOf((int)(this.минутаДаль - даль)) : "?");
+            McFriendFabric.LOGGER.info("Боря: за тобой не поспеть, пережду (за минуту ближе на {} бл)", this.минутаДаль >= (double)0.0F ? String.valueOf((int)(this.минутаДаль - даль)) : "?");
             this.pause(who);
             return;
          }
 
-         McFriend.LOGGER.info("Боря: минуту иду за тобой, стал ближе на {} бл — иду дальше", (int)(this.минутаДаль - даль));
+         McFriendFabric.LOGGER.info("Боря: минуту иду за тобой, стал ближе на {} бл — иду дальше", (int)(this.минутаДаль - даль));
          this.walked = 0;
          this.минутаДаль = даль;
       }
@@ -819,7 +819,7 @@ final class Follow implements Task {
                if (this.неДойтиС < 0L || this.неДойтиС > this.неРядомС) {
                   this.неДойтиС = this.неРядомС;
                   this.неДойтиГде = who.position();
-                  McFriend.LOGGER.info("Боря: под землёй дорога к тебе дольше {} с — как «дороги нет», телепорт", 15);
+                  McFriendFabric.LOGGER.info("Боря: под землёй дорога к тебе дольше {} с — как «дороги нет», телепорт", 15);
                }
 
                this.неДойтиНаверняка = true;
@@ -858,7 +858,7 @@ final class Follow implements Task {
          }
 
          if (лучшее != null && !лучшее.equals(this.столбБыл)) {
-            McFriend.LOGGER.info("Боря: места у тебя нет — строю столб к тебе, в {}", лучшее.toShortString());
+            McFriendFabric.LOGGER.info("Боря: места у тебя нет — строю столб к тебе, в {}", лучшее.toShortString());
          }
 
          this.столбБыл = лучшее;
@@ -891,7 +891,7 @@ final class Follow implements Task {
       if (this.неДойтиС < 0L) {
          this.неДойтиС = who.level().getGameTime();
          this.неДойтиГде = who.position();
-         McFriend.LOGGER.info("Боря: дороги к тебе нет, через {} с телепорт", 15);
+         McFriendFabric.LOGGER.info("Боря: дороги к тебе нет, через {} с телепорт", 15);
       }
 
    }

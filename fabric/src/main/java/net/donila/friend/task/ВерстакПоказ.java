@@ -5,9 +5,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.FriendlyByteBuf;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 public record ВерстакПоказ(boolean on, boolean печка) implements CustomPacketPayload {
-   public static final CustomPacketPayload.Type<ВерстакПоказ> TYPE = new CustomPacketPayload.Type(McFriend.id("table_show"));
+   public static final CustomPacketPayload.Type<ВерстакПоказ> TYPE = new CustomPacketPayload.Type(McFriendFabric.id("table_show"));
    public static final StreamCodec<FriendlyByteBuf, ВерстакПоказ> CODEC = CustomPacketPayload.codec(ВерстакПоказ::write, ВерстакПоказ::read);
 
    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {

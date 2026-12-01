@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.fabricmc.loader.api.FabricLoader;
 
 public class Settings {
@@ -95,11 +95,11 @@ public class Settings {
             String json = Files.readString(path, StandardCharsets.UTF_8);
             Settings loaded = (Settings)GSON.fromJson(json, Settings.class);
             if (loaded != null) {
-               McFriend.LOGGER.info("Настройки прочитаны: {}", path);
+               McFriendFabric.LOGGER.info("Настройки прочитаны: {}", path);
                return loaded;
             }
          } catch (Exception e) {
-            McFriend.LOGGER.warn("Не смог прочитать {}, беру значения по умолчанию: {}", path, e.getMessage());
+            McFriendFabric.LOGGER.warn("Не смог прочитать {}, беру значения по умолчанию: {}", path, e.getMessage());
          }
       }
 
@@ -114,9 +114,9 @@ public class Settings {
       try {
          Files.createDirectories(path.getParent());
          Files.writeString(path, GSON.toJson(this), StandardCharsets.UTF_8);
-         McFriend.LOGGER.info("Настройки записаны: {}", path);
+         McFriendFabric.LOGGER.info("Настройки записаны: {}", path);
       } catch (IOException e) {
-         McFriend.LOGGER.warn("Не смог записать настройки: {}", e.getMessage());
+         McFriendFabric.LOGGER.warn("Не смог записать настройки: {}", e.getMessage());
       }
 
    }

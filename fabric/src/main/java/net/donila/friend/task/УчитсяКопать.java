@@ -22,7 +22,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.item.КиркаХозяйки;
 import net.donila.friend.skills.MineProgress;
@@ -111,7 +111,7 @@ public final class УчитсяКопать implements Task {
 
       this.рука = гдеРука(who);
       who.eyes().смотреть(this.рука, false);
-      McFriend.LOGGER.info("Боря: учёба кирке — достаю кирку {}", кирка.isEmpty() ? "(кирки нет)" : кирка.getHoverName().getString());
+      McFriendFabric.LOGGER.info("Боря: учёба кирке — достаю кирку {}", кирка.isEmpty() ? "(кирки нет)" : кирка.getHoverName().getString());
    }
 
    static ItemStack найтиКирку(BoryaEntity who) {
@@ -199,8 +199,8 @@ public final class УчитсяКопать implements Task {
       }
 
       ++эффектов;
-      McFriend.LOGGER.info("Боря: учёба кирке — как новый уровень: искры, звук, строка «уровень шахты {}», зелёная надпись", MineProgress.уровень());
-      McFriend.LOGGER.info("Боря: учёба кирке — научился копать: «Деревянная кирка» открыта, уровень шахты {}, вместе {} мин, руды {}", new Object[]{MineProgress.уровень(), MineProgress.вместеВШахте() / 1200L, MineProgress.рудыУчёбы()});
+      McFriendFabric.LOGGER.info("Боря: учёба кирке — как новый уровень: искры, звук, строка «уровень шахты {}», зелёная надпись", MineProgress.уровень());
+      McFriendFabric.LOGGER.info("Боря: учёба кирке — научился копать: «Деревянная кирка» открыта, уровень шахты {}, вместе {} мин, руды {}", new Object[]{MineProgress.уровень(), MineProgress.вместеВШахте() / 1200L, MineProgress.рудыУчёбы()});
       if (!Remark.сказать(who, Lines.ШАХТА_НАУЧИЛСЯ, this)) {
          this.открытьОкно(who);
          this.кончил = true;
@@ -220,7 +220,7 @@ public final class УчитсяКопать implements Task {
       if (ты instanceof ServerPlayer игрок) {
          if (ServerPlayNetworking.canSend(игрок, ОкноШахты.TYPE)) {
             ServerPlayNetworking.send(игрок, new ОкноШахты());
-            McFriend.LOGGER.info("Боря: учёба кирке — окно шахты у тебя");
+            McFriendFabric.LOGGER.info("Боря: учёба кирке — окно шахты у тебя");
          }
       }
 

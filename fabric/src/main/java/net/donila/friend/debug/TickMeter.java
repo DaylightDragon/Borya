@@ -1,6 +1,6 @@
 package net.donila.friend.debug;
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.minecraft.server.MinecraftServer;
 
 public final class TickMeter {
@@ -45,7 +45,7 @@ public final class TickMeter {
 
       double theirs = ms - searchMs;
       if (ms >= (double)50.0F || theirs >= (double)25.0F) {
-         McFriend.LOGGER.warn("ТИК РАСТЯНУЛСЯ: {} мс (норма {}) | поиск пути {} мс за {} раз | виноват {}", new Object[]{String.format("%.1f", ms), String.format("%.0f", (double)50.0F), String.format("%.1f", searchMs), searches, theirs >= (double)25.0F ? "НЕ МЫ — игра" : "мы, и это перебор"});
+         McFriendFabric.LOGGER.warn("ТИК РАСТЯНУЛСЯ: {} мс (норма {}) | поиск пути {} мс за {} раз | виноват {}", new Object[]{String.format("%.1f", ms), String.format("%.0f", (double)50.0F), String.format("%.1f", searchMs), searches, theirs >= (double)25.0F ? "НЕ МЫ — игра" : "мы, и это перебор"});
       }
 
       searchMs = (double)0.0F;

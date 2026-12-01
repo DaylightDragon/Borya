@@ -10,7 +10,7 @@ import net.minecraft.world.item.Items;
 
 
 import java.util.List;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.skills.OpenSkills;
 final class ПроверкаБета21 {
@@ -25,7 +25,7 @@ final class ПроверкаБета21 {
          коровы(б);
          Проверка.через(1200, (б2) -> {
             силы(б2, (double)5.0F);
-            McFriend.LOGGER.info("ПРОВЕРКА | б21: силы вернул, 5 — будто отдохнул");
+            McFriendFabric.LOGGER.info("ПРОВЕРКА | б21: силы вернул, 5 — будто отдохнул");
          });
       })));
 
@@ -51,14 +51,14 @@ final class ПроверкаБета21 {
             Проверка.через(600, (б2) -> погода((ServerLevel)б2.level(), false));
          }
 
-         McFriend.LOGGER.info("ПРОВЕРКА | б21: Боря в домике {} {} {}, земли нет{}", new Object[]{x + 1, y, z - 1, дождь ? ", дождь 30 с" : ""});
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | б21: Боря в домике {} {} {}, земли нет{}", new Object[]{x + 1, y, z - 1, дождь ? ", дождь 30 с" : ""});
       });
    }
 
    private static Проверка.Сцена меч(Проверка.Сцена с) {
       if (OpenSkills.открыт("fight", "м2")) {
          OpenSkills.переключить("fight", "м2");
-         McFriend.LOGGER.info("ПРОВЕРКА | б21: навык каменного меча (м2) закрыл");
+         McFriendFabric.LOGGER.info("ПРОВЕРКА | б21: навык каменного меча (м2) закрыл");
       }
 
       с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.STONE_SWORD));
@@ -92,6 +92,6 @@ final class ПроверкаБета21 {
       }
 
       Проверка.погодаТебе(мир.getServer(), льёт);
-      McFriend.LOGGER.info("ПРОВЕРКА | б21: дождь {}", льёт ? "пошёл" : "кончился");
+      McFriendFabric.LOGGER.info("ПРОВЕРКА | б21: дождь {}", льёт ? "пошёл" : "кончился");
    }
 }

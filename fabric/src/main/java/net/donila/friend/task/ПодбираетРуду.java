@@ -4,7 +4,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.Entity;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 public final class ПодбираетРуду implements Task {
    static final int RANK = 11;
@@ -40,7 +40,7 @@ public final class ПодбираетРуду implements Task {
       if (this.что != null) {
          ItemEntity вещь = this.что;
          who.хочу("твоя руда", (лежит) -> лежит == вещь, who.level().getGameTime() + 300L + 40L);
-         McFriend.LOGGER.info("Боря: под землёй — ты обронил руду ({}), подберу: {}", вещь.getItem().getHoverName().getString(), вещь.blockPosition().toShortString());
+         McFriendFabric.LOGGER.info("Боря: под землёй — ты обронил руду ({}), подберу: {}", вещь.getItem().getHoverName().getString(), вещь.blockPosition().toShortString());
       }
    }
 
@@ -66,7 +66,7 @@ public final class ПодбираетРуду implements Task {
          Gaze.отпустить(who, this.что);
          if (this.что.isAlive() && who.tickCount - this.с > 300) {
             who.подЗемлёй().недостал(this.что);
-            McFriend.LOGGER.info("Боря: под землёй — твою руду не достать, оставляю: {}", this.что.blockPosition().toShortString());
+            McFriendFabric.LOGGER.info("Боря: под землёй — твою руду не достать, оставляю: {}", this.что.blockPosition().toShortString());
          }
       }
 

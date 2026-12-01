@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.Registries;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 public final class Peepers {
@@ -29,8 +29,8 @@ public final class Peepers {
    }
 
    static {
-      PEEPER = (EntityType)Registry.register(BuiltInRegistries.ENTITY_TYPE, McFriend.id("lupoglazych"), EntityType.Builder.of(Peeper::new, MobCategory.CREATURE).sized(0.6F, 1.8F).build("lupoglazych"));
-      GAZE = (Item)Registry.register(BuiltInRegistries.ITEM, McFriend.id("gaze"), new EyeWand((new Item.Properties()).stacksTo(1)));
+      PEEPER = (EntityType)Registry.register(BuiltInRegistries.ENTITY_TYPE, McFriendFabric.id("lupoglazych"), EntityType.Builder.of(Peeper::new, MobCategory.CREATURE).sized(0.6F, 1.8F).build("lupoglazych"));
+      GAZE = (Item)Registry.register(BuiltInRegistries.ITEM, McFriendFabric.id("gaze"), new EyeWand((new Item.Properties()).stacksTo(1)));
       TOOLS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace("tools_and_utilities"));
    }
 }

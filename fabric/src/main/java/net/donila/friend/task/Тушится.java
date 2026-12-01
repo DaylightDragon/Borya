@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.PriorityQueue;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
 public final class Тушится implements Task {
@@ -149,18 +149,18 @@ public final class Тушится implements Task {
             this.кончил = true;
             this.неИскатьДо = who.tickCount + 60;
          } else {
-            McFriend.LOGGER.info("Боря: горю — бегу {} {}", this.подДождь ? "под дождь" : "в воду", this.куда.toShortString());
+            McFriendFabric.LOGGER.info("Боря: горю — бегу {} {}", this.подДождь ? "под дождь" : "в воду", this.куда.toShortString());
          }
       }
    }
 
    public void tick(BoryaEntity who) {
       if (!who.isOnFire()) {
-         McFriend.LOGGER.info("Боря: потушился за {} тиков{}", who.tickCount - this.с, who.isInWater() ? ", в воде" : "");
+         McFriendFabric.LOGGER.info("Боря: потушился за {} тиков{}", who.tickCount - this.с, who.isInWater() ? ", в воде" : "");
          this.кончил = true;
       } else {
          if (who.tickCount - this.с > 160) {
-            McFriend.LOGGER.info("Боря: горю — к {} не добежал за {} с, бросаю", this.куда.toShortString(), 8);
+            McFriendFabric.LOGGER.info("Боря: горю — к {} не добежал за {} с, бросаю", this.куда.toShortString(), 8);
             this.кончил = true;
             this.неИскатьДо = who.tickCount + 60;
          }

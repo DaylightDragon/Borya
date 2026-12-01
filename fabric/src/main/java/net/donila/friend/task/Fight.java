@@ -42,7 +42,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.debug.ActionLog;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Tiredness;
@@ -210,7 +210,7 @@ public final class Fight implements Task {
    private static void опыт(BoryaEntity who, Mob м) {
       int вес = м instanceof IronGolem ? 5 : (int)Math.min(Уверенность.вес(м, Снаряжение.незеритВесь(who)), (double)50.0F);
       int уровень = FightProgress.добавитьОпыт(вес);
-      McFriend.LOGGER.info("Боря: опыт боя +{} за {}, теперь {}/{}, уровень {}", new Object[]{вес, м.getName().getString(), FightProgress.опыт(), FightProgress.нужноОпыта(), FightProgress.уровень()});
+      McFriendFabric.LOGGER.info("Боря: опыт боя +{} за {}, теперь {}/{}, уровень {}", new Object[]{вес, м.getName().getString(), FightProgress.опыт(), FightProgress.нужноОпыта(), FightProgress.уровень()});
       if (уровень > 0) {
          Level var5 = who.level();
          if (var5 instanceof ServerLevel) {
@@ -278,7 +278,7 @@ public final class Fight implements Task {
 
          Mob м = this.кого(who);
          if (м != null && загнан) {
-            McFriend.LOGGER.info("Боря: ни убежать, ни зарыться — дерусь до конца");
+            McFriendFabric.LOGGER.info("Боря: ни убежать, ни зарыться — дерусь до конца");
             this.доСмерти = true;
             return true;
          } else {
@@ -433,7 +433,7 @@ public final class Fight implements Task {
          if (!this.бил) {
             this.фразаВ = сейчас;
             boolean наТебе = Threat.наКого(м) instanceof Player;
-            McFriend.LOGGER.info("Боря: дерусь — {} в {} бл, {}, сумма {} из {}", new Object[]{м.getName().getString(), String.format(Locale.ROOT, "%.1f", м.distanceTo(who)), наТебе ? "на тебе, помогаю" : "на мне", String.format(Locale.ROOT, "%.1f", Уверенность.сумма(who, м)), String.format(Locale.ROOT, "%.1f", Уверенность.запас(who))});
+            McFriendFabric.LOGGER.info("Боря: дерусь — {} в {} бл, {}, сумма {} из {}", new Object[]{м.getName().getString(), String.format(Locale.ROOT, "%.1f", м.distanceTo(who)), наТебе ? "на тебе, помогаю" : "на мне", String.format(Locale.ROOT, "%.1f", Уверенность.сумма(who, м)), String.format(Locale.ROOT, "%.1f", Уверенность.запас(who))});
             if (наТебе) {
                this.помочь(who, м);
             } else {
@@ -547,7 +547,7 @@ public final class Fight implements Task {
             who.враги().стеречь(м);
             Lines.Фраза фраза = who.bubble().фразаСейчас();
             if (фраза != null && фраза.пятится() && who.bubble().моя(this) && м instanceof Creeper && Enemies.шипит(м) && (double)who.distanceTo(м) < (double)6.0F) {
-               McFriend.LOGGER.info("Боря: крипер зашипел — «{}» обрываю", фраза.текст());
+               McFriendFabric.LOGGER.info("Боря: крипер зашипел — «{}» обрываю", фраза.текст());
                who.bubble().замолчать();
                фраза = null;
             }
@@ -700,12 +700,12 @@ public final class Fight implements Task {
    private void рванул(BoryaEntity who, Creeper крипер, long сейчас) {
       this.криперРванул = true;
       boolean задело = сейчас - who.взрывомВ() <= 5L;
-      McFriend.LOGGER.info("Боря: крипер рванул, {}", задело ? "задело" : "цел");
+      McFriendFabric.LOGGER.info("Боря: крипер рванул, {}", задело ? "задело" : "цел");
       Remark.сказать(who, задело ? Lines.БОЙ_КРИПЕР_ЗАДЕЛО : Lines.БОЙ_КРИПЕР_ЦЕЛ, this);
    }
 
    public static void рванулЗадело(BoryaEntity who) {
-      McFriend.LOGGER.info("Боря: крипер рванул, задело");
+      McFriendFabric.LOGGER.info("Боря: крипер рванул, задело");
       Remark.сказать(who, Lines.БОЙ_КРИПЕР_ЗАДЕЛО, (Object)null);
    }
 
@@ -743,7 +743,7 @@ public final class Fight implements Task {
          if (!летит) {
             и.remove();
             if (стрела.isAlive() && стрела.position().distanceTo(грудь) <= (double)2.5F && !who.стрелаПопала(стрела.getUUID()) && who.getRandom().nextInt(3) == 0) {
-               McFriend.LOGGER.info("Боря: стрела мимо");
+               McFriendFabric.LOGGER.info("Боря: стрела мимо");
                Remark.сказать(who, Lines.БОЙ_МИМО, this);
             }
          }
@@ -1199,10 +1199,10 @@ public final class Fight implements Task {
       Снаряжение.минусСтрела(who, лук);
       лук.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
       if (who.getMainHandItem().isEmpty()) {
-         McFriend.LOGGER.info("Боря: лук сломался");
+         McFriendFabric.LOGGER.info("Боря: лук сломался");
          Remark.сказать(who, Lines.БОЙ_СЛОМАЛОСЬ, this, Set.of("лук"));
       } else if (!Снаряжение.естьСтрелы(who)) {
-         McFriend.LOGGER.info("Боря: стрелы кончились");
+         McFriendFabric.LOGGER.info("Боря: стрелы кончились");
          Remark.сказать(who, Lines.БОЙ_СТРЕЛ_НЕТ, this);
       }
 
@@ -1219,7 +1219,7 @@ public final class Fight implements Task {
       }
 
       if (сейчас - this.доставалС > 200L) {
-         McFriend.LOGGER.info("Боря: драка — {} не достать, бросаю", м.getName().getString());
+         McFriendFabric.LOGGER.info("Боря: драка — {} не достать, бросаю", м.getName().getString());
          this.неБратьсяДо = сейчас + 100L;
          this.кончилось = true;
       } else {
@@ -1396,7 +1396,7 @@ public final class Fight implements Task {
          if (мечом) {
             меч.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
             if (who.getMainHandItem().isEmpty()) {
-               McFriend.LOGGER.info("Боря: меч сломался");
+               McFriendFabric.LOGGER.info("Боря: меч сломался");
                Remark.сказать(who, Lines.БОЙ_СЛОМАЛОСЬ, this, Set.of("меч"));
                who.снаряжение().достатьМеч(who, м);
             }
@@ -1466,7 +1466,7 @@ public final class Fight implements Task {
             м.setYBodyRot(угол);
             м.swing(InteractionHand.MAIN_HAND);
             boolean попал = м.doHurtTarget(who);
-            McFriend.LOGGER.info("Боря: {} на тебе задел меня, попал {}, здоровье {}", new Object[]{м.getName().getString(), попал, String.format(Locale.ROOT, "%.1f", who.getHealth())});
+            McFriendFabric.LOGGER.info("Боря: {} на тебе задел меня, попал {}, здоровье {}", new Object[]{м.getName().getString(), попал, String.format(Locale.ROOT, "%.1f", who.getHealth())});
             return попал;
          }
       } else {
@@ -1532,7 +1532,7 @@ public final class Fight implements Task {
       double былоТруднее = this.труднее;
       if (this.бил && !this.криперРванул) {
          boolean вместе = this.цель != null && ТВОЙ_УРОН.containsKey(this.цель.getUUID());
-         McFriend.LOGGER.info("Боря: драка кончилась, ударов {}, злых {}, здоровье {}{}", new Object[]{this.ударов, this.битые.size(), String.format(Locale.ROOT, "%.1f", who.getHealth()), вместе ? ", вместе с тобой" : ""});
+         McFriendFabric.LOGGER.info("Боря: драка кончилась, ударов {}, злых {}, здоровье {}{}", new Object[]{this.ударов, this.битые.size(), String.format(Locale.ROOT, "%.1f", who.getHealth()), вместе ? ", вместе с тобой" : ""});
          Set<String> метки = new HashSet();
          метки.add(Уверенность.тон(this.труднее));
          метки.add(this.битые.size() > 1 ? "много злых" : "один злой");
@@ -1573,7 +1573,7 @@ public final class Fight implements Task {
       Set<String> метки = new HashSet(Enemies.про(м));
       метки.add(!отУдара && !(who.getHealth() < who.getMaxHealth() * 0.6F) ? "ещё" : "ранен");
       boolean помогал = this.бил && ТВОЙ_УРОН.containsKey(м.getUUID());
-      McFriend.LOGGER.info("Боря: бросаю драку — сумма {} из {}, здоровье {}", new Object[]{String.format(Locale.ROOT, "%.1f", Уверенность.сумма(who, м)), String.format(Locale.ROOT, "%.1f", Уверенность.запас(who)), String.format(Locale.ROOT, "%.1f", who.getHealth())});
+      McFriendFabric.LOGGER.info("Боря: бросаю драку — сумма {} из {}, здоровье {}", new Object[]{String.format(Locale.ROOT, "%.1f", Уверенность.сумма(who, м)), String.format(Locale.ROOT, "%.1f", Уверенность.запас(who)), String.format(Locale.ROOT, "%.1f", who.getHealth())});
       Remark.сказать(who, помогал ? Lines.БОЙ_ИЗВИНИ : Lines.БОЙ_БРОСАЮ, this, метки);
       double былоТруднее = Math.min(this.труднее, Уверенность.сильнее(who, м));
       this.забыть();

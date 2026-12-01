@@ -7,7 +7,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 
 
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -62,7 +62,7 @@ public final class ПроситсяДнём implements Task {
       this.сказатьДо = -1;
       this.делает = "идёт к тебе";
       who.шахта().сам().начал();
-      McFriend.LOGGER.info("Боря: день, мы наверху, я без дела — иду к тебе проситься в шахту");
+      McFriendFabric.LOGGER.info("Боря: день, мы наверху, я без дела — иду к тебе проситься в шахту");
    }
 
    public void tick(BoryaEntity who) {
@@ -109,7 +109,7 @@ public final class ПроситсяДнём implements Task {
                if (сказал || who.tickCount >= this.сказатьДо) {
                   сам.попросился();
                   сам.оповестить(who, this.ты, "mine");
-                  McFriend.LOGGER.info("Боря: {} — прошусь в шахту{}, жду ответа колесом", недойти && до > (double)4.0F ? "не дойти до тебя, прошусь отсюда" : "подошёл", сказал ? "" : " (фразу сказать не вышло)");
+                  McFriendFabric.LOGGER.info("Боря: {} — прошусь в шахту{}, жду ответа колесом", недойти && до > (double)4.0F ? "не дойти до тебя, прошусь отсюда" : "подошёл", сказал ? "" : " (фразу сказать не вышло)");
                }
 
             }
@@ -146,7 +146,7 @@ public final class ПроситсяДнём implements Task {
       Gaze.отпустить(who, this.ты);
       if (who.шахта().сам().проситсяВШахту() && who.tasks().вытесняет() != null) {
          who.шахта().сам().проситьСнова();
-         McFriend.LOGGER.info("Боря: просился в шахту — перебили ({}), потом попрошусь снова", who.tasks().вытесняет().name());
+         McFriendFabric.LOGGER.info("Боря: просился в шахту — перебили ({}), потом попрошусь снова", who.tasks().вытесняет().name());
       }
 
       this.ты = null;

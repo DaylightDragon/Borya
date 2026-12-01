@@ -7,7 +7,7 @@ import net.minecraft.world.phys.Vec3;
 
 
 import java.util.Locale;
-import net.donila.friend.McFriend;
+import net.donila.friend.McFriendFabric;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
 public final class Прислушивается implements Task {
@@ -70,7 +70,7 @@ public final class Прислушивается implements Task {
          who.eyes().смотреть(this.звук, false);
          this.сказал = false;
          this.сказатьВ = this.с + 20 + who.getRandom().nextInt(21);
-         McFriend.LOGGER.info("Боря: под землёй слышу злого, не вижу — {} в {} бл: {}", new Object[]{this.моб.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", this.моб.distanceTo(who)), this.небоится ? "встаю между тобой и звуком" : "жмусь к тебе"});
+         McFriendFabric.LOGGER.info("Боря: под землёй слышу злого, не вижу — {} в {} бл: {}", new Object[]{this.моб.getType().getDescription().getString(), String.format(Locale.ROOT, "%.1f", this.моб.distanceTo(who)), this.небоится ? "встаю между тобой и звуком" : "жмусь к тебе"});
       }
    }
 
@@ -91,7 +91,7 @@ public final class Прислушивается implements Task {
                who.подЗемлёй().проВидСказал(who, this.моб);
             }
 
-            McFriend.LOGGER.info("Боря: дослушал — слышно злых, не видных: {}{}", who.враги().слышноНевидных(), сказано ? "" : (рано >= 0L ? ", промолчал: про этот вид говорил " + рано + " с назад" : ", промолчал"));
+            McFriendFabric.LOGGER.info("Боря: дослушал — слышно злых, не видных: {}{}", who.враги().слышноНевидных(), сказано ? "" : (рано >= 0L ? ", промолчал: про этот вид говорил " + рано + " с назад" : ", промолчал"));
          }
 
          if (пошёл) {
