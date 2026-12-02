@@ -29,7 +29,7 @@ public class Settings {
    public int eatPause = 6;
    public int talkPause = 30;
    public double pickupReach = (double)1.5F;
-   public boolean panelOpen = true;
+   public boolean panelOpen = false;
    private static final Gson GSON = (new GsonBuilder()).setPrettyPrinting().create();
    private static Settings current;
    public double idleStandMinSeconds = (double)4.0F;
