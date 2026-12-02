@@ -19,12 +19,14 @@ Since the mod's audience is primarily russians, the description will be in the a
 
 Мод собран в структуру Architectury 1.21.1 проекта.
 
-common:
-- `assets`, `data`
-fabric:
-- Весь код
-neoforge:
-- Пустая заглушка
+common:  
+- `assets`, `data`  
+
+fabric:  
+- Весь код. 
+
+neoforge:  
+- Пустая заглушка. 
 
 Используются официальные маппинги.
 
